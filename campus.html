@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="description" content="可可校園 RPG 大冒險｜全螢幕沉浸式繪本 RPG 校園，傾聽教室裡動物夥伴的數學困擾，穿過教室木門探索 15 大數學關卡！" />
-  <title>可可校園 RPG 大冒險｜沉浸式繪本校園</title>
+  <meta name="description" content="可可數學村莊 RPG｜在手繪童話小村莊裡自由跑跳逛木屋教室，幫助 15 位動物夥伴解開數學難題！" />
+  <title>可可數學村莊 RPG｜可可數學探險學院</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐱</text></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -13,24 +13,24 @@
   <link rel="stylesheet" href="./assets/shared.css" />
   <style>
     html, body {
-      width: 100%;
-      height: 100%;
-      margin: 0;
-      padding: 0;
+      height: 100dvh;
       overflow: hidden;
       overscroll-behavior: none;
-      background: #2C1505;
-      font-family: 'Noto Sans TC', sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #8CB354;
+      user-select: none;
+      -webkit-user-select: none;
+      font-family: 'Noto Sans TC', system-ui, -apple-system, sans-serif;
     }
 
     #rpg-world {
       position: fixed;
       inset: 0;
-      width: 100%;
-      height: 100vh;
+      width: 100vw;
       height: 100dvh;
       overflow: hidden;
-      background: #FEF3C7;
+      background: #8CB354;
     }
 
     #rpg-canvas {
@@ -41,221 +41,262 @@
       cursor: pointer;
     }
 
-    .scene-fade {
-      position: fixed;
-      inset: 0;
-      background: #2C1505;
-      opacity: 0;
-      pointer-events: none;
-      z-index: 25;
-      transition: opacity 0.16s ease;
+    /* 與首頁一致的溫潤深炭毛玻璃 HUD 膠囊 */
+    .village-glass {
+      background: rgba(24, 34, 42, 0.72);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(255, 255, 255, 0.34);
+      color: #FFFFFF;
+      box-shadow: 0 8px 24px rgba(15, 23, 30, 0.28);
     }
-    .scene-fade.active { opacity: 0.78; }
-
-    /* 極簡深木色半透明角標 */
-    .rpg-hud-pill {
-      background: rgba(54, 24, 5, 0.76);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border: 1.5px solid rgba(255, 232, 185, 0.48);
-      color: #FFFDF7;
-      box-shadow: 0 4px 14px rgba(40, 16, 2, 0.25);
+    .village-glass:active {
+      transform: scale(0.97);
     }
 
-    /* 經典 RPG 溫潤木框對話視窗 & 冒險背包 */
-    .rpg-wood-box {
-      background: linear-gradient(180deg, #FFFDF6 0%, #FFF4D6 100%);
-      border: 3px solid #6B3410;
-      box-shadow: 0 10px 30px rgba(44, 21, 5, 0.34), inset 0 0 0 2px #F3D5A5;
+    /* 與首頁主鈕一致的暖蜂蜜金實心鈕 */
+    .btn-honey {
+      background: #FFD25A;
+      color: #2B1808;
+      border: 2px solid #7A3B08;
+      box-shadow: 0 4px 0 #C78A1F, 0 8px 18px rgba(43, 24, 8, 0.22);
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+    .btn-honey:hover { background: #FFC93C; }
+    .btn-honey:active { transform: translateY(2px); box-shadow: 0 2px 0 #C78A1F; }
+
+    /* 暖木繪本 RPG 對話框 */
+    .rpg-dialog-box {
+      background: rgba(255, 252, 242, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 3px solid #6B3A18;
+      border-radius: 24px;
+      box-shadow: 0 14px 36px rgba(24, 32, 42, 0.36), inset 0 2px 0 #FFFFFF;
     }
 
-    /* Roblox 風格極簡半透明跳躍圓環（純玻璃感圓圈，無重按鈕邊框，手機限定） */
+    /* 導引羅盤氣泡 */
+    .compass-pill {
+      background: rgba(255, 210, 90, 0.94);
+      color: #2B1808;
+      border: 2px solid #6B3A18;
+      box-shadow: 0 6px 18px rgba(24, 32, 42, 0.28);
+      transition: transform 0.14s ease, opacity 0.25s ease;
+    }
+    .compass-pill:active { transform: scale(0.96); }
+
+    /* Roblox 風格右下極簡跳躍玻璃環（桌機自動隱藏） */
     .roblox-jump-ring {
-      background: rgba(255, 253, 245, 0.28);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
+      width: 64px;
+      height: 64px;
+      border-radius: 9999px;
+      background: rgba(255, 253, 245, 0.24);
       border: 2.5px solid rgba(255, 253, 245, 0.72);
-      box-shadow: 0 4px 14px rgba(54, 24, 5, 0.18), inset 0 0 0 1.5px rgba(107, 52, 16, 0.22);
-      user-select: none;
-      -webkit-user-select: none;
+      box-shadow: 0 4px 16px rgba(15, 23, 30, 0.22);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(255, 253, 245, 0.96);
+      font-size: 24px;
+      font-weight: 900;
       touch-action: none;
-      transition: transform 0.08s ease, background-color 0.1s ease, opacity 0.16s ease;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.08s ease, background 0.12s ease, opacity 0.2s ease;
+      cursor: pointer;
     }
-    .roblox-jump-ring:active, .roblox-jump-ring.pressed {
-      transform: scale(0.92);
-      background: rgba(251, 191, 36, 0.55);
-      border-color: rgba(255, 253, 245, 0.95);
+    .roblox-jump-ring:active,
+    .roblox-jump-ring.is-pressed {
+      transform: scale(0.9);
+      background: rgba(255, 210, 90, 0.45);
+      border-color: #FFD25A;
     }
+    @media (min-width: 768px) {
+      .roblox-jump-ring { display: none !important; }
+    }
+
+    /* 小地圖雷達框 */
+    .minimap-wrap {
+      background: rgba(24, 34, 42, 0.72);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 2px solid rgba(255, 255, 255, 0.42);
+      box-shadow: 0 8px 22px rgba(15, 23, 30, 0.3);
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    .minimap-wrap:active { transform: scale(0.97); }
 
     .safe-top {
-      top: max(0.75rem, env(safe-area-inset-top));
+      top: max(12px, env(safe-area-inset-top));
     }
     .safe-bottom {
-      bottom: max(0.9rem, env(safe-area-inset-bottom));
+      bottom: max(14px, env(safe-area-inset-bottom));
     }
-
-    @keyframes dialogSlideUp {
-      from { opacity: 0; transform: translateY(14px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .anim-dialog { animation: dialogSlideUp 0.18s cubic-bezier(0.22, 1, 0.36, 1) both; }
   </style>
 </head>
-<body class="antialiased selection:bg-amber-200 selection:text-amber-950">
+<body>
   <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50 w-full h-full"></canvas>
 
-  <!-- 100% 全螢幕沉浸式校園世界（Roblox 動態搖桿＋跳躍＋輕點互動！） -->
-  <main id="rpg-world">
-    <canvas id="rpg-canvas" aria-label="可可全螢幕 2.5D RPG 校園世界"></canvas>
-    <div id="scene-fade" class="scene-fade"></div>
+  <!-- 全螢幕沉浸式 2.5D 童話數學村莊世界 -->
+  <div id="rpg-world">
+    <canvas id="rpg-canvas"></canvas>
 
-    <!-- 成就解鎖提示橫幅 -->
-    <div id="ach-toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-40 hidden max-w-[92vw] pointer-events-none">
-      <div class="rpg-wood-box px-4 py-2.5 rounded-2xl flex items-center gap-2.5 anim-dialog">
-        <span id="ach-toast-icon" class="text-2xl">🏆</span>
-        <div class="text-left">
-          <div class="text-xs font-extrabold text-amber-700">成就解鎖！</div>
-          <div id="ach-toast-name" class="text-base font-black text-[#4A2002]"></div>
+    <!-- 左上角：目前聚落地點牌（點開直接看全村地圖） -->
+    <div class="fixed left-3 sm:left-4 safe-top z-20 flex flex-col items-start gap-2 pointer-events-none">
+      <button id="hud-location" type="button"
+        class="pointer-events-auto village-glass h-10 sm:h-11 px-3.5 sm:px-4 rounded-full text-sm sm:text-[15px] font-black flex items-center gap-2 cursor-pointer transition-transform">
+        <span id="hud-zone-icon" class="text-base">🌊</span>
+        <span id="hud-zone-name" class="truncate max-w-[165px] sm:max-w-[240px]">荷花池廣場</span>
+        <span class="px-2 py-0.5 rounded-full bg-[#FFD25A] text-[#2B1808] text-xs font-black tabular-nums" id="hud-room-prog">0/15</span>
+      </button>
+
+      <!-- 輕量任務導引羅盤（當視野附近想找下一個夥伴時，點一下自動帶路！） -->
+      <button id="btn-compass" type="button"
+        class="pointer-events-auto compass-pill h-9 px-3 rounded-full text-xs sm:text-sm font-black flex items-center gap-1.5 cursor-pointer">
+        <span id="compass-arrow">🧭</span>
+        <span id="compass-text" class="truncate max-w-[180px] sm:max-w-[230px]">找最近的夥伴</span>
+      </button>
+    </div>
+
+    <!-- 右上角：即時村莊小地圖雷達 ＋ 🎒 背包 -->
+    <div class="fixed right-3 sm:right-4 safe-top z-20 flex flex-col items-end gap-2 pointer-events-none">
+      <button id="btn-minimap" type="button" title="開啟村莊地圖與背包"
+        class="pointer-events-auto minimap-wrap rounded-2xl p-1 flex flex-col items-center gap-0.5">
+        <canvas id="minimap-canvas" width="128" height="84" class="w-[104px] h-[68px] sm:w-[136px] sm:h-[88px] rounded-xl block"></canvas>
+        <div class="w-full px-1.5 pb-0.5 flex items-center justify-between text-[11px] font-black text-white/95">
+          <span>🗺️ 村莊地圖</span>
+          <span class="text-[#FFD25A] tabular-nums">🎒 <span id="hud-ach">0/8</span></span>
         </div>
+      </button>
+    </div>
+
+    <!-- 新手微提示（移動幾步後自動淡出） -->
+    <div id="walk-hint"
+      class="fixed left-1/2 -translate-x-1/2 safe-top mt-14 sm:mt-16 z-10 pointer-events-none transition-opacity duration-700">
+      <div class="village-glass px-4 py-1.5 rounded-full text-xs sm:text-sm font-extrabold whitespace-nowrap">
+        <span class="sm:hidden">🕹️ 左下搖桿逛村莊・點木屋或夥伴互動</span>
+        <span class="hidden sm:inline">⌨️ WASD / 方向鍵逛村莊・空白鍵跳躍・點木屋或小地圖直達</span>
       </div>
     </div>
 
-    <!-- ===== 極簡浮動 HUD：大字清晰、只留左上地點牌 + 右上 🎒 背包兩顆角標！ ===== -->
-    <div class="fixed safe-top left-3 right-3 sm:left-5 sm:right-5 flex items-center justify-between gap-2 pointer-events-none z-20">
-      <button id="hud-location" type="button"
-        class="rpg-hud-pill pointer-events-auto h-10 px-3.5 sm:px-4 rounded-full text-sm sm:text-base font-extrabold flex items-center gap-1.5 cursor-pointer max-w-[66%]">
-        <span id="hud-loc-icon" class="shrink-0">🌟</span>
-        <span id="hud-loc-name" class="truncate">載入中…</span>
-        <span class="opacity-70 text-xs shrink-0">▾</span>
-      </button>
-
-      <button id="hud-bag" type="button"
-        class="rpg-hud-pill pointer-events-auto h-10 px-3.5 sm:px-4 rounded-full text-sm sm:text-base font-extrabold flex items-center gap-1.5 cursor-pointer shrink-0">
-        <span>🎒</span>
-        <span id="hud-ach" class="px-2 py-0.5 rounded-full bg-amber-400 text-[#451A03] text-xs font-black tabular-nums">0/8</span>
-      </button>
-    </div>
-
-    <!-- ===== Roblox 風格右下極簡透明跳躍感應環（僅手機顯示，支援邊跑邊跳，開對話時自動隱形） ===== -->
-    <button id="roblox-jump-ring" type="button" aria-label="可可跳躍"
-      class="md:hidden roblox-jump-ring fixed safe-bottom right-5 w-16 h-16 rounded-full z-20 flex items-center justify-center cursor-pointer">
-      <svg viewBox="0 0 24 24" class="w-7 h-7" fill="none" stroke="#5C2B0C" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.82">
-        <path d="M12 19V5" />
-        <path d="M6 11l6-6 6 6" />
-      </svg>
+    <!-- Roblox 風格右手跳躍玻璃圓環（僅手機顯示） -->
+    <button id="roblox-jump-ring" type="button" aria-label="跳躍"
+      class="roblox-jump-ring fixed right-6 z-20"
+      style="bottom: max(46px, calc(env(safe-area-inset-bottom) + 34px));">
+      ↑
     </button>
 
-    <!-- ===== 超短溫柔引導提示（開始移動 3 秒後自動淡出） ===== -->
-    <div id="walk-hint" class="fixed top-16 left-1/2 -translate-x-1/2 z-20 pointer-events-none transition-opacity duration-500 max-w-[92vw]">
-      <div class="rpg-hud-pill px-4 py-2 rounded-full text-sm font-bold tracking-wide text-center whitespace-nowrap">
-        <span class="md:hidden">🕹️ 左側滑動走路・點夥伴對話</span>
-        <span class="hidden md:inline">WASD 移動・空白鍵跳躍・走近夥伴對話</span>
+    <!-- 成就解鎖慶祝浮層 -->
+    <div id="ach-toast"
+      class="hidden fixed left-1/2 -translate-x-1/2 safe-top mt-14 z-30 pointer-events-none anim-pop">
+      <div class="bg-[#2B1808]/95 text-white border-2 border-[#FFD25A] px-4 py-2 rounded-full shadow-xl flex items-center gap-2 text-sm font-black whitespace-nowrap">
+        <span id="ach-toast-icon" class="text-lg">🏆</span>
+        <span>解鎖成就：</span>
+        <span id="ach-toast-name" class="text-[#FFD25A]"></span>
       </div>
     </div>
 
-    <!-- ===== 經典 RPG 底部大頭像對話框（大字體 16px、短句好讀！） ===== -->
-    <div id="rpg-dialog" class="hidden fixed safe-bottom left-3 right-3 sm:left-1/2 sm:-translate-x-1/2 sm:w-[min(92vw,620px)] z-30">
-      <div class="rpg-wood-box rounded-2xl p-4 space-y-3.5 anim-dialog">
-        <div class="flex items-start gap-3">
-          <div id="dlg-portrait"
-            class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-amber-100 border-[2.5px] border-[#6B3410] flex items-center justify-center text-3xl sm:text-4xl shrink-0 shadow-inner">
-            🦉
-          </div>
-          <div class="min-w-0 flex-1 space-y-1.5">
-            <div class="flex items-center justify-between gap-2 flex-wrap">
-              <div class="flex items-center gap-1.5">
-                <span id="dlg-speaker" class="px-2.5 py-0.5 rounded-lg bg-[#6B3410] text-[#FFFDF7] text-sm sm:text-base font-black">博士貓頭鷹</span>
-                <span id="dlg-status-pill" class="px-2 py-0.5 rounded-full bg-amber-500 text-white text-xs font-black">❗ 求助</span>
-              </div>
-              <span id="dlg-progress" class="text-xs sm:text-sm font-extrabold text-[#8A5A32] tabular-nums"></span>
-            </div>
-            <p id="dlg-text" class="text-base sm:text-lg font-bold text-[#4A2002] leading-relaxed min-h-[44px] cursor-pointer"></p>
-          </div>
+    <!-- 暖木繪本 RPG 對話框（走近木屋夥伴／地標自動滑出，推搖桿即自然收起不卡走路！） -->
+    <div id="rpg-dialog"
+      class="hidden fixed left-3 right-3 sm:left-1/2 sm:-translate-x-1/2 sm:w-full sm:max-w-xl safe-bottom z-30 anim-pop">
+      <div class="rpg-dialog-box p-3.5 sm:p-4 flex items-center gap-3 sm:gap-4">
+        <div id="dlg-portrait"
+          class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-[#FFF3D1] border-2 border-[#6B3A18] flex items-center justify-center text-3xl sm:text-4xl shrink-0 shadow-sm">
+          🦉
         </div>
-        <div class="flex items-center justify-end gap-2.5 pt-0.5">
-          <button id="btn-dlg-later" type="button"
-            class="px-4 py-2.5 rounded-xl border-2 border-[#C89F68] bg-white hover:bg-amber-50 text-[#7A3B08] text-[15px] sm:text-base font-extrabold cursor-pointer">
-            先逛逛
-          </button>
-          <button id="btn-dlg-accept" type="button"
-            class="btn-amber-3d px-5 py-2.5 rounded-xl text-[15px] sm:text-base font-black cursor-pointer whitespace-nowrap">
-            ▶ 幫忙解題！
-          </button>
-        </div>
-      </div>
-    </div>
-
-    <!-- ===== 🎒 可可的冒險背包 ===== -->
-    <div id="bag-modal" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center sm:p-4 bg-[#241003]/55 backdrop-blur-sm">
-      <div class="rpg-wood-box w-full sm:max-w-lg max-h-[84dvh] flex flex-col rounded-b-none sm:rounded-b-3xl rounded-t-3xl overflow-hidden anim-dialog">
-        <div class="px-4 py-3 border-b-2 border-[#E8CAA0] flex items-center justify-between gap-2 shrink-0">
-          <div class="flex items-center gap-2">
-            <span id="bag-koko" class="w-8 h-8 inline-flex items-center justify-center"></span>
-            <h2 class="text-lg font-black text-[#4A2002]">🎒 可可的背包</h2>
+        <div class="min-w-0 flex-1 space-y-1.5">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span id="dlg-speaker" class="px-2.5 py-0.5 rounded-full bg-[#6B3A18] text-white text-sm font-black">貓頭鷹校長</span>
+            <span id="dlg-status-pill" class="px-2 py-0.5 rounded-full bg-amber-500 text-white text-xs font-black">❗ 求助</span>
+            <span id="dlg-progress" class="text-xs font-extrabold text-[#7A5534] tabular-nums"></span>
           </div>
-          <button id="btn-close-bag" type="button" class="btn-cream w-10 h-10 rounded-full text-base font-black cursor-pointer">✕</button>
-        </div>
-
-        <div class="px-4 pt-3 pb-2 grid grid-cols-2 gap-2 shrink-0">
-          <button id="bag-tab-map" type="button" class="py-2.5 rounded-xl text-sm sm:text-base font-black border-2 cursor-pointer transition-colors">
-            🗺️ 選教室
-          </button>
-          <button id="bag-tab-ach" type="button" class="py-2.5 rounded-xl text-sm sm:text-base font-black border-2 cursor-pointer transition-colors">
-            🏆 看成就
-          </button>
-        </div>
-
-        <div class="px-4 pb-3 overflow-y-auto flex-1 space-y-3">
-          <div id="bag-pane-map" class="space-y-3">
-            <div id="bag-floor-tabs" class="grid grid-cols-3 gap-2"></div>
-            <div id="bag-room-list" class="space-y-2"></div>
-          </div>
-          <div id="bag-pane-ach" class="hidden space-y-2.5">
-            <div id="bag-ach-summary" class="text-sm font-extrabold text-[#7A3B08]"></div>
-            <div id="bag-ach-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
-          </div>
-        </div>
-
-        <div class="px-4 py-3 border-t-2 border-[#E8CAA0] bg-[#FFF8E4] flex items-center justify-between gap-2 shrink-0 flex-wrap">
-          <button id="btn-bag-sound" type="button"
-            class="btn-cream px-3.5 py-2.5 rounded-xl text-sm font-extrabold cursor-pointer flex items-center gap-1">
-            🔊 音效開
-          </button>
-          <div class="flex items-center gap-2">
-            <a href="./index.html"
-              class="btn-cream px-3.5 py-2.5 rounded-xl text-sm font-extrabold inline-flex items-center gap-1">
-              🏠 首頁
-            </a>
-            <a href="./list.html"
-              class="btn-cream px-3.5 py-2.5 rounded-xl text-sm font-extrabold inline-flex items-center gap-1">
-              📚 清單
-            </a>
+          <p id="dlg-text" class="text-base sm:text-lg font-extrabold text-[#3E1E04] leading-snug min-h-[2.6em]"></p>
+          <div class="flex items-center justify-end gap-2 pt-0.5">
+            <button id="btn-dlg-dismiss" type="button"
+              class="btn-cream px-4 py-2 rounded-xl text-[15px] font-extrabold cursor-pointer">
+              先逛逛
+            </button>
+            <button id="btn-dlg-accept" type="button"
+              class="btn-honey px-5 py-2 rounded-xl text-[15px] sm:text-base font-black cursor-pointer whitespace-nowrap">
+              ▶ 幫忙解題！
+            </button>
           </div>
         </div>
       </div>
     </div>
-  </main>
+  </div>
+
+  <!-- 🗺️ 村莊大地圖、教室傳送與 8 大成就抽屜 -->
+  <div id="bag-modal"
+    class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center sm:p-4 bg-[#141E28]/60 backdrop-blur-sm">
+    <div class="bg-[#FFFDF7] border-t-[3px] sm:border-[3px] border-[#6B3A18] rounded-t-3xl sm:rounded-3xl max-w-lg w-full max-h-[84dvh] flex flex-col overflow-hidden shadow-2xl anim-pop">
+      <div class="px-4 py-3.5 border-b-2 border-[#F1DFC0] flex items-center justify-between gap-2 bg-[#FFF8E6]">
+        <div class="flex items-center gap-2">
+          <span id="bag-koko" class="w-8 h-8 inline-flex items-center justify-center shrink-0"></span>
+          <div>
+            <h2 class="text-lg font-black text-[#4A2002] leading-tight">可可的村莊地圖與背包</h2>
+            <p class="text-xs font-bold text-[#8A5A32]">點任一教室可直接傳送過去，或自由走路探索！</p>
+          </div>
+        </div>
+        <button id="btn-close-bag" type="button"
+          class="btn-cream w-10 h-10 rounded-full text-base font-black cursor-pointer">✕</button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 px-4 pt-3 pb-2 bg-[#FFFDF7]">
+        <button id="bag-tab-map" type="button"
+          class="py-2.5 rounded-xl text-sm sm:text-base font-black border-2 cursor-pointer transition-colors">
+          🏘️ 村莊教室傳送
+        </button>
+        <button id="bag-tab-ach" type="button"
+          class="py-2.5 rounded-xl text-sm sm:text-base font-black border-2 cursor-pointer transition-colors">
+          🏆 村莊成就榜
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto px-4 pb-4 space-y-3">
+        <div id="bag-pane-map" class="space-y-3">
+          <div id="bag-zone-tabs" class="grid grid-cols-3 gap-1.5"></div>
+          <div id="bag-room-list" class="space-y-2"></div>
+        </div>
+        <div id="bag-pane-ach" class="hidden space-y-2.5">
+          <div id="bag-ach-summary" class="text-sm font-extrabold text-[#7A3B08]"></div>
+          <div id="bag-ach-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        </div>
+      </div>
+
+      <div class="px-4 py-3 border-t-2 border-[#F1DFC0] bg-[#FFF8E6] flex items-center justify-between gap-2 flex-wrap">
+        <button id="btn-bag-sound" type="button"
+          class="btn-cream px-3.5 py-2 rounded-full text-sm font-extrabold cursor-pointer">
+          🔊 音效：開
+        </button>
+        <div class="flex items-center gap-2">
+          <a href="./index.html" class="btn-cream px-3.5 py-2 rounded-full text-sm font-extrabold">🏠 首頁</a>
+          <a href="./list.html" class="btn-cream px-3.5 py-2 rounded-full text-sm font-extrabold">📚 清單模式</a>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <script src="./assets/shared-kit.js"></script>
-  <script src="./assets/units-fractions.js"></script>
-  <script src="./assets/units-decimals.js"></script>
-  <script src="./assets/units-geometry.js"></script>
   <script>
     (function () {
       'use strict';
 
-      document.getElementById('bag-koko').innerHTML = MathKit.bearSVG('happy', 26);
+      document.getElementById('bag-koko').innerHTML = MathKit.bearSVG('happy', 30);
       const Confetti = MathKit.createConfetti('confetti-canvas');
 
       /* =====================================================================
-         1. 世界座標與 3 層樓 × 18 個沉浸式教室場景
-            WORLD_W = 840, WORLD_H = 500
-            全螢幕邊到邊渲染，手機直式自動特寫跟隨鏡頭，電腦版寬景全覽！
+         1. 手繪童話數學村莊世界定義（2560 × 1660，與首頁 home-bg.jpg 視覺一脈相承）
+            - 中央：荷花池塘、木拱橋、垂柳、圓形石階迎賓廣場（預設出生點）
+            - 西側（低年級）：陽光果園村（3 間木屋＋樹屋溜滑梯遊樂場＋櫻花樹）
+            - 中北＆中南（中年級）：鐘樓學院區（鐘樓主屋＋5 間木屋＋菜圃果園）
+            - 東側過小溪石拱橋（高年級）：溪畔星空村（6 間木屋＋透明玻璃溫室）
          ===================================================================== */
-      const WORLD_W = 840;
-      const WORLD_H = 500;
-      const FLOOR_MIN_Y = 306;
-      const FLOOR_MAX_Y = 432;
+      const WORLD_W = 2560;
+      const WORLD_H = 1660;
 
       const NPC_PORTRAIT = {
         bunny: '🐰',
@@ -266,199 +307,237 @@
         chick: '🐥'
       };
 
-      const FLOORS = [
+      const ROOF_PALETTES = {
+        terracotta: { main: '#D16A47', dark: '#A64B2E', light: '#E48562', trim: '#7A351E' },
+        honey:      { main: '#E89D3C', dark: '#C47B22', light: '#F4B85F', trim: '#7A4912' },
+        slate:      { main: '#5C85A6', dark: '#416482', light: '#7EA5C4', trim: '#2E4961' }
+      };
+
+      const ZONES = [
+        { id: 'low',  icon: '🌱', name: '低年級・陽光果園村', short: '🌱 低年級' },
+        { id: 'mid',  icon: '🌿', name: '中年級・鐘樓學院區', short: '🌿 中年級' },
+        { id: 'high', icon: '🌳', name: '高年級・溪畔星空村', short: '🌳 高年級' }
+      ];
+
+      // 15 間可自由走訪的木屋教室（每間對應首頁同款屋頂配色與專屬動物夥伴）
+      const COTTAGES = [
+        // --- 低年級（西側：陽光果園村）---
         {
-          id: '1f', short: '1F 低年級', mobileShort: '1F 低', nextFloor: '2f', nextLabel: '上樓去 2F 中年級',
-          scenes: [
-            {
-              kind: 'lobby', id: '1f_lobby', name: '陽光大廳', icon: '🏫', prop: 'lobby',
-              wall: '#FEF3C7', floorA: '#F4DAB0', floorB: '#ECCB98',
-              npcType: 'owl', npcName: '貓頭鷹校長', npcX: 255, npcY: 344,
-              murmurs: ['右邊教室需要幫忙！', '穿過木門進教室吧～', '大家都在等可可喔！'],
-              questAsk: '可可！穿過右邊木門，去幫 1F 夥伴解題吧！'
-            },
-            {
-              kind: 'room', unitId: 'frac-low-1', name: '分數探險教室', icon: '🍕', topic: '分數', total: 6, prop: 'fraction',
-              wall: '#FFEDD5', floorA: '#F5DDB2', floorB: '#ECCC9A', rug: '#FB923C',
-              boardFormula: ['1/2  >  1/4', '平分成 4 份'],
-              npcType: 'bunny', npcName: '奶油小兔', npcX: 465, npcY: 346,
-              murmurs: ['蛋糕要怎麼平分呀？', '1/2 和 1/4 誰比較大？', '6 顆蛋拿 2 顆是多少？'],
-              thanks: ['謝謝可可！我懂分數了！', '現在切蛋糕超整齊 🎉'],
-              questAsk: '可可救命！我不會切平分蛋糕，幫我解這 6 題好嗎？',
-              href: './units/play.html?unit=frac-low-1&from=campus', desc: '蛋糕平分與比大小'
-            },
-            {
-              kind: 'room', unitId: 'frac-low-2', name: '可可烘焙屋', icon: '🎂', topic: '分數', total: 6, prop: 'bakery',
-              wall: '#FCE7F3', floorA: '#F5DCBA', floorB: '#E9CAA0', rug: '#F472B6',
-              boardFormula: ['訂單：3/4 蛋糕', '2/5 + □ = 1'],
-              npcType: 'shiba', npcName: '烘焙柴犬', npcX: 465, npcY: 346,
-              murmurs: ['3/4 蛋糕要切幾片？', '2/5 還差幾片滿 1 個？', '訂單好多，快幫我！'],
-              thanks: ['訂單全都做完了！', '可可是最棒小幫手 🎂'],
-              questAsk: '汪嗚！我算不清客人要幾片蛋糕，可可幫幫我！',
-              href: './units/play.html?unit=frac-low-2&from=campus', desc: '烘焙訂單與湊滿 1'
-            },
-            {
-              kind: 'room', unitId: 'dec-low-1', name: '小數量尺工坊', icon: '📏', topic: '小數', total: 6, prop: 'decimal',
-              wall: '#E0F2FE', floorA: '#F5DDB6', floorB: '#E9CD9F', rug: '#38BDF8',
-              boardFormula: ['10 個 0.1 = 1', '0.8  <  1.2'],
-              npcType: 'panda', npcName: '量尺熊貓', npcX: 465, npcY: 346,
-              murmurs: ['10 個 0.1 是多少？', '0.8 和 1.2 誰比較長？', '小數點要點在哪裡？'],
-              thanks: ['原來 10 個 0.1 是 1！', '我會看量尺了 📏'],
-              questAsk: '可可，0.1 和一位小數好難懂，陪我一起量吧！',
-              href: './units/play.html?unit=dec-low-1&from=campus', desc: '認識 0.1 與一位小數'
-            }
-          ]
+          unitId: 'frac-low-1', zone: 'low', name: '分數探險屋', icon: '🍕', topic: '分數', total: 6,
+          x: 740, y: 600, roof: 'terracotta', style: 'cozy',
+          npcType: 'bunny', npcName: '奶油小兔',
+          murmurs: ['蛋糕要怎麼平分呀？', '1/2 和 1/4 誰大？', '快來幫我切蛋糕！'],
+          thanks: ['謝謝可可！我懂分數了！', '切蛋糕超整齊 🎉'],
+          questAsk: '可可救命！我不會切平分蛋糕，進屋幫我解 6 題好嗎？',
+          href: './units/play.html?unit=frac-low-1&from=campus'
         },
         {
-          id: '2f', short: '2F 中年級', mobileShort: '2F 中', nextFloor: '3f', nextLabel: '上樓去 3F 高年級',
-          scenes: [
-            {
-              kind: 'lobby', id: '2f_lobby', name: '榮譽大廳', icon: '🏛️', prop: 'lobby',
-              wall: '#FEF3C7', floorA: '#F4DAB0', floorB: '#ECCB98',
-              npcType: 'owl', npcName: '貓頭鷹導遊', npcX: 255, npcY: 344,
-              murmurs: ['2F 有 6 間好玩教室！', '穿過右邊木門去幫忙～', '點獎盃櫃看成就喔！'],
-              questAsk: '歡迎來到 2F！穿過右邊木門，去幫夥伴解題吧！'
-            },
-            {
-              kind: 'room', unitId: 'middle-gifted', name: '資優秘密基地', icon: '🌟', topic: '資優', total: 13, prop: 'gifted',
-              wall: '#FEF08A', floorA: '#F5DEB3', floorB: '#EACF9C', rug: '#F59E0B',
-              boardFormula: ['40 − □ = 15', '□ + △ + ○ = 22'],
-              npcType: 'owl', npcName: '博士貓頭鷹', npcX: 465, npcY: 346,
-              murmurs: ['40 減幾會等於 15？', '密碼鎖打不開啦…', '這裡有幾個正方形？'],
-              thanks: ['7 大資優機關全破了！', '可可是解謎大師 🌟'],
-              questAsk: '可可快來！基地的 7 個機關卡住了，一起破解吧！',
-              href: './units/middle-gifted.html?from=campus', desc: '7 關 13 題動腦機關'
-            },
-            {
-              kind: 'room', unitId: 'frac-mid-1', name: '分數變身實驗室', icon: '🧪', topic: '分數', total: 6, prop: 'lab',
-              wall: '#F3E8FF', floorA: '#F4DDB8', floorB: '#E9CCA0', rug: '#A855F7',
-              boardFormula: ['7/3 = 2 又 1/3', '假分數 ⇄ 帶分數'],
-              npcType: 'fox', npcName: '煉金小狐', npcX: 465, npcY: 346,
-              murmurs: ['7/3 怎麼變帶分數？', '假分數怎麼互換呀…', '藥水算錯分數了啦！'],
-              thanks: ['魔法藥水調配成功！', '謝謝可可教我互換 🧪'],
-              questAsk: '糟糕！我的藥水算錯假分數了，可可幫幫我！',
-              href: './units/play.html?unit=frac-mid-1&from=campus', desc: '假分數與帶分數互換'
-            },
-            {
-              kind: 'room', unitId: 'frac-mid-2', name: '分數條工坊', icon: '🧩', topic: '分數', total: 6, prop: 'fraction',
-              wall: '#FFEDD5', floorA: '#F4DDB8', floorB: '#E9CCA0', rug: '#F97316',
-              boardFormula: ['1/2 = 3/6', '同分母加減'],
-              npcType: 'bunny', npcName: '拼圖小兔', npcX: 465, npcY: 346,
-              murmurs: ['1/2 等於幾個 1/6？', '借位減法好容易錯…', '分數條怎麼拼一樣長？'],
-              thanks: ['分數條都對齊了！', '謝謝可可幫忙 🧩'],
-              questAsk: '可可！幫我拼出等值分數條、算同分母加減吧！',
-              href: './units/play.html?unit=frac-mid-2&from=campus', desc: '同分母加減與等值分數'
-            },
-            {
-              kind: 'room', unitId: 'dec-mid-1', name: '百格板探險室', icon: '🔢', topic: '小數', total: 6, prop: 'decimal',
-              wall: '#DBEAFE', floorA: '#F4DDB8', floorB: '#E9CCA0', rug: '#3B82F6',
-              boardFormula: ['0.30  >  0.29', '1 格 = 0.01'],
-              npcType: 'panda', npcName: '方格熊貓', npcX: 465, npcY: 346,
-              murmurs: ['0.3 和 0.29 誰大？', '塗 7 格是 0.07 嗎？', '百分位好容易搞混…'],
-              thanks: ['原來 0.30 比 0.29 大！', '謝謝可可救了我 🔢'],
-              questAsk: '可可！0.3 跟 0.29 到底誰大？快來百格板幫我！',
-              href: './units/play.html?unit=dec-mid-1&from=campus', desc: '百格板 0.01 與比大小'
-            },
-            {
-              kind: 'room', unitId: 'dec-mid-2', name: '小數點商店', icon: '🛒', topic: '小數', total: 6, prop: 'bakery',
-              wall: '#CCFBF1', floorA: '#F4DDB8', floorB: '#E9CCA0', rug: '#14B8A6',
-              boardFormula: ['50 − 18.75 = ?', '小數點要對齊！'],
-              npcType: 'shiba', npcName: '店長阿汪', npcX: 465, npcY: 346,
-              murmurs: ['小數點沒對齊啦！', '50 減 18.75 是多少？', '客人排隊算不完啦…'],
-              thanks: ['帳目一毛不差！', '可可是最強店長 🛒'],
-              questAsk: '汪汪！客人在等結帳找錢，快幫我算小數加減！',
-              href: './units/play.html?unit=dec-mid-2&from=campus', desc: '小數加減與商店找錢'
-            },
-            {
-              kind: 'room', unitId: 'geo-mid-1', name: '圖形探險島', icon: '📐', topic: '幾何', total: 6, prop: 'geometry',
-              wall: '#DCFCE7', floorA: '#F4DDB8', floorB: '#E9CCA0', rug: '#22C55E',
-              boardFormula: ['周長 = 外圍一圈', '面積 = 裡面幾格'],
-              npcType: 'chick', npcName: '建築小雞', npcX: 465, npcY: 346,
-              murmurs: ['圍籬笆要算周長嗎？', 'L 型花園面積怎麼切？', '數格子數到眼花了…'],
-              thanks: ['周長和面積都算對了！', '花園蓋好囉 📐'],
-              questAsk: '嗶嗶～周長和面積老是搞混，可可教我算好嗎？',
-              href: './units/play.html?unit=geo-mid-1&from=campus', desc: '方格板周長與面積'
-            }
-          ]
+          unitId: 'frac-low-2', zone: 'low', name: '可可烘焙屋', icon: '🎂', topic: '分數', total: 6,
+          x: 410, y: 740, roof: 'honey', style: 'awning',
+          npcType: 'shiba', npcName: '烘焙柴犬',
+          murmurs: ['3/4 蛋糕要切幾片？', '訂單好多，快幫我！', '還差幾片滿 1 個？'],
+          thanks: ['訂單全都做完了！', '可可是最棒小幫手 🎂'],
+          questAsk: '汪嗚！我算不清客人要幾片蛋糕，快進烘焙屋幫幫我！',
+          href: './units/play.html?unit=frac-low-2&from=campus'
         },
         {
-          id: '3f', short: '3F 高年級', mobileShort: '3F 高', nextFloor: '1f', nextLabel: '下樓回 1F 低年級',
-          scenes: [
-            {
-              kind: 'lobby', id: '3f_lobby', name: '星空大廳', icon: '🔭', prop: 'lobby',
-              wall: '#E0E7FF', floorA: '#EFDAB5', floorB: '#E3C99F',
-              npcType: 'owl', npcName: '星空館長', npcX: 255, npcY: 344,
-              murmurs: ['3F 是高年級挑戰！', '右邊有 6 位夥伴等你～', '全部過關就是大師！'],
-              questAsk: '可可到 3F 啦！快去右邊教室挑戰高年級難題！'
-            },
-            {
-              kind: 'room', unitId: 'frac-high-1', name: '異分母通分館', icon: '⚖️', topic: '分數', total: 6, prop: 'lab',
-              wall: '#EDE9FE', floorA: '#F3DCB8', floorB: '#E8CCA0', rug: '#8B5CF6',
-              boardFormula: ['1/3 + 1/4 = 7/12', '先通分再加減'],
-              npcType: 'fox', npcName: '天平狐狸', npcX: 465, npcY: 346,
-              murmurs: ['1/3 加 1/4 怎麼算？', '12/18 約分是多少？', '分母不同怎麼加呀…'],
-              thanks: ['約分通分都難不倒妳！', '天平平衡啦 ⚖️'],
-              questAsk: '可可！分母不同沒辦法直接加，幫我約分通分吧！',
-              href: './units/play.html?unit=frac-high-1&from=campus', desc: '約分、通分與異分母'
-            },
-            {
-              kind: 'room', unitId: 'frac-high-2', name: '分數乘除競技場', icon: '⚡', topic: '分數', total: 6, prop: 'fraction',
-              wall: '#FEE2E2', floorA: '#F3DCB8', floorB: '#E8CCA0', rug: '#EF4444',
-              boardFormula: ['÷ 分數 = × 倒數', '先約分更好算'],
-              npcType: 'chick', npcName: '挑戰小雞', npcX: 465, npcY: 346,
-              murmurs: ['除以分數要乘倒數？', '先約分真的好快！', '這道應用題卡關了…'],
-              thanks: ['倒數神功超厲害！', '競技場滿分過關 ⚡'],
-              questAsk: '嗶！我除以分數常忘記變倒數，可可快來幫我！',
-              href: './units/play.html?unit=frac-high-2&from=campus', desc: '分數乘除法挑戰'
-            },
-            {
-              kind: 'room', unitId: 'dec-high-1', name: '小數點太空站', icon: '🚀', topic: '小數', total: 6, prop: 'space',
-              wall: '#E0F2FE', floorA: '#F3DCB8', floorB: '#E8CCA0', rug: '#0EA5E9',
-              boardFormula: ['×100 右移兩位', '2.35 km = ? m'],
-              npcType: 'panda', npcName: '太空熊貓', npcX: 465, npcY: 346,
-              murmurs: ['×100 小數點往哪移？', '2.35 公里是幾公尺？', '火箭座標算錯啦…'],
-              thanks: ['座標校準完畢！', '火箭順利發射 🚀'],
-              questAsk: '呼叫可可！太空站小數點搬家機壞了，快來修！',
-              href: './units/play.html?unit=dec-high-1&from=campus', desc: '小數點搬家與換算'
-            },
-            {
-              kind: 'room', unitId: 'dec-high-1-1', name: '小數乘法特訓班', icon: '✖️', topic: '小數', total: 6, prop: 'decimal',
-              wall: '#CFFAFE', floorA: '#F3DCB8', floorB: '#E8CCA0', rug: '#06B6D4',
-              boardFormula: ['0.4 × 0.3 = 0.12', '數一數幾位小數'],
-              npcType: 'bunny', npcName: '飛毛腿兔', npcX: 465, npcY: 346,
-              murmurs: ['0.4 × 0.3 是 0.12？', '乘以小於 1 會變小？', '小數點要點在哪位？'],
-              thanks: ['數小數位數超清楚！', '特訓成功 ✖️'],
-              questAsk: '可可！我小數乘法老是點錯位，陪我特訓 6 題！',
-              href: './units/play.html?unit=dec-high-1-1&from=campus', desc: '小數乘法定位特訓'
-            },
-            {
-              kind: 'room', unitId: 'dec-high-2', name: '小數除法實驗室', icon: '➗', topic: '小數', total: 6, prop: 'lab',
-              wall: '#FEF9C3', floorA: '#F3DCB8', floorB: '#E8CCA0', rug: '#EAB308',
-              boardFormula: ['商看新小數點', '餘數看原小數點！'],
-              npcType: 'shiba', npcName: '科學柴犬', npcX: 465, npcY: 346,
-              murmurs: ['除數是小數怎麼除？', '剩下的餘數是 0.2？', '餘數小數點好狡猾…'],
-              thanks: ['破解餘數陷阱了！', '可可細心 100 分 ➗'],
-              questAsk: '汪嗚～分裝果汁的餘數小數點老是錯，快幫我！',
-              href: './units/play.html?unit=dec-high-2&from=campus', desc: '小數除法與餘數陷阱'
-            },
-            {
-              kind: 'room', unitId: 'geo-high-1', name: '幾何割補大師殿', icon: '🔺', topic: '幾何', total: 6, prop: 'geometry',
-              wall: '#D1FAE5', floorA: '#F3DCB8', floorB: '#E8CCA0', rug: '#10B981',
-              boardFormula: ['三角形 = 底×高÷2', '梯形 = (上+下)×高÷2'],
-              npcType: 'owl', npcName: '幾何大師', npcX: 465, npcY: 346,
-              murmurs: ['三角形記得要 ÷2！', '梯形面積怎麼拼呀？', '斜邊不是高喔！'],
-              thanks: ['割補實驗完美過關！', '頒發幾何徽章 🔺'],
-              questAsk: '可可！來親手拼拼看三角形和梯形面積圖卡吧！',
-              href: './units/play.html?unit=geo-high-1&from=campus', desc: '三角形與梯形割補'
-            }
-          ]
+          unitId: 'dec-low-1', zone: 'low', name: '小數量尺工坊', icon: '📏', topic: '小數', total: 6,
+          x: 680, y: 1120, roof: 'slate', style: 'cozy',
+          npcType: 'panda', npcName: '量尺熊貓',
+          murmurs: ['10 個 0.1 是多少？', '0.8 和 1.2 誰比較長？', '小數點要點哪裡？'],
+          thanks: ['原來 10 個 0.1 是 1！', '我會看量尺了 📏'],
+          questAsk: '可可，0.1 和一位小數好難懂，陪我進工坊量一量吧！',
+          href: './units/play.html?unit=dec-low-1&from=campus'
+        },
+
+        // --- 中年級（中北＆中南：鐘樓學院區）---
+        {
+          unitId: 'middle-gifted', zone: 'mid', name: '資優鐘樓基地', icon: '🌟', topic: '資優', total: 13,
+          x: 1200, y: 310, roof: 'honey', style: 'belltower',
+          npcType: 'owl', npcName: '博士貓頭鷹',
+          murmurs: ['40 減幾等於 15？', '密碼鎖打不開啦…', '這裡有幾個正方形？'],
+          thanks: ['7 大資優機關全破了！', '可可是解謎大師 🌟'],
+          questAsk: '可可快來！鐘樓基地的 7 個機關卡住了，一起破解吧！',
+          href: './units/middle-gifted.html?from=campus'
+        },
+        {
+          unitId: 'frac-mid-1', zone: 'mid', name: '分數變身屋', icon: '🧪', topic: '分數', total: 6,
+          x: 860, y: 340, roof: 'terracotta', style: 'cozy',
+          npcType: 'fox', npcName: '煉金小狐',
+          murmurs: ['7/3 怎麼變帶分數？', '藥水算錯分數了啦！', '假分數怎麼互換？'],
+          thanks: ['魔法藥水調配成功！', '謝謝可可教我互換 🧪'],
+          questAsk: '糟糕！我的藥水算錯假分數了，進實驗室幫幫我！',
+          href: './units/play.html?unit=frac-mid-1&from=campus'
+        },
+        {
+          unitId: 'frac-mid-2', zone: 'mid', name: '分數條工坊', icon: '🧩', topic: '分數', total: 6,
+          x: 1540, y: 340, roof: 'terracotta', style: 'cozy',
+          npcType: 'bunny', npcName: '拼圖小兔',
+          murmurs: ['1/2 等於幾個 1/6？', '借位減法好容易錯…', '分數條怎麼拼一樣長？'],
+          thanks: ['分數條都對齊了！', '謝謝可可幫忙 🧩'],
+          questAsk: '可可！進工坊幫我拼等值分數條、算同分母加減吧！',
+          href: './units/play.html?unit=frac-mid-2&from=campus'
+        },
+        {
+          unitId: 'dec-mid-1', zone: 'mid', name: '百格板探險屋', icon: '🔢', topic: '小數', total: 6,
+          x: 1570, y: 690, roof: 'slate', style: 'cozy',
+          npcType: 'panda', npcName: '方格熊貓',
+          murmurs: ['0.3 和 0.29 誰大？', '塗 7 格是 0.07 嗎？', '百分位好容易搞混…'],
+          thanks: ['原來 0.30 比 0.29 大！', '謝謝可可救了我 🔢'],
+          questAsk: '可可！0.3 跟 0.29 到底誰大？快來百格板幫我！',
+          href: './units/play.html?unit=dec-mid-1&from=campus'
+        },
+        {
+          unitId: 'dec-mid-2', zone: 'mid', name: '小數點雜貨舖', icon: '🛒', topic: '小數', total: 6,
+          x: 1050, y: 1270, roof: 'terracotta', style: 'awning',
+          npcType: 'shiba', npcName: '精算柴犬',
+          murmurs: ['小數點要對齊哪裡？', '10 元減 3.45 是多少？', '找零卡住啦！'],
+          thanks: ['收銀機結帳超快！', '小數點對齊真簡單 🛒'],
+          questAsk: '汪！雜貨舖找零一直算錯，快來幫我對齊小數點！',
+          href: './units/play.html?unit=dec-mid-2&from=campus'
+        },
+        {
+          unitId: 'geo-mid-1', zone: 'mid', name: '圖形花圃屋', icon: '📐', topic: '幾何', total: 6,
+          x: 1440, y: 1270, roof: 'honey', style: 'cozy',
+          npcType: 'chick', npcName: '建築小雞',
+          murmurs: ['圍籬笆要算周長嗎？', 'L 型花園面積怎麼切？', '數格子數到眼花了…'],
+          thanks: ['周長和面積都算對了！', '花園蓋好囉 📐'],
+          questAsk: '嗶嗶～周長和面積老是搞混，進屋教我算花園面積吧！',
+          href: './units/play.html?unit=geo-mid-1&from=campus'
+        },
+
+        // --- 高年級（東側過小溪石橋：溪畔星空村）---
+        {
+          unitId: 'frac-high-1', zone: 'high', name: '異分母通分館', icon: '⚖️', topic: '分數', total: 6,
+          x: 2050, y: 290, roof: 'terracotta', style: 'cozy',
+          npcType: 'fox', npcName: '天平狐狸',
+          murmurs: ['1/3 加 1/4 怎麼算？', '12/18 約分是多少？', '分母不同怎麼加呀…'],
+          thanks: ['約分通分都難不倒妳！', '天平平衡啦 ⚖️'],
+          questAsk: '可可！分母不同沒辦法直接加，幫我約分通分吧！',
+          href: './units/play.html?unit=frac-high-1&from=campus'
+        },
+        {
+          unitId: 'frac-high-2', zone: 'high', name: '分數競技木屋', icon: '⚡', topic: '分數', total: 6,
+          x: 2300, y: 540, roof: 'honey', style: 'cozy',
+          npcType: 'chick', npcName: '挑戰小雞',
+          murmurs: ['除以分數要乘倒數？', '先約分真的好快！', '這道應用題卡關了…'],
+          thanks: ['倒數神功超厲害！', '競技場滿分過關 ⚡'],
+          questAsk: '嗶！我除以分數常忘記變倒數，可可快進屋幫我！',
+          href: './units/play.html?unit=frac-high-2&from=campus'
+        },
+        {
+          unitId: 'dec-high-1', zone: 'high', name: '小數點觀星塔', icon: '🚀', topic: '小數', total: 6,
+          x: 2060, y: 800, roof: 'slate', style: 'tower',
+          npcType: 'panda', npcName: '太空熊貓',
+          murmurs: ['×100 小數點往哪移？', '2.35 公里是幾公尺？', '觀星座標算錯啦…'],
+          thanks: ['座標校準完畢！', '火箭順利發射 🚀'],
+          questAsk: '呼叫可可！觀星塔的小數點搬家機壞了，快進來修！',
+          href: './units/play.html?unit=dec-high-1&from=campus'
+        },
+        {
+          unitId: 'dec-high-1-1', zone: 'high', name: '小數乘法工坊', icon: '✖️', topic: '小數', total: 6,
+          x: 2330, y: 1030, roof: 'slate', style: 'cozy',
+          npcType: 'bunny', npcName: '飛毛腿兔',
+          murmurs: ['0.4 × 0.3 是 0.12？', '乘小於 1 會變小？', '小數點要點在哪位？'],
+          thanks: ['數小數位數超清楚！', '特訓成功 ✖️'],
+          questAsk: '可可！我小數乘法老是點錯位，進屋陪我特訓 6 題！',
+          href: './units/play.html?unit=dec-high-1-1&from=campus'
+        },
+        {
+          unitId: 'dec-high-2', zone: 'high', name: '小數除法溫室', icon: '➗', topic: '小數', total: 6,
+          x: 2020, y: 1280, roof: 'honey', style: 'cozy',
+          npcType: 'shiba', npcName: '科學柴犬',
+          murmurs: ['除數是小數怎麼除？', '剩下的餘數是 0.2？', '餘數小數點好狡猾…'],
+          thanks: ['破解餘數陷阱了！', '可可細心 100 分 ➗'],
+          questAsk: '汪嗚～溫室分裝果汁的餘數小數點老是錯，快幫我！',
+          href: './units/play.html?unit=dec-high-2&from=campus'
+        },
+        {
+          unitId: 'geo-high-1', zone: 'high', name: '幾何大師殿', icon: '🔺', topic: '幾何', total: 6,
+          x: 2340, y: 1350, roof: 'terracotta', style: 'belltower',
+          npcType: 'owl', npcName: '幾何大師',
+          murmurs: ['三角形記得要 ÷2！', '梯形面積怎麼拼呀？', '斜邊不是高喔！'],
+          thanks: ['割補實驗完美過關！', '頒發幾何徽章 🔺'],
+          questAsk: '可可！進大師殿親手拼拼看三角形和梯形圖卡吧！',
+          href: './units/play.html?unit=geo-high-1&from=campus'
         }
       ];
 
-      const ALL_ROOMS = FLOORS.flatMap(f => f.scenes.filter(s => s.kind === 'room'));
+      // 中央荷花池塘與村莊廣場互動點
+      const POND = { x: 1200, y: 760, rx: 168, ry: 102 };
+      const BRIDGE_POND = { x1: 1152, x2: 1248, y1: 650, y2: 874 }; // 跨越荷花池的木拱橋
+
+      // 溪流折線點（東側自然分界）與兩座石拱橋
+      const RIVER_PTS = [
+        [1920, -40], [1845, 220], [1795, 530], [1835, 820], [1815, 1060], [1765, 1380], [1720, 1710]
+      ];
+      const RIVER_HALF_W = 46;
+      const RIVER_BRIDGES = [
+        { x: 1802, y: 530, halfW: 66, halfH: 40 },
+        { x: 1818, y: 1040, halfW: 66, halfH: 40 }
+      ];
+
+      // 中央迎賓 NPC（貓頭鷹村長）與榮譽獎盃涼亭
+      const PLAZA_OWL = {
+        x: 1105, y: 955, npcType: 'owl', npcName: '貓頭鷹校長',
+        murmurs: ['歡迎來到可可數學村！', '逛木屋幫夥伴解題吧！', '過石橋能去高年級村～']
+      };
+      const TROPHY_STAND = { x: 1320, y: 950 };
+
+      // 村莊樹木佈景（櫻花、垂柳、松樹、橘子果樹、暖秋樹，還原首頁背景氛圍！）
+      const TREES = [
+        // 池塘右岸標誌性垂柳
+        { x: 1365, y: 745, kind: 'willow', s: 1.15 },
+        // 西側櫻花與果樹
+        { x: 245, y: 635, kind: 'sakura', s: 1.2 },
+        { x: 895, y: 525, kind: 'sakura', s: 1.05 },
+        { x: 580, y: 540, kind: 'oak', s: 1.05 },
+        { x: 250, y: 920, kind: 'autumn', s: 1.1 },
+        { x: 525, y: 1030, kind: 'orange', s: 1.0 },
+        { x: 840, y: 1030, kind: 'oak', s: 0.95 },
+        // 北側松林與櫻花
+        { x: 180, y: 240, kind: 'pine', s: 1.15 },
+        { x: 265, y: 195, kind: 'pine', s: 1.25 },
+        { x: 360, y: 255, kind: 'pine', s: 1.1 },
+        { x: 470, y: 205, kind: 'pine', s: 1.2 },
+        { x: 610, y: 240, kind: 'oak', s: 1.1 },
+        { x: 710, y: 220, kind: 'autumn', s: 1.0 },
+        { x: 1035, y: 225, kind: 'oak', s: 1.15 },
+        { x: 1375, y: 235, kind: 'sakura', s: 1.1 },
+        { x: 1690, y: 240, kind: 'oak', s: 1.05 },
+        // 中南果園與菜圃周邊
+        { x: 880, y: 1380, kind: 'orange', s: 1.05 },
+        { x: 1245, y: 1410, kind: 'oak', s: 1.1 },
+        { x: 1625, y: 1380, kind: 'orange', s: 1.1 },
+        { x: 1675, y: 1015, kind: 'sakura', s: 0.95 },
+        // 東側溪畔與高年級松林
+        { x: 1930, y: 420, kind: 'sakura', s: 1.0 },
+        { x: 2245, y: 230, kind: 'pine', s: 1.15 },
+        { x: 2435, y: 310, kind: 'pine', s: 1.2 },
+        { x: 2445, y: 745, kind: 'oak', s: 1.1 },
+        { x: 2180, y: 1185, kind: 'orange', s: 1.0 },
+        { x: 2450, y: 1200, kind: 'autumn', s: 1.1 },
+        { x: 2445, y: 1510, kind: 'pine', s: 1.15 },
+        // 外圍邊界樹叢
+        { x: 155, y: 1430, kind: 'pine', s: 1.2 },
+        { x: 265, y: 1490, kind: 'pine', s: 1.15 },
+        { x: 455, y: 1475, kind: 'oak', s: 1.1 },
+        { x: 1840, y: 1500, kind: 'pine', s: 1.15 }
+      ];
+
+      // 飄落花瓣粒子
+      const PETALS = Array.from({ length: 24 }, (_, i) => ({
+        x: (i * 117) % WORLD_W,
+        y: (i * 79) % WORLD_H,
+        vx: 0.25 + (i % 4) * 0.12,
+        vy: 0.28 + (i % 3) * 0.1,
+        phase: i * 0.9,
+        size: 3.2 + (i % 3) * 1.1,
+        pink: i % 3 !== 0
+      }));
 
       /* =====================================================================
-         2. 進度同步（對接 shared-kit.js ProgressStore.loadAll）與 8 大成就
+         2. 進度同步（對接 MathKit.ProgressStore）與 8 大村莊成就
          ===================================================================== */
       const META_KEY = 'yaomi_campus_meta_v1';
       function loadMeta() {
@@ -479,25 +558,25 @@
         const entry = progress[unitId];
         return !!(entry && entry.completed) || roomSolved(unitId) >= total;
       }
-      function floorStats(f) {
-        const rooms = f.scenes.filter(s => s.kind === 'room');
-        return { done: rooms.filter(r => isRoomDone(r.unitId, r.total)).length, total: rooms.length };
+      function zoneStats(zoneId) {
+        const list = COTTAGES.filter(c => c.zone === zoneId);
+        return { done: list.filter(c => isRoomDone(c.unitId, c.total)).length, total: list.length };
       }
 
       function computeAchievements() {
         const meta = loadMeta();
-        const doneRooms = ALL_ROOMS.filter(r => isRoomDone(r.unitId, r.total));
-        const totalSolved = ALL_ROOMS.reduce((s, r) => s + roomSolved(r.unitId), 0);
-        const f1 = floorStats(FLOORS[0]), f2 = floorStats(FLOORS[1]), f3 = floorStats(FLOORS[2]);
+        const doneRooms = COTTAGES.filter(c => isRoomDone(c.unitId, c.total));
+        const totalSolved = COTTAGES.reduce((s, c) => s + roomSolved(c.unitId), 0);
+        const z1 = zoneStats('low'), z2 = zoneStats('mid'), z3 = zoneStats('high');
         return [
-          { id: 'walker',  icon: '🐾', name: '校園探險新手', desc: '操作可可在校園中踏出第一步', unlocked: !!meta.hasWalked },
-          { id: 'first',   icon: '⭐', name: '熱心小幫手',   desc: '成功幫助任意 1 位夥伴完成委託', unlocked: doneRooms.length >= 1 },
-          { id: 'gifted',  icon: '🌟', name: '資優基地大師', desc: '幫博士貓頭鷹解開全部 13 道資優題', unlocked: isRoomDone('middle-gifted', 13) },
-          { id: 'low',     icon: '🌱', name: '1F 低年級救星', desc: '幫助 1F 全部 3 位低年級夥伴', unlocked: f1.done === f1.total },
-          { id: 'mid',     icon: '🌿', name: '2F 中年級救星', desc: '幫助 2F 全部 6 位中年級夥伴', unlocked: f2.done === f2.total },
-          { id: 'high',    icon: '🌳', name: '3F 高年級救星', desc: '幫助 3F 全部 6 位高年級夥伴', unlocked: f3.done === f3.total },
-          { id: 'scholar', icon: '🏅', name: '解題小達人',   desc: '全校累計幫夥伴解決 30 道以上題目', unlocked: totalSolved >= 30 },
-          { id: 'legend',  icon: '👑', name: '可可校園英雄', desc: '幫助全校 15 位動物夥伴全數通關', unlocked: doneRooms.length === ALL_ROOMS.length }
+          { id: 'walker',  icon: '🐾', name: '村莊探險新手', desc: '在可可數學村莊踏出第一步', unlocked: !!meta.hasWalked },
+          { id: 'first',   icon: '⭐', name: '熱心小幫手',   desc: '成功幫助任意 1 位村莊夥伴', unlocked: doneRooms.length >= 1 },
+          { id: 'gifted',  icon: '🌟', name: '鐘樓解謎大師', desc: '幫博士貓頭鷹破完 13 道資優題', unlocked: isRoomDone('middle-gifted', 13) },
+          { id: 'low',     icon: '🌱', name: '陽光果園救星', desc: '幫助低年級區全部 3 位夥伴', unlocked: z1.done === z1.total },
+          { id: 'mid',     icon: '🌿', name: '鐘樓學院救星', desc: '幫助中年級區全部 6 位夥伴', unlocked: z2.done === z2.total },
+          { id: 'high',    icon: '🌳', name: '溪畔星空救星', desc: '幫助高年級區全部 6 位夥伴', unlocked: z3.done === z3.total },
+          { id: 'scholar', icon: '🏅', name: '解題小達人',   desc: '全村累計幫夥伴解開 30 題以上', unlocked: totalSolved >= 30 },
+          { id: 'legend',  icon: '👑', name: '可可村莊英雄', desc: '全村 15 位動物夥伴全數過關', unlocked: doneRooms.length === COTTAGES.length }
         ];
       }
 
@@ -512,7 +591,7 @@
           meta.seenAch = [...seen];
           saveMeta(meta);
           MathKit.SoundFX.victory();
-          Confetti.launch(50);
+          Confetti.launch(55);
           const el = document.getElementById('ach-toast');
           document.getElementById('ach-toast-icon').textContent = newly[0].icon;
           document.getElementById('ach-toast-name').textContent = newly[0].name;
@@ -521,56 +600,45 @@
           toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
         }
         document.getElementById('hud-ach').textContent = `${list.filter(a => a.unlocked).length}/${list.length}`;
+        const doneCount = COTTAGES.filter(c => isRoomDone(c.unitId, c.total)).length;
+        document.getElementById('hud-room-prog').textContent = `${doneCount}/${COTTAGES.length}`;
       }
 
       /* =====================================================================
-         3. 玩家「可可」狀態、全螢幕 HiDPI 跟隨鏡頭與 NPC 困擾氣泡
+         3. 玩家「可可」狀態、鏡頭跟隨、Roblox 動態搖桿與水域／建築軟碰撞
          ===================================================================== */
+      const POS_KEY = 'koko_village_pos_v1';
       let saved = null;
-      try { saved = JSON.parse(sessionStorage.getItem('koko_rpg_pos_v6') || 'null'); } catch (_) {}
-
-      const startFloor = (saved && FLOORS.find(f => f.id === saved.floorId)) || FLOORS[0];
-      const startSceneIdx = (saved && saved.sceneIdx >= 0 && saved.sceneIdx < startFloor.scenes.length) ? saved.sceneIdx : 0;
+      try { saved = JSON.parse(sessionStorage.getItem(POS_KEY) || 'null'); } catch (_) {}
 
       const player = {
-        floorId: startFloor.id,
-        sceneIdx: startSceneIdx,
-        x: saved && typeof saved.x === 'number' ? saved.x : (startSceneIdx === 0 ? 132 : 250),
-        y: saved && typeof saved.y === 'number' ? saved.y : 372,
+        x: saved && typeof saved.x === 'number' ? Math.max(90, Math.min(WORLD_W - 90, saved.x)) : 1200,
+        y: saved && typeof saved.y === 'number' ? Math.max(120, Math.min(WORLD_H - 100, saved.y)) : 950,
         z: 0,
         vz: 0,
-        speedX: 5.4,
-        speedY: 3.7,
+        speed: 5.4,
         facing: 1,
         walkPhase: 0,
         moving: false,
         lastDustAt: 0,
-        tapTarget: null,
-        transitioning: false
+        tapTarget: null
       };
 
       const keys = { w: false, a: false, s: false, d: false };
       let activeInteract = null;
       let dialogOpen = false;
-      let dismissedTargetKey = ''; // 點「先逛逛」後不重複攔住可可，走出範圍再重置！
+      let dismissedTargetKey = '';
       let walkHintDismissed = false;
 
-      // Roblox 風格動態搖桿（360° 類比變速＋跟隨式底座）＋ 輕點即走 ＋ 奔跑煙塵
       const touchStick = {
-        active: false,
-        pointerId: null,
-        startX: 0,
-        startY: 0,
-        curX: 0,
-        curY: 0,
-        isDragging: false,
-        dx: 0,
-        dy: 0
+        active: false, pointerId: null,
+        startX: 0, startY: 0, curX: 0, curY: 0,
+        isDragging: false, dx: 0, dy: 0
       };
       const tapRipples = [];
       const dustPuffs = [];
 
-      function spawnRipple(x, y, color = '#F59E0B') {
+      function spawnRipple(x, y, color = '#FFD25A') {
         tapRipples.push({ x, y, createdAt: Date.now(), color });
         if (tapRipples.length > 6) tapRipples.shift();
       }
@@ -587,11 +655,11 @@
             createdAt: now
           });
         }
-        if (dustPuffs.length > 22) dustPuffs.splice(0, dustPuffs.length - 22);
+        if (dustPuffs.length > 24) dustPuffs.splice(0, dustPuffs.length - 24);
       }
 
       function triggerJump() {
-        if (player.transitioning || player.z > 0.5) return;
+        if (player.z > 0.5) return;
         player.vz = 9.6;
         MathKit.SoundFX.pop(5);
         spawnDust(player.x, player.y, 4);
@@ -606,186 +674,9 @@
         touchStick.dy = 0;
       }
 
-      // 打字機狀態
-      let typeTimer = null;
-      let typeFullText = '';
-
-      const view = {
-        cssW: 390,
-        cssH: 844,
-        dpr: 1,
-        scale: 1,
-        viewW: 390,
-        viewH: 600,
-        camX: 0,
-        offsetX: 0,
-        offsetY: 0
-      };
-
-      const murmurState = { text: '', visibleUntil: 0, nextAt: 0, idx: 0 };
-
-      function getFloorIndex() {
-        const idx = FLOORS.findIndex(f => f.id === player.floorId);
-        return idx >= 0 ? idx : 0;
-      }
-      function getFloor() { return FLOORS[getFloorIndex()]; }
-      function getScene() { return getFloor().scenes[player.sceneIdx]; }
-
-      // 取得左側／右側可通行的門（同樓層相鄰教室木門，或跨樓層雙向樓梯出入口！）
-      function getAdjacentDoor(side) {
-        const fIdx = getFloorIndex();
-        const floor = FLOORS[fIdx];
-        if (side === 'left') {
-          if (player.sceneIdx > 0) {
-            return {
-              kind: 'scene',
-              floorId: floor.id,
-              sceneIdx: player.sceneIdx - 1,
-              enterFrom: 'right',
-              icon: floor.scenes[player.sceneIdx - 1].icon,
-              label: floor.scenes[player.sceneIdx - 1].name
-            };
-          }
-          if (fIdx > 0) {
-            const prevFloor = FLOORS[fIdx - 1];
-            return {
-              kind: 'stairs_portal',
-              dir: 'down',
-              floorId: prevFloor.id,
-              sceneIdx: prevFloor.scenes.length - 1,
-              enterFrom: 'right',
-              icon: '🪜',
-              badge: `回 ${prevFloor.id.toUpperCase()}`,
-              label: `下樓回 ${prevFloor.short}`
-            };
-          }
-          return null;
-        }
-        if (player.sceneIdx < floor.scenes.length - 1) {
-          return {
-            kind: 'scene',
-            floorId: floor.id,
-            sceneIdx: player.sceneIdx + 1,
-            enterFrom: 'left',
-            icon: floor.scenes[player.sceneIdx + 1].icon,
-            label: floor.scenes[player.sceneIdx + 1].name
-          };
-        }
-        if (fIdx < FLOORS.length - 1) {
-          const nextFloor = FLOORS[fIdx + 1];
-          return {
-            kind: 'stairs_portal',
-            dir: 'up',
-            floorId: nextFloor.id,
-            sceneIdx: 0,
-            enterFrom: 'left',
-            icon: '🪜',
-            badge: `上 ${nextFloor.id.toUpperCase()}`,
-            label: `上樓去 ${nextFloor.short}`
-          };
-        }
-        return null;
-      }
-
-      function snapCamera() {
-        if (view.viewW >= WORLD_W) {
-          view.camX = 0;
-        } else {
-          // 讓可可位於左側 ~28%，剛進教室就能讓可可與動物夥伴＋名牌完整同框
-          const desired = player.x - view.viewW * 0.28;
-          view.camX = Math.max(0, Math.min(WORLD_W - view.viewW, desired));
-        }
-      }
-
-      function updateCamera() {
-        if (view.viewW >= WORLD_W) {
-          view.camX = 0;
-          return;
-        }
-        const bias = player.facing >= 0 ? 0.30 : 0.70;
-        const target = Math.max(0, Math.min(WORLD_W - view.viewW, player.x - view.viewW * bias));
-        view.camX += (target - view.camX) * 0.14;
-      }
-
-      const worldEl = document.getElementById('rpg-world');
-      const canvas = document.getElementById('rpg-canvas');
-      const ctx = canvas.getContext('2d');
-
-      function resizeCanvas() {
-        const rect = worldEl.getBoundingClientRect();
-        const cssW = Math.max(280, Math.round(rect.width));
-        const cssH = Math.max(360, Math.round(rect.height));
-        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-
-        view.cssW = cssW;
-        view.cssH = cssH;
-        view.dpr = dpr;
-        canvas.width = Math.round(cssW * dpr);
-        canvas.height = Math.round(cssH * dpr);
-
-        const isDesktopWide = cssW >= 768;
-        let scale;
-        if (isDesktopWide) {
-          // 電腦全屏：讓 840×500 校園舒適鋪滿整個視窗，保持溫暖繪本大視野
-          scale = Math.max(cssW / WORLD_W, cssH / (WORLD_H + 56));
-          if (cssH / scale < WORLD_H) scale = cssH / WORLD_H;
-        } else {
-          // 手機直式：邏輯寬度維持在 390–430 之間，主角與動物夥伴超大超清晰！
-          scale = cssW / 405;
-          if (cssH / scale < WORLD_H) scale = cssH / WORLD_H;
-        }
-
-        view.scale = scale;
-        view.viewW = cssW / scale;
-        view.viewH = cssH / scale;
-        view.offsetX = view.viewW > WORLD_W ? (view.viewW - WORLD_W) / 2 : 0;
-        // 垂直置中偏微上，給手機底部半透明方向鍵留出開闊木地板
-        view.offsetY = view.viewH > WORLD_H ? (view.viewH - WORLD_H) * 0.44 : 0;
-        snapCamera();
-      }
-
-      window.addEventListener('resize', resizeCanvas);
-      if (typeof ResizeObserver !== 'undefined') {
-        new ResizeObserver(resizeCanvas).observe(worldEl);
-      }
-
-      function resetNpcMurmur(immediate = true) {
-        const sc = getScene();
-        const done = sc.kind === 'room' && isRoomDone(sc.unitId, sc.total);
-        const pool = (done && sc.thanks) ? sc.thanks : sc.murmurs;
-        murmurState.idx = 0;
-        const now = Date.now();
-        if (immediate && pool && pool.length) {
-          murmurState.text = pool[0];
-          murmurState.visibleUntil = now + 4200;
-          murmurState.nextAt = now + 5600;
-        } else {
-          murmurState.text = '';
-          murmurState.visibleUntil = 0;
-          murmurState.nextAt = now + 1200;
-        }
-      }
-
-      function updateNpcMurmur() {
-        const now = Date.now();
-        const sc = getScene();
-        const done = sc.kind === 'room' && isRoomDone(sc.unitId, sc.total);
-        const pool = (done && sc.thanks) ? sc.thanks : sc.murmurs;
-        if (!pool || !pool.length) return;
-        if (now >= murmurState.nextAt) {
-          murmurState.idx = (murmurState.idx + 1) % pool.length;
-          murmurState.text = pool[murmurState.idx];
-          murmurState.visibleUntil = now + 3800 + Math.random() * 1000;
-          murmurState.nextAt = murmurState.visibleUntil + 1200 + Math.random() * 1400;
-        }
-      }
-
       function savePos() {
         try {
-          sessionStorage.setItem('koko_rpg_pos_v6', JSON.stringify({
-            floorId: player.floorId, sceneIdx: player.sceneIdx,
-            x: Math.round(player.x), y: Math.round(player.y)
-          }));
+          sessionStorage.setItem(POS_KEY, JSON.stringify({ x: Math.round(player.x), y: Math.round(player.y) }));
         } catch (_) {}
       }
 
@@ -797,71 +688,135 @@
           setTimeout(() => {
             const h = document.getElementById('walk-hint');
             if (h) h.style.opacity = '0';
-          }, 3000);
+          }, 3200);
         }
       }
 
-      function transitionToDoor(door) {
-        if (!door || player.transitioning) return;
-        const targetFloor = FLOORS.find(x => x.id === door.floorId);
-        if (!targetFloor || door.sceneIdx < 0 || door.sceneIdx >= targetFloor.scenes.length) return;
-        const changingFloor = door.floorId !== player.floorId;
-        player.transitioning = true;
-        player.tapTarget = null;
-        resetTouchStick();
-        dismissedTargetKey = '';
-        closeRpgDialog();
-        if (changingFloor) MathKit.SoundFX.pop(door.dir === 'up' ? 6 : 3);
-        else MathKit.SoundFX.click();
-
-        const fade = document.getElementById('scene-fade');
-        fade.classList.add('active');
-        setTimeout(() => {
-          player.floorId = targetFloor.id;
-          player.sceneIdx = door.sceneIdx;
-          if (typeof bagFloorId !== 'undefined') bagFloorId = targetFloor.id;
-          if (door.enterFrom === 'left') { player.x = 112; player.facing = 1; }
-          else if (door.enterFrom === 'right') { player.x = WORLD_W - 112; player.facing = -1; }
-          else { player.x = door.sceneIdx === 0 ? 132 : 250; player.facing = 1; }
-          player.y = Math.max(FLOOR_MIN_Y + 16, Math.min(FLOOR_MAX_Y - 16, player.y));
-          snapCamera();
-          savePos();
-          resetNpcMurmur(true);
-          detectSceneObjects(true);
-          fade.classList.remove('active');
-          setTimeout(() => { player.transitioning = false; }, 140);
-        }, 150);
+      // 取得溪流在指定 y 座標的中心 x
+      function getRiverCenterX(y) {
+        for (let i = 0; i < RIVER_PTS.length - 1; i++) {
+          const [x1, y1] = RIVER_PTS[i];
+          const [x2, y2] = RIVER_PTS[i + 1];
+          if (y >= y1 && y <= y2) {
+            const r = (y - y1) / (y2 - y1 || 1);
+            return x1 + (x2 - x1) * r;
+          }
+        }
+        return RIVER_PTS[0][0];
       }
 
-      function transitionToScene(nextIdx, enterFrom) {
-        const f = getFloor();
-        if (nextIdx < 0 || nextIdx >= f.scenes.length) return;
-        transitionToDoor({ floorId: f.id, sceneIdx: nextIdx, enterFrom: enterFrom || 'jump' });
+      // 圓滑軟碰撞（池塘與溪流留出木拱橋／石拱橋通道，木屋本體圓滑推離，絕不卡牆！）
+      function resolveCollisions() {
+        player.x = Math.max(64, Math.min(WORLD_W - 64, player.x));
+        player.y = Math.max(125, Math.min(WORLD_H - 64, player.y));
+
+        // 1. 荷花池塘（中央木拱橋可自由穿越）
+        const onPondBridge = player.x >= BRIDGE_POND.x1 + 10 && player.x <= BRIDGE_POND.x2 - 10;
+        if (!onPondBridge) {
+          const dx = (player.x - POND.x) / (POND.rx + 12);
+          const dy = (player.y - POND.y) / (POND.ry + 10);
+          const d2 = dx * dx + dy * dy;
+          if (d2 < 1 && d2 > 0.0001) {
+            const d = Math.sqrt(d2);
+            player.x = POND.x + (dx / d) * (POND.rx + 13);
+            player.y = POND.y + (dy / d) * (POND.ry + 11);
+          }
+        }
+
+        // 2. 東側小溪（南北兩座石拱橋可自由穿越）
+        const onRiverBridge = RIVER_BRIDGES.some(b => Math.abs(player.y - b.y) <= b.halfH - 4);
+        if (!onRiverBridge) {
+          const rx = getRiverCenterX(player.y);
+          const distX = player.x - rx;
+          if (Math.abs(distX) < RIVER_HALF_W + 12) {
+            player.x = rx + (distX >= 0 ? RIVER_HALF_W + 13 : -(RIVER_HALF_W + 13));
+          }
+        }
+
+        // 3. 15 棟木屋本體柔和圓角碰撞（門口動物處完全敞開！）
+        for (const c of COTTAGES) {
+          const hw = 72, hh = 42;
+          const cy = c.y + 8;
+          const dx = player.x - c.x;
+          const dy = player.y - cy;
+          if (Math.abs(dx) < hw && Math.abs(dy) < hh) {
+            const penX = hw - Math.abs(dx);
+            const penY = hh - Math.abs(dy);
+            if (penX < penY) player.x += dx >= 0 ? penX : -penX;
+            else player.y += dy >= 0 ? penY : -penY;
+          }
+        }
       }
 
-      function switchFloor(floorId, targetSceneIdx = 0) {
-        const f = FLOORS.find(x => x.id === floorId);
-        if (!f) return;
-        const idx = Math.max(0, Math.min(f.scenes.length - 1, targetSceneIdx));
-        player.floorId = f.id;
-        player.sceneIdx = idx;
-        if (typeof bagFloorId !== 'undefined') bagFloorId = f.id;
-        player.x = idx === 0 ? 132 : 250;
-        player.y = 372;
-        player.facing = 1;
-        player.tapTarget = null;
-        resetTouchStick();
-        dismissedTargetKey = '';
-        closeRpgDialog();
+      // 判斷目前所在村莊聚落區域
+      function getCurrentZoneInfo() {
+        if (Math.hypot(player.x - 1200, player.y - 870) < 260) {
+          return { icon: '🌊', name: '荷花池廣場' };
+        }
+        if (player.x >= getRiverCenterX(player.y) - 20) {
+          return { icon: '🌳', name: '高年級・溪畔星空村' };
+        }
+        if (player.x < 880 && player.y > 460) {
+          return { icon: '🌱', name: '低年級・陽光果園村' };
+        }
+        return { icon: '🌿', name: '中年級・鐘樓學院區' };
+      }
+
+      // 視口與高解析平滑鏡頭
+      const worldEl = document.getElementById('rpg-world');
+      const canvas = document.getElementById('rpg-canvas');
+      const ctx = canvas.getContext('2d');
+      const miniCanvas = document.getElementById('minimap-canvas');
+      const mctx = miniCanvas.getContext('2d');
+
+      const view = {
+        cssW: 390, cssH: 844, dpr: 1,
+        scale: 1, viewW: 520, viewH: 1000,
+        camX: 900, camY: 500
+      };
+
+      function snapCamera() {
+        view.camX = Math.max(0, Math.min(WORLD_W - view.viewW, player.x - view.viewW * 0.5));
+        view.camY = Math.max(0, Math.min(WORLD_H - view.viewH, player.y - view.viewH * 0.52));
+      }
+
+      function updateCamera() {
+        const tx = Math.max(0, Math.min(WORLD_W - view.viewW, player.x - view.viewW * 0.5));
+        const ty = Math.max(0, Math.min(WORLD_H - view.viewH, player.y - view.viewH * 0.52));
+        view.camX += (tx - view.camX) * 0.13;
+        view.camY += (ty - view.camY) * 0.13;
+      }
+
+      function resizeCanvas() {
+        const rect = worldEl.getBoundingClientRect();
+        const cssW = Math.max(280, Math.round(rect.width));
+        const cssH = Math.max(360, Math.round(rect.height));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        view.cssW = cssW;
+        view.cssH = cssH;
+        view.dpr = dpr;
+        canvas.width = Math.round(cssW * dpr);
+        canvas.height = Math.round(cssH * dpr);
+
+        // 手機直式特寫清晰看清木屋＋夥伴＋字體；桌機開闊鳥瞰村莊全景！
+        if (cssW >= 900) {
+          view.scale = Math.max(0.86, Math.min(1.12, cssW / 1240));
+        } else {
+          view.scale = cssW / 470;
+        }
+        view.viewW = cssW / view.scale;
+        view.viewH = cssH / view.scale;
         snapCamera();
-        savePos();
-        resetNpcMurmur(true);
-        detectSceneObjects(true);
       }
+      window.addEventListener('resize', resizeCanvas);
+      if (typeof ResizeObserver !== 'undefined') new ResizeObserver(resizeCanvas).observe(worldEl);
 
       /* =====================================================================
-         4. 鄰近感測 & 經典 RPG 大頭像打字機對話框（走近開啟，點先逛逛不卡走路！）
+         4. 對話系統（打字機暖木對話框）與最近未完成任務羅盤
          ===================================================================== */
+      let typeTimer = null;
+      let typeFullText = '';
+
       function startTypewriter(el, text) {
         clearInterval(typeTimer);
         typeFullText = text;
@@ -888,7 +843,6 @@
       }
 
       function openRpgDialog(hit) {
-        const sc = getScene();
         const dlg = document.getElementById('rpg-dialog');
         const portrait = document.getElementById('dlg-portrait');
         const speaker = document.getElementById('dlg-speaker');
@@ -897,47 +851,38 @@
         const textEl = document.getElementById('dlg-text');
         const acceptBtn = document.getElementById('btn-dlg-accept');
 
-        if (hit.kind === 'room_npc') {
-          const rm = hit.data;
-          const solved = roomSolved(rm.unitId);
-          const done = solved >= rm.total;
-          portrait.textContent = NPC_PORTRAIT[rm.npcType] || '🐾';
-          speaker.textContent = rm.npcName;
+        if (hit.kind === 'cottage') {
+          const c = hit.data;
+          const solved = roomSolved(c.unitId);
+          const done = solved >= c.total;
+          portrait.textContent = NPC_PORTRAIT[c.npcType] || '🐾';
+          speaker.textContent = `${c.npcName}・${c.name}`;
           pill.textContent = done ? '★ 已完成' : '❗ 求助';
           pill.className = `px-2 py-0.5 rounded-full text-white text-xs font-black ${done ? 'bg-emerald-500' : 'bg-amber-500'}`;
-          prog.textContent = `${solved}/${rm.total} 題`;
-          acceptBtn.textContent = done ? '▶ 再玩一次！' : '▶ 幫忙解題！';
-          acceptBtn.className = `${done ? 'btn-green-3d' : 'btn-amber-3d'} px-5 py-2.5 rounded-xl text-[15px] sm:text-base font-black cursor-pointer whitespace-nowrap`;
+          prog.textContent = `${solved}/${c.total} 題`;
+          acceptBtn.textContent = done ? '▶ 再玩一次！' : '▶ 進屋幫忙解題！';
+          acceptBtn.className = 'btn-honey px-5 py-2 rounded-xl text-[15px] sm:text-base font-black cursor-pointer whitespace-nowrap';
           startTypewriter(textEl, done
-            ? `「謝謝可可！想再挑戰一次隨時找我喔！」`
-            : `「${rm.questAsk}」`);
-        } else if (hit.kind === 'lobby_npc') {
-          portrait.textContent = NPC_PORTRAIT[sc.npcType] || '🦉';
-          speaker.textContent = sc.npcName;
-          pill.textContent = '💬 導覽';
-          pill.className = 'px-2 py-0.5 rounded-full bg-[#6B3410] text-white text-xs font-black';
-          prog.textContent = sc.name;
-          acceptBtn.textContent = '▶ 進教室！';
-          acceptBtn.className = 'btn-amber-3d px-5 py-2.5 rounded-xl text-[15px] sm:text-base font-black cursor-pointer whitespace-nowrap';
-          startTypewriter(textEl, `「${sc.questAsk}」`);
+            ? `「謝謝可可幫忙！想再進來挑戰一次隨時找我喔！」`
+            : `「${c.questAsk}」`);
+        } else if (hit.kind === 'plaza_owl') {
+          portrait.textContent = '🦉';
+          speaker.textContent = '貓頭鷹校長';
+          pill.textContent = '💬 村莊導覽';
+          pill.className = 'px-2 py-0.5 rounded-full bg-[#6B3A18] text-white text-xs font-black';
+          prog.textContent = '荷花池廣場';
+          acceptBtn.textContent = '🗺️ 看全村地圖';
+          acceptBtn.className = 'btn-honey px-5 py-2 rounded-xl text-[15px] sm:text-base font-black cursor-pointer whitespace-nowrap';
+          startTypewriter(textEl, '「歡迎來到可可數學村！往西逛低年級果園，往北走鐘樓學院，過石橋就能去高年級溪畔村喔！」');
         } else if (hit.kind === 'trophy') {
           portrait.textContent = '🏆';
-          speaker.textContent = '榮譽獎盃櫃';
-          pill.textContent = '🏆 成就';
+          speaker.textContent = '村莊榮譽涼亭';
+          pill.textContent = '🏆 成就榜';
           pill.className = 'px-2 py-0.5 rounded-full bg-amber-500 text-white text-xs font-black';
           prog.textContent = '';
-          acceptBtn.textContent = '▶ 看成就榜';
-          acceptBtn.className = 'btn-amber-3d px-5 py-2.5 rounded-xl text-[15px] sm:text-base font-black cursor-pointer whitespace-nowrap';
-          startTypewriter(textEl, '看看可可已經解鎖多少校園成就囉！');
-        } else if (hit.kind === 'stairs') {
-          portrait.textContent = '🪜';
-          speaker.textContent = '校園樓梯';
-          pill.textContent = '🪜 換樓層';
-          pill.className = 'px-2 py-0.5 rounded-full bg-amber-500 text-white text-xs font-black';
-          prog.textContent = '';
-          acceptBtn.textContent = `▶ ${hit.label}`;
-          acceptBtn.className = 'btn-amber-3d px-5 py-2.5 rounded-xl text-[15px] sm:text-base font-black cursor-pointer whitespace-nowrap';
-          startTypewriter(textEl, `要走樓梯「${hit.label}」嗎？`);
+          acceptBtn.textContent = '▶ 看村莊成就';
+          acceptBtn.className = 'btn-honey px-5 py-2 rounded-xl text-[15px] sm:text-base font-black cursor-pointer whitespace-nowrap';
+          startTypewriter(textEl, '看看可可已經在村莊裡解鎖多少榮譽成就囉！');
         }
 
         dialogOpen = true;
@@ -957,74 +902,89 @@
         if (jr) { jr.style.opacity = ''; jr.style.pointerEvents = ''; }
       }
 
-      function detectSceneObjects(force = false) {
-        const floor = getFloor();
-        const sc = getScene();
+      function getNearestUnsolvedCottage() {
+        let best = null, bestD = Infinity;
+        for (const c of COTTAGES) {
+          if (isRoomDone(c.unitId, c.total)) continue;
+          const d = Math.hypot(c.x - player.x, (c.y + 88) - player.y);
+          if (d < bestD) { bestD = d; best = c; }
+        }
+        return best;
+      }
 
-        document.getElementById('hud-loc-icon').textContent = sc.icon;
-        document.getElementById('hud-loc-name').textContent = `${floor.mobileShort} ${sc.name}`;
+      let lastZoneText = '';
+      function updateHudAndProximity(force = false) {
+        const z = getCurrentZoneInfo();
+        const label = `${z.icon}${z.name}`;
+        if (label !== lastZoneText) {
+          lastZoneText = label;
+          document.getElementById('hud-zone-icon').textContent = z.icon;
+          document.getElementById('hud-zone-name').textContent = z.name;
+        }
 
-        let hit = null;
-        if (sc.kind === 'lobby') {
-          if (Math.hypot(player.x - sc.npcX, player.y - sc.npcY) < 98) {
-            hit = { kind: 'lobby_npc', key: `${sc.id}|npc`, data: sc };
-          } else if (Math.hypot(player.x - 455, player.y - 332) < 88) {
-            hit = { kind: 'trophy', key: `${sc.id}|trophy` };
-          } else if (Math.hypot(player.x - 650, player.y - 332) < 90) {
-            hit = { kind: 'stairs', key: `${sc.id}|stairs`, label: floor.nextLabel, nextFloor: floor.nextFloor };
-          }
+        // 更新貼心羅盤指向最近未完成木屋
+        const nearest = getNearestUnsolvedCottage();
+        const compassBtn = document.getElementById('btn-compass');
+        if (nearest) {
+          const dx = nearest.x - player.x;
+          const dy = (nearest.y + 88) - player.y;
+          const angle = Math.atan2(dy, dx);
+          const dirs = ['➡️', '↘️', '⬇️', '↙️', '⬅️', '↖️', '⬆️', '↗️'];
+          const dirIdx = ((Math.round(angle / (Math.PI / 4)) % 8) + 8) % 8;
+          document.getElementById('compass-arrow').textContent = dirs[dirIdx];
+          document.getElementById('compass-text').textContent = `${nearest.icon} ${nearest.name}`;
+          compassBtn.classList.remove('hidden');
         } else {
-          if (Math.hypot(player.x - sc.npcX, player.y - sc.npcY) < 110) {
-            hit = { kind: 'room_npc', key: `${sc.unitId}|npc`, data: sc };
+          document.getElementById('compass-arrow').textContent = '👑';
+          document.getElementById('compass-text').textContent = '全村 15 屋全通關！';
+        }
+
+        // 偵測靠近的木屋夥伴／村長／獎盃涼亭
+        let hit = null;
+        let minDist = Infinity;
+        for (const c of COTTAGES) {
+          const nx = c.x, ny = c.y + 88;
+          const d = Math.hypot(player.x - nx, player.y - ny);
+          if (d < 86 && d < minDist) {
+            minDist = d;
+            hit = { kind: 'cottage', key: `cottage|${c.unitId}`, data: c };
           }
+        }
+        if (!hit && Math.hypot(player.x - PLAZA_OWL.x, player.y - PLAZA_OWL.y) < 82) {
+          hit = { kind: 'plaza_owl', key: 'plaza|owl' };
+        }
+        if (!hit && Math.hypot(player.x - TROPHY_STAND.x, player.y - TROPHY_STAND.y) < 78) {
+          hit = { kind: 'trophy', key: 'plaza|trophy' };
         }
 
         const prevKey = activeInteract ? activeInteract.key : '';
         const newKey = hit ? hit.key : '';
         activeInteract = hit;
 
-        // 走離已略過的物件時，清除略過狀態（下次再走近就能再開啟對話）
         if (dismissedTargetKey && dismissedTargetKey !== newKey) {
           dismissedTargetKey = '';
         }
 
-        if (hit && newKey !== prevKey && newKey !== dismissedTargetKey) {
-          // 剛走近 NPC → 停止自動尋路並自動彈出 RPG 委託對話框！
+        if (hit && newKey !== prevKey && newKey !== dismissedTargetKey && !force) {
           player.tapTarget = null;
           resetTouchStick();
-          if (!force) MathKit.SoundFX.pop(3);
+          MathKit.SoundFX.pop(3);
           openRpgDialog(hit);
         } else if (!hit && dialogOpen) {
           closeRpgDialog();
         }
       }
 
-      function walkToCurrentNpc() {
-        const sc = getScene();
-        dismissedTargetKey = '';
-        MathKit.SoundFX.click();
-        const side = player.x <= sc.npcX ? -66 : 66;
-        player.tapTarget = {
-          x: Math.max(70, Math.min(WORLD_W - 70, sc.npcX + side)),
-          y: Math.max(FLOOR_MIN_Y, Math.min(FLOOR_MAX_Y, sc.npcY + 16))
-        };
-      }
-
       function executeInteract() {
-        if (!activeInteract) {
-          walkToCurrentNpc();
-          return;
-        }
-        if (activeInteract.kind === 'room_npc') {
+        if (!activeInteract) return;
+        if (activeInteract.kind === 'cottage') {
           MathKit.SoundFX.start();
           savePos();
           window.location.href = activeInteract.data.href;
-        } else if (activeInteract.kind === 'lobby_npc') {
+        } else if (activeInteract.kind === 'plaza_owl') {
           MathKit.SoundFX.click();
-          transitionToScene(1, 'left');
-        } else if (activeInteract.kind === 'stairs') {
-          MathKit.SoundFX.click();
-          switchFloor(activeInteract.nextFloor, 0);
+          closeRpgDialog();
+          openBagModal('map');
         } else if (activeInteract.kind === 'trophy') {
           MathKit.SoundFX.click();
           closeRpgDialog();
@@ -1032,11 +992,25 @@
         }
       }
 
+      function teleportTo(x, y) {
+        player.x = x;
+        player.y = y;
+        player.tapTarget = null;
+        resetTouchStick();
+        dismissedTargetKey = '';
+        closeRpgDialog();
+        snapCamera();
+        savePos();
+        MathKit.SoundFX.pop(5);
+        spawnRipple(x, y, '#FFD25A');
+        updateHudAndProximity(true);
+      }
+
       /* =====================================================================
-         5. 🎒 冒險背包選單（統一收納樓層、教室傳送、成就榜、音效與清單版）
+         5. 村莊地圖與 8 大成就背包抽屜
          ===================================================================== */
       let bagTab = 'map';
-      let bagFloorId = player.floorId;
+      let bagZoneId = 'low';
 
       function syncSoundLabel() {
         const on = MathKit.SoundFX.isEnabled();
@@ -1050,340 +1024,729 @@
         const paneAch = document.getElementById('bag-pane-ach');
 
         tabMap.className = `py-2.5 rounded-xl text-sm sm:text-base font-black border-2 cursor-pointer transition-colors ${
-          bagTab === 'map' ? 'bg-[#6B3410] text-white border-[#6B3410]' : 'bg-white text-[#7A3B08] border-[#E8CAA0]'
+          bagTab === 'map' ? 'bg-[#6B3A18] text-white border-[#6B3A18]' : 'bg-white text-[#7A3B08] border-[#E8CAA0]'
         }`;
         tabAch.className = `py-2.5 rounded-xl text-sm sm:text-base font-black border-2 cursor-pointer transition-colors ${
-          bagTab === 'ach' ? 'bg-[#6B3410] text-white border-[#6B3410]' : 'bg-white text-[#7A3B08] border-[#E8CAA0]'
+          bagTab === 'ach' ? 'bg-[#6B3A18] text-white border-[#6B3A18]' : 'bg-white text-[#7A3B08] border-[#E8CAA0]'
         }`;
         paneMap.classList.toggle('hidden', bagTab !== 'map');
         paneAch.classList.toggle('hidden', bagTab !== 'ach');
 
         if (bagTab === 'map') {
-          document.getElementById('bag-floor-tabs').innerHTML = FLOORS.map(f => {
-            const st = floorStats(f);
-            const active = f.id === bagFloorId;
+          document.getElementById('bag-zone-tabs').innerHTML = ZONES.map(z => {
+            const st = zoneStats(z.id);
+            const active = z.id === bagZoneId;
             return `
-              <button type="button" data-bag-floor="${f.id}"
+              <button type="button" data-bag-zone="${z.id}"
                 class="py-2.5 px-2 rounded-xl border-2 text-sm font-extrabold cursor-pointer flex items-center justify-center gap-1 ${
-                  active ? 'bg-amber-400 text-[#4A2002] border-[#6B3410]' : 'bg-white text-[#7A3B08] border-[#E8CAA0]'
+                  active ? 'bg-[#FFD25A] text-[#2B1808] border-[#6B3A18]' : 'bg-white text-[#7A3B08] border-[#E8CAA0]'
                 }">
-                <span>${f.mobileShort}</span>
+                <span>${z.short}</span>
                 <span class="px-1.5 py-0.5 rounded-full text-xs font-black tabular-nums ${
-                  active ? 'bg-[#6B3410] text-white' : 'bg-amber-100 text-amber-800'
+                  active ? 'bg-[#6B3A18] text-white' : 'bg-amber-100 text-amber-800'
                 }">${st.done}/${st.total}</span>
               </button>
             `;
           }).join('');
 
-          document.querySelectorAll('[data-bag-floor]').forEach(btn => {
+          document.querySelectorAll('[data-bag-zone]').forEach(btn => {
             btn.addEventListener('click', () => {
               MathKit.SoundFX.click();
-              bagFloorId = btn.dataset.bagFloor;
+              bagZoneId = btn.dataset.bagZone;
               renderBag();
             });
           });
 
-          const f = FLOORS.find(x => x.id === bagFloorId) || FLOORS[1];
-          document.getElementById('bag-room-list').innerHTML = f.scenes.map((sc, idx) => {
-            const isCur = f.id === player.floorId && idx === player.sceneIdx;
-            const isRoom = sc.kind === 'room';
-            const solved = isRoom ? roomSolved(sc.unitId) : 0;
-            const done = isRoom && solved >= sc.total;
+          const list = COTTAGES.filter(c => c.zone === bagZoneId);
+          document.getElementById('bag-room-list').innerHTML = `
+            <button type="button" data-jump-plaza="1"
+              class="w-full text-left rounded-2xl border-2 p-3 flex items-center justify-between gap-2.5 cursor-pointer bg-[#EFF8FF] border-[#93C5FD]">
+              <div class="flex items-center gap-2.5">
+                <div class="w-11 h-11 rounded-xl bg-white border-2 border-[#93C5FD] flex items-center justify-center text-2xl shrink-0">🌊</div>
+                <div>
+                  <div class="text-base font-black text-[#1E3A5F]">荷花池中央廣場</div>
+                  <div class="text-sm font-bold text-[#4B6B8A]">🦉 貓頭鷹校長・回村莊起點</div>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-white text-[#1E3A5F] text-xs font-black border border-[#93C5FD]">回起點</span>
+            </button>
+          ` + list.map(c => {
+            const solved = roomSolved(c.unitId);
+            const done = solved >= c.total;
+            const pal = ROOF_PALETTES[c.roof];
             return `
-              <button type="button" data-bag-jump="${f.id}:${idx}"
+              <button type="button" data-jump-unit="${c.unitId}"
                 class="w-full text-left rounded-2xl border-2 p-3 flex items-center justify-between gap-2.5 cursor-pointer transition-colors ${
-                  isCur ? 'bg-amber-100/90 border-[#6B3410]' : done ? 'bg-emerald-50/80 border-emerald-300' : 'bg-white border-[#E8CAA0]'
+                  done ? 'bg-emerald-50/85 border-emerald-300' : 'bg-white border-[#E8CAA0] hover:bg-amber-50/60'
                 }">
                 <div class="flex items-center gap-2.5 min-w-0">
-                  <div class="w-11 h-11 rounded-xl border-2 border-[#E8CAA0] flex items-center justify-center text-2xl shrink-0" style="background:${sc.wall};">${sc.icon}</div>
+                  <div class="w-11 h-11 rounded-xl border-2 border-[#6B3A18]/40 flex items-center justify-center text-2xl shrink-0" style="background:${pal.light}33;">${c.icon}</div>
                   <div class="min-w-0">
-                    <div class="flex items-center gap-1.5">
-                      <span class="text-base font-black text-[#4A2002] truncate">${sc.name}</span>
-                      ${isCur ? '<span class="px-2 py-0.5 rounded-full bg-[#6B3410] text-white text-xs font-black">目前</span>' : ''}
-                    </div>
-                    <div class="text-sm text-[#7A5534] font-bold truncate">${NPC_PORTRAIT[sc.npcType] || ''} ${sc.npcName}</div>
+                    <div class="text-base font-black text-[#3E1E04] truncate">${c.name}</div>
+                    <div class="text-sm text-[#7A5534] font-bold truncate">${NPC_PORTRAIT[c.npcType]} ${c.npcName}・${c.topic}</div>
                   </div>
                 </div>
                 <div class="shrink-0">
-                  ${isRoom
-                    ? (done
-                        ? '<span class="px-2.5 py-1 rounded-full bg-emerald-500 text-white text-xs font-black">★ 完成</span>'
-                        : `<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-black tabular-nums">! ${solved}/${sc.total}</span>`)
-                    : '<span class="px-2.5 py-1 rounded-full bg-stone-100 text-[#7A3B08] text-xs font-black">大廳</span>'}
+                  ${done
+                    ? '<span class="px-2.5 py-1 rounded-full bg-emerald-500 text-white text-xs font-black">★ 完成</span>'
+                    : `<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-black tabular-nums">! ${solved}/${c.total}</span>`}
                 </div>
               </button>
             `;
           }).join('');
 
-          document.querySelectorAll('[data-bag-jump]').forEach(btn => {
+          const pBtn = document.querySelector('[data-jump-plaza]');
+          if (pBtn) pBtn.addEventListener('click', () => { closeBagModal(); teleportTo(1200, 950); });
+
+          document.querySelectorAll('[data-jump-unit]').forEach(btn => {
             btn.addEventListener('click', () => {
-              const [fid, idxStr] = btn.dataset.bagJump.split(':');
-              const idx = Number(idxStr);
+              const c = COTTAGES.find(x => x.unitId === btn.dataset.jumpUnit);
+              if (!c) return;
               closeBagModal();
-              if (fid !== player.floorId) {
-                MathKit.SoundFX.click();
-                switchFloor(fid, idx);
-              } else if (idx !== player.sceneIdx) {
-                transitionToScene(idx, 'jump');
-              }
+              teleportTo(c.x, c.y + 132);
             });
           });
         } else {
           const list = computeAchievements();
           const unlocked = list.filter(a => a.unlocked).length;
-          document.getElementById('bag-ach-summary').textContent = `已解鎖 ${unlocked} / ${list.length} 項成就`;
-          document.getElementById('bag-ach-list').innerHTML = list.map(a => `
-            <div class="rounded-2xl border-2 p-3 flex items-center gap-2.5 ${
-              a.unlocked ? 'bg-[#FFF8E6] border-amber-400' : 'bg-stone-50 border-stone-200 opacity-60'
+          document.getElementById('bag-ach-summary').textContent = `🏅 已解鎖 ${unlocked} / ${list.length} 項村莊成就`;
+          document.getElementById('bag-ach-grid').innerHTML = list.map(a => `
+            <div class="rounded-2xl border-2 p-3 flex items-center gap-3 ${
+              a.unlocked ? 'bg-[#FFF8E6] border-amber-400' : 'bg-stone-50 border-stone-200 opacity-65'
             }">
-              <div class="text-2xl shrink-0">${a.unlocked ? a.icon : '🔒'}</div>
+              <div class="w-11 h-11 rounded-xl bg-white border border-amber-200 flex items-center justify-center text-2xl shrink-0">
+                ${a.unlocked ? a.icon : '🔒'}
+              </div>
               <div class="min-w-0">
-                <div class="text-sm font-black text-[#4A2002]">${a.name}</div>
-                <div class="text-xs font-bold text-[#7A5534]">${a.desc}</div>
+                <div class="text-sm font-black text-[#4A2002] truncate">${a.name}</div>
+                <div class="text-xs text-[#7A5534] leading-snug">${a.desc}</div>
               </div>
             </div>
           `).join('');
         }
-        syncSoundLabel();
       }
 
       function openBagModal(tab = 'map') {
         bagTab = tab;
-        bagFloorId = player.floorId;
+        const nearest = getNearestUnsolvedCottage();
+        if (nearest) bagZoneId = nearest.zone;
+        syncSoundLabel();
         renderBag();
-        const m = document.getElementById('bag-modal');
-        m.classList.remove('hidden');
-        m.classList.add('flex');
+        const modal = document.getElementById('bag-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
         const jr = document.getElementById('roblox-jump-ring');
         if (jr) { jr.style.opacity = '0'; jr.style.pointerEvents = 'none'; }
       }
 
       function closeBagModal() {
-        const m = document.getElementById('bag-modal');
-        m.classList.add('hidden');
-        m.classList.remove('flex');
+        const modal = document.getElementById('bag-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
         if (!dialogOpen) {
           const jr = document.getElementById('roblox-jump-ring');
           if (jr) { jr.style.opacity = ''; jr.style.pointerEvents = ''; }
         }
       }
 
+      document.getElementById('hud-location').addEventListener('click', () => { MathKit.SoundFX.click(); openBagModal('map'); });
+      document.getElementById('btn-minimap').addEventListener('click', () => { MathKit.SoundFX.click(); openBagModal('map'); });
+      document.getElementById('btn-close-bag').addEventListener('click', () => { MathKit.SoundFX.click(); closeBagModal(); });
+      document.getElementById('bag-modal').addEventListener('click', e => { if (e.target.id === 'bag-modal') closeBagModal(); });
+      document.getElementById('bag-tab-map').addEventListener('click', () => { MathKit.SoundFX.click(); bagTab = 'map'; renderBag(); });
+      document.getElementById('bag-tab-ach').addEventListener('click', () => { MathKit.SoundFX.click(); bagTab = 'ach'; renderBag(); });
+      document.getElementById('btn-bag-sound').addEventListener('click', () => { MathKit.SoundFX.toggle(); syncSoundLabel(); });
+
+      document.getElementById('btn-compass').addEventListener('click', () => {
+        const target = getNearestUnsolvedCottage();
+        if (!target) { openBagModal('ach'); return; }
+        MathKit.SoundFX.click();
+        dismissedTargetKey = '';
+        closeRpgDialog();
+        const tx = target.x;
+        const ty = target.y + 115;
+        // 如果距離很遠（跨溪或超過 720px），直接走去太久的話先沿方向走，若跨溪則自動帶路傳送至該聚落附近
+        const d = Math.hypot(tx - player.x, ty - player.y);
+        if (d > 780) {
+          teleportTo(tx, ty + 24);
+        } else {
+          spawnRipple(tx, ty, '#FFD25A');
+          player.tapTarget = { x: tx, y: ty };
+        }
+      });
+
+      document.getElementById('btn-dlg-dismiss').addEventListener('click', () => {
+        MathKit.SoundFX.click();
+        if (activeInteract) dismissedTargetKey = activeInteract.key;
+        closeRpgDialog();
+      });
+      document.getElementById('btn-dlg-accept').addEventListener('click', () => {
+        if (typeTimer) { finishTypewriter(); return; }
+        executeInteract();
+      });
+
       /* =====================================================================
-         6. 沉浸式繪本 2.5D RPG 場景、生活感教室道具、木門、6 種動物 NPC 與可可
+         6. 手繪童話村莊繪製引擎（完全呼應首頁 home-bg.jpg 元素與色調！）
          ===================================================================== */
-      function roundRect(x, y, w, h, r) {
-        ctx.beginPath();
-        ctx.moveTo(x + r, y);
-        ctx.arcTo(x + w, y, x + w, y + h, r);
-        ctx.arcTo(x + w, y + h, x, y + h, r);
-        ctx.arcTo(x, y + h, x, y, r);
-        ctx.arcTo(x, y, x + w, y, r);
-        ctx.closePath();
+      function roundRect(c, x, y, w, h, r) {
+        c.beginPath();
+        c.moveTo(x + r, y);
+        c.arcTo(x + w, y, x + w, y + h, r);
+        c.arcTo(x + w, y + h, x, y + h, r);
+        c.arcTo(x, y + h, x, y, r);
+        c.arcTo(x, y, x + w, y, r);
+        c.closePath();
       }
 
-      function drawWindow(x, y, w, h, cloudOffset) {
-        roundRect(x, y, w, h, 12);
-        ctx.fillStyle = '#BAE6FD'; ctx.fill();
+      // 預先繪製靜態草地、石板路、田圃與溪流底圖到離屏 Canvas（保證手機 60fps 絲滑！）
+      const groundCanvas = document.createElement('canvas');
+      groundCanvas.width = WORLD_W;
+      groundCanvas.height = WORLD_H;
+      const gctx = groundCanvas.getContext('2d');
+
+      function bakeGroundLayer() {
+        // 1. 溫潤草地漸層底色（對齊首頁 home-bg.jpg 草地色！）
+        const grad = gctx.createLinearGradient(0, 0, WORLD_W, WORLD_H);
+        grad.addColorStop(0, '#B5D471');
+        grad.addColorStop(0.5, '#A3C661');
+        grad.addColorStop(1, '#92B753');
+        gctx.fillStyle = grad;
+        gctx.fillRect(0, 0, WORLD_W, WORLD_H);
+
+        // 柔和草坡亮斑與野花草叢
+        const patches = [
+          [420, 680, 320, 210, '#BDD97B'],
+          [1200, 520, 420, 280, '#B8D678'],
+          [1240, 1180, 360, 220, '#B4D172'],
+          [2160, 640, 320, 280, '#A9CB67'],
+          [2140, 1260, 300, 210, '#B6D373']
+        ];
+        patches.forEach(([x, y, rx, ry, col]) => {
+          gctx.fillStyle = col;
+          gctx.beginPath(); gctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); gctx.fill();
+        });
+
+        // 散落小草簇與小花（增添手繪繪本質感）
+        for (let i = 0; i < 160; i++) {
+          const x = (i * 211 + 83) % (WORLD_W - 80) + 40;
+          const y = (i * 157 + 61) % (WORLD_H - 80) + 40;
+          gctx.strokeStyle = 'rgba(84, 118, 42, 0.38)';
+          gctx.lineWidth = 2;
+          gctx.beginPath();
+          gctx.moveTo(x - 5, y); gctx.lineTo(x - 8, y - 7);
+          gctx.moveTo(x, y); gctx.lineTo(x, y - 9);
+          gctx.moveTo(x + 5, y); gctx.lineTo(x + 8, y - 7);
+          gctx.stroke();
+          if (i % 4 === 0) {
+            gctx.fillStyle = i % 8 === 0 ? '#FFF9DB' : '#FDE047';
+            gctx.beginPath(); gctx.arc(x + 12, y - 3, 3.2, 0, Math.PI * 2); gctx.fill();
+          }
+        }
+
+        // 2. 暖奶油石板步道（連結中央廣場 ↔ 15 棟教室木屋與兩座石拱橋！）
+        function drawPathStroke(pts, width) {
+          gctx.lineCap = 'round';
+          gctx.lineJoin = 'round';
+          // 外框暖土緣
+          gctx.strokeStyle = '#C9B387';
+          gctx.lineWidth = width + 10;
+          gctx.beginPath();
+          pts.forEach(([x, y], i) => i === 0 ? gctx.moveTo(x, y) : gctx.lineTo(x, y));
+          gctx.stroke();
+          // 奶油石板主道
+          gctx.strokeStyle = '#E8DCC2';
+          gctx.lineWidth = width;
+          gctx.stroke();
+          // 淡淡石塊縫隙點綴
+          gctx.strokeStyle = 'rgba(138, 108, 72, 0.28)';
+          gctx.lineWidth = 2;
+          gctx.setLineDash([12, 18]);
+          gctx.stroke();
+          gctx.setLineDash([]);
+        }
+
+        // 主幹道：西低年級村 ↔ 荷花池廣場 ↔ 東石橋 ↔ 高年級溪畔村
+        drawPathStroke([[410, 845], [740, 720], [980, 820], [1030, 960], [1200, 960], [1420, 960], [1660, 1040], [2020, 1040], [2330, 1130]], 46);
+        // 南側環道：量尺工坊 ↔ 雜貨舖 ↔ 花圃屋 ↔ 溫室
+        drawPathStroke([[410, 845], [470, 1180], [680, 1220], [1050, 1365], [1440, 1365], [1660, 1040]], 40);
+        // 北側鐘樓大道：煉金屋 ↔ 鐘樓基地 ↔ 分數條工坊 ↔ 北石橋 ↔ 高年級北溪畔
+        drawPathStroke([[740, 720], [860, 445], [1200, 445], [1540, 445], [1802, 530], [2050, 405], [2300, 640], [2060, 905], [2020, 1040]], 42);
+        // 中央南北縱貫道（通過池塘木拱橋！）
+        drawPathStroke([[1200, 445], [1200, 960], [1240, 1365]], 44);
+        // 百格板支道與東側南屋支道
+        drawPathStroke([[1540, 445], [1570, 785], [1420, 960]], 38);
+        drawPathStroke([[2020, 1040], [2020, 1375], [2340, 1445], [2330, 1130]], 38);
+
+        // 3. 中央圓形石階迎賓廣場（還原首頁底部的半圓木階劇場廣場！）
+        gctx.fillStyle = '#E8DCC2';
+        gctx.strokeStyle = '#B89A6A';
+        gctx.lineWidth = 4;
+        gctx.beginPath(); gctx.ellipse(1200, 965, 195, 82, 0, 0, Math.PI * 2); gctx.fill(); gctx.stroke();
+        // 廣場內圈暖金石紋
+        gctx.strokeStyle = 'rgba(138, 108, 72, 0.35)';
+        gctx.lineWidth = 2;
+        gctx.setLineDash([8, 8]);
+        gctx.beginPath(); gctx.ellipse(1200, 965, 165, 65, 0, 0, Math.PI * 2); gctx.stroke();
+        gctx.setLineDash([]);
+
+        // 4. 西南角兒童遊樂場（還原首頁圖：木圍欄、沙坑、溜滑梯、鞦韆！）
+        gctx.save();
+        gctx.fillStyle = '#EBD39D';
+        gctx.strokeStyle = '#8C5A2B';
+        gctx.lineWidth = 4;
+        roundRect(gctx, 215, 1090, 235, 175, 28);
+        gctx.fill(); gctx.stroke();
+        // 沙坑
+        gctx.fillStyle = '#F7E3B5';
+        gctx.strokeStyle = '#B8834B';
+        gctx.lineWidth = 3;
+        roundRect(gctx, 248, 1190, 74, 50, 8);
+        gctx.fill(); gctx.stroke();
+        // 滑梯
+        gctx.fillStyle = '#60A5FA';
+        gctx.strokeStyle = '#5A3921';
+        gctx.lineWidth = 2.5;
+        gctx.beginPath(); gctx.moveTo(368, 1122); gctx.lineTo(418, 1168); gctx.lineTo(405, 1178); gctx.lineTo(356, 1132); gctx.closePath();
+        gctx.fill(); gctx.stroke();
+        // 鞦韆架
+        gctx.strokeStyle = '#6B3A18'; gctx.lineWidth = 3.5;
+        gctx.beginPath();
+        gctx.moveTo(260, 1152); gctx.lineTo(274, 1110); gctx.lineTo(334, 1110); gctx.lineTo(348, 1152);
+        gctx.moveTo(292, 1110); gctx.lineTo(292, 1144);
+        gctx.moveTo(316, 1110); gctx.lineTo(316, 1144);
+        gctx.stroke();
+        gctx.fillStyle = '#F59E0B';
+        gctx.fillRect(284, 1142, 16, 6);
+        gctx.fillRect(308, 1142, 16, 6);
+        gctx.restore();
+
+        // 5. 中南木框菜圃（還原首頁圖右下角整齊菜田！）
+        const beds = [[1545, 1085], [1625, 1085], [1545, 1150], [1625, 1150]];
+        beds.forEach(([bx, by], idx) => {
+          gctx.fillStyle = '#7C512D';
+          gctx.strokeStyle = '#543318';
+          gctx.lineWidth = 3;
+          roundRect(gctx, bx, by, 66, 44, 6);
+          gctx.fill(); gctx.stroke();
+          for (let r = 0; r < 2; r++) {
+            for (let c = 0; c < 3; c++) {
+              gctx.fillStyle = (idx + r + c) % 3 === 0 ? '#4ADE80' : (idx + c) % 2 === 0 ? '#F97316' : '#A855F7';
+              gctx.beginPath();
+              gctx.arc(bx + 15 + c * 18, by + 14 + r * 16, 5.5, 0, Math.PI * 2);
+              gctx.fill();
+            }
+          }
+        });
+
+        // 6. 東南透明玻璃溫室（還原首頁圖的玻璃小屋！）
+        gctx.save();
+        gctx.fillStyle = 'rgba(209, 250, 229, 0.78)';
+        gctx.strokeStyle = '#4B7A68';
+        gctx.lineWidth = 3;
+        roundRect(gctx, 1840, 1280, 96, 66, 8);
+        gctx.fill(); gctx.stroke();
+        gctx.beginPath();
+        gctx.moveTo(1840, 1286); gctx.lineTo(1888, 1248); gctx.lineTo(1936, 1286);
+        gctx.closePath();
+        gctx.fillStyle = 'rgba(224, 242, 254, 0.85)'; gctx.fill(); gctx.stroke();
+        gctx.beginPath();
+        gctx.moveTo(1872, 1261); gctx.lineTo(1872, 1346);
+        gctx.moveTo(1904, 1261); gctx.lineTo(1904, 1346);
+        gctx.stroke();
+        gctx.restore();
+      }
+      bakeGroundLayer();
+
+      // 動態水域繪製（荷花池塘＋木拱橋＋東側小溪＋兩座石拱橋）
+      function drawWaterAndBridges(t) {
+        // 1. 東側清澈小溪
         ctx.save();
-        roundRect(x, y, w, h, 12);
-        ctx.clip();
-        ctx.fillStyle = 'rgba(255,255,255,0.9)';
-        const cx = x + ((cloudOffset % (w + 64)) - 22);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = '#C9B387';
+        ctx.lineWidth = RIVER_HALF_W * 2 + 14;
         ctx.beginPath();
-        ctx.arc(cx, y + 30, 12, 0, Math.PI * 2);
-        ctx.arc(cx + 14, y + 25, 14, 0, Math.PI * 2);
-        ctx.arc(cx + 28, y + 31, 11, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-        roundRect(x, y, w, h, 12);
-        ctx.strokeStyle = '#8C5225'; ctx.lineWidth = 4; ctx.stroke();
-        ctx.beginPath();
-        ctx.moveTo(x + w / 2, y); ctx.lineTo(x + w / 2, y + h);
-        ctx.moveTo(x, y + h / 2); ctx.lineTo(x + w, y + h / 2);
+        RIVER_PTS.forEach(([x, y], i) => i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y));
         ctx.stroke();
-      }
 
-      function drawBookshelf(x, y, accentEmoji) {
-        roundRect(x, y, 72, 126, 8);
-        ctx.fillStyle = '#9A5B25'; ctx.fill();
-        ctx.strokeStyle = '#5C2F0E'; ctx.lineWidth = 3; ctx.stroke();
-        const colors = ['#F87171', '#60A5FA', '#FBBF24', '#34D399', '#C084FC'];
-        for (let shelf = 0; shelf < 2; shelf++) {
-          const sy = y + 10 + shelf * 38;
-          roundRect(x + 7, sy, 58, 28, 3);
-          ctx.fillStyle = '#6B3A14'; ctx.fill();
-          for (let b = 0; b < 4; b++) {
-            ctx.fillStyle = colors[(shelf * 3 + b) % colors.length];
-            ctx.fillRect(x + 11 + b * 12, sy + 5 + (b % 2) * 3, 9, 23 - (b % 2) * 3);
-          }
-        }
-        roundRect(x + 7, y + 86, 58, 32, 3);
-        ctx.fillStyle = '#6B3A14'; ctx.fill();
-        ctx.font = '20px sans-serif';
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(accentEmoji || '📚', x + 36, y + 103);
-      }
+        ctx.strokeStyle = '#79C4DC';
+        ctx.lineWidth = RIVER_HALF_W * 2;
+        ctx.stroke();
 
-      function drawRoomProps(sc) {
-        // 右側專屬生活感道具（讓每間教室有故事感！）
-        if (sc.prop === 'bakery') {
-          // 烘焙屋蛋糕展示櫃
-          roundRect(576, 224, 96, 68, 10);
-          ctx.fillStyle = '#FFFDF7'; ctx.fill();
-          ctx.strokeStyle = '#8C5225'; ctx.lineWidth = 3; ctx.stroke();
-          roundRect(584, 232, 80, 32, 6);
-          ctx.fillStyle = '#E0F2FE'; ctx.fill();
-          ctx.font = '22px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.fillText('🍰 🧁', 624, 249);
-          ctx.fillStyle = '#F59E0B';
-          ctx.fillRect(584, 270, 80, 14);
-        } else if (sc.prop === 'space') {
-          drawBookshelf(592, 166, '🚀');
-        } else if (sc.prop === 'gifted') {
-          drawBookshelf(592, 166, '🔮');
-        } else if (sc.prop === 'lab') {
-          drawBookshelf(592, 166, '🧪');
-        } else if (sc.prop === 'geometry') {
-          drawBookshelf(592, 166, '📐');
-        } else {
-          drawBookshelf(592, 166, sc.icon);
-        }
+        // 溪水閃爍波紋
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([14, 24]);
+        ctx.lineDashOffset = -t * 22;
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
 
-        // 左側溫暖盆栽＋小課桌
-        ctx.font = '32px sans-serif';
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText('🪴', 165, 270);
-        ctx.fillText('🪴', 706, 270);
-      }
+        // 2. 兩座優雅石拱橋（跨越東側小溪）
+        RIVER_BRIDGES.forEach(b => {
+          ctx.save();
+          ctx.translate(b.x, b.y);
+          // 橋影
+          ctx.fillStyle = 'rgba(30, 64, 84, 0.25)';
+          roundRect(ctx, -b.halfW, -b.halfH + 8, b.halfW * 2, b.halfH * 2, 12);
+          ctx.fill();
+          // 橋面石板
+          ctx.fillStyle = '#E8DCC2';
+          ctx.strokeStyle = '#6B4E35';
+          ctx.lineWidth = 3.2;
+          roundRect(ctx, -b.halfW, -b.halfH, b.halfW * 2, b.halfH * 2, 10);
+          ctx.fill(); ctx.stroke();
+          // 上下矮石護欄
+          ctx.fillStyle = '#CFC0A3';
+          roundRect(ctx, -b.halfW + 4, -b.halfH - 5, b.halfW * 2 - 8, 12, 5); ctx.fill(); ctx.stroke();
+          roundRect(ctx, -b.halfW + 4, b.halfH - 7, b.halfW * 2 - 8, 12, 5); ctx.fill(); ctx.stroke();
+          ctx.restore();
+        });
 
-      // 左右邊界真實木門／跨樓層樓梯入口（走穿即無縫切換教室或上下樓！）
-      function drawWoodenDoor(side, door, t) {
-        const isLeft = side === 'left';
-        const isStairs = door.kind === 'stairs_portal';
-        const isUp = door.dir === 'up';
-        const dx = isLeft ? 0 : WORLD_W - 44;
-        const glow = 0.45 + Math.sin(t * 3.8) * 0.25;
-
+        // 3. 中央荷花池塘（還原首頁圖中心地標！）
         ctx.save();
-        // 門下地板迎賓光墊
-        ctx.fillStyle = isStairs
-          ? (isUp ? `rgba(16, 185, 129, ${0.26 + glow * 0.2})` : `rgba(245, 158, 11, ${0.26 + glow * 0.2})`)
-          : `rgba(251, 191, 36, ${0.22 + glow * 0.16})`;
-        ctx.beginPath();
-        ctx.ellipse(isLeft ? 34 : WORLD_W - 34, 370, 36, 54, 0, 0, Math.PI * 2);
+        // 鵝卵石池岸
+        ctx.fillStyle = '#D2BE98';
+        ctx.strokeStyle = '#7E6444';
+        ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.ellipse(POND.x, POND.y, POND.rx + 10, POND.ry + 8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // 池水
+        const pGrad = ctx.createRadialGradient(POND.x - 30, POND.y - 20, 20, POND.x, POND.y, POND.rx);
+        pGrad.addColorStop(0, '#9ADDF0');
+        pGrad.addColorStop(1, '#68B4CE');
+        ctx.fillStyle = pGrad;
+        ctx.beginPath(); ctx.ellipse(POND.x, POND.y, POND.rx, POND.ry, 0, 0, Math.PI * 2); ctx.fill();
+
+        // 池中溫柔波紋
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+        ctx.lineWidth = 2;
+        for (let i = 0; i < 4; i++) {
+          const rx = POND.x - 95 + i * 64 + Math.sin(t * 2 + i) * 6;
+          const ry = POND.y - 28 + (i % 2) * 58;
+          ctx.beginPath();
+          ctx.moveTo(rx - 14, ry); ctx.quadraticCurveTo(rx, ry - 4, rx + 14, ry);
+          ctx.stroke();
+        }
+
+        // 池中睡蓮葉與粉紅蓮花
+        const lilies = [[1092, 742, 16, true], [1118, 774, 12, false], [1295, 725, 15, true], [1312, 795, 13, false]];
+        lilies.forEach(([lx, ly, r, flower]) => {
+          ctx.fillStyle = '#55A65A';
+          ctx.strokeStyle = '#2E6633';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.arc(lx, ly, r, 0.25, Math.PI * 1.9);
+          ctx.lineTo(lx, ly);
+          ctx.closePath();
+          ctx.fill(); ctx.stroke();
+          if (flower) {
+            ctx.fillStyle = '#F9A8D4';
+            ctx.beginPath(); ctx.arc(lx + 2, ly - 3, 5.5, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#FDE047';
+            ctx.beginPath(); ctx.arc(lx + 2, ly - 3, 2.2, 0, Math.PI * 2); ctx.fill();
+          }
+        });
+
+        // 跨越荷花池的溫潤木拱橋
+        ctx.fillStyle = 'rgba(25, 60, 78, 0.25)';
+        roundRect(ctx, BRIDGE_POND.x1 + 6, BRIDGE_POND.y1 + 6, BRIDGE_POND.x2 - BRIDGE_POND.x1, BRIDGE_POND.y2 - BRIDGE_POND.y1, 10);
         ctx.fill();
 
-        if (isStairs) {
-          // 跨樓層樓梯拱門框（翡翠綠上樓／暖金棕下樓，一眼就能辨識！）
-          roundRect(dx + (isLeft ? -10 : -4), 274, 58, 152, 13);
-          ctx.fillStyle = isUp ? '#047857' : '#B45309'; ctx.fill();
-          ctx.strokeStyle = isUp ? '#064E3B' : '#5C2F0E'; ctx.lineWidth = 3.5; ctx.stroke();
+        ctx.fillStyle = '#C98A4B';
+        ctx.strokeStyle = '#5A3416';
+        ctx.lineWidth = 3;
+        roundRect(ctx, BRIDGE_POND.x1, BRIDGE_POND.y1, BRIDGE_POND.x2 - BRIDGE_POND.x1, BRIDGE_POND.y2 - BRIDGE_POND.y1, 8);
+        ctx.fill(); ctx.stroke();
+        // 木板橫條紋
+        ctx.strokeStyle = 'rgba(90, 52, 22, 0.35)';
+        ctx.lineWidth = 2;
+        for (let py = BRIDGE_POND.y1 + 14; py < BRIDGE_POND.y2 - 8; py += 14) {
+          ctx.beginPath(); ctx.moveTo(BRIDGE_POND.x1 + 6, py); ctx.lineTo(BRIDGE_POND.x2 - 6, py); ctx.stroke();
+        }
+        // 左右木扶手欄杆
+        ctx.fillStyle = '#9A5B25';
+        ctx.strokeStyle = '#5A3416';
+        ctx.lineWidth = 2.4;
+        roundRect(ctx, BRIDGE_POND.x1 - 5, BRIDGE_POND.y1 - 4, 11, BRIDGE_POND.y2 - BRIDGE_POND.y1 + 8, 5); ctx.fill(); ctx.stroke();
+        roundRect(ctx, BRIDGE_POND.x2 - 6, BRIDGE_POND.y1 - 4, 11, BRIDGE_POND.y2 - BRIDGE_POND.y1 + 8, 5); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
 
-          // 拱門內階梯背景
-          const ix = dx + (isLeft ? 2 : 6);
-          roundRect(ix, 286, 38, 128, 8);
-          ctx.fillStyle = isUp ? `rgba(209, 250, 229, ${0.72 + glow * 0.22})` : `rgba(254, 243, 199, ${0.72 + glow * 0.22})`;
-          ctx.fill();
+      // 繪製廣場木頭方向路標與榮譽獎盃涼亭
+      function drawPlazaProps(t) {
+        // 榮譽獎盃涼亭
+        const tx = TROPHY_STAND.x, ty = TROPHY_STAND.y;
+        const nearT = activeInteract && activeInteract.kind === 'trophy';
+        ctx.save();
+        ctx.translate(tx, ty);
+        if (nearT) {
+          const glow = 0.65 + Math.sin(t * 5) * 0.3;
+          ctx.fillStyle = `rgba(255, 210, 90, ${0.42 * glow})`;
+          ctx.beginPath(); ctx.ellipse(0, 12, 46, 22, 0, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.fillStyle = 'rgba(60, 35, 10, 0.2)';
+        ctx.beginPath(); ctx.ellipse(0, 18, 36, 13, 0, 0, Math.PI * 2); ctx.fill();
+        // 木櫃底座
+        roundRect(ctx, -30, -34, 60, 50, 8);
+        ctx.fillStyle = '#8C5225'; ctx.fill();
+        ctx.strokeStyle = '#542D0F'; ctx.lineWidth = 2.8; ctx.stroke();
+        // 小屋簷
+        ctx.beginPath(); ctx.moveTo(-38, -32); ctx.lineTo(0, -54); ctx.lineTo(38, -32); ctx.closePath();
+        ctx.fillStyle = '#E89D3C'; ctx.fill(); ctx.stroke();
+        // 玻璃與獎盃
+        roundRect(ctx, -21, -26, 42, 30, 5);
+        ctx.fillStyle = '#FEF3C7'; ctx.fill();
+        ctx.font = '24px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('🏆', 0, -10);
+        // 牌子
+        roundRect(ctx, -36, 20, 72, 20, 10);
+        ctx.fillStyle = 'rgba(255, 253, 245, 0.94)'; ctx.fill();
+        ctx.strokeStyle = '#6B3A18'; ctx.lineWidth = 1.6; ctx.stroke();
+        ctx.fillStyle = '#5A3416'; ctx.font = '800 12px "Noto Sans TC", sans-serif';
+        ctx.fillText('榮譽獎盃', 0, 30.5);
+        ctx.restore();
+      }
 
-          // 繪製 4 階真實立體木階梯
-          for (let s = 0; s < 4; s++) {
-            ctx.fillStyle = s % 2 === 0 ? '#D6A469' : '#B87E45';
-            const sy = 398 - s * 14;
-            const sw = 32 - s * 4;
-            const sx = isLeft ? ix + 3 : ix + 3 + s * 4;
-            ctx.fillRect(sx, sy, sw, 11);
+      // 繪製手繪樹木（松樹、橡樹、櫻花、垂柳、橘子果樹、秋楓）
+      function drawTree(tree, t) {
+        const { x, y, kind, s } = tree;
+        const sway = Math.sin(t * 1.8 + x * 0.01) * 2.2;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(s, s);
+
+        // 樹影
+        ctx.fillStyle = 'rgba(54, 78, 28, 0.24)';
+        ctx.beginPath(); ctx.ellipse(0, 6, 30, 12, 0, 0, Math.PI * 2); ctx.fill();
+
+        // 樹幹
+        ctx.fillStyle = '#7E4E28';
+        ctx.strokeStyle = '#4B2B12';
+        ctx.lineWidth = 2.4;
+        roundRect(ctx, -7, -26, 14, 32, 4);
+        ctx.fill(); ctx.stroke();
+
+        ctx.translate(sway, 0);
+        if (kind === 'pine') {
+          const layers = [[-32, -16, 0, -56, 32, -16], [-26, -34, 0, -72, 26, -34], [-20, -50, 0, -86, 20, -50]];
+          layers.forEach(([x1, y1, x2, y2, x3, y3], idx) => {
+            ctx.fillStyle = idx === 0 ? '#4D7C3E' : idx === 1 ? '#5D9149' : '#6DA554';
+            ctx.strokeStyle = '#2E4F24'; ctx.lineWidth = 2.4; ctx.lineJoin = 'round';
+            ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.lineTo(x3, y3); ctx.closePath();
+            ctx.fill(); ctx.stroke();
+          });
+        } else if (kind === 'willow') {
+          ctx.fillStyle = '#78B04A';
+          ctx.strokeStyle = '#3B6123'; ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.ellipse(0, -48, 36, 28, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          // 垂柳絲條
+          ctx.strokeStyle = '#5E9638'; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+          for (let i = -24; i <= 24; i += 8) {
+            ctx.beginPath();
+            ctx.moveTo(i, -34);
+            ctx.quadraticCurveTo(i + sway * 1.4, -14, i + sway * 2, 2);
+            ctx.stroke();
           }
-
-          // 跳動箭頭＋樓梯圖示
-          const bob = Math.sin(t * 4.5) * 3 * (isLeft ? -1 : 1);
-          ctx.fillStyle = isUp ? '#064E3B' : '#5C2F0E';
-          ctx.font = '900 15px "Noto Sans TC", sans-serif';
-          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.fillText(isLeft ? '◀' : '▶', ix + 19 + bob, 310);
-          ctx.font = '19px sans-serif';
-          ctx.fillText('🪜', ix + 19, 338);
-
-          // 拱門上方醒目樓層標示牌（例如「▲ 上 2F」「▼ 回 1F」）
-          const signText = `${isUp ? '▲' : '▼'} ${door.badge}`;
-          ctx.font = '900 13px "Noto Sans TC", sans-serif';
-          const sw = Math.max(66, ctx.measureText(signText).width + 18);
-          const sx = isLeft ? 8 : WORLD_W - sw - 8;
-          roundRect(sx, 244, sw, 26, 13);
-          ctx.fillStyle = isUp ? '#059669' : '#D97706'; ctx.fill();
-          ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 2.4; ctx.stroke();
-          ctx.fillStyle = '#FFFFFF';
-          ctx.fillText(signText, sx + sw / 2, 257.5);
         } else {
-          // 一般教室木門門框
-          roundRect(dx + (isLeft ? -8 : 0), 282, 52, 142, 12);
-          ctx.fillStyle = '#9A5B25'; ctx.fill();
-          ctx.strokeStyle = '#5C2F0E'; ctx.lineWidth = 3.5; ctx.stroke();
+          const pal = kind === 'sakura'
+            ? ['#F9A8D4', '#FBCFE8', '#9D4569']
+            : kind === 'autumn'
+              ? ['#E97A3E', '#F59E56', '#7C3618']
+              : ['#69A844', '#86C257', '#385F22'];
+          ctx.fillStyle = pal[0];
+          ctx.strokeStyle = pal[2]; ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.arc(-18, -38, 20, 0, Math.PI * 2);
+          ctx.arc(18, -38, 20, 0, Math.PI * 2);
+          ctx.arc(0, -54, 24, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(0, -44, 28, 0, Math.PI * 2);
+          ctx.fillStyle = pal[1]; ctx.fill();
+          ctx.strokeStyle = pal[2]; ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.arc(-17, -38, 19, Math.PI * 0.55, Math.PI * 1.65); ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(17, -38, 19, -Math.PI * 0.65, Math.PI * 0.45); ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(0, -54, 23, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke();
 
-          // 暖光門板內側
-          roundRect(dx + (isLeft ? 2 : 8), 294, 34, 118, 8);
-          ctx.fillStyle = `rgba(254, 240, 138, ${0.55 + glow * 0.3})`; ctx.fill();
-
-          // 溫柔方向箭頭＋目標圖示
-          const bob = Math.sin(t * 4.2) * 2.5 * (isLeft ? -1 : 1);
-          ctx.fillStyle = '#5C2F0E';
-          ctx.font = '900 15px "Noto Sans TC", sans-serif';
-          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.fillText(isLeft ? '◀' : '▶', dx + 22 + bob, 342);
-          ctx.font = '18px sans-serif';
-          ctx.fillText(door.icon, dx + 22, 372);
+          if (kind === 'orange') {
+            [[-14, -40], [10, -48], [16, -32], [-4, -28]].forEach(([ox, oy]) => {
+              ctx.fillStyle = '#F97316';
+              ctx.strokeStyle = '#9A3412'; ctx.lineWidth = 1.2;
+              ctx.beginPath(); ctx.arc(ox, oy, 4.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            });
+          }
         }
         ctx.restore();
       }
 
+      // 繪製手繪童話教室木屋（對齊首頁 home-bg.jpg：紅瓦／蜂蜜黃／藍瓦、鐘樓、花窗、煙囪、招牌！）
+      function drawCottage(c, t) {
+        const pal = ROOF_PALETTES[c.roof] || ROOF_PALETTES.terracotta;
+        const solved = roomSolved(c.unitId);
+        const done = solved >= c.total;
+        const isNear = activeInteract && activeInteract.kind === 'cottage' && activeInteract.data.unitId === c.unitId;
+
+        ctx.save();
+        ctx.translate(c.x, c.y);
+
+        // 靠近木屋時的暖金迎賓地面光環
+        if (isNear) {
+          const glow = 0.6 + Math.sin(t * 5) * 0.35;
+          ctx.fillStyle = `rgba(255, 210, 90, ${0.38 * glow})`;
+          ctx.beginPath(); ctx.ellipse(0, 78, 76, 30, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#FFD25A'; ctx.lineWidth = 3; ctx.stroke();
+        }
+
+        // 木屋落地柔和陰影
+        ctx.fillStyle = 'rgba(54, 72, 26, 0.25)';
+        ctx.beginPath(); ctx.ellipse(0, 48, 86, 26, 0, 0, Math.PI * 2); ctx.fill();
+
+        // 煙囪與裊裊白煙（完成時冒金星光點！）
+        ctx.fillStyle = '#A16742';
+        ctx.strokeStyle = '#5A3416'; ctx.lineWidth = 2.4;
+        roundRect(ctx, 34, -84, 18, 36, 3); ctx.fill(); ctx.stroke();
+        for (let i = 0; i < 3; i++) {
+          const phase = (t * 0.55 + i * 0.33) % 1;
+          ctx.save();
+          ctx.globalAlpha = (1 - phase) * 0.55;
+          ctx.fillStyle = done ? '#FEF08A' : '#FFFFFF';
+          ctx.beginPath();
+          ctx.arc(43 + Math.sin(phase * 5 + i) * 7, -90 - phase * 34, 5 + phase * 6, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 奶油木頭牆體
+        ctx.fillStyle = '#FBF0D9';
+        ctx.strokeStyle = '#5A3416'; ctx.lineWidth = 3;
+        roundRect(ctx, -68, -22, 136, 70, 10); ctx.fill(); ctx.stroke();
+
+        // 下緣木腰板
+        ctx.fillStyle = '#E5C392';
+        ctx.fillRect(-66, 26, 132, 20);
+        ctx.strokeStyle = '#9A6B3E'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(-66, 26); ctx.lineTo(66, 26); ctx.stroke();
+
+        // 左右暖光格子窗＋小花箱
+        [-44, 44].forEach(wx => {
+          roundRect(ctx, wx - 14, -4, 28, 26, 5);
+          ctx.fillStyle = done ? '#FEF08A' : '#FFF7D6'; ctx.fill();
+          ctx.strokeStyle = '#6B3A18'; ctx.lineWidth = 2.2; ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(wx, -4); ctx.lineTo(wx, 22);
+          ctx.moveTo(wx - 14, 9); ctx.lineTo(wx + 14, 9);
+          ctx.stroke();
+          // 小花箱
+          roundRect(ctx, wx - 15, 21, 30, 8, 3);
+          ctx.fillStyle = '#9A5B25'; ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#FB7185';
+          ctx.beginPath(); ctx.arc(wx - 6, 19, 3.2, 0, Math.PI * 2); ctx.arc(wx + 6, 19, 3.2, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#FACC15';
+          ctx.beginPath(); ctx.arc(wx, 18, 3.2, 0, Math.PI * 2); ctx.fill();
+        });
+
+        // 拱形溫潤木門
+        ctx.fillStyle = '#8C5225';
+        ctx.strokeStyle = '#4B280D'; ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(-16, 48); ctx.lineTo(-16, 10);
+        ctx.arc(0, 10, 16, Math.PI, 0);
+        ctx.lineTo(16, 48); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#FFD25A';
+        ctx.beginPath(); ctx.arc(9, 28, 3, 0, Math.PI * 2); ctx.fill();
+
+        // 若是烘焙屋／雜貨舖加繪條紋可愛遮雨棚
+        if (c.style === 'awning') {
+          for (let i = 0; i < 5; i++) {
+            ctx.fillStyle = i % 2 === 0 ? '#EF4444' : '#FFFDF7';
+            ctx.fillRect(-34 + i * 13.6, -12, 13.6, 11);
+          }
+          ctx.strokeStyle = '#6B3A18'; ctx.lineWidth = 2;
+          ctx.strokeRect(-34, -12, 68, 11);
+        }
+
+        // 斜坡童話瓦片屋頂
+        ctx.fillStyle = pal.main;
+        ctx.strokeStyle = pal.trim; ctx.lineWidth = 3.2; ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-82, -16);
+        ctx.lineTo(0, -76);
+        ctx.lineTo(82, -16);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+
+        // 屋頂高光瓦紋
+        ctx.strokeStyle = pal.light; ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(-54, -30); ctx.lineTo(54, -30);
+        ctx.moveTo(-34, -46); ctx.lineTo(34, -46);
+        ctx.stroke();
+
+        // 鐘樓／觀星塔特色尖頂（還原首頁中央鐘樓！）
+        if (c.style === 'belltower' || c.style === 'tower') {
+          roundRect(ctx, -18, -108, 36, 38, 5);
+          ctx.fillStyle = '#FBF0D9'; ctx.fill();
+          ctx.strokeStyle = '#5A3416'; ctx.lineWidth = 2.6; ctx.stroke();
+          // 尖頂帽
+          ctx.beginPath(); ctx.moveTo(-25, -104); ctx.lineTo(0, -134); ctx.lineTo(25, -104); ctx.closePath();
+          ctx.fillStyle = pal.dark; ctx.fill(); ctx.strokeStyle = pal.trim; ctx.stroke();
+          // 金色小鐘或星星窗
+          ctx.fillStyle = '#FFD25A';
+          ctx.beginPath(); ctx.arc(0, -88, 9, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#6B3A18'; ctx.lineWidth = 1.8; ctx.stroke();
+        }
+
+        // 屋頂木牌招牌（一眼看懂教室名稱與通關狀態！）
+        ctx.font = '900 13.5px "Noto Sans TC", sans-serif';
+        const signTitle = `${c.icon} ${c.name}`;
+        const sw = Math.max(96, ctx.measureText(signTitle).width + 24);
+        const sy = (c.style === 'belltower' || c.style === 'tower') ? -158 : -96;
+        roundRect(ctx, -sw / 2, sy, sw, 26, 13);
+        ctx.fillStyle = done ? '#059669' : 'rgba(34, 42, 52, 0.88)';
+        ctx.fill();
+        ctx.strokeStyle = done ? '#A7F3D0' : '#FFD25A';
+        ctx.lineWidth = 2.2; ctx.stroke();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(signTitle, 0, sy + 13.5);
+
+        ctx.restore();
+      }
+
+      // 繪製 6 種手繪動物夥伴（含頭頂 ! / ★ 與名牌）
       function drawNpcFace(worried, happy, eyeY, mouthY, cheekColor) {
         ctx.fillStyle = cheekColor || '#FDA4AF';
         ctx.globalAlpha = 0.55;
-        ctx.beginPath(); ctx.ellipse(-11, eyeY + 4, 4, 2.3, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.ellipse(11, eyeY + 4, 4, 2.3, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(-10, eyeY + 4, 3.8, 2.2, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(10, eyeY + 4, 3.8, 2.2, 0, 0, Math.PI * 2); ctx.fill();
         ctx.globalAlpha = 1;
 
-        ctx.strokeStyle = '#3E1E04';
-        ctx.fillStyle = '#3E1E04';
-        ctx.lineWidth = 2.2;
-        ctx.lineCap = 'round';
-
+        ctx.strokeStyle = '#3E1E04'; ctx.fillStyle = '#3E1E04';
+        ctx.lineWidth = 2; ctx.lineCap = 'round';
         if (happy) {
-          ctx.beginPath(); ctx.arc(-7.5, eyeY + 1, 3.6, Math.PI * 1.12, Math.PI * 1.88); ctx.stroke();
-          ctx.beginPath(); ctx.arc(7.5, eyeY + 1, 3.6, Math.PI * 1.12, Math.PI * 1.88); ctx.stroke();
+          ctx.beginPath(); ctx.arc(-7, eyeY + 1, 3.4, Math.PI * 1.12, Math.PI * 1.88); ctx.stroke();
+          ctx.beginPath(); ctx.arc(7, eyeY + 1, 3.4, Math.PI * 1.12, Math.PI * 1.88); ctx.stroke();
         } else {
-          ctx.beginPath(); ctx.arc(-7.5, eyeY, 3.2, 0, Math.PI * 2); ctx.fill();
-          ctx.beginPath(); ctx.arc(7.5, eyeY, 3.2, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(-7, eyeY, 3, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(7, eyeY, 3, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = '#FFFFFF';
-          ctx.beginPath(); ctx.arc(-8.5, eyeY - 1.1, 1.15, 0, Math.PI * 2); ctx.fill();
-          ctx.beginPath(); ctx.arc(6.5, eyeY - 1.1, 1.15, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(-8, eyeY - 1, 1.1, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(6, eyeY - 1, 1.1, 0, Math.PI * 2); ctx.fill();
         }
-
         if (worried) {
-          ctx.strokeStyle = '#5C3310';
-          ctx.lineWidth = 2.1;
-          ctx.beginPath(); ctx.moveTo(-12, eyeY - 4); ctx.lineTo(-5, eyeY - 7); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(12, eyeY - 4); ctx.lineTo(5, eyeY - 7); ctx.stroke();
           ctx.fillStyle = '#38BDF8';
-          ctx.strokeStyle = '#0284C7';
-          ctx.lineWidth = 1.1;
           ctx.beginPath();
-          ctx.moveTo(15, eyeY - 11);
-          ctx.quadraticCurveTo(19, eyeY - 5, 15, eyeY - 3);
-          ctx.quadraticCurveTo(11, eyeY - 5, 15, eyeY - 11);
-          ctx.fill(); ctx.stroke();
-          ctx.strokeStyle = '#5C3310';
-          ctx.lineWidth = 1.9;
-          ctx.beginPath();
-          ctx.moveTo(-4, mouthY + 1);
-          ctx.quadraticCurveTo(-1.5, mouthY - 2, 0, mouthY + 0.5);
-          ctx.quadraticCurveTo(1.5, mouthY + 2.5, 4, mouthY - 0.5);
-          ctx.stroke();
+          ctx.moveTo(14, eyeY - 10); ctx.quadraticCurveTo(18, eyeY - 4, 14, eyeY - 2); ctx.quadraticCurveTo(10, eyeY - 4, 14, eyeY - 10);
+          ctx.fill();
+          ctx.strokeStyle = '#5C3310'; ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.moveTo(-4, mouthY + 1); ctx.quadraticCurveTo(0, mouthY - 2, 4, mouthY + 1); ctx.stroke();
         } else {
-          ctx.strokeStyle = '#5C3310';
-          ctx.lineWidth = 1.9;
-          ctx.beginPath();
-          ctx.arc(0, mouthY - 1, 3.8, 0.18 * Math.PI, 0.82 * Math.PI);
-          ctx.stroke();
+          ctx.strokeStyle = '#5C3310'; ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.arc(0, mouthY - 1, 3.4, 0.18 * Math.PI, 0.82 * Math.PI); ctx.stroke();
         }
       }
 
@@ -1393,498 +1756,394 @@
 
         if (isHighlighted) {
           const pulse = 0.72 + Math.sin(t * 6) * 0.25;
-          ctx.fillStyle = `rgba(251, 191, 36, ${0.34 * pulse})`;
-          ctx.beginPath(); ctx.ellipse(0, 15, 36, 15, 0, 0, Math.PI * 2); ctx.fill();
-          ctx.strokeStyle = '#F59E0B';
-          ctx.lineWidth = 3;
-          ctx.beginPath(); ctx.ellipse(0, 15, 36, 15, 0, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = `rgba(255, 210, 90, ${0.42 * pulse})`;
+          ctx.beginPath(); ctx.ellipse(0, 14, 32, 13, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#FFD25A'; ctx.lineWidth = 2.6; ctx.stroke();
         }
 
-        ctx.fillStyle = 'rgba(122, 59, 8, 0.22)';
-        ctx.beginPath(); ctx.ellipse(0, 15, 22, 8.5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(54, 72, 26, 0.26)';
+        ctx.beginPath(); ctx.ellipse(0, 13, 19, 7.5, 0, 0, Math.PI * 2); ctx.fill();
 
-        const idleBob = Math.sin(t * 3.1 + x * 0.02) * 2.2;
-        const worriedWobble = worried ? Math.sin(t * 5.2) * 0.045 : 0;
-
+        const idleBob = Math.sin(t * 3.1 + x * 0.02) * 2;
         ctx.save();
         ctx.translate(0, idleBob);
-        ctx.rotate(worriedWobble);
-        ctx.scale(faceDir, 1);
+        ctx.scale(faceDir * 0.92, 0.92);
 
         if (type === 'bunny') {
-          ctx.fillStyle = '#F9A8D4'; ctx.strokeStyle = '#6B3410'; ctx.lineWidth = 2.6;
-          roundRect(-14, -4, 28, 22, 11); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = '#FFFFFF'; roundRect(-7, 2, 14, 14, 5); ctx.fill();
-          ctx.fillStyle = '#FFFDF7'; ctx.strokeStyle = '#6B3410'; ctx.lineWidth = 2.6;
-          ctx.beginPath(); ctx.ellipse(-9, -43, 6, 17, -0.14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          ctx.beginPath(); ctx.ellipse(9, -43, 6, 17, 0.14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#FB923C'; ctx.strokeStyle = '#6B3410'; ctx.lineWidth = 2.4;
+          roundRect(ctx, -13, -4, 26, 20, 10); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#FFFDF7';
+          ctx.beginPath(); ctx.ellipse(-8, -42, 6, 17, -0.1, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.ellipse(8, -42, 6, 17, 0.1, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
           ctx.fillStyle = '#FBCFE8';
-          ctx.beginPath(); ctx.ellipse(-9, -43, 3, 11, -0.14, 0, Math.PI * 2); ctx.fill();
-          ctx.beginPath(); ctx.ellipse(9, -43, 3, 11, 0.14, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#FFFDF7'; ctx.strokeStyle = '#6B3410'; ctx.lineWidth = 2.8;
-          ctx.beginPath(); ctx.ellipse(0, -18, 21, 18.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          drawNpcFace(worried, !worried, -18, -10, '#F9A8D4');
+          ctx.beginPath(); ctx.ellipse(-8, -42, 2.8, 11, -0.1, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(8, -42, 2.8, 11, 0.1, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#FFFDF7';
+          ctx.beginPath(); ctx.ellipse(0, -17, 19, 17, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          drawNpcFace(worried, !worried, -18, -9, '#FDA4AF');
         } else if (type === 'shiba') {
-          ctx.fillStyle = '#60A5FA'; ctx.strokeStyle = '#6B3410'; ctx.lineWidth = 2.6;
-          roundRect(-15, -4, 30, 22, 11); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = '#FDE68A'; roundRect(-9, 1, 18, 16, 4); ctx.fill();
-          ctx.fillStyle = '#F59E0B'; ctx.strokeStyle = '#6B3410'; ctx.lineWidth = 2.6;
-          ctx.beginPath(); ctx.moveTo(-16, -28); ctx.lineTo(-19, -44); ctx.lineTo(-5, -34); ctx.closePath(); ctx.fill(); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(16, -28); ctx.lineTo(19, -44); ctx.lineTo(5, -34); ctx.closePath(); ctx.fill(); ctx.stroke();
-          ctx.beginPath(); ctx.ellipse(0, -18, 21.5, 18.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = '#FFFBEB';
-          ctx.beginPath(); ctx.ellipse(0, -12, 15, 11, 0, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#3E1E04';
-          ctx.beginPath(); ctx.ellipse(0, -14, 3.2, 2.2, 0, 0, Math.PI * 2); ctx.fill();
-          drawNpcFace(worried, !worried, -20, -9, '#FDA4AF');
+          ctx.fillStyle = '#10B981'; ctx.strokeStyle = '#065F46'; ctx.lineWidth = 2.4;
+          roundRect(ctx, -14, -4, 28, 20, 10); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#E59A4B'; ctx.strokeStyle = '#6B3410'; ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.moveTo(-16, -24); ctx.lineTo(-19, -40); ctx.lineTo(-4, -31); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(16, -24); ctx.lineTo(19, -40); ctx.lineTo(4, -31); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.ellipse(0, -17, 20, 17, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#FFF8E7';
+          ctx.beginPath(); ctx.ellipse(0, -11, 13, 10, 0, 0, Math.PI * 2); ctx.fill();
+          drawNpcFace(worried, !worried, -18, -8, '#FDA4AF');
         } else if (type === 'owl') {
-          ctx.fillStyle = '#92400E'; ctx.strokeStyle = '#451A03'; ctx.lineWidth = 2.6;
-          ctx.beginPath(); ctx.ellipse(0, 4, 19, 17, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#9A6334'; ctx.strokeStyle = '#5C3310'; ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.ellipse(0, -6, 20, 23, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
           ctx.fillStyle = '#FEF3C7';
-          ctx.beginPath(); ctx.ellipse(0, 6, 11.5, 12.5, 0, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#B45309'; ctx.strokeStyle = '#451A03'; ctx.lineWidth = 2.6;
-          ctx.beginPath(); ctx.ellipse(0, -18, 22, 19, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = '#1E293B';
-          ctx.beginPath(); ctx.moveTo(-23, -34); ctx.lineTo(0, -44); ctx.lineTo(23, -34); ctx.lineTo(0, -26); ctx.closePath(); ctx.fill();
-          ctx.strokeStyle = '#FBBF24'; ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.moveTo(17, -33); ctx.lineTo(21, -22); ctx.stroke();
-          ctx.fillStyle = '#FFFBEB'; ctx.strokeStyle = '#451A03'; ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.arc(-8.5, -18, 7.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          ctx.beginPath(); ctx.arc(8.5, -18, 7.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.ellipse(0, 3, 12, 13, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#3B2314';
+          ctx.beginPath(); ctx.moveTo(0, -39); ctx.lineTo(19, -31); ctx.lineTo(0, -24); ctx.lineTo(-19, -31); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = '#5C3310'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(-7.5, -17, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.arc(7.5, -17, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
           ctx.fillStyle = '#F59E0B';
-          ctx.beginPath(); ctx.moveTo(-3.5, -13); ctx.lineTo(3.5, -13); ctx.lineTo(0, -7); ctx.closePath(); ctx.fill();
-          drawNpcFace(worried, !worried, -18, -6, '#FDBA74');
+          ctx.beginPath(); ctx.moveTo(-3, -12); ctx.lineTo(3, -12); ctx.lineTo(0, -6); ctx.closePath(); ctx.fill();
+          drawNpcFace(worried, !worried, -17, -5, '#FDBA74');
         } else if (type === 'fox') {
-          ctx.fillStyle = '#EA580C'; ctx.strokeStyle = '#6B3410'; ctx.lineWidth = 2.4;
-          ctx.beginPath(); ctx.ellipse(-19, 8, 12, 7, -0.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = '#FFFDF7'; ctx.beginPath(); ctx.arc(-27, 4, 4.5, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#A855F7'; ctx.strokeStyle = '#581C87'; ctx.lineWidth = 2.6;
-          roundRect(-14, -4, 28, 22, 11); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = '#F97316'; ctx.strokeStyle = '#6B3410'; ctx.lineWidth = 2.6;
-          ctx.beginPath(); ctx.moveTo(-18, -26); ctx.lineTo(-22, -46); ctx.lineTo(-4, -34); ctx.closePath(); ctx.fill(); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(18, -26); ctx.lineTo(22, -46); ctx.lineTo(4, -34); ctx.closePath(); ctx.fill(); ctx.stroke();
-          ctx.beginPath(); ctx.ellipse(0, -18, 21.5, 17.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#A855F7'; ctx.strokeStyle = '#581C87'; ctx.lineWidth = 2.4;
+          roundRect(ctx, -13, -4, 26, 20, 10); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#F97316'; ctx.strokeStyle = '#6B3410'; ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.moveTo(-16, -24); ctx.lineTo(-20, -43); ctx.lineTo(-3, -32); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(16, -24); ctx.lineTo(20, -43); ctx.lineTo(3, -32); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.ellipse(0, -17, 20, 16, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
           ctx.fillStyle = '#FFFBEB';
-          ctx.beginPath(); ctx.moveTo(-20, -16); ctx.quadraticCurveTo(0, -8, 20, -16); ctx.quadraticCurveTo(14, -1, 0, -1); ctx.quadraticCurveTo(-14, -1, -20, -16); ctx.fill();
-          drawNpcFace(worried, !worried, -19, -9, '#FDA4AF');
+          ctx.beginPath(); ctx.moveTo(-18, -15); ctx.quadraticCurveTo(0, -7, 18, -15); ctx.quadraticCurveTo(12, -1, 0, -1); ctx.quadraticCurveTo(-12, -1, -18, -15); ctx.fill();
+          drawNpcFace(worried, !worried, -18, -8, '#FDA4AF');
         } else if (type === 'panda') {
-          ctx.fillStyle = '#38BDF8'; ctx.strokeStyle = '#1E293B'; ctx.lineWidth = 2.6;
-          roundRect(-15, -4, 30, 22, 11); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#38BDF8'; ctx.strokeStyle = '#1E293B'; ctx.lineWidth = 2.4;
+          roundRect(ctx, -14, -4, 28, 20, 10); ctx.fill(); ctx.stroke();
           ctx.fillStyle = '#1E293B';
-          ctx.beginPath(); ctx.arc(-15, -34, 7.5, 0, Math.PI * 2); ctx.fill();
-          ctx.beginPath(); ctx.arc(15, -34, 7.5, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = '#1E293B'; ctx.lineWidth = 2.8;
-          ctx.beginPath(); ctx.ellipse(0, -18, 21.5, 18.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.arc(-14, -32, 7, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(14, -32, 7, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = '#1E293B'; ctx.lineWidth = 2.6;
+          ctx.beginPath(); ctx.ellipse(0, -17, 20, 17, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
           ctx.fillStyle = '#334155';
-          ctx.beginPath(); ctx.ellipse(-8.5, -18, 5.8, 6.8, -0.2, 0, Math.PI * 2); ctx.fill();
-          ctx.beginPath(); ctx.ellipse(8.5, -18, 5.8, 6.8, 0.2, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(-8, -17, 5.2, 6.2, -0.2, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(8, -17, 5.2, 6.2, 0.2, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = '#FFFFFF';
-          ctx.beginPath(); ctx.arc(-8, -18.5, 2.3, 0, Math.PI * 2); ctx.fill();
-          ctx.beginPath(); ctx.arc(8, -18.5, 2.3, 0, Math.PI * 2); ctx.fill();
-          if (worried) {
-            ctx.fillStyle = '#38BDF8';
-            ctx.beginPath(); ctx.moveTo(16, -28); ctx.quadraticCurveTo(20, -22, 16, -20); ctx.quadraticCurveTo(12, -22, 16, -28); ctx.fill();
-          }
-          ctx.strokeStyle = '#1E293B'; ctx.lineWidth = 2;
-          ctx.beginPath();
-          if (worried) { ctx.moveTo(-4, -9); ctx.quadraticCurveTo(0, -12, 4, -9); }
-          else { ctx.arc(0, -10, 3.6, 0.15 * Math.PI, 0.85 * Math.PI); }
-          ctx.stroke();
+          ctx.beginPath(); ctx.arc(-7.5, -17.5, 2.1, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(7.5, -17.5, 2.1, 0, Math.PI * 2); ctx.fill();
         } else {
-          ctx.fillStyle = '#FDE047'; ctx.strokeStyle = '#6B3410'; ctx.lineWidth = 2.6;
-          ctx.beginPath(); ctx.ellipse(0, 2, 19, 17, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#FDE047'; ctx.strokeStyle = '#6B3410'; ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.ellipse(0, 2, 17, 15, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
           ctx.fillStyle = '#FACC15';
-          ctx.beginPath(); ctx.ellipse(0, -17, 20, 17.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          ctx.strokeStyle = '#6B3410'; ctx.lineWidth = 2.6;
-          ctx.beginPath(); ctx.moveTo(0, -34); ctx.quadraticCurveTo(-5, -42, 0, -43); ctx.quadraticCurveTo(6, -42, 3, -34); ctx.stroke();
+          ctx.beginPath(); ctx.ellipse(0, -16, 18, 16, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
           ctx.fillStyle = '#F97316';
-          ctx.beginPath(); ctx.moveTo(-4, -12); ctx.lineTo(4, -12); ctx.lineTo(0, -7); ctx.closePath(); ctx.fill();
-          drawNpcFace(worried, !worried, -19, -7, '#FB7185');
+          ctx.beginPath(); ctx.moveTo(-3.5, -11); ctx.lineTo(3.5, -11); ctx.lineTo(0, -6); ctx.closePath(); ctx.fill();
+          drawNpcFace(worried, !worried, -17, -6, '#FB7185');
         }
         ctx.restore();
 
-        // 頭頂跳動 RPG 委託標記（! 或 ★）
-        const badgeBob = Math.sin(t * 5.2) * 3.5;
-        const badgeY = (type === 'bunny' ? -74 : -64) + badgeBob;
-        ctx.beginPath();
-        ctx.arc(0, badgeY, 13.5, 0, Math.PI * 2);
-        ctx.fillStyle = worried ? '#F59E0B' : '#10B981';
-        ctx.fill();
-        ctx.strokeStyle = '#FFFFFF';
-        ctx.lineWidth = 2.8;
-        ctx.stroke();
-        ctx.fillStyle = '#FFFFFF';
-        ctx.font = '900 15.5px "Noto Sans TC", sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
+        // 頭頂跳動 ! 或 ★ 標記
+        const badgeBob = Math.sin(t * 5.2 + x) * 3;
+        const badgeY = (type === 'bunny' ? -66 : -56) + badgeBob;
+        ctx.beginPath(); ctx.arc(0, badgeY, 12, 0, Math.PI * 2);
+        ctx.fillStyle = worried ? '#F59E0B' : '#10B981'; ctx.fill();
+        ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 2.4; ctx.stroke();
+        ctx.fillStyle = '#FFFFFF'; ctx.font = '900 14px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(worried ? '!' : '★', 0, badgeY + 0.5);
 
-        // NPC 名牌（放大至 13.5px，手機直式清晰好讀）
-        ctx.font = '800 13.5px "Noto Sans TC", sans-serif';
-        const nw = Math.max(64, ctx.measureText(name).width + 18);
-        roundRect(-nw / 2, 21, nw, 22, 11);
-        ctx.fillStyle = 'rgba(255, 253, 247, 0.96)'; ctx.fill();
-        ctx.strokeStyle = '#6B3410'; ctx.lineWidth = 1.8; ctx.stroke();
-        ctx.fillStyle = '#6B3410';
-        ctx.fillText(name, 0, 32.5);
-
+        // NPC 精巧名牌
+        ctx.font = '800 12.5px "Noto Sans TC", sans-serif';
+        const nw = Math.max(58, ctx.measureText(name).width + 14);
+        roundRect(ctx, -nw / 2, 18, nw, 20, 10);
+        ctx.fillStyle = 'rgba(255, 253, 245, 0.94)'; ctx.fill();
+        ctx.strokeStyle = '#6B3A18'; ctx.lineWidth = 1.6; ctx.stroke();
+        ctx.fillStyle = '#4A2002';
+        ctx.fillText(name, 0, 28.5);
         ctx.restore();
       }
 
-      // NPC 不定時自言自語困擾氣泡（16px 大字體、自動約束在可視鏡頭內且不壓到驚嘆號）
-      function drawMurmurBubble(npcX, npcY, text) {
+      // 繪製靠近的 NPC 短句氣泡（15px 粗體，只在距離玩家 340px 內顯示，保持畫面清爽！）
+      function drawSpeechBubble(npcX, npcY, text) {
         if (!text) return;
         ctx.save();
-        ctx.font = '800 16px "Noto Sans TC", sans-serif';
-        const padX = 16;
-        const maxW = Math.min(300, view.viewW - 24);
-        const tw = ctx.measureText(text).width;
-        const minX = view.camX + 12;
-        const maxX = view.camX + Math.min(WORLD_W, view.viewW) - 12;
-
-        if (tw > maxW - padX * 2) {
-          const mid = Math.ceil(text.length / 2);
-          const l1 = text.slice(0, mid), l2 = text.slice(mid);
-          const bw = Math.min(maxW, Math.max(ctx.measureText(l1).width, ctx.measureText(l2).width) + padX * 2);
-          const bh = 50;
-          const bx = Math.max(minX, Math.min(maxX - bw, npcX - bw / 2));
-          const by = npcY - 144;
-
-          ctx.fillStyle = 'rgba(84, 38, 8, 0.16)';
-          roundRect(bx + 2, by + 3, bw, bh, 15); ctx.fill();
-          ctx.fillStyle = '#FFFFFF';
-          roundRect(bx, by, bw, bh, 15); ctx.fill();
-          ctx.strokeStyle = '#6B3410'; ctx.lineWidth = 2.6; ctx.stroke();
-
-          const tailX = Math.max(bx + 18, Math.min(bx + bw - 18, npcX));
-          ctx.beginPath();
-          ctx.moveTo(tailX - 7, by + bh - 1);
-          ctx.lineTo(tailX, by + bh + 9);
-          ctx.lineTo(tailX + 7, by + bh - 1);
-          ctx.closePath();
-          ctx.fillStyle = '#FFFFFF'; ctx.fill();
-          ctx.strokeStyle = '#6B3410'; ctx.lineWidth = 2.2; ctx.stroke();
-          ctx.fillStyle = '#FFFFFF'; ctx.fillRect(tailX - 7, by + bh - 4, 14, 5);
-
-          ctx.fillStyle = '#4A2002';
-          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.fillText(l1, bx + bw / 2, by + 16);
-          ctx.fillText(l2, bx + bw / 2, by + 36);
-          ctx.restore();
-          return;
-        }
-
-        const bw = tw + padX * 2;
-        const bh = 38;
+        ctx.font = '800 15px "Noto Sans TC", sans-serif';
+        const padX = 14;
+        const bw = ctx.measureText(text).width + padX * 2;
+        const bh = 34;
+        const minX = view.camX + 10;
+        const maxX = view.camX + view.viewW - 10;
         const bx = Math.max(minX, Math.min(maxX - bw, npcX - bw / 2));
-        const by = npcY - 134;
+        const by = npcY - 114;
 
-        ctx.fillStyle = 'rgba(84, 38, 8, 0.16)';
-        roundRect(bx + 2, by + 3, bw, bh, 15); ctx.fill();
+        ctx.fillStyle = 'rgba(30, 40, 48, 0.18)';
+        roundRect(ctx, bx + 2, by + 3, bw, bh, 14); ctx.fill();
         ctx.fillStyle = '#FFFFFF';
-        roundRect(bx, by, bw, bh, 15); ctx.fill();
-        ctx.strokeStyle = '#6B3410'; ctx.lineWidth = 2.6; ctx.stroke();
+        roundRect(ctx, bx, by, bw, bh, 14); ctx.fill();
+        ctx.strokeStyle = '#6B3A18'; ctx.lineWidth = 2.4; ctx.stroke();
 
-        const tailX = Math.max(bx + 18, Math.min(bx + bw - 18, npcX));
+        const tailX = Math.max(bx + 16, Math.min(bx + bw - 16, npcX));
         ctx.beginPath();
-        ctx.moveTo(tailX - 7, by + bh - 1);
-        ctx.lineTo(tailX, by + bh + 9);
-        ctx.lineTo(tailX + 7, by + bh - 1);
+        ctx.moveTo(tailX - 6, by + bh - 1); ctx.lineTo(tailX, by + bh + 8); ctx.lineTo(tailX + 6, by + bh - 1);
         ctx.closePath();
         ctx.fillStyle = '#FFFFFF'; ctx.fill();
-        ctx.strokeStyle = '#6B3410'; ctx.lineWidth = 2.2; ctx.stroke();
-        ctx.fillStyle = '#FFFFFF'; ctx.fillRect(tailX - 7, by + bh - 4, 14, 5);
+        ctx.strokeStyle = '#6B3A18'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = '#FFFFFF'; ctx.fillRect(tailX - 6, by + bh - 3, 12, 4);
 
-        ctx.fillStyle = '#4A2002';
+        ctx.fillStyle = '#3E1E04';
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(text, bx + bw / 2, by + bh / 2 + 0.5);
         ctx.restore();
       }
 
-      // 款式 D 日系呆萌八字瀏海胖臉三花貓「可可」（支援 Roblox 2.5D 跳躍高度與影子縮放）
-      function drawKokoRPG(x, y, phase, moving, facing, z = 0) {
-        const airborne = z > 1;
-        const bob = airborne ? 0 : (moving ? Math.abs(Math.sin(phase)) * 5 : Math.sin(Date.now() * 0.004) * 1.4);
-        const legSwing = airborne ? 5.5 : (moving ? Math.sin(phase) * 5.2 : 0);
-        const shadowScale = Math.max(0.52, 1 - z / 95);
+      // 繪製主角三花貓「可可」（款式 D 胖臉八字瀏海＋真實 2.5D 跳躍弧線）
+      function drawKoko(x, y, phase, moving, facing, z = 0) {
+        const bob = moving && z <= 0.5 ? Math.abs(Math.sin(phase)) * -4.8 : 0;
+        const legSwing = moving && z <= 0.5 ? Math.sin(phase) * 4.5 : (z > 0.5 ? 4 : 0);
+        const shadowScale = Math.max(0.45, 1 - z / 95);
 
         ctx.save();
         ctx.translate(x, y);
 
-        ctx.fillStyle = `rgba(107, 52, 16, ${0.26 * shadowScale})`;
-        ctx.beginPath(); ctx.ellipse(0, 16, 23 * shadowScale, 8.8 * shadowScale, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = `rgba(42, 62, 22, ${0.3 * shadowScale})`;
+        ctx.beginPath(); ctx.ellipse(0, 14, 21 * shadowScale, 8.5 * shadowScale, 0, 0, Math.PI * 2); ctx.fill();
 
         ctx.save();
-        ctx.translate(0, -bob - z);
-        ctx.scale(facing, 1);
+        ctx.translate(0, bob - z);
+        ctx.scale(facing * 0.96, 0.96);
 
-        ctx.strokeStyle = '#6B3410'; ctx.lineWidth = 6.2; ctx.lineCap = 'round';
-        ctx.beginPath(); ctx.moveTo(-14, 4); ctx.quadraticCurveTo(-29, -4 + Math.sin(phase * 0.8) * 3, -25, -16); ctx.stroke();
-        ctx.strokeStyle = '#EE8B28'; ctx.lineWidth = 3.2; ctx.stroke();
+        // 翹尾巴
+        ctx.strokeStyle = '#6B3410'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(-14, 4); ctx.quadraticCurveTo(-28, -4 + Math.sin(phase * 0.6) * 4, -22, -16); ctx.stroke();
+        ctx.strokeStyle = '#F97316'; ctx.lineWidth = 3.6; ctx.stroke();
 
-        ctx.fillStyle = '#FFFDF8'; ctx.strokeStyle = '#6B3410'; ctx.lineWidth = 2.5;
-        ctx.beginPath(); ctx.ellipse(-7, 11 + legSwing * 0.55, 5.6, 4.6, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.beginPath(); ctx.ellipse(7, 11 - legSwing * 0.55, 5.6, 4.6, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // 小腳
+        ctx.fillStyle = '#FFFDF7'; ctx.strokeStyle = '#6B3410'; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.ellipse(-7 + legSwing * 0.5, 11, 5.5, 4.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(8 - legSwing * 0.5, 11, 5.5, 4.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
-        ctx.fillStyle = '#FFFDF8'; ctx.strokeStyle = '#6B3410'; ctx.lineWidth = 2.8;
-        ctx.beginPath(); ctx.ellipse(0, 2, 16.5, 13.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#EF4444'; ctx.fillRect(-12, -5, 24, 4.5);
-        ctx.fillStyle = '#FBBF24'; ctx.strokeStyle = '#6B3410'; ctx.lineWidth = 1.6;
-        ctx.beginPath(); ctx.arc(4.5, -2, 3.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // 身體與小背心
+        ctx.fillStyle = '#FFFDF7';
+        ctx.beginPath(); ctx.ellipse(0, 2, 16, 13, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#F59E0B';
+        ctx.beginPath(); ctx.ellipse(1, 3, 12, 8.5, 0, 0, Math.PI); ctx.fill();
 
-        ctx.fillStyle = '#462C20'; ctx.strokeStyle = '#6B3410'; ctx.lineWidth = 2.6;
-        ctx.beginPath(); ctx.moveTo(-18, -23); ctx.lineTo(-15, -42); ctx.lineTo(-2, -32); ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#EE8B28';
-        ctx.beginPath(); ctx.moveTo(18, -23); ctx.lineTo(15, -42); ctx.lineTo(2, -32); ctx.closePath(); ctx.fill(); ctx.stroke();
+        // 雙耳
+        ctx.fillStyle = '#F97316'; ctx.strokeStyle = '#6B3410'; ctx.lineWidth = 2.6; ctx.lineJoin = 'round';
+        ctx.beginPath(); ctx.moveTo(-17, -23); ctx.lineTo(-20, -40); ctx.lineTo(-4, -31); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#3B2314';
+        ctx.beginPath(); ctx.moveTo(17, -23); ctx.lineTo(20, -40); ctx.lineTo(4, -31); ctx.closePath(); ctx.fill(); ctx.stroke();
 
+        // 圓胖臉與八字三花瀏海
         ctx.save();
-        ctx.beginPath(); ctx.ellipse(0, -19, 23, 19.5, 0, 0, Math.PI * 2);
-        ctx.fillStyle = '#FFFDF8'; ctx.fill(); ctx.clip();
-        ctx.fillStyle = '#462C20'; ctx.beginPath(); ctx.ellipse(-13, -33, 15, 12, -0.25, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#EE8B28'; ctx.beginPath(); ctx.ellipse(13, -33, 15, 12, 0.25, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(0, -17, 22, 18.5, 0, 0, Math.PI * 2);
+        ctx.fillStyle = '#FFFDF7'; ctx.fill();
+        ctx.clip();
+        ctx.fillStyle = '#F97316';
+        ctx.beginPath(); ctx.moveTo(-24, -37); ctx.quadraticCurveTo(-8, -36, 0, -25); ctx.quadraticCurveTo(-11, -22, -24, -25); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#3B2314';
+        ctx.beginPath(); ctx.moveTo(24, -37); ctx.quadraticCurveTo(8, -36, 0, -25); ctx.quadraticCurveTo(11, -22, 24, -25); ctx.closePath(); ctx.fill();
         ctx.restore();
-        ctx.beginPath(); ctx.ellipse(0, -19, 23, 19.5, 0, 0, Math.PI * 2);
-        ctx.strokeStyle = '#6B3410'; ctx.lineWidth = 2.8; ctx.stroke();
 
+        ctx.strokeStyle = '#6B3410'; ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.ellipse(0, -17, 22, 18.5, 0, 0, Math.PI * 2); ctx.stroke();
+
+        // 腮紅、眼睛、微笑
         ctx.fillStyle = '#FDA4AF'; ctx.globalAlpha = 0.6;
-        ctx.beginPath(); ctx.ellipse(-12, -14, 4.4, 2.5, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.ellipse(13.5, -14, 4.4, 2.5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(-11.5, -13, 4, 2.3, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(12.5, -13, 4, 2.3, 0, 0, Math.PI * 2); ctx.fill();
         ctx.globalAlpha = 1;
-
         ctx.fillStyle = '#2D1B12';
-        ctx.beginPath(); ctx.arc(-6.5, -18, 3.3, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(9.5, -18, 3.3, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(-6, -17, 3.1, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(9, -17, 3.1, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#FFFFFF';
-        ctx.beginPath(); ctx.arc(-7.5, -19.2, 1.2, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(8.5, -19.2, 1.2, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(-7, -18.2, 1.1, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(8, -18.2, 1.1, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#F472B6';
-        ctx.beginPath(); ctx.ellipse(2, -14, 2.3, 1.7, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = '#6B3410'; ctx.lineWidth = 1.9; ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(-2.5, -10.5); ctx.quadraticCurveTo(0, -7.8, 2, -10.8);
-        ctx.quadraticCurveTo(4, -7.8, 6.5, -10.5);
-        ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(2, -13.5, 2.1, 1.6, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#6B3410'; ctx.lineWidth = 1.8; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(-2, -10); ctx.quadraticCurveTo(0, -7.5, 2, -10.2); ctx.quadraticCurveTo(4, -7.5, 6, -10); ctx.stroke();
         ctx.restore();
 
-        roundRect(-26, -64 - z, 52, 22, 11);
-        ctx.fillStyle = 'rgba(54, 24, 5, 0.85)'; ctx.fill();
-        ctx.fillStyle = '#FFFFFF';
-        ctx.font = '800 13.5px "Noto Sans TC", sans-serif';
+        // 可可名牌
+        roundRect(ctx, -24, -60 - z, 48, 20, 10);
+        ctx.fillStyle = 'rgba(34, 42, 52, 0.86)'; ctx.fill();
+        ctx.fillStyle = '#FFD25A';
+        ctx.font = '900 13px "Noto Sans TC", sans-serif';
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText('可可', 0, -53 - z);
-
+        ctx.fillText('可可', 0, -49.5 - z);
         ctx.restore();
       }
 
+      // 繪製即時小地圖雷達（右上角一眼掌握全村！）
+      function drawMiniMap(t) {
+        const mw = miniCanvas.width, mh = miniCanvas.height;
+        const sx = mw / WORLD_W, sy = mh / WORLD_H;
+
+        mctx.clearRect(0, 0, mw, mh);
+        mctx.fillStyle = '#8DB955';
+        mctx.fillRect(0, 0, mw, mh);
+
+        // 荷花池
+        mctx.fillStyle = '#74C2DC';
+        mctx.beginPath(); mctx.ellipse(POND.x * sx, POND.y * sy, POND.rx * sx, POND.ry * sy, 0, 0, Math.PI * 2); mctx.fill();
+
+        // 東側小溪
+        mctx.strokeStyle = '#74C2DC'; mctx.lineWidth = 4.5;
+        mctx.beginPath();
+        RIVER_PTS.forEach(([x, y], i) => i === 0 ? mctx.moveTo(x * sx, y * sy) : mctx.lineTo(x * sx, y * sy));
+        mctx.stroke();
+
+        // 15 棟木屋圓點（未完成亮暖金、已完成亮翡翠綠）
+        for (const c of COTTAGES) {
+          const done = isRoomDone(c.unitId, c.total);
+          mctx.fillStyle = done ? '#10B981' : '#FFD25A';
+          mctx.strokeStyle = '#3E1E04'; mctx.lineWidth = 1;
+          mctx.beginPath(); mctx.arc(c.x * sx, c.y * sy, 3.2, 0, Math.PI * 2); mctx.fill(); mctx.stroke();
+        }
+
+        // 目前鏡頭視野微框
+        mctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+        mctx.lineWidth = 1;
+        mctx.strokeRect(view.camX * sx, view.camY * sy, view.viewW * sx, view.viewH * sy);
+
+        // 閃爍中的可可目前位置白紅點
+        const pulse = 3.4 + Math.sin(t * 7) * 0.9;
+        mctx.fillStyle = '#FFFFFF';
+        mctx.beginPath(); mctx.arc(player.x * sx, player.y * sy, pulse + 1.2, 0, Math.PI * 2); mctx.fill();
+        mctx.fillStyle = '#EF4444';
+        mctx.beginPath(); mctx.arc(player.x * sx, player.y * sy, pulse - 0.5, 0, Math.PI * 2); mctx.fill();
+      }
+
+      // 主場景繪製（2.5D 深度排序 + 飄落花瓣 + Roblox 搖桿）
       function drawScene() {
-        const floor = getFloor();
-        const sc = getScene();
         const now = Date.now();
         const t = now * 0.001;
-        const glow = 0.65 + Math.sin(t * 5) * 0.35;
 
         ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
         ctx.clearRect(0, 0, view.cssW, view.cssH);
 
         ctx.save();
         ctx.scale(view.scale, view.scale);
+        ctx.translate(-view.camX, -view.camY);
 
-        // 鋪滿上下延伸牆面與延伸木地板（徹底無白邊、無網頁感！）
-        const floorStartScreenY = view.offsetY + 280;
-        ctx.fillStyle = sc.wall;
-        ctx.fillRect(0, 0, view.viewW, floorStartScreenY);
-        ctx.fillStyle = sc.floorB;
-        ctx.fillRect(0, floorStartScreenY, view.viewW, view.viewH - floorStartScreenY + 40);
+        // 1. 靜態草地、石板路、遊樂場、菜圃、溫室底圖
+        ctx.drawImage(groundCanvas, 0, 0);
 
-        ctx.translate(view.offsetX - view.camX, view.offsetY);
+        // 2. 動態水域與木拱橋／石拱橋
+        drawWaterAndBridges(t);
 
-        // 1. 教室後牆、暖陽斜射光束與木紋腰板
-        ctx.fillStyle = sc.wall;
-        ctx.fillRect(-300, -300, WORLD_W + 600, 580);
-
-        // 柔和窗光斜射光束
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.22)';
-        ctx.beginPath();
-        ctx.moveTo(85, 86); ctx.lineTo(195, 86); ctx.lineTo(295, 480); ctx.lineTo(155, 480);
-        ctx.closePath(); ctx.fill();
-        ctx.beginPath();
-        ctx.moveTo(645, 86); ctx.lineTo(755, 86); ctx.lineTo(845, 480); ctx.lineTo(705, 480);
-        ctx.closePath(); ctx.fill();
-
-        ctx.fillStyle = '#E6C291';
-        ctx.fillRect(-300, 224, WORLD_W + 600, 56);
-        ctx.fillStyle = '#B87E45';
-        ctx.fillRect(-300, 222, WORLD_W + 600, 6);
-        ctx.fillStyle = '#7A451C';
-        ctx.fillRect(-300, 276, WORLD_W + 600, 7);
-
-        // 2. 2.5D 溫潤木紋地板（向下鋪滿到底部邊緣）
-        for (let row = 0; row < 12; row++) {
-          ctx.fillStyle = row % 2 === 0 ? sc.floorA : sc.floorB;
-          ctx.fillRect(-300, 283 + row * 36, WORLD_W + 600, 36);
-          ctx.strokeStyle = 'rgba(138, 90, 50, 0.14)';
-          ctx.lineWidth = 1.5;
-          ctx.beginPath();
-          ctx.moveTo(-300, 283 + row * 36);
-          ctx.lineTo(WORLD_W + 300, 283 + row * 36);
-          ctx.stroke();
-        }
-
-        // 3. 左右陽光大窗戶
-        drawWindow(74, 82, 118, 106, t * 7.5);
-        drawWindow(WORLD_W - 192, 82, 118, 106, t * 7.5 + 48);
-
-        // 4. 場景專屬物件（大廳 vs 沉浸式教室）
-        if (sc.kind === 'lobby') {
-          roundRect(244, 78, 352, 104, 14);
-          ctx.fillStyle = '#1B5E3A'; ctx.fill();
-          ctx.strokeStyle = '#9A5B25'; ctx.lineWidth = 5; ctx.stroke();
-          ctx.fillStyle = '#FDE68A';
-          ctx.font = '900 22px "Noto Sans TC", sans-serif';
-          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.fillText(`🏫 ${sc.name}`, 420, 114);
-          ctx.fillStyle = '#D1FAE5';
-          ctx.font = '800 14px "Noto Sans TC", sans-serif';
-          const lobbyTip = floor.id === '1f'
-            ? '往右逛教室幫夥伴，走到底就能上 2F！'
-            : floor.id === '2f'
-              ? '往右走到底可上 3F，往左可回 1F！'
-              : '往右挑戰高年級教室，往左可回 2F！';
-          ctx.fillText(lobbyTip, 420, 150);
-
-          // 獎盃櫃 x=455
-          const nearT = activeInteract && activeInteract.kind === 'trophy';
-          if (nearT) {
-            roundRect(399, 214, 112, 104, 14);
-            ctx.fillStyle = `rgba(251, 191, 36, ${0.35 * glow})`; ctx.fill();
-            ctx.strokeStyle = '#F59E0B'; ctx.lineWidth = 3.5; ctx.stroke();
-          }
-          roundRect(407, 222, 96, 88, 10);
-          ctx.fillStyle = '#8C5225'; ctx.fill();
-          ctx.strokeStyle = '#5C3310'; ctx.lineWidth = 3; ctx.stroke();
-          roundRect(415, 230, 80, 48, 6);
-          ctx.fillStyle = '#FEF3C7'; ctx.fill();
-          ctx.font = '28px sans-serif'; ctx.fillText('🏆', 455, 255);
-          ctx.fillStyle = '#FFFFFF'; ctx.font = '800 12px "Noto Sans TC", sans-serif';
-          ctx.fillText('榮譽獎盃櫃', 455, 294);
-
-          // 真實木樓梯 x=650
-          const nearS = activeInteract && activeInteract.kind === 'stairs';
-          if (nearS) {
-            roundRect(589, 212, 122, 108, 14);
-            ctx.fillStyle = `rgba(251, 191, 36, ${0.35 * glow})`; ctx.fill();
-            ctx.strokeStyle = '#F59E0B'; ctx.lineWidth = 3.5; ctx.stroke();
-          }
-          roundRect(597, 220, 106, 92, 10);
-          ctx.fillStyle = '#FFFDF7'; ctx.fill();
-          ctx.strokeStyle = '#6B3410'; ctx.lineWidth = 3; ctx.stroke();
-          for (let i = 0; i < 4; i++) {
-            ctx.fillStyle = i % 2 === 0 ? '#EEDAB6' : '#DEC095';
-            ctx.fillRect(606 + i * 9, 286 - i * 13, 86 - i * 9, 11);
-          }
-          ctx.fillStyle = '#6B3410'; ctx.font = '900 11.5px "Noto Sans TC", sans-serif';
-          ctx.fillText(floor.nextLabel, 650, 236);
-        } else {
-          const solved = roomSolved(sc.unitId);
-          const done = solved >= sc.total;
-
-          // 中央綠黑板（寫著與該單元呼應的真實數學算式，融入世界！）
-          roundRect(244, 76, 336, 114, 14);
-          ctx.fillStyle = '#1B5E3A'; ctx.fill();
-          ctx.strokeStyle = '#9A5B25'; ctx.lineWidth = 5; ctx.stroke();
-          ctx.fillStyle = '#FFFFFF';
-          ctx.font = '900 20px "Noto Sans TC", sans-serif';
-          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.fillText(`${sc.icon} ${sc.name}`, 412, 106);
-
-          if (sc.boardFormula) {
-            ctx.fillStyle = '#D1FAE5';
-            ctx.font = '700 13px "Noto Sans TC", sans-serif';
-            ctx.fillText(sc.boardFormula[0], 412, 136);
-            ctx.fillStyle = done ? '#86EFAC' : '#FDE68A';
-            ctx.font = '800 13px "Noto Sans TC", sans-serif';
-            ctx.fillText(done ? '★ 已幫夥伴解決所有難題！' : `${sc.boardFormula[1]}・進度 ${solved}/${sc.total}`, 412, 160);
-          }
-          ctx.fillStyle = '#D97706';
-          ctx.fillRect(292, 184, 240, 7);
-
-          // 教室圓形溫馨地毯（視覺聚焦中心）
-          ctx.save();
-          ctx.beginPath();
-          ctx.ellipse(412, 366, 178, 56, 0, 0, Math.PI * 2);
-          ctx.fillStyle = sc.rug;
-          ctx.globalAlpha = 0.2; ctx.fill();
-          ctx.globalAlpha = 0.65;
-          ctx.setLineDash([7, 5]);
-          ctx.strokeStyle = sc.rug; ctx.lineWidth = 2.6; ctx.stroke();
-          ctx.restore();
-
-          drawRoomProps(sc);
-        }
-
-        // 5. 左右真實木門／跨樓層雙向樓梯出入口（走穿即無縫切換教室或上下樓！）
-        const leftDoor = getAdjacentDoor('left');
-        const rightDoor = getAdjacentDoor('right');
-        if (leftDoor) drawWoodenDoor('left', leftDoor, t);
-        if (rightDoor) drawWoodenDoor('right', rightDoor, t);
-
-        // 5.5 輕點地板的溫柔腳印光波回饋
+        // 3. 輕點地面波紋與奔跑小煙塵
         for (let i = tapRipples.length - 1; i >= 0; i--) {
           const rp = tapRipples[i];
           const age = (now - rp.createdAt) / 480;
           if (age >= 1) { tapRipples.splice(i, 1); continue; }
-          const alpha = 1 - age;
           ctx.save();
-          ctx.globalAlpha = alpha * 0.78;
-          ctx.strokeStyle = rp.color;
-          ctx.lineWidth = 2.6;
-          ctx.beginPath();
-          ctx.ellipse(rp.x, rp.y, 10 + age * 22, 5 + age * 10, 0, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.fillStyle = rp.color;
-          ctx.beginPath();
-          ctx.arc(rp.x, rp.y, 3.2 * (1 - age * 0.5), 0, Math.PI * 2);
-          ctx.fill();
+          ctx.globalAlpha = (1 - age) * 0.85;
+          ctx.strokeStyle = rp.color; ctx.lineWidth = 2.8;
+          ctx.beginPath(); ctx.ellipse(rp.x, rp.y, 10 + age * 24, 5 + age * 11, 0, 0, Math.PI * 2); ctx.stroke();
           ctx.restore();
         }
-
-        // 5.6 奔跑與起跳腳步可愛小煙塵
         for (let i = dustPuffs.length - 1; i >= 0; i--) {
           const d = dustPuffs[i];
           const age = (now - d.createdAt) / 380;
           if (age >= 1) { dustPuffs.splice(i, 1); continue; }
-          d.x += d.vx;
-          d.y += d.vy;
+          d.x += d.vx; d.y += d.vy;
           ctx.save();
-          ctx.globalAlpha = (1 - age) * 0.62;
+          ctx.globalAlpha = (1 - age) * 0.65;
           ctx.fillStyle = '#FFFDF7';
-          ctx.beginPath();
-          ctx.arc(d.x, d.y, d.r * (1 + age * 0.6), 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(d.x, d.y, d.r * (1 + age * 0.6), 0, Math.PI * 2); ctx.fill();
           ctx.restore();
         }
 
-        // 6. 2.5D 深度排序繪製動物 NPC 與可可（含跳躍高度 z）
-        const npcWorried = sc.kind === 'room' ? !isRoomDone(sc.unitId, sc.total) : false;
-        const npcHighlighted = activeInteract && (activeInteract.kind === 'room_npc' || activeInteract.kind === 'lobby_npc');
-        const npcFaceDir = player.x < sc.npcX ? -1 : 1;
+        // 4. 2.5D Y-Sorting（視野裁剪 + 依 y 由遠到近繪製木屋、樹木、夥伴與可可）
+        const pad = 260;
+        const minX = view.camX - pad, maxX = view.camX + view.viewW + pad;
+        const minY = view.camY - pad, maxY = view.camY + view.viewH + pad;
+        const drawables = [];
 
-        if (player.y < sc.npcY) {
-          drawKokoRPG(player.x, player.y, player.walkPhase, player.moving, player.facing, player.z);
-          drawAnimalNPC(sc.npcType, sc.npcX, sc.npcY, t, npcWorried, npcHighlighted, npcFaceDir, sc.npcName);
-        } else {
-          drawAnimalNPC(sc.npcType, sc.npcX, sc.npcY, t, npcWorried, npcHighlighted, npcFaceDir, sc.npcName);
-          drawKokoRPG(player.x, player.y, player.walkPhase, player.moving, player.facing, player.z);
+        // 獎盃涼亭
+        if (TROPHY_STAND.x >= minX && TROPHY_STAND.x <= maxX && TROPHY_STAND.y >= minY && TROPHY_STAND.y <= maxY) {
+          drawables.push({ sortY: TROPHY_STAND.y, draw: () => drawPlazaProps(t) });
         }
 
-        // 7. NPC 不定時自言自語困擾氣泡（開啟大對話框時先隱藏，避免視覺重複）
-        if (!dialogOpen && murmurState.text && now < murmurState.visibleUntil) {
-          drawMurmurBubble(sc.npcX, sc.npcY, murmurState.text);
+        // 貓頭鷹校長
+        if (PLAZA_OWL.x >= minX && PLAZA_OWL.x <= maxX && PLAZA_OWL.y >= minY && PLAZA_OWL.y <= maxY) {
+          const hl = activeInteract && activeInteract.kind === 'plaza_owl';
+          const dir = player.x < PLAZA_OWL.x ? -1 : 1;
+          drawables.push({
+            sortY: PLAZA_OWL.y,
+            draw: () => drawAnimalNPC('owl', PLAZA_OWL.x, PLAZA_OWL.y, t, false, hl, dir, PLAZA_OWL.npcName)
+          });
+        }
+
+        // 15 棟教室木屋與門口動物夥伴
+        let bubbleTarget = null;
+        let bubbleDist = 320;
+        for (const c of COTTAGES) {
+          if (c.x >= minX && c.x <= maxX && c.y >= minY && c.y <= maxY) {
+            drawables.push({ sortY: c.y + 42, draw: () => drawCottage(c, t) });
+            const nx = c.x, ny = c.y + 88;
+            const done = isRoomDone(c.unitId, c.total);
+            const hl = activeInteract && activeInteract.kind === 'cottage' && activeInteract.data.unitId === c.unitId;
+            const dir = player.x < nx ? -1 : 1;
+            drawables.push({
+              sortY: ny,
+              draw: () => drawAnimalNPC(c.npcType, nx, ny, t, !done, hl, dir, c.npcName)
+            });
+            const d = Math.hypot(player.x - nx, player.y - ny);
+            if (d < bubbleDist) {
+              bubbleDist = d;
+              const pool = done ? c.thanks : c.murmurs;
+              const idx = Math.floor(t / 4.2) % pool.length;
+              bubbleTarget = { x: nx, y: ny, text: pool[idx] };
+            }
+          }
+        }
+        // 若附近沒木屋夥伴，則顯示廣場貓頭鷹歡迎氣泡
+        if (!bubbleTarget) {
+          const dp = Math.hypot(player.x - PLAZA_OWL.x, player.y - PLAZA_OWL.y);
+          if (dp < 310) {
+            const idx = Math.floor(t / 4.2) % PLAZA_OWL.murmurs.length;
+            bubbleTarget = { x: PLAZA_OWL.x, y: PLAZA_OWL.y, text: PLAZA_OWL.murmurs[idx] };
+          }
+        }
+
+        // 村莊樹木
+        for (const tr of TREES) {
+          if (tr.x >= minX && tr.x <= maxX && tr.y >= minY && tr.y <= maxY) {
+            drawables.push({ sortY: tr.y, draw: () => drawTree(tr, t) });
+          }
+        }
+
+        // 可可本人
+        drawables.push({
+          sortY: player.y,
+          draw: () => drawKoko(player.x, player.y, player.walkPhase, player.moving, player.facing, player.z)
+        });
+
+        drawables.sort((a, b) => a.sortY - b.sortY);
+        for (const item of drawables) item.draw();
+
+        // 5. 最近 NPC 的短句困擾氣泡（開啟大對話框時先隱藏避免重複）
+        if (!dialogOpen && bubbleTarget) {
+          drawSpeechBubble(bubbleTarget.x, bubbleTarget.y, bubbleTarget.text);
+        }
+
+        // 6. 微風飄落櫻花瓣與陽光光點
+        for (const p of PETALS) {
+          p.x = (p.x + p.vx + Math.sin(t + p.phase) * 0.25 + WORLD_W) % WORLD_W;
+          p.y = (p.y + p.vy + WORLD_H) % WORLD_H;
+          if (p.x >= minX && p.x <= maxX && p.y >= minY && p.y <= maxY) {
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(t + p.phase);
+            ctx.fillStyle = p.pink ? 'rgba(251, 207, 232, 0.85)' : 'rgba(255, 248, 214, 0.78)';
+            ctx.beginPath(); ctx.ellipse(0, 0, p.size, p.size * 0.6, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+          }
         }
 
         ctx.restore();
 
-        // 8. Roblox 風格動態搖桿（手機閒置時左下淡玻璃圓環提示，拖曳時緊跟拇指 360° 無段變速！）
+        // 7. Roblox 動態類比搖桿（手機閒置左下淡玻璃圓環，拖曳跟隨拇指 360° 無段變速！）
         const bagClosed = document.getElementById('bag-modal').classList.contains('hidden');
         if (touchStick.active && touchStick.isDragging) {
           const maxR = 44;
@@ -1896,135 +2155,92 @@
           const ky = touchStick.startY + (vy / dist) * clamped;
 
           ctx.save();
-          // 外圈 Roblox 玻璃光環
-          ctx.beginPath();
-          ctx.arc(touchStick.startX, touchStick.startY, 48, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(255, 253, 245, 0.26)';
-          ctx.fill();
-          ctx.strokeStyle = 'rgba(255, 253, 245, 0.78)';
-          ctx.lineWidth = 2.6;
-          ctx.stroke();
-
-          // 內圈可拖曳類比圓球
-          ctx.beginPath();
-          ctx.arc(kx, ky, 20, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(255, 253, 245, 0.86)';
-          ctx.fill();
-          ctx.strokeStyle = 'rgba(107, 52, 16, 0.55)';
-          ctx.lineWidth = 2.4;
-          ctx.stroke();
+          ctx.beginPath(); ctx.arc(touchStick.startX, touchStick.startY, 48, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(255, 253, 245, 0.24)'; ctx.fill();
+          ctx.strokeStyle = 'rgba(255, 253, 245, 0.78)'; ctx.lineWidth = 2.6; ctx.stroke();
+          ctx.beginPath(); ctx.arc(kx, ky, 20, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(255, 210, 90, 0.92)'; ctx.fill();
+          ctx.strokeStyle = 'rgba(107, 58, 24, 0.65)'; ctx.lineWidth = 2.4; ctx.stroke();
           ctx.restore();
         } else if (view.cssW < 768 && !dialogOpen && bagClosed) {
-          // 手機閒置時在左下顯示極淡 Roblox 動態搖桿半透明圓環輪廓（無箭頭、無按鍵框）
-          const rx = 76;
-          const ry = view.cssH - 76;
+          const rx = 76, ry = view.cssH - 78;
           ctx.save();
-          ctx.beginPath();
-          ctx.arc(rx, ry, 44, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(255, 253, 245, 0.16)';
-          ctx.fill();
-          ctx.strokeStyle = 'rgba(255, 253, 245, 0.48)';
-          ctx.lineWidth = 2;
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.arc(rx, ry, 18, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(255, 253, 245, 0.34)';
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(rx, ry, 44, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(255, 253, 245, 0.16)'; ctx.fill();
+          ctx.strokeStyle = 'rgba(255, 253, 245, 0.5)'; ctx.lineWidth = 2; ctx.stroke();
+          ctx.beginPath(); ctx.arc(rx, ry, 18, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(255, 253, 245, 0.36)'; ctx.fill();
           ctx.restore();
         }
+
+        // 8. 更新右上角小地圖
+        drawMiniMap(t);
       }
 
       /* =====================================================================
-         7. 60fps 主迴圈（含 Roblox 類比速度、奔跑煙塵與 2.5D 跳躍物理）
+         7. 60fps 主迴圈與多模態操作（Roblox 搖桿 / 輕點即走 / WASD / 空白跳躍）
          ===================================================================== */
       function tick() {
-        const floor = getFloor();
         const now = Date.now();
-        updateNpcMurmur();
 
-        // 跳躍垂直拋物線物理
         if (player.z > 0 || player.vz > 0) {
           player.z += player.vz;
           player.vz -= 0.62;
           if (player.z <= 0) {
-            player.z = 0;
-            player.vz = 0;
+            player.z = 0; player.vz = 0;
             spawnDust(player.x, player.y, 2);
           }
         }
 
-        let dx = 0, dy = 0, moveSpeedRatio = 0;
-        if (!player.transitioning) {
-          if (keys.a) dx -= 1;
-          if (keys.d) dx += 1;
-          if (keys.w) dy -= 1;
-          if (keys.s) dy += 1;
+        let dx = 0, dy = 0, speedRatio = 0;
+        if (keys.a) dx -= 1;
+        if (keys.d) dx += 1;
+        if (keys.w) dy -= 1;
+        if (keys.s) dy += 1;
 
-          if (dx !== 0 || dy !== 0) {
+        if (dx !== 0 || dy !== 0) {
+          player.tapTarget = null;
+          const len = Math.hypot(dx, dy);
+          dx = (dx / len) * player.speed;
+          dy = (dy / len) * player.speed;
+          speedRatio = 1;
+        } else if (touchStick.active && touchStick.isDragging && (touchStick.dx !== 0 || touchStick.dy !== 0)) {
+          player.tapTarget = null;
+          dx = touchStick.dx * player.speed;
+          dy = touchStick.dy * player.speed;
+          speedRatio = Math.min(1, Math.hypot(touchStick.dx, touchStick.dy));
+        } else if (player.tapTarget) {
+          const tx = player.tapTarget.x - player.x;
+          const ty = player.tapTarget.y - player.y;
+          const dist = Math.hypot(tx, ty);
+          if (dist <= 7) {
+            player.x = player.tapTarget.x;
+            player.y = player.tapTarget.y;
             player.tapTarget = null;
-            const len = Math.hypot(dx, dy);
-            dx = (dx / len) * player.speedX;
-            dy = (dy / len) * player.speedY;
-            moveSpeedRatio = 1;
-          } else if (touchStick.active && touchStick.isDragging && (touchStick.dx !== 0 || touchStick.dy !== 0)) {
-            player.tapTarget = null;
-            dx = touchStick.dx * player.speedX;
-            dy = touchStick.dy * player.speedY;
-            moveSpeedRatio = Math.min(1, Math.hypot(touchStick.dx, touchStick.dy));
-          } else if (player.tapTarget) {
-            const tx = player.tapTarget.x - player.x;
-            const ty = player.tapTarget.y - player.y;
-            const dist = Math.hypot(tx, ty);
-            if (dist <= 6) {
-              player.x = player.tapTarget.x;
-              player.y = player.tapTarget.y;
-              player.tapTarget = null;
-              savePos();
-            } else {
-              dx = (tx / dist) * player.speedX;
-              dy = (ty / dist) * player.speedY;
-              moveSpeedRatio = 1;
-            }
+            savePos();
+          } else {
+            dx = (tx / dist) * player.speed;
+            dy = (ty / dist) * player.speed;
+            speedRatio = 1;
           }
+        }
 
-          const moving = dx !== 0 || dy !== 0;
-          player.moving = moving;
-          if (moving) {
-            player.x += dx;
-            player.y = Math.max(FLOOR_MIN_Y, Math.min(FLOOR_MAX_Y, player.y + dy));
-            if (dx > 0.15) player.facing = 1;
-            else if (dx < -0.15) player.facing = -1;
-            player.walkPhase += 0.14 + moveSpeedRatio * 0.16;
-            markWalkedOnce();
+        const moving = dx !== 0 || dy !== 0;
+        player.moving = moving;
+        if (moving) {
+          player.x += dx;
+          player.y += dy;
+          resolveCollisions();
+          if (dx > 0.15) player.facing = 1;
+          else if (dx < -0.15) player.facing = -1;
+          player.walkPhase += 0.14 + speedRatio * 0.16;
+          markWalkedOnce();
 
-            // 高速奔跑時在腳底冒出可愛小煙塵
-            if (player.z <= 0.5 && moveSpeedRatio > 0.72 && now - player.lastDustAt > 140) {
-              player.lastDustAt = now;
-              spawnDust(player.x - player.facing * 10, player.y, 1);
-            }
-
-            // 穿過左右木門或樓梯入口自動切換教室／雙向跨樓層！
-            if (player.x >= WORLD_W - 36) {
-              const rDoor = getAdjacentDoor('right');
-              if (rDoor) {
-                transitionToDoor(rDoor);
-              } else {
-                player.x = WORLD_W - 36;
-                player.tapTarget = null;
-              }
-            } else if (player.x <= 36) {
-              const lDoor = getAdjacentDoor('left');
-              if (lDoor) {
-                transitionToDoor(lDoor);
-              } else {
-                player.x = 36;
-                player.tapTarget = null;
-              }
-            }
-            detectSceneObjects(false);
+          if (player.z <= 0.5 && speedRatio > 0.72 && now - player.lastDustAt > 140) {
+            player.lastDustAt = now;
+            spawnDust(player.x - player.facing * 10, player.y, 1);
           }
-        } else {
-          player.moving = false;
+          updateHudAndProximity(false);
         }
 
         updateCamera();
@@ -2032,43 +2248,30 @@
         requestAnimationFrame(tick);
       }
 
-      /* =====================================================================
-         8. Roblox 風格操控：動態類比搖桿（跟隨底座）＋多指跳躍＋輕點互動＋鍵盤 WASD/空白跳躍
-         ===================================================================== */
-      function setKey(k, isDown) {
-        keys[k] = isDown;
-      }
-
       window.addEventListener('keydown', (e) => {
         const k = e.key.toLowerCase();
         if (k === 'escape') {
-          if (!document.getElementById('bag-modal').classList.contains('hidden')) {
-            closeBagModal();
-          } else if (dialogOpen && activeInteract) {
-            dismissedTargetKey = activeInteract.key;
-            closeRpgDialog();
-          }
+          if (!document.getElementById('bag-modal').classList.contains('hidden')) closeBagModal();
+          else if (dialogOpen && activeInteract) { dismissedTargetKey = activeInteract.key; closeRpgDialog(); }
           return;
         }
-        if (k === 'w' || e.key === 'ArrowUp')    { setKey('w', true); e.preventDefault(); }
-        if (k === 's' || e.key === 'ArrowDown')  { setKey('s', true); e.preventDefault(); }
-        if (k === 'a' || e.key === 'ArrowLeft')  { setKey('a', true); e.preventDefault(); }
-        if (k === 'd' || e.key === 'ArrowRight') { setKey('d', true); e.preventDefault(); }
+        if (k === 'w' || e.key === 'ArrowUp')    { keys.w = true; e.preventDefault(); }
+        if (k === 's' || e.key === 'ArrowDown')  { keys.s = true; e.preventDefault(); }
+        if (k === 'a' || e.key === 'ArrowLeft')  { keys.a = true; e.preventDefault(); }
+        if (k === 'd' || e.key === 'ArrowRight') { keys.d = true; e.preventDefault(); }
         if (e.key === ' ') {
           e.preventDefault();
           if (dialogOpen) {
-            if (typeTimer) finishTypewriter();
-            else executeInteract();
+            if (typeTimer) finishTypewriter(); else executeInteract();
           } else {
             triggerJump();
           }
           return;
         }
-        if (e.key === 'Enter' || k === 'e' || k === 'x') {
+        if (e.key === 'Enter' || k === 'e') {
           if (dialogOpen) {
             e.preventDefault();
-            if (typeTimer) finishTypewriter();
-            else executeInteract();
+            if (typeTimer) finishTypewriter(); else executeInteract();
           } else if (activeInteract) {
             e.preventDefault();
             openRpgDialog(activeInteract);
@@ -2078,99 +2281,78 @@
 
       window.addEventListener('keyup', (e) => {
         const k = e.key.toLowerCase();
-        if (k === 'w' || e.key === 'ArrowUp')    { setKey('w', false); savePos(); }
-        if (k === 's' || e.key === 'ArrowDown')  { setKey('s', false); savePos(); }
-        if (k === 'a' || e.key === 'ArrowLeft')  { setKey('a', false); savePos(); }
-        if (k === 'd' || e.key === 'ArrowRight') { setKey('d', false); savePos(); }
+        if (k === 'w' || e.key === 'ArrowUp')    { keys.w = false; savePos(); }
+        if (k === 's' || e.key === 'ArrowDown')  { keys.s = false; savePos(); }
+        if (k === 'a' || e.key === 'ArrowLeft')  { keys.a = false; savePos(); }
+        if (k === 'd' || e.key === 'ArrowRight') { keys.d = false; savePos(); }
       });
 
       window.addEventListener('blur', () => {
-        ['w', 'a', 's', 'd'].forEach(k => setKey(k, false));
+        keys.w = keys.a = keys.s = keys.d = false;
         resetTouchStick();
       });
 
       function handleWorldTap(clientX, clientY) {
-        if (player.transitioning) return;
         const rect = canvas.getBoundingClientRect();
-        const sx = clientX - rect.left;
-        const sy = clientY - rect.top;
-        const wx = sx / view.scale - view.offsetX + view.camX;
-        const wy = sy / view.scale - view.offsetY;
-        const floor = getFloor();
-        const sc = getScene();
+        const wx = (clientX - rect.left) / view.scale + view.camX;
+        const wy = (clientY - rect.top) / view.scale + view.camY;
 
-        // 0. 輕點可可本人 → 開心跳一下！
+        // 點可可本人 → 開心跳一下！
         if (Math.hypot(wx - player.x, wy - (player.y - 16 - player.z)) < 38) {
           triggerJump();
           return;
         }
 
-        // 1. 直接點左側木門／下樓梯 → 自動走穿左門往回走
-        const lDoor = getAdjacentDoor('left');
-        if (lDoor && wx <= 74 && wy >= 240 && wy <= 440) {
-          if (dialogOpen && activeInteract) { dismissedTargetKey = activeInteract.key; closeRpgDialog(); }
-          MathKit.SoundFX.click();
-          spawnRipple(34, 368, lDoor.kind === 'stairs_portal' ? '#D97706' : '#F59E0B');
-          player.tapTarget = { x: 20, y: 368 };
-          return;
-        }
-        // 2. 直接點右側木門／上樓梯 → 自動走穿右門進下一間或上樓
-        const rDoor = getAdjacentDoor('right');
-        if (rDoor && wx >= WORLD_W - 74 && wy >= 240 && wy <= 440) {
-          if (dialogOpen && activeInteract) { dismissedTargetKey = activeInteract.key; closeRpgDialog(); }
-          MathKit.SoundFX.click();
-          spawnRipple(WORLD_W - 34, 368, rDoor.kind === 'stairs_portal' ? '#10B981' : '#F59E0B');
-          player.tapTarget = { x: WORLD_W - 20, y: 368 };
-          return;
-        }
-
-        // 3. 直接點動物夥伴 → 若已在身邊就開啟對話，否則自動小跑步過去找夥伴！
-        if (Math.hypot(wx - sc.npcX, wy - sc.npcY) < 58) {
-          spawnRipple(sc.npcX, sc.npcY + 14, '#F59E0B');
-          if (activeInteract && (activeInteract.kind === 'room_npc' || activeInteract.kind === 'lobby_npc')) {
-            MathKit.SoundFX.pop(3);
-            openRpgDialog(activeInteract);
-          } else {
-            walkToCurrentNpc();
-          }
-          return;
-        }
-
-        // 4. 大廳裡直接點榮譽獎盃櫃或木樓梯 → 自動走過去互動！
-        if (sc.kind === 'lobby') {
-          if (Math.hypot(wx - 455, wy - 270) < 62) {
-            dismissedTargetKey = '';
-            MathKit.SoundFX.click();
-            spawnRipple(455, 332, '#F59E0B');
-            player.tapTarget = { x: 455, y: 332 };
-            return;
-          }
-          if (Math.hypot(wx - 650, wy - 270) < 64) {
-            dismissedTargetKey = '';
-            MathKit.SoundFX.click();
-            spawnRipple(650, 332, '#F59E0B');
-            player.tapTarget = { x: 650, y: 332 };
+        // 點任一木屋或門口夥伴 → 若已在身邊就開對話，否則自動走去門口！
+        for (const c of COTTAGES) {
+          if (Math.abs(wx - c.x) < 84 && wy >= c.y - 110 && wy <= c.y + 115) {
+            spawnRipple(c.x, c.y + 92, '#FFD25A');
+            if (activeInteract && activeInteract.kind === 'cottage' && activeInteract.data.unitId === c.unitId) {
+              MathKit.SoundFX.pop(3);
+              openRpgDialog(activeInteract);
+            } else {
+              dismissedTargetKey = '';
+              MathKit.SoundFX.click();
+              player.tapTarget = { x: c.x, y: c.y + 102 };
+            }
             return;
           }
         }
 
-        // 5. 輕點地板任意處 → 綻放溫柔腳印漣漪，可可自動走過去！
+        // 點廣場貓頭鷹校長或獎盃涼亭
+        if (Math.hypot(wx - PLAZA_OWL.x, wy - PLAZA_OWL.y) < 56) {
+          dismissedTargetKey = '';
+          MathKit.SoundFX.click();
+          spawnRipple(PLAZA_OWL.x, PLAZA_OWL.y + 10, '#FFD25A');
+          if (activeInteract && activeInteract.kind === 'plaza_owl') openRpgDialog(activeInteract);
+          else player.tapTarget = { x: PLAZA_OWL.x + 56, y: PLAZA_OWL.y + 12 };
+          return;
+        }
+        if (Math.hypot(wx - TROPHY_STAND.x, wy - TROPHY_STAND.y) < 58) {
+          dismissedTargetKey = '';
+          MathKit.SoundFX.click();
+          spawnRipple(TROPHY_STAND.x, TROPHY_STAND.y + 12, '#FFD25A');
+          if (activeInteract && activeInteract.kind === 'trophy') openRpgDialog(activeInteract);
+          else player.tapTarget = { x: TROPHY_STAND.x - 42, y: TROPHY_STAND.y + 18 };
+          return;
+        }
+
+        // 點地面任意處 → 自動走過去！
         if (dialogOpen && activeInteract) {
           dismissedTargetKey = activeInteract.key;
           closeRpgDialog();
         }
         MathKit.SoundFX.click();
-        const tx = Math.max(16, Math.min(WORLD_W - 16, wx));
-        const ty = Math.max(FLOOR_MIN_Y, Math.min(FLOOR_MAX_Y, wy));
-        spawnRipple(tx, ty, '#D97706');
+        const tx = Math.max(70, Math.min(WORLD_W - 70, wx));
+        const ty = Math.max(130, Math.min(WORLD_H - 70, wy));
+        spawnRipple(tx, ty, '#FFD25A');
         player.tapTarget = { x: tx, y: ty };
       }
 
       canvas.addEventListener('pointerdown', (e) => {
-        if (player.transitioning) return;
         if (!document.getElementById('bag-modal').classList.contains('hidden')) return;
         if (e.button !== undefined && e.button !== 0) return;
-        if (touchStick.active) return; // 保留第一根左手搖桿手指，支援多指同時跳躍！
+        if (touchStick.active) return;
 
         const rect = canvas.getBoundingClientRect();
         touchStick.active = true;
@@ -2180,8 +2362,7 @@
         touchStick.curX = touchStick.startX;
         touchStick.curY = touchStick.startY;
         touchStick.isDragging = false;
-        touchStick.dx = 0;
-        touchStick.dy = 0;
+        touchStick.dx = 0; touchStick.dy = 0;
         try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
       });
 
@@ -2190,8 +2371,7 @@
         const rect = canvas.getBoundingClientRect();
         const cx = e.clientX - rect.left;
         const cy = e.clientY - rect.top;
-        touchStick.curX = cx;
-        touchStick.curY = cy;
+        touchStick.curX = cx; touchStick.curY = cy;
 
         const vx = cx - touchStick.startX;
         const vy = cy - touchStick.startY;
@@ -2206,7 +2386,6 @@
               closeRpgDialog();
             }
           }
-          // Roblox Dynamic Thumbstick 精髓：手指拉超過 64px 時底座平順跟著手指移動，永遠不會拉出界！
           const followLimit = 64;
           if (dist > followLimit) {
             const pull = dist - followLimit;
@@ -2220,8 +2399,7 @@
           touchStick.dx = (nvx / ndist) * mag;
           touchStick.dy = (nvy / ndist) * mag;
         } else if (touchStick.isDragging) {
-          touchStick.dx = 0;
-          touchStick.dy = 0;
+          touchStick.dx = 0; touchStick.dy = 0;
         }
       });
 
@@ -2230,56 +2408,30 @@
         const wasDrag = touchStick.isDragging;
         try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
         resetTouchStick();
-        if (!canceled && !wasDrag) {
-          handleWorldTap(e.clientX, e.clientY);
-        } else {
-          savePos();
-        }
+        if (!canceled && !wasDrag) handleWorldTap(e.clientX, e.clientY);
+        else savePos();
       }
+      canvas.addEventListener('pointerup', e => finishPointer(e, false));
+      canvas.addEventListener('pointercancel', e => finishPointer(e, true));
+      canvas.addEventListener('contextmenu', e => e.preventDefault());
 
-      canvas.addEventListener('pointerup', (e) => finishPointer(e, false));
-      canvas.addEventListener('pointercancel', (e) => finishPointer(e, true));
-      canvas.addEventListener('contextmenu', (e) => e.preventDefault());
-
-      // Roblox 右下極簡透明跳躍環（獨立 pointerdown，支援邊跑邊跳！）
       const jumpRing = document.getElementById('roblox-jump-ring');
       if (jumpRing) {
         jumpRing.addEventListener('pointerdown', (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          jumpRing.classList.add('pressed');
+          e.preventDefault(); e.stopPropagation();
+          jumpRing.classList.add('is-pressed');
           triggerJump();
         });
-        const releaseJump = () => jumpRing.classList.remove('pressed');
+        const releaseJump = () => jumpRing.classList.remove('is-pressed');
         jumpRing.addEventListener('pointerup', releaseJump);
-        jumpRing.addEventListener('pointerleave', releaseJump);
         jumpRing.addEventListener('pointercancel', releaseJump);
-        jumpRing.addEventListener('contextmenu', (e) => e.preventDefault());
+        jumpRing.addEventListener('pointerleave', releaseJump);
       }
 
-      // 對話框操作
-      document.getElementById('dlg-text').addEventListener('click', finishTypewriter);
-      document.getElementById('btn-dlg-accept').addEventListener('click', executeInteract);
-      document.getElementById('btn-dlg-later').addEventListener('click', () => {
-        MathKit.SoundFX.click();
-        if (activeInteract) dismissedTargetKey = activeInteract.key;
-        closeRpgDialog();
-      });
-
-      // 頂部兩顆極簡角標 & 背包選單
-      document.getElementById('hud-location').addEventListener('click', () => { MathKit.SoundFX.click(); openBagModal('map'); });
-      document.getElementById('hud-bag').addEventListener('click', () => { MathKit.SoundFX.click(); openBagModal('map'); });
-      document.getElementById('btn-close-bag').addEventListener('click', () => { MathKit.SoundFX.click(); closeBagModal(); });
-      document.getElementById('bag-modal').addEventListener('click', e => { if (e.target.id === 'bag-modal') closeBagModal(); });
-      document.getElementById('bag-tab-map').addEventListener('click', () => { MathKit.SoundFX.click(); bagTab = 'map'; renderBag(); });
-      document.getElementById('bag-tab-ach').addEventListener('click', () => { MathKit.SoundFX.click(); bagTab = 'ach'; renderBag(); });
-      document.getElementById('btn-bag-sound').addEventListener('click', () => { MathKit.SoundFX.toggle(); syncSoundLabel(); });
-
+      // 啟動手繪村莊世界！
       resizeCanvas();
-      syncSoundLabel();
-      resetNpcMurmur(true);
-      detectSceneObjects(true);
       checkNewAchievements();
+      updateHudAndProximity(true);
       requestAnimationFrame(tick);
     })();
   </script>
