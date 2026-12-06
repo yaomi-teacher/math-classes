@@ -110,16 +110,16 @@
       0% { transform: translateY(0) scale(0.8); opacity: 1; }
       100% { transform: translateY(-64px) scale(1.18); opacity: 0; }
     }
-    @keyframes pulseRing {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.45); }
-      50% { box-shadow: 0 0 0 10px rgba(245, 158, 11, 0); }
+    @keyframes fadeSoft {
+      0% { opacity: 0; }
+      100% { opacity: 1; }
     }
-    .anim-pop { animation: popIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-    .anim-slide { animation: fadeSlide 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-    .anim-shake { animation: shake 0.42s ease-in-out; }
+    .anim-pop { animation: popIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .anim-slide { animation: fadeSlide 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .anim-fade { animation: fadeSoft 0.18s ease-out forwards; }
+    .anim-shake { animation: shake 0.38s ease-in-out; }
     .anim-bear-float { animation: bearFloat 2.4s ease-in-out infinite; }
-    .anim-bear-cheer { animation: bearCheer 0.7s ease-in-out 2; }
-    .anim-pulse { animation: pulseRing 1.9s infinite; }
+    .anim-bear-cheer { animation: bearCheer 0.65s ease-in-out 1; }
     .floating-score {
       position: fixed;
       pointer-events: none;
@@ -529,7 +529,9 @@
       lockInputs: ['', '', ''],
       lockSolvedSets: [],
       activeInputId: null,
-      pendingNextAfterBadge: false
+      pendingNextAfterBadge: false,
+      animateMissionEnter: false,
+      animateCheer: false
     };
 
     function solvedCount() { return Object.keys(state.solved).length; }
@@ -573,6 +575,8 @@
       state.feedbackType = state.solved[m.id] ? 'ok' : '';
       state.showHint = false;
       state.activeInputId = null;
+      state.animateMissionEnter = true;
+      state.animateCheer = false;
 
       // Reset manipulative defaults sensibly for each mission
       if (m.type === 'dots') state.dotsVisible = m.targetFig === 4 ? 3 : 4;
@@ -604,6 +608,7 @@
       }
 
       state.bearMood = 'cheer';
+      state.animateCheer = true;
       state.feedbackType = 'ok';
       state.feedbackMsg = mission.type === 'three_nums'
         ? '🔓 解鎖成功！三個數字就是 4、6、12（4 + 6 + 12 = 22）🎉'
@@ -785,20 +790,34 @@
       document.getElementById('btn-vic-replay').addEventListener('click', resetAllGame);
     }
 
+    function buildVisualHTML(m) {
+      if (m.type === 'dots') return buildDotsVisual(m);
+      if (m.type === 'squares') return buildSquaresVisual(m);
+      if (m.type === 'matches') return buildMatchesVisual(m);
+      if (m.type === 'arrows') return buildArrowsVisual(m);
+      if (m.type === 'sequence') return buildSequenceVisual(m);
+      if (m.type === 'ages') return buildAgesVisual(m);
+      if (m.type === 'three_nums') return buildThreeNumsVisual(m);
+      return '';
+    }
+
+    function refreshVisualStage(m) {
+      const stageEl = document.getElementById('visual-stage');
+      if (!stageEl) { render(); return; }
+      stageEl.innerHTML = buildVisualHTML(m);
+      wireVisualEvents(m);
+    }
+
     /* ---------- SINGLE-MISSION STORYBOOK SCREEN ---------- */
     function renderMission(card, m) {
       const ch = getChapter(m.chapter);
       const isSolved = !!state.solved[m.id];
+      const enterCls = state.animateMissionEnter ? 'anim-slide' : '';
+      const cheerCls = state.animateCheer ? 'anim-bear-cheer' : '';
+      state.animateMissionEnter = false;
+      state.animateCheer = false;
 
-      // Build manipulative visual block by mission type
-      let visualHTML = '';
-      if (m.type === 'dots') visualHTML = buildDotsVisual(m);
-      else if (m.type === 'squares') visualHTML = buildSquaresVisual(m);
-      else if (m.type === 'matches') visualHTML = buildMatchesVisual(m);
-      else if (m.type === 'arrows') visualHTML = buildArrowsVisual(m);
-      else if (m.type === 'sequence') visualHTML = buildSequenceVisual(m);
-      else if (m.type === 'ages') visualHTML = buildAgesVisual(m);
-      else if (m.type === 'three_nums') visualHTML = buildThreeNumsVisual(m);
+      const visualHTML = buildVisualHTML(m);
 
       // Build answer area
       let answerHTML = '';
@@ -811,10 +830,10 @@
       }
 
       card.innerHTML = `
-        <div class="space-y-5 anim-slide">
+        <div class="space-y-5 ${enterCls}">
           <!-- Little Bear Speech Prompt Header -->
           <div class="flex items-center gap-3.5 bg-[#FFF9E8] border-2 border-[#F2D9AA] rounded-2xl p-3 sm:p-4">
-            <div class="shrink-0 ${state.bearMood === 'cheer' ? 'anim-bear-cheer' : ''}">
+            <div class="shrink-0 ${cheerCls}">
               ${bearSVG(state.bearMood, 62)}
             </div>
             <div class="min-w-0 flex-1 space-y-0.5">
@@ -838,16 +857,14 @@
             ${answerHTML}
           </div>
 
-          <!-- Hint Bubble -->
-          ${state.showHint ? `
-            <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl px-4 py-3 text-sm font-bold text-amber-900 anim-pop">
-              💡 小熊提示：${m.hint}
-            </div>
-          ` : ''}
+          <!-- Hint Bubble (toggled in place without re-rendering) -->
+          <div id="hint-slot" class="${state.showHint ? '' : 'hidden'} bg-amber-50 border-2 border-amber-300 rounded-2xl px-4 py-3 text-sm font-bold text-amber-900 anim-fade">
+            💡 小熊提示：${m.hint}
+          </div>
 
           <!-- Feedback & Next CTA -->
           ${state.feedbackMsg ? `
-            <div class="rounded-2xl px-4 py-3 text-center text-sm sm:text-base font-extrabold anim-pop ${
+            <div class="rounded-2xl px-4 py-3 text-center text-sm sm:text-base font-extrabold anim-fade ${
               state.feedbackType === 'ok'
                 ? 'bg-emerald-50 border-2 border-emerald-300 text-emerald-700'
                 : 'bg-rose-50 border-2 border-rose-300 text-rose-600'
@@ -857,7 +874,7 @@
           ` : ''}
 
           ${isSolved && m.type === 'three_nums' ? `
-            <div class="bg-[#FFF8E6] border-2 border-amber-300 rounded-2xl px-4 py-3 text-xs sm:text-sm text-[#6E4720] space-y-1 anim-pop">
+            <div class="bg-[#FFF8E6] border-2 border-amber-300 rounded-2xl px-4 py-3 text-xs sm:text-sm text-[#6E4720] space-y-1 anim-fade">
               <div class="font-extrabold text-amber-700">✨ 小熊驗算確認！</div>
               <p>最小數字 <strong>4</strong>、中間數字 <strong>4 + 2 = 6</strong>、最大數字 <strong>4 × 3 = 12</strong>，三個都是不同的正整數，而且總和 <strong>4 + 6 + 12 = 22</strong>，完全命中！</p>
             </div>
@@ -889,7 +906,7 @@
     }
 
     /* =====================================================================
-       8. VISUAL MANIPULATIVE BUILDERS (One per Math Topic)
+       8. VISUAL MANIPULATIVE BUILDERS (Calm, Steady & Distraction-Free)
        ===================================================================== */
     function buildDotsVisual(m) {
       function pyramidSVG(n, highlightNew) {
@@ -902,7 +919,7 @@
           const sx = w / 2 - ((row - 1) * dx) / 2;
           for (let col = 0; col < row; col++) {
             const isNew = highlightNew && row === n;
-            out += `<circle cx="${sx + col * dx}" cy="${y}" r="${r}" fill="${isNew ? '#F59E0B' : '#1EA7C2'}" class="${isNew ? 'anim-pop' : ''}"/>`;
+            out += `<circle cx="${sx + col * dx}" cy="${y}" r="${r}" fill="${isNew ? '#F59E0B' : '#1EA7C2'}"/>`;
           }
         }
         return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" class="mx-auto overflow-visible">${out}</svg>`;
@@ -920,8 +937,8 @@
               const hideNum = n === m.targetFig && !state.solved[m.id];
               return `
                 <div class="flex flex-col items-center gap-1.5 px-2.5 py-2 rounded-2xl bg-white border-2 ${
-                  n === m.targetFig ? 'border-amber-400' : 'border-[#F0DEC0]'
-                } min-w-[70px] anim-pop">
+                  n === m.targetFig ? 'border-amber-400 anim-fade' : 'border-[#F0DEC0]'
+                } min-w-[70px]">
                   <div class="min-h-[108px] flex items-end justify-center">${pyramidSVG(n, n === m.targetFig)}</div>
                   <div class="text-xs font-bold text-[#8A5A32]">圖 ${n}</div>
                   <div class="text-sm font-black ${n === m.targetFig ? 'text-amber-600' : 'text-cyan-700'} tabular-nums">
@@ -971,7 +988,7 @@
         const col = colors[active.size];
         hlRect = `
           <rect x="${x}" y="${y}" width="${w}" height="${w}" rx="8"
-            fill="${col}" fill-opacity="0.26" stroke="${col}" stroke-width="4" class="anim-pop"/>
+            fill="${col}" fill-opacity="0.26" stroke="${col}" stroke-width="4"/>
           <text x="${x + w / 2}" y="${y + w / 2 + 6}" text-anchor="middle" font-size="18" font-weight="900" fill="${col}">#${state.sqHlIdx + 1}</text>
         `;
       }
@@ -979,7 +996,7 @@
       return `
         <div class="flex flex-col sm:flex-row items-center justify-around gap-4">
           <div class="flex flex-col items-center gap-2">
-            <svg viewBox="0 0 ${px} ${px}" width="${Math.min(205, px)}" height="${Math.min(205, px)}" class="anim-pop">
+            <svg viewBox="0 0 ${px} ${px}" width="${Math.min(205, px)}" height="${Math.min(205, px)}">
               ${lines}
               ${hlRect}
             </svg>
@@ -999,7 +1016,7 @@
                 const on = hl === s;
                 return `
                   <button type="button" data-sq-hl="${s}"
-                    class="px-3 py-1.5 rounded-xl border-2 text-xs font-extrabold cursor-pointer transition-all ${
+                    class="px-3 py-1.5 rounded-xl border-2 text-xs font-extrabold cursor-pointer transition-colors ${
                       on ? 'bg-amber-500 text-white border-amber-600 shadow-sm' : 'btn-cream'
                     }">
                     ${s}×${s}（${cnt}個）
@@ -1024,7 +1041,7 @@
       const side = 48, h = Math.round(side * 0.866), padX = 20, baseY = 68, topY = baseY - h;
       const pt = (step, top) => [padX + step * (side / 2), top ? topY : baseY];
       const stick = (a, b, fresh) => `
-        <g class="${fresh ? 'anim-pop' : ''}">
+        <g>
           <line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${fresh ? '#EA7B00' : '#7C4A2D'}" stroke-width="5.5" stroke-linecap="round"/>
           <circle cx="${b[0]}" cy="${b[1]}" r="4.6" fill="${fresh ? '#E11D48' : '#B4693E'}"/>
         </g>
@@ -1073,7 +1090,7 @@
         <div class="space-y-3">
           <div class="flex flex-wrap items-center justify-center gap-2">
             ${state.arrowGrouped ? [0, 1, 2, 3].map(g => `
-              <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-2xl bg-white border-2 border-rose-200 anim-pop">
+              <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-2xl bg-white border-2 border-rose-200">
                 <span class="text-xs font-extrabold text-[#8A5A32]">第${g + 1}組</span>
                 ${cyc.map((sym, j) => `
                   <div class="flex flex-col items-center">
@@ -1090,9 +1107,9 @@
             `).join('') + `<span class="text-xl font-black text-[#8A5A32]">…</span>`}
 
             <div class="flex flex-col items-center justify-center w-16 h-16 rounded-2xl border-2 ${
-              solved ? 'bg-emerald-50 border-emerald-500' : 'bg-amber-50 border-amber-500 anim-pulse'
+              solved ? 'bg-emerald-50 border-emerald-500' : 'bg-amber-50 border-amber-500'
             }">
-              <span class="text-3xl font-black ${solved ? 'text-emerald-600 anim-pop' : 'text-amber-600'} leading-none">${solved ? '↑' : '？'}</span>
+              <span class="text-3xl font-black ${solved ? 'text-emerald-600' : 'text-amber-600'} leading-none">${solved ? '↑' : '？'}</span>
               <span class="text-xs font-extrabold text-[#7A3B08]">第 17 個</span>
             </div>
           </div>
@@ -1118,7 +1135,7 @@
               ${diffs.map((d, i) => `
                 <div class="flex flex-col items-center translate-x-1/2">
                   ${state.seqDiffs || solved ? `
-                    <span class="text-xs font-black px-2 py-0.5 rounded-full anim-pop ${
+                    <span class="text-xs font-black px-2 py-0.5 rounded-full ${
                       i === 4 ? (solved ? 'bg-emerald-500 text-white' : 'bg-amber-500 text-white') : 'bg-emerald-100 text-emerald-700'
                     }">${i === 4 && solved ? '+7' : d}</span>
                     <span class="text-emerald-600 text-xs leading-none">↷</span>
@@ -1134,7 +1151,7 @@
                 </div>
               `).join('')}
               <div class="h-14 sm:h-16 rounded-2xl border-2 flex items-center justify-center text-xl sm:text-2xl font-black tabular-nums ${
-                solved ? 'bg-emerald-50 border-emerald-500 text-emerald-600 anim-pop' : 'bg-amber-50 border-amber-500 text-amber-600 anim-pulse'
+                solved ? 'bg-emerald-50 border-emerald-500 text-emerald-600' : 'bg-amber-50 border-amber-500 text-amber-600'
               }">
                 ${solved ? '27' : '□'}
               </div>
@@ -1185,9 +1202,9 @@
       }
 
       return `
-        <div class="space-y-3 anim-pop">
+        <div class="space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-extrabold">
-            <span>🚀 時光機：<strong class="text-amber-600">${label}</strong></span>
+            <span>🚀 時光機：<strong id="tm-label" class="text-amber-600">${label}</strong></span>
             <div class="flex items-center gap-1.5">
               <button id="btn-tm-minus" type="button" class="btn-cream px-2.5 py-1 rounded-full text-xs cursor-pointer">◀ −1年</button>
               <button id="btn-tm-zero" type="button" class="btn-cream px-2.5 py-1 rounded-full text-xs cursor-pointer">今年</button>
@@ -1197,21 +1214,60 @@
           <input id="tm-slider" type="range" min="-5" max="10" value="${off}" class="w-full accent-amber-500 cursor-pointer" />
           <div class="grid grid-cols-2 gap-2.5">
             <div class="bg-white border-2 border-[#EEDAB6] rounded-xl p-2.5 space-y-1.5">
-              <div class="flex justify-between text-xs sm:text-sm font-extrabold"><span>🧑 哥哥</span><span class="text-blue-600 tabular-nums">${bro} 歲</span></div>
-              <div class="h-2.5 rounded-full bg-blue-100 overflow-hidden"><div class="h-full bg-blue-500 rounded-full" style="width:${Math.min(100, (bro / 24) * 100)}%"></div></div>
+              <div class="flex justify-between text-xs sm:text-sm font-extrabold"><span>🧑 哥哥</span><span id="tm-bro-age" class="text-blue-600 tabular-nums">${bro} 歲</span></div>
+              <div class="h-2.5 rounded-full bg-blue-100 overflow-hidden"><div id="tm-bro-bar" class="h-full bg-blue-500 rounded-full transition-all duration-150" style="width:${Math.min(100, (bro / 24) * 100)}%"></div></div>
             </div>
             <div class="bg-white border-2 border-[#EEDAB6] rounded-xl p-2.5 space-y-1.5">
-              <div class="flex justify-between text-xs sm:text-sm font-extrabold"><span>👦 弟弟</span><span class="text-teal-600 tabular-nums">${lil} 歲</span></div>
-              <div class="h-2.5 rounded-full bg-teal-100 overflow-hidden"><div class="h-full bg-teal-500 rounded-full" style="width:${Math.min(100, (lil / 24) * 100)}%"></div></div>
+              <div class="flex justify-between text-xs sm:text-sm font-extrabold"><span>👦 弟弟</span><span id="tm-lil-age" class="text-teal-600 tabular-nums">${lil} 歲</span></div>
+              <div class="h-2.5 rounded-full bg-teal-100 overflow-hidden"><div id="tm-lil-bar" class="h-full bg-teal-500 rounded-full transition-all duration-150" style="width:${Math.min(100, (lil / 24) * 100)}%"></div></div>
             </div>
           </div>
           <div class="flex flex-wrap items-center justify-center gap-2 text-xs font-extrabold">
-            <span class="px-2.5 py-1 rounded-full border ${hitSum ? 'bg-emerald-500 text-white border-emerald-600' : 'bg-white border-[#EEDAB6]'}">總和：${sum} 歲 ${hitSum ? '✨' : ''}</span>
-            <span class="px-2.5 py-1 rounded-full border ${hit3x ? 'bg-emerald-500 text-white border-emerald-600' : 'bg-white border-[#EEDAB6]'}">倍數：${Number.isInteger(ratio) ? ratio : ratio.toFixed(1)} 倍 ${hit3x ? '✨' : ''}</span>
-            <span class="px-2.5 py-1 rounded-full border ${hit20 ? 'bg-emerald-500 text-white border-emerald-600' : 'bg-white border-[#EEDAB6]'}">永遠相差 6 歲 ${hit20 ? '✨' : ''}</span>
+            <span id="tm-pill-sum" class="px-2.5 py-1 rounded-full border ${hitSum ? 'bg-emerald-500 text-white border-emerald-600' : 'bg-white border-[#EEDAB6]'}">總和：${sum} 歲 ${hitSum ? '✨' : ''}</span>
+            <span id="tm-pill-ratio" class="px-2.5 py-1 rounded-full border ${hit3x ? 'bg-emerald-500 text-white border-emerald-600' : 'bg-white border-[#EEDAB6]'}">倍數：${Number.isInteger(ratio) ? ratio : ratio.toFixed(1)} 倍 ${hit3x ? '✨' : ''}</span>
+            <span id="tm-pill-gap" class="px-2.5 py-1 rounded-full border ${hit20 ? 'bg-emerald-500 text-white border-emerald-600' : 'bg-white border-[#EEDAB6]'}">永遠相差 6 歲 ${hit20 ? '✨' : ''}</span>
           </div>
         </div>
       `;
+    }
+
+    function updateAgesInPlace(m) {
+      const off = state.ageOffset;
+      const bro = 12 + off, lil = 6 + off, sum = bro + lil;
+      const ratio = lil > 0 ? bro / lil : 0;
+      const label = off === 0 ? '今年（現在）' : off > 0 ? `${off} 年後` : `${Math.abs(off)} 年前`;
+      const hitSum = m.sub === 'sum30' && sum === 30;
+      const hit3x = m.sub === 'x3' && lil > 0 && bro === lil * 3;
+      const hit20 = m.sub === 'bro20' && bro === 20;
+
+      const slider = document.getElementById('tm-slider');
+      if (slider) slider.value = String(off);
+      const lbl = document.getElementById('tm-label');
+      if (lbl) lbl.textContent = label;
+      const broAgeEl = document.getElementById('tm-bro-age');
+      if (broAgeEl) broAgeEl.textContent = `${bro} 歲`;
+      const broBarEl = document.getElementById('tm-bro-bar');
+      if (broBarEl) broBarEl.style.width = `${Math.min(100, (bro / 24) * 100)}%`;
+      const lilAgeEl = document.getElementById('tm-lil-age');
+      if (lilAgeEl) lilAgeEl.textContent = `${lil} 歲`;
+      const lilBarEl = document.getElementById('tm-lil-bar');
+      if (lilBarEl) lilBarEl.style.width = `${Math.min(100, (lil / 24) * 100)}%`;
+
+      const pillSum = document.getElementById('tm-pill-sum');
+      if (pillSum) {
+        pillSum.textContent = `總和：${sum} 歲${hitSum ? ' ✨' : ''}`;
+        pillSum.className = `px-2.5 py-1 rounded-full border ${hitSum ? 'bg-emerald-500 text-white border-emerald-600' : 'bg-white border-[#EEDAB6]'}`;
+      }
+      const pillRatio = document.getElementById('tm-pill-ratio');
+      if (pillRatio) {
+        pillRatio.textContent = `倍數：${Number.isInteger(ratio) ? ratio : ratio.toFixed(1)} 倍${hit3x ? ' ✨' : ''}`;
+        pillRatio.className = `px-2.5 py-1 rounded-full border ${hit3x ? 'bg-emerald-500 text-white border-emerald-600' : 'bg-white border-[#EEDAB6]'}`;
+      }
+      const pillGap = document.getElementById('tm-pill-gap');
+      if (pillGap) {
+        pillGap.textContent = `永遠相差 6 歲${hit20 ? ' ✨' : ''}`;
+        pillGap.className = `px-2.5 py-1 rounded-full border ${hit20 ? 'bg-emerald-500 text-white border-emerald-600' : 'bg-white border-[#EEDAB6]'}`;
+      }
     }
 
     function buildThreeNumsVisual() {
@@ -1354,7 +1410,7 @@
           b.addEventListener('click', () => {
             SoundFX.pop(state.dotsVisible);
             state.dotsVisible = m.targetFig;
-            render();
+            refreshVisualStage(m);
           });
         }
       } else if (m.type === 'squares') {
@@ -1365,7 +1421,7 @@
             state.sqExpanded = !state.sqExpanded;
             state.sqHlSize = 0;
             state.sqHlIdx = 0;
-            render();
+            refreshVisualStage(m);
           });
         }
         document.querySelectorAll('[data-sq-hl]').forEach(btn => {
@@ -1374,7 +1430,7 @@
             SoundFX.pop(s);
             if (state.sqHlSize === s) state.sqHlIdx += 1;
             else { state.sqHlSize = s; state.sqHlIdx = 0; }
-            render();
+            refreshVisualStage(m);
           });
         });
         const nxt = document.getElementById('btn-sq-next');
@@ -1382,27 +1438,27 @@
           nxt.addEventListener('click', () => {
             SoundFX.click();
             state.sqHlIdx += 1;
-            render();
+            refreshVisualStage(m);
           });
         }
       } else if (m.type === 'matches') {
         document.getElementById('btn-m-minus').addEventListener('click', () => {
-          if (state.matchCount > 1) { SoundFX.woodClack(); state.matchCount -= 1; render(); }
+          if (state.matchCount > 1) { SoundFX.woodClack(); state.matchCount -= 1; refreshVisualStage(m); }
         });
         document.getElementById('btn-m-plus').addEventListener('click', () => {
-          if (state.matchCount < 10) { SoundFX.woodClack(); state.matchCount += 1; render(); }
+          if (state.matchCount < 10) { SoundFX.woodClack(); state.matchCount += 1; refreshVisualStage(m); }
         });
       } else if (m.type === 'arrows') {
         document.getElementById('btn-arrow-grp').addEventListener('click', () => {
           SoundFX.click();
           state.arrowGrouped = !state.arrowGrouped;
-          render();
+          refreshVisualStage(m);
         });
       } else if (m.type === 'sequence') {
         document.getElementById('btn-seq-toggle').addEventListener('click', () => {
           SoundFX.pop(2);
           state.seqDiffs = !state.seqDiffs;
-          render();
+          refreshVisualStage(m);
         });
       } else if (m.type === 'ages') {
         const openBtn = document.getElementById('btn-open-tm');
@@ -1410,24 +1466,23 @@
           openBtn.addEventListener('click', () => {
             SoundFX.click();
             state.ageMachineOpen = true;
-            render();
+            refreshVisualStage(m);
           });
         }
         const slider = document.getElementById('tm-slider');
         if (slider) {
           slider.addEventListener('input', (e) => {
             state.ageOffset = Number(e.target.value);
-            SoundFX.pop(state.ageOffset + 5);
-            render();
+            updateAgesInPlace(m);
           });
           document.getElementById('btn-tm-minus').addEventListener('click', () => {
-            if (state.ageOffset > -5) { state.ageOffset -= 1; SoundFX.click(); render(); }
+            if (state.ageOffset > -5) { state.ageOffset -= 1; SoundFX.click(); updateAgesInPlace(m); }
           });
           document.getElementById('btn-tm-zero').addEventListener('click', () => {
-            state.ageOffset = 0; SoundFX.click(); render();
+            state.ageOffset = 0; SoundFX.click(); updateAgesInPlace(m);
           });
           document.getElementById('btn-tm-plus').addEventListener('click', () => {
-            if (state.ageOffset < 10) { state.ageOffset += 1; SoundFX.click(); render(); }
+            if (state.ageOffset < 10) { state.ageOffset += 1; SoundFX.click(); updateAgesInPlace(m); }
           });
         }
       }
@@ -1439,7 +1494,8 @@
         hintBtn.addEventListener('click', () => {
           SoundFX.hint();
           state.showHint = !state.showHint;
-          render();
+          const slot = document.getElementById('hint-slot');
+          if (slot) slot.classList.toggle('hidden', !state.showHint);
         });
       }
 
