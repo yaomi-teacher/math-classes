@@ -1,0 +1,1777 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="小熊數學探險屋！適合國小學生的互動式數學規律與邏輯推理闖關網頁，含動態教具、音效與徽章獎勵。" />
+  <title>小熊數學探險屋！｜國小數學互動闖關教材</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐻</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      background-color: #FFF9E4;
+      color: #5C3310;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", "Rounded Mplus 1c", system-ui, -apple-system, sans-serif;
+    }
+    .story-card {
+      background-color: #FFFFFF;
+      border: 3.5px solid #7A3B08;
+      border-radius: 28px;
+      box-shadow: 0 12px 32px rgba(122, 59, 8, 0.13);
+    }
+    .btn-amber-3d {
+      background: linear-gradient(180deg, #F59E0B 0%, #DF7800 100%);
+      color: #FFFFFF;
+      box-shadow: 0 5px 0 #A85500, 0 8px 18px rgba(168, 85, 0, 0.25);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+    }
+    .btn-amber-3d:hover { filter: brightness(1.05); }
+    .btn-amber-3d:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #A85500, 0 3px 8px rgba(168, 85, 0, 0.2);
+    }
+    .btn-green-3d {
+      background: linear-gradient(180deg, #34D399 0%, #059669 100%);
+      color: #FFFFFF;
+      box-shadow: 0 5px 0 #047857, 0 8px 18px rgba(4, 120, 87, 0.22);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+    }
+    .btn-green-3d:hover { filter: brightness(1.05); }
+    .btn-green-3d:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #047857;
+    }
+    .btn-cream {
+      background-color: #FFF8E6;
+      color: #7A3B08;
+      border: 2px solid #D9B382;
+      transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-cream:hover {
+      background-color: #FEF0C7;
+      border-color: #B7791F;
+    }
+    .btn-cream:active { transform: translateY(2px) scale(0.98); }
+    .key-tile {
+      background-color: #FFFFFF;
+      color: #7A3B08;
+      border: 2px solid #E6C99E;
+      box-shadow: 0 3px 0 #DEC095;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.12s ease;
+    }
+    .key-tile:hover { background-color: #FFFBEB; }
+    .key-tile:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #DEC095;
+    }
+    .bear-pill {
+      background-color: #7A3B08;
+      color: #FFFFFF;
+    }
+    .progress-track {
+      background-color: #FFFFFF;
+      border: 2.5px solid #7A3B08;
+    }
+    .progress-fill {
+      background: linear-gradient(90deg, #F59E0B 0%, #EA7B00 100%);
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.45); opacity: 0; }
+      72% { transform: scale(1.08); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes fadeSlide {
+      0% { transform: translateY(14px); opacity: 0; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    @keyframes bearFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes bearCheer {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      25% { transform: scale(1.1) rotate(-6deg); }
+      50% { transform: scale(1.12) rotate(6deg); }
+      75% { transform: scale(1.06) rotate(-3deg); }
+    }
+    @keyframes floatScore {
+      0% { transform: translateY(0) scale(0.8); opacity: 1; }
+      100% { transform: translateY(-64px) scale(1.18); opacity: 0; }
+    }
+    @keyframes fadeSoft {
+      0% { opacity: 0; }
+      100% { opacity: 1; }
+    }
+    .anim-pop { animation: popIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .anim-slide { animation: fadeSlide 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .anim-fade { animation: fadeSoft 0.18s ease-out forwards; }
+    .anim-shake { animation: shake 0.38s ease-in-out; }
+    .anim-bear-float { animation: bearFloat 2.4s ease-in-out infinite; }
+    .anim-bear-cheer { animation: bearCheer 0.65s ease-in-out 1; }
+    .floating-score {
+      position: fixed;
+      pointer-events: none;
+      z-index: 70;
+      font-weight: 900;
+      animation: floatScore 1.05s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] { -moz-appearance: textfield; }
+  </style>
+</head>
+<body class="min-h-screen m-0 p-0 antialiased selection:bg-amber-200 selection:text-amber-950">
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50 w-full h-full"></canvas>
+
+  <div class="max-w-2xl mx-auto px-3 sm:px-5 py-5 sm:py-8 space-y-4">
+    <!-- Top Progress Header (Matches 小熊烘焙屋開張！ layout) -->
+    <header class="space-y-2.5">
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <div class="flex items-center gap-2 flex-wrap">
+          <a href="../index.html"
+            class="btn-cream inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs sm:text-sm font-extrabold">
+            <span>🏠</span>
+            <span>回總站</span>
+          </a>
+
+          <!-- Chocolate-brown Bear Pill -->
+          <button id="btn-home" type="button" title="回到單元封面"
+            class="bear-pill flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-extrabold shadow-sm cursor-pointer hover:opacity-95 transition-opacity">
+            <span class="w-5 h-5 inline-flex items-center justify-center" id="mini-bear-icon"></span>
+            <span>中年級・資優動腦</span>
+          </button>
+
+          <!-- Compact Stage Map Button -->
+          <button id="btn-map" type="button"
+            class="btn-cream flex items-center gap-1 px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold cursor-pointer">
+            <span>🗺️</span>
+            <span>關卡地圖</span>
+          </button>
+
+          <!-- Sound Toggle -->
+          <button id="btn-sound" type="button" title="切換音效"
+            class="btn-cream w-8 h-8 rounded-full flex items-center justify-center text-sm cursor-pointer" aria-label="切換音效">
+            🔊
+          </button>
+        </div>
+
+        <!-- Right Progress & Stars -->
+        <div class="flex items-center gap-3 text-sm font-extrabold text-[#7A3B08]">
+          <span class="hidden sm:inline-flex items-center gap-1 bg-white/80 border border-[#E6C99E] px-2.5 py-1 rounded-full text-xs tabular-nums">
+            ⭐ <span id="hud-stars">0</span>/13
+          </span>
+          <span class="tabular-nums">進度: <span id="hud-percent">0%</span></span>
+        </div>
+      </div>
+
+      <!-- Capsule Progress Bar -->
+      <div class="progress-track w-full h-4 rounded-full overflow-hidden p-0.5">
+        <div id="hud-progress-bar" class="progress-fill h-full rounded-full" style="width: 0%"></div>
+      </div>
+    </header>
+
+    <!-- Main Storybook Card -->
+    <main id="main-card" class="story-card px-5 py-7 sm:px-9 sm:py-9 min-h-[430px] flex flex-col justify-center">
+      <!-- Dynamic screen rendered here -->
+    </main>
+
+    <!-- Bottom Subtle Helper Controls (only visible during gameplay) -->
+    <div id="bottom-nav" class="hidden items-center justify-between text-xs sm:text-sm font-bold text-[#8A5A32] px-1">
+      <button id="btn-prev" type="button" class="btn-cream px-3.5 py-1.5 rounded-full cursor-pointer">← 上一題</button>
+      <div id="bottom-chapter-tag" class="text-center"></div>
+      <button id="btn-next" type="button" class="btn-cream px-3.5 py-1.5 rounded-full cursor-pointer">下一題 →</button>
+    </div>
+  </div>
+
+  <!-- Stage Map & Badge Showcase Modal -->
+  <div id="map-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-[#3E1E04]/50 backdrop-blur-sm">
+    <div class="story-card max-w-xl w-full max-h-[86vh] overflow-y-auto p-5 sm:p-6 space-y-4 anim-pop">
+      <div class="flex items-center justify-between gap-2 border-b-2 border-[#F3E1C0] pb-3">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">🗺️</span>
+          <div>
+            <h2 class="text-lg font-extrabold text-[#7A3B08]">探險地圖與徽章櫃</h2>
+            <p class="text-xs text-[#8A5A32]">點擊任一關卡即可自由跳轉練習！</p>
+          </div>
+        </div>
+        <button id="btn-close-map" type="button" class="btn-cream w-9 h-9 rounded-full font-extrabold cursor-pointer">✕</button>
+      </div>
+
+      <div id="map-list" class="space-y-2.5"></div>
+
+      <div class="flex items-center justify-between pt-3 border-t-2 border-[#F3E1C0] flex-wrap gap-2">
+        <div class="text-xs sm:text-sm font-extrabold text-[#7A3B08]">
+          已收集：<span id="map-badge-count" class="text-amber-600">0 / 7</span> 枚徽章・
+          積分：<span id="map-score" class="text-emerald-600 tabular-nums">0</span>
+        </div>
+        <button id="btn-reset" type="button" class="px-3.5 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-600 border-2 border-rose-200 text-xs font-extrabold cursor-pointer">
+          🔄 全部重新開始
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chapter Badge Popup Modal -->
+  <div id="badge-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-[#3E1E04]/50 backdrop-blur-sm">
+    <div class="story-card max-w-sm w-full p-6 text-center space-y-4 anim-pop">
+      <div id="bm-icon" class="text-6xl anim-bear-float">🏅</div>
+      <div class="space-y-1">
+        <p class="text-xs font-extrabold tracking-wider text-amber-600">章節過關獎勵！</p>
+        <h3 id="bm-title" class="text-2xl font-extrabold text-[#7A3B08]">獲得新徽章！</h3>
+        <p id="bm-desc" class="text-sm text-[#7A5534]"></p>
+      </div>
+      <div class="bg-[#FFF8E6] border-2 border-[#F0D39C] rounded-2xl py-2.5 px-4 text-sm font-extrabold text-emerald-700">
+        ✨ 獎勵 +150 探險積分！
+      </div>
+      <button id="btn-bm-continue" type="button" class="btn-amber-3d w-full py-3 rounded-full text-base font-extrabold cursor-pointer">
+        繼續下一關！
+      </button>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       1. CUTE VECTOR LITTLE BEAR MASCOT (Matches reference bear style!)
+       ===================================================================== */
+    function bearSVG(mood = 'happy', size = 96) {
+      // mood: 'happy' | 'cheer' | 'think' | 'crown'
+      const crown = mood === 'crown' ? `
+        <path d="M36 22 L43 8 L50 18 L57 8 L64 22 Z" fill="#FBBF24" stroke="#B45309" stroke-width="2.5" stroke-linejoin="round"/>
+        <circle cx="43" cy="7" r="2.5" fill="#F43F5E"/>
+        <circle cx="57" cy="7" r="2.5" fill="#38BDF8"/>
+      ` : '';
+
+      const eyes = mood === 'cheer' || mood === 'crown' ? `
+        <path d="M33 48 Q38 42 43 48" fill="none" stroke="#2D1B12" stroke-width="3.8" stroke-linecap="round"/>
+        <path d="M57 48 Q62 42 67 48" fill="none" stroke="#2D1B12" stroke-width="3.8" stroke-linecap="round"/>
+      ` : `
+        <circle cx="38" cy="47" r="4.3" fill="#2D1B12"/>
+        <circle cx="62" cy="47" r="4.3" fill="#2D1B12"/>
+        <circle cx="36.6" cy="45.5" r="1.4" fill="#FFFFFF"/>
+        <circle cx="60.6" cy="45.5" r="1.4" fill="#FFFFFF"/>
+      `;
+
+      const mouth = mood === 'think' ? `
+        <circle cx="50" cy="64" r="3.4" fill="none" stroke="#2D1B12" stroke-width="3"/>
+      ` : mood === 'cheer' || mood === 'crown' ? `
+        <path d="M43 60 Q50 70 57 60 Z" fill="#E11D48" stroke="#2D1B12" stroke-width="2.5" stroke-linejoin="round"/>
+      ` : `
+        <path d="M43 61 Q50 68 57 61" fill="none" stroke="#2D1B12" stroke-width="3.2" stroke-linecap="round"/>
+      `;
+
+      const blush = mood === 'cheer' || mood === 'crown' ? `
+        <ellipse cx="29" cy="56" rx="5.5" ry="3.2" fill="#FDA4AF" opacity="0.75"/>
+        <ellipse cx="71" cy="56" rx="5.5" ry="3.2" fill="#FDA4AF" opacity="0.75"/>
+      ` : `
+        <ellipse cx="30" cy="56" rx="4.5" ry="2.6" fill="#FDBA74" opacity="0.45"/>
+        <ellipse cx="70" cy="56" rx="4.5" ry="2.6" fill="#FDBA74" opacity="0.45"/>
+      `;
+
+      const thinkBubble = mood === 'think' ? `
+        <circle cx="85" cy="24" r="9" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+        <text x="85" y="28" text-anchor="middle" font-size="12" font-weight="900" fill="#B45309">?</text>
+      ` : '';
+
+      const sparkles = mood === 'cheer' || mood === 'crown' ? `
+        <text x="10" y="24" font-size="14">✨</text>
+        <text x="80" y="24" font-size="14">✨</text>
+      ` : '';
+
+      return `
+        <svg viewBox="0 0 100 94" width="${size}" height="${Math.round(size * 0.94)}" class="mx-auto overflow-visible select-none">
+          ${crown}
+          <!-- Ears -->
+          <circle cx="25" cy="29" r="13.5" fill="#7D5A4F"/>
+          <circle cx="25" cy="29" r="7" fill="#D4A373"/>
+          <circle cx="75" cy="29" r="13.5" fill="#7D5A4F"/>
+          <circle cx="75" cy="29" r="7" fill="#D4A373"/>
+          <!-- Head -->
+          <ellipse cx="50" cy="52" rx="35" ry="31" fill="#8C6253"/>
+          <!-- Muzzle -->
+          <ellipse cx="50" cy="59" rx="15.5" ry="12" fill="#F4C77B"/>
+          <!-- Nose -->
+          <ellipse cx="50" cy="54.5" rx="6" ry="4.4" fill="#2D1B12"/>
+          ${eyes}
+          ${blush}
+          ${mouth}
+          ${thinkBubble}
+          ${sparkles}
+        </svg>
+      `;
+    }
+
+    document.getElementById('mini-bear-icon').innerHTML = bearSVG('happy', 22);
+
+    /* =====================================================================
+       2. WEB AUDIO SYNTHESIZED SOUND ENGINE
+       ===================================================================== */
+    const SoundFX = (() => {
+      let ctx = null;
+      let enabled = true;
+
+      function getCtx() {
+        if (!enabled) return null;
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) ctx = new AC();
+        }
+        if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+        return ctx;
+      }
+
+      function tone(freq, dur, type = 'sine', vol = 0.14, delay = 0) {
+        const c = getCtx();
+        if (!c) return;
+        const now = c.currentTime + delay;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(vol, now + 0.014);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.02);
+      }
+
+      return {
+        toggle() {
+          enabled = !enabled;
+          if (enabled) this.click();
+          return enabled;
+        },
+        click() { tone(620, 0.055, 'triangle', 0.1); },
+        start() {
+          [523.25, 659.25, 783.99].forEach((f, i) => tone(f, 0.12, 'triangle', 0.13, i * 0.06));
+        },
+        woodClack() {
+          tone(330, 0.05, 'triangle', 0.14, 0);
+          tone(500, 0.04, 'sine', 0.08, 0.02);
+        },
+        pop(step = 0) { tone(430 + step * 42, 0.08, 'sine', 0.13); },
+        hint() {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 0.15, 'sine', 0.08, i * 0.05));
+        },
+        wrong() {
+          tone(270, 0.13, 'triangle', 0.12, 0);
+          tone(215, 0.18, 'triangle', 0.12, 0.11);
+        },
+        correct(combo = 1) {
+          const lift = Math.min(combo - 1, 5) * 20;
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f + lift, 0.16, 'triangle', 0.14, i * 0.07));
+        },
+        badge() {
+          [
+            { f: 523.25, t: 0, d: 0.12 },
+            { f: 659.25, t: 0.1, d: 0.12 },
+            { f: 783.99, t: 0.2, d: 0.12 },
+            { f: 1046.5, t: 0.32, d: 0.38 },
+            { f: 783.99, t: 0.32, d: 0.38 }
+          ].forEach(n => tone(n.f, n.d, 'triangle', 0.14, n.t));
+        },
+        victory() {
+          [
+            { f: 523.25, t: 0, d: 0.13 },
+            { f: 659.25, t: 0.11, d: 0.13 },
+            { f: 783.99, t: 0.22, d: 0.13 },
+            { f: 1046.5, t: 0.34, d: 0.2 },
+            { f: 987.77, t: 0.52, d: 0.13 },
+            { f: 1046.5, t: 0.65, d: 0.55 },
+            { f: 1318.5, t: 0.65, d: 0.55 }
+          ].forEach(n => tone(n.f, n.d, 'triangle', 0.14, n.t));
+        }
+      };
+    })();
+
+    /* =====================================================================
+       3. CONFETTI ENGINE
+       ===================================================================== */
+    const Confetti = (() => {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      let parts = [];
+      let raf = null;
+      const palette = ['#F59E0B', '#EA580C', '#10B981', '#06B6D4', '#F43F5E', '#FBBF24', '#3B82F6'];
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      function launch(n = 65) {
+        for (let i = 0; i < n; i++) {
+          const ang = Math.random() * Math.PI * 0.8 + Math.PI * 0.1;
+          const spd = 5 + Math.random() * 8.5;
+          parts.push({
+            x: canvas.width * (0.25 + Math.random() * 0.5),
+            y: canvas.height * 0.36,
+            vx: Math.cos(ang) * spd * (Math.random() < 0.5 ? -1 : 1),
+            vy: -Math.sin(ang) * spd - 2,
+            size: 6 + Math.random() * 6,
+            color: palette[i % palette.length],
+            rot: Math.random() * Math.PI * 2,
+            vr: (Math.random() - 0.5) * 0.25,
+            life: 1,
+            circle: Math.random() < 0.35
+          });
+        }
+        if (!raf) loop();
+      }
+
+      function loop() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        parts = parts.filter(p => p.life > 0 && p.y < canvas.height + 30);
+        for (const p of parts) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.26;
+          p.vx *= 0.985;
+          p.rot += p.vr;
+          p.life -= 0.011;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          if (p.circle) {
+            ctx.beginPath();
+            ctx.arc(0, 0, p.size * 0.45, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.62);
+          }
+          ctx.restore();
+        }
+        raf = parts.length ? requestAnimationFrame(loop) : null;
+      }
+
+      return { launch };
+    })();
+
+    function floatToast(text, anchorEl, color = '#059669') {
+      const el = document.createElement('div');
+      el.className = 'floating-score text-lg sm:text-xl';
+      el.style.color = color;
+      el.textContent = text;
+      const r = anchorEl
+        ? anchorEl.getBoundingClientRect()
+        : { left: window.innerWidth / 2, top: window.innerHeight / 2, width: 0 };
+      el.style.left = `${Math.min(window.innerWidth - 130, Math.max(20, r.left + r.width / 2 - 42))}px`;
+      el.style.top = `${Math.max(40, r.top - 12)}px`;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 1100);
+    }
+
+    /* =====================================================================
+       4. 7 CHAPTERS & 13 BITE-SIZED STORYBOOK MISSIONS
+       ===================================================================== */
+    const CHAPTERS = [
+      { id: 'dots',       num: 1, name: '點點金字塔', badgeName: '點點建築師', badgeIcon: '🔷', badgeDesc: '發現三角形圓點每層遞增的規律！', missions: ['dots_4', 'dots_5'] },
+      { id: 'squares',    num: 2, name: '正方形大搜查', badgeName: '正方形偵探', badgeIcon: '🔎', badgeDesc: '大大小小的正方形全部都被你找出來啦！', missions: ['sq_2x2', 'sq_3x3'] },
+      { id: 'matches',    num: 3, name: '火柴棒三角形', badgeName: '火柴魔術師', badgeIcon: '🔥', badgeDesc: '學會「每多 1 個三角形就多 2 根火柴棒」的魔法！', missions: ['match_5', 'match_10', 'match_51'] },
+      { id: 'arrows',     num: 4, name: '箭頭大轉彎', badgeName: '方向領航員', badgeIcon: '🧭', badgeDesc: '用 4 個一組的餘數規律精準找出第 17 個方向！', missions: ['arrow_17'] },
+      { id: 'sequence',   num: 5, name: '數字跳跳樂', badgeName: '數列跳跳王', badgeIcon: '🌟', badgeDesc: '看穿 +3、+4、+5、+6、+7 的階梯秘密！', missions: ['seq_next'] },
+      { id: 'ages',       num: 6, name: '兄弟時光機', badgeName: '時光旅行家', badgeIcon: '⏰', badgeDesc: '掌握「年齡差永遠不變」的時光法則！', missions: ['age_sum30', 'age_3x', 'age_bro20'] },
+      { id: 'three_nums', num: 7, name: '三數密碼鎖', badgeName: '密碼解鎖王', badgeIcon: '👑', badgeDesc: '成功推理出總和為 22 的三個神秘數字（4、6、12）！', missions: ['three_lock'] }
+    ];
+
+    const MISSIONS = [
+      { id: 'dots_4',     chapter: 'dots',       type: 'dots',       targetFig: 4, answer: 10, unit: '個', prompt: '觀察藍色圓點的排法！第 4 個圖形共有幾個圓點？', hint: '圖 1 有 1 個、圖 2 有 1+2=3 個、圖 3 有 1+2+3=6 個。圖 4 會在最下面多排 4 個點：6 + 4 = ？' },
+      { id: 'dots_5',     chapter: 'dots',       type: 'dots',       targetFig: 5, answer: 15, unit: '個', prompt: '太厲害了！再往下排一層，第 5 個圖形共有幾個圓點？', hint: '第 4 圖有 10 個點，第 5 圖會在最底層再增加 5 個點：10 + 5 = ？' },
+      { id: 'sq_2x2',     chapter: 'squares',    type: 'squares',    gridSize: 2,  answer: 5,  unit: '個', prompt: '數數看！這張 2×2 方格裡，大大小小的正方形共有幾個？', hint: '1×1 的小正方形有 4 個，再加上最外框 2×2 的大正方形 1 個：4 + 1 = ？' },
+      { id: 'sq_3x3',     chapter: 'squares',    type: 'squares',    gridSize: 3,  answer: 14, unit: '個', prompt: '再增加一行一列（變成 3×3 方格），現在共有幾個正方形？', hint: '點點下方掃描按鈕幫忙數！1×1 有 9 個、2×2 有 4 個、3×3 有 1 個：9 + 4 + 1 = ？' },
+      { id: 'match_5',    chapter: 'matches',    type: 'matches',    goalTri: 5,   answer: 11, unit: '根', prompt: '用火柴棒排相連的三角形！5 個三角形需要幾根火柴棒？', hint: '第 1 個三角形要 3 根，後面每多接 1 個只要加 2 根！試著按「＋ 排 1 個」排到 5 個看看！' },
+      { id: 'match_10',   chapter: 'matches',    type: 'matches',    goalTri: 10,  answer: 21, unit: '根', prompt: '進階挑戰！10 個相連的三角形需要幾根火柴棒？', hint: '用小熊魔法公式：先放第 1 根，每個三角形加 2 根 → 1 + 2 × 10 = ？' },
+      { id: 'match_51',   chapter: 'matches',    type: 'matches',    goalTri: 25,  answer: 25, unit: '個', prompt: '反推大考驗！51 根火柴棒最多可以排出幾個相連的三角形？', hint: '先把最開頭那 1 根扣掉：51 − 1 = 50 根，再每 2 根拼成 1 個三角形：50 ÷ 2 = ？' },
+      { id: 'arrow_17',   chapter: 'arrows',     type: 'arrows',     answer: 'up', prompt: '紅色箭頭正照順序旋轉！第 17 個箭頭朝哪個方向呢？', hint: '每 4 個箭頭（↑ → ↓ ←）重複一組！17 ÷ 4 = 4 組餘 1，所以會跟每一組的「第 1 個」一樣喔！' },
+      { id: 'seq_next',   chapter: 'sequence',   type: 'sequence',   answer: 27, unit: '',   prompt: '小青蛙正在數字荷葉上往前跳！最後一個框框 □ 應該填多少？', hint: '看看相鄰兩數的差：2→5(+3)、5→9(+4)、9→14(+5)、14→20(+6)，下一次要 +7 喔！' },
+      { id: 'age_sum30',  chapter: 'ages',       type: 'ages',       sub: 'sum30', answer: 6,  unit: '年後', prompt: '哥哥今年 12 歲、弟弟今年 6 歲。幾年後，兩人年齡總和會是 30 歲？', hint: '今年總和是 12+6=18 歲，還差 12 歲。每過 1 年兩人各長大 1 歲（總和多 2 歲），12 ÷ 2 = ？' },
+      { id: 'age_3x',     chapter: 'ages',       type: 'ages',       sub: 'x3',    answer: 3,  unit: '年前', prompt: '哥哥今年 12 歲、弟弟今年 6 歲。幾年前，哥哥的年齡是弟弟的 3 倍？', hint: '兩人永遠相差 6 歲！拉動時光機往回調，看看哥哥 9 歲、弟弟 3 歲是幾年前吧！' },
+      { id: 'age_bro20',  chapter: 'ages',       type: 'ages',       sub: 'bro20', answer: 14, unit: '歲',   prompt: '哥哥今年 12 歲、弟弟今年 6 歲。當哥哥 20 歲時，弟弟幾歲？', hint: '兄弟倆永遠相差 12 − 6 = 6 歲喔！所以哥哥 20 歲時，弟弟是 20 − 6 = ？' },
+      { id: 'three_lock', chapter: 'three_nums', type: 'three_nums', prompt: '有三個不同的正整數，總和是 22：最大數字是最小的 3 倍，中間數字比最小的多 2，請問三個數字分別是多少？', hint: '把最小數字看成 1 份：最小是 1 份、中間是 1 份＋2、最大是 3 份。合起來 5 份＋2 ＝ 22，所以 5 份 ＝ 20，最小數字就是 20 ÷ 5 ＝ 4 喔！' }
+    ];
+
+    const state = {
+      screen: 'cover', // 'cover' | 'mission' | 'victory'
+      missionIdx: 0,
+      solved: {},      // missionId -> answer
+      badges: {},      // chapterId -> true
+      score: 0,
+      combo: 0,
+      bearMood: 'happy',
+      feedbackMsg: '',
+      feedbackType: '', // '' | 'ok' | 'err'
+      showHint: false,
+      // Interactive manipulative states per mission
+      dotsVisible: 3,
+      sqExpanded: false,
+      sqHlSize: 0,
+      sqHlIdx: 0,
+      matchCount: 3,
+      arrowGrouped: false,
+      seqDiffs: false,
+      ageOffset: 0,
+      ageMachineOpen: false,
+      lockInputs: ['', '', ''],
+      lockSolvedSets: [],
+      activeInputId: null,
+      pendingNextAfterBadge: false,
+      animateMissionEnter: false,
+      animateCheer: false
+    };
+
+    function solvedCount() { return Object.keys(state.solved).length; }
+    function badgeCount() { return Object.keys(state.badges).length; }
+    function getChapter(chId) { return CHAPTERS.find(c => c.id === chId); }
+    function isChapterDone(ch) { return ch.missions.every(id => !!state.solved[id]); }
+
+    /* =====================================================================
+       5. HUD & PROGRESS BAR
+       ===================================================================== */
+    function updateHUD() {
+      const done = solvedCount();
+      const pct = Math.round((done / MISSIONS.length) * 100);
+      document.getElementById('hud-stars').textContent = done;
+      document.getElementById('hud-percent').textContent = `${pct}%`;
+      document.getElementById('hud-progress-bar').style.width = `${pct}%`;
+
+      const bnav = document.getElementById('bottom-nav');
+      if (state.screen === 'mission') {
+        bnav.classList.remove('hidden');
+        bnav.classList.add('flex');
+        const m = MISSIONS[state.missionIdx];
+        const ch = getChapter(m.chapter);
+        document.getElementById('bottom-chapter-tag').textContent = `第 ${ch.num} 關・${ch.name}（${state.missionIdx + 1}/${MISSIONS.length}）`;
+        document.getElementById('btn-prev').disabled = state.missionIdx === 0;
+        document.getElementById('btn-prev').classList.toggle('opacity-40', state.missionIdx === 0);
+        document.getElementById('btn-next').textContent =
+          state.missionIdx === MISSIONS.length - 1 ? '查看結果 🏆' : '下一題 →';
+      } else {
+        bnav.classList.add('hidden');
+        bnav.classList.remove('flex');
+      }
+    }
+
+    function goToMission(idx) {
+      state.screen = 'mission';
+      state.missionIdx = Math.max(0, Math.min(MISSIONS.length - 1, idx));
+      const m = MISSIONS[state.missionIdx];
+      state.bearMood = state.solved[m.id] ? 'cheer' : 'happy';
+      state.feedbackMsg = state.solved[m.id] ? `這題已經解開囉！答案是 ${state.solved[m.id]} ${m.unit || ''} ⭐` : '';
+      state.feedbackType = state.solved[m.id] ? 'ok' : '';
+      state.showHint = false;
+      state.activeInputId = null;
+      state.animateMissionEnter = true;
+      state.animateCheer = false;
+
+      // Reset manipulative defaults sensibly for each mission
+      if (m.type === 'dots') state.dotsVisible = m.targetFig === 4 ? 3 : 4;
+      if (m.type === 'squares') { state.sqExpanded = m.gridSize === 2 ? false : false; state.sqHlSize = 0; state.sqHlIdx = 0; }
+      if (m.type === 'matches') state.matchCount = m.goalTri === 5 ? 3 : m.goalTri === 10 ? 5 : 4;
+      if (m.type === 'arrows') state.arrowGrouped = !!state.solved[m.id];
+      if (m.type === 'sequence') state.seqDiffs = !!state.solved[m.id];
+      if (m.type === 'ages') { state.ageOffset = 0; state.ageMachineOpen = false; }
+
+      render();
+    }
+
+    /* =====================================================================
+       6. REWARD & ANSWER HANDLERS
+       ===================================================================== */
+    function handleCorrect(mission, answerDisplay, anchorEl, customToast) {
+      const firstTime = !state.solved[mission.id];
+      if (firstTime) {
+        state.solved[mission.id] = answerDisplay;
+        state.combo += 1;
+        const pts = 100 + Math.min(state.combo - 1, 5) * 20;
+        state.score += pts;
+        SoundFX.correct(state.combo);
+        floatToast(customToast || `+${pts} ⭐`, anchorEl, '#059669');
+        Confetti.launch(38);
+      } else {
+        SoundFX.correct(1);
+        floatToast(customToast || '太棒了！⭐', anchorEl, '#059669');
+      }
+
+      state.bearMood = 'cheer';
+      state.animateCheer = true;
+      state.feedbackType = 'ok';
+      state.feedbackMsg = mission.type === 'three_nums'
+        ? '🔓 解鎖成功！三個數字就是 4、6、12（4 + 6 + 12 = 22）🎉'
+        : `答對囉！小熊給你大大的讚！答案就是 ${answerDisplay} ${mission.unit || ''} 🎉`;
+
+      // Reveal visual celebration state
+      if (mission.type === 'dots') state.dotsVisible = mission.targetFig;
+      if (mission.type === 'squares' && mission.gridSize === 3) state.sqExpanded = true;
+      if (mission.type === 'arrows') state.arrowGrouped = true;
+      if (mission.type === 'sequence') state.seqDiffs = true;
+
+      const ch = getChapter(mission.chapter);
+      const justUnlockedBadge = isChapterDone(ch) && !state.badges[ch.id];
+      if (justUnlockedBadge) {
+        state.badges[ch.id] = true;
+        state.score += 150;
+      }
+
+      persistGiftedProgress();
+      render();
+
+      if (justUnlockedBadge) {
+        setTimeout(() => showBadgePopup(ch), 460);
+      }
+    }
+
+    function handleWrong(msg, shakeEl) {
+      state.combo = 0;
+      state.bearMood = 'think';
+      state.feedbackType = 'err';
+      state.feedbackMsg = msg;
+      SoundFX.wrong();
+      render();
+      const target = document.getElementById(shakeEl || 'answer-box-wrap');
+      if (target) {
+        target.classList.remove('anim-shake');
+        void target.offsetWidth;
+        target.classList.add('anim-shake');
+      }
+    }
+
+    function showBadgePopup(ch) {
+      const allDone = solvedCount() === MISSIONS.length;
+      SoundFX.badge();
+      Confetti.launch(90);
+      document.getElementById('bm-icon').textContent = ch.badgeIcon;
+      document.getElementById('bm-title').textContent = `獲得「${ch.badgeName}」徽章！`;
+      document.getElementById('bm-desc').textContent = ch.badgeDesc;
+      const btn = document.getElementById('btn-bm-continue');
+      btn.textContent = allDone ? '🏆 領取數學大師勳章！' : '繼續下一題！';
+      btn.onclick = () => {
+        SoundFX.click();
+        document.getElementById('badge-modal').classList.add('hidden');
+        document.getElementById('badge-modal').classList.remove('flex');
+        if (allDone) {
+          showVictoryScreen();
+        } else if (state.missionIdx < MISSIONS.length - 1) {
+          goToMission(state.missionIdx + 1);
+        }
+      };
+      const modal = document.getElementById('badge-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function showVictoryScreen() {
+      state.screen = 'victory';
+      SoundFX.victory();
+      Confetti.launch(150);
+      render();
+    }
+
+    /* =====================================================================
+       7. MAIN RENDER DISPATCHER
+       ===================================================================== */
+    function render() {
+      updateHUD();
+      const card = document.getElementById('main-card');
+      if (state.screen === 'cover') {
+        renderCover(card);
+      } else if (state.screen === 'victory') {
+        renderVictory(card);
+      } else {
+        renderMission(card, MISSIONS[state.missionIdx]);
+      }
+    }
+
+    /* ---------- COVER SCREEN (Faithful to 小熊烘焙屋開張！) ---------- */
+    function renderCover(card) {
+      const started = solvedCount() > 0;
+      card.innerHTML = `
+        <div class="text-center space-y-6 py-4 anim-slide">
+          <div class="anim-bear-float">
+            ${bearSVG('happy', 112)}
+          </div>
+          <div class="space-y-2.5">
+            <h1 class="text-3xl sm:text-4xl font-black tracking-tight text-[#7A3B08]">小熊數學探險屋！</h1>
+            <p class="text-base sm:text-lg text-[#6E533B] leading-relaxed max-w-md mx-auto font-medium">
+              這是一個好玩的規律與推理冒險。<br/>
+              幫我完成 13 道任務，就能獲得數學探險大師勳章喔！
+            </p>
+          </div>
+          <div class="pt-2">
+            <button id="btn-start-game" type="button"
+              class="btn-amber-3d px-10 py-3.5 rounded-full text-xl font-black tracking-wide cursor-pointer">
+              ${started ? '繼續冒險！' : '馬上開工！'}
+            </button>
+          </div>
+          ${started ? `
+            <p class="text-xs font-bold text-[#8A5A32]">
+              目前已完成 ${solvedCount()} / ${MISSIONS.length} 題・已收集 ${badgeCount()} 枚徽章
+            </p>
+          ` : ''}
+        </div>
+      `;
+
+      document.getElementById('btn-start-game').addEventListener('click', () => {
+        SoundFX.start();
+        const firstUnsolved = MISSIONS.findIndex(m => !state.solved[m.id]);
+        goToMission(firstUnsolved >= 0 ? firstUnsolved : 0);
+      });
+    }
+
+    /* ---------- VICTORY SCREEN (100% Completion Ceremony) ---------- */
+    function renderVictory(card) {
+      const done = solvedCount();
+      card.innerHTML = `
+        <div class="text-center space-y-5 py-2 anim-slide">
+          <div class="anim-bear-cheer">
+            ${bearSVG('crown', 110)}
+          </div>
+          <div class="space-y-1.5">
+            <div class="inline-block px-3.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold">
+              🎉 探險進度 ${Math.round((done / MISSIONS.length) * 100)}%
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-black text-[#7A3B08]">
+              ${done === MISSIONS.length ? '恭喜獲得「數學探險大師勳章」！' : '好棒的探險成果！'}
+            </h1>
+            <p class="text-sm sm:text-base text-[#6E533B]">
+              完成 <strong class="text-amber-600">${done} / ${MISSIONS.length}</strong> 題・總積分 <strong class="text-emerald-600 tabular-nums">${state.score}</strong> 分
+            </p>
+          </div>
+
+          <!-- 7 Badges Ribbon -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+            ${CHAPTERS.map(ch => {
+              const has = !!state.badges[ch.id];
+              return `
+                <div class="rounded-2xl border-2 p-2.5 text-center ${
+                  has ? 'bg-[#FFF8E6] border-amber-400' : 'bg-stone-50 border-stone-200 opacity-55'
+                }">
+                  <div class="text-3xl">${has ? ch.badgeIcon : '🔒'}</div>
+                  <div class="text-xs font-extrabold text-[#7A3B08] mt-1">${ch.badgeName}</div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+            ${done < MISSIONS.length ? `
+              <button id="btn-vic-continue" type="button" class="btn-amber-3d px-7 py-3 rounded-full text-base font-black cursor-pointer">
+                繼續把剩下的完成！
+              </button>
+            ` : ''}
+            <button id="btn-vic-replay" type="button" class="btn-cream px-6 py-3 rounded-full text-sm font-extrabold cursor-pointer">
+              🔄 再玩一次
+            </button>
+          </div>
+        </div>
+      `;
+
+      const contBtn = document.getElementById('btn-vic-continue');
+      if (contBtn) {
+        contBtn.addEventListener('click', () => {
+          SoundFX.click();
+          const next = MISSIONS.findIndex(m => !state.solved[m.id]);
+          goToMission(next >= 0 ? next : 0);
+        });
+      }
+      document.getElementById('btn-vic-replay').addEventListener('click', resetAllGame);
+    }
+
+    function buildVisualHTML(m) {
+      if (m.type === 'dots') return buildDotsVisual(m);
+      if (m.type === 'squares') return buildSquaresVisual(m);
+      if (m.type === 'matches') return buildMatchesVisual(m);
+      if (m.type === 'arrows') return buildArrowsVisual(m);
+      if (m.type === 'sequence') return buildSequenceVisual(m);
+      if (m.type === 'ages') return buildAgesVisual(m);
+      if (m.type === 'three_nums') return buildThreeNumsVisual(m);
+      return '';
+    }
+
+    function refreshVisualStage(m) {
+      const stageEl = document.getElementById('visual-stage');
+      if (!stageEl) { render(); return; }
+      stageEl.innerHTML = buildVisualHTML(m);
+      wireVisualEvents(m);
+    }
+
+    /* ---------- SINGLE-MISSION STORYBOOK SCREEN ---------- */
+    function renderMission(card, m) {
+      const ch = getChapter(m.chapter);
+      const isSolved = !!state.solved[m.id];
+      const enterCls = state.animateMissionEnter ? 'anim-slide' : '';
+      const cheerCls = state.animateCheer ? 'anim-bear-cheer' : '';
+      state.animateMissionEnter = false;
+      state.animateCheer = false;
+
+      const visualHTML = buildVisualHTML(m);
+
+      // Build answer area
+      let answerHTML = '';
+      if (m.type === 'arrows') {
+        answerHTML = buildArrowChoicesHTML(m, isSolved);
+      } else if (m.type === 'three_nums') {
+        answerHTML = buildThreeLockControlsHTML(m, isSolved);
+      } else {
+        answerHTML = buildNumericAnswerHTML(m, isSolved);
+      }
+
+      card.innerHTML = `
+        <div class="space-y-5 ${enterCls}">
+          <!-- Little Bear Speech Prompt Header -->
+          <div class="flex items-center gap-3.5 bg-[#FFF9E8] border-2 border-[#F2D9AA] rounded-2xl p-3 sm:p-4">
+            <div class="shrink-0 ${cheerCls}">
+              ${bearSVG(state.bearMood, 62)}
+            </div>
+            <div class="min-w-0 flex-1 space-y-0.5">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2.5 py-0.5 rounded-full bg-[#7A3B08] text-white text-xs font-extrabold">
+                  任務 ${state.missionIdx + 1} / ${MISSIONS.length}
+                </span>
+                <span class="text-xs font-extrabold text-amber-700">${ch.badgeIcon} ${ch.name}</span>
+              </div>
+              <p class="text-base sm:text-lg font-extrabold text-[#5C3310] leading-snug pt-0.5">${m.prompt}</p>
+            </div>
+          </div>
+
+          <!-- Interactive Manipulative Stage -->
+          <div id="visual-stage" class="bg-[#FFFDF7] border-2 border-[#EEDAB6] rounded-2xl p-4">
+            ${visualHTML}
+          </div>
+
+          <!-- Answer Input / Interactive Choice Area -->
+          <div id="answer-box-wrap" class="space-y-3">
+            ${answerHTML}
+          </div>
+
+          <!-- Hint Bubble (toggled in place without re-rendering) -->
+          <div id="hint-slot" class="${state.showHint ? '' : 'hidden'} bg-amber-50 border-2 border-amber-300 rounded-2xl px-4 py-3 text-sm font-bold text-amber-900 anim-fade">
+            💡 小熊提示：${m.hint}
+          </div>
+
+          <!-- Feedback & Next CTA -->
+          ${state.feedbackMsg ? `
+            <div class="rounded-2xl px-4 py-3 text-center text-sm sm:text-base font-extrabold anim-fade ${
+              state.feedbackType === 'ok'
+                ? 'bg-emerald-50 border-2 border-emerald-300 text-emerald-700'
+                : 'bg-rose-50 border-2 border-rose-300 text-rose-600'
+            }">
+              ${state.feedbackMsg}
+            </div>
+          ` : ''}
+
+          ${isSolved && m.type === 'three_nums' ? `
+            <div class="bg-[#FFF8E6] border-2 border-amber-300 rounded-2xl px-4 py-3 text-xs sm:text-sm text-[#6E4720] space-y-1 anim-fade">
+              <div class="font-extrabold text-amber-700">✨ 小熊驗算確認！</div>
+              <p>最小數字 <strong>4</strong>、中間數字 <strong>4 + 2 = 6</strong>、最大數字 <strong>4 × 3 = 12</strong>，三個都是不同的正整數，而且總和 <strong>4 + 6 + 12 = 22</strong>，完全命中！</p>
+            </div>
+          ` : ''}
+
+          ${isSolved ? `
+            <div class="text-center pt-1">
+              <button id="btn-go-next-mission" type="button"
+                class="btn-green-3d px-9 py-3 rounded-full text-lg font-black cursor-pointer">
+                ${state.missionIdx === MISSIONS.length - 1 ? '🏆 領取數學大師勳章！' : '下一題出發 →'}
+              </button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+
+      // Wire events
+      wireVisualEvents(m);
+      wireAnswerEvents(m, isSolved);
+
+      const nextBtn = document.getElementById('btn-go-next-mission');
+      if (nextBtn) {
+        nextBtn.addEventListener('click', () => {
+          SoundFX.click();
+          if (state.missionIdx === MISSIONS.length - 1) showVictoryScreen();
+          else goToMission(state.missionIdx + 1);
+        });
+      }
+    }
+
+    /* =====================================================================
+       8. VISUAL MANIPULATIVE BUILDERS (Calm, Steady & Distraction-Free)
+       ===================================================================== */
+    function buildDotsVisual(m) {
+      function pyramidSVG(n, highlightNew) {
+        const r = 9.5, dx = 24, dy = 21;
+        const w = Math.max(38, n * dx + 12);
+        const h = n * dy + 14;
+        let out = '';
+        for (let row = 1; row <= n; row++) {
+          const y = 13 + (row - 1) * dy;
+          const sx = w / 2 - ((row - 1) * dx) / 2;
+          for (let col = 0; col < row; col++) {
+            const isNew = highlightNew && row === n;
+            out += `<circle cx="${sx + col * dx}" cy="${y}" r="${r}" fill="${isNew ? '#F59E0B' : '#1EA7C2'}"/>`;
+          }
+        }
+        return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" class="mx-auto overflow-visible">${out}</svg>`;
+      }
+
+      const figs = [];
+      for (let i = 1; i <= state.dotsVisible; i++) figs.push(i);
+      const canExpand = state.dotsVisible < m.targetFig;
+
+      return `
+        <div class="space-y-3">
+          <div class="flex items-end justify-around gap-2.5 overflow-x-auto py-1">
+            ${figs.map(n => {
+              const cnt = (n * (n + 1)) / 2;
+              const hideNum = n === m.targetFig && !state.solved[m.id];
+              return `
+                <div class="flex flex-col items-center gap-1.5 px-2.5 py-2 rounded-2xl bg-white border-2 ${
+                  n === m.targetFig ? 'border-amber-400 anim-fade' : 'border-[#F0DEC0]'
+                } min-w-[70px]">
+                  <div class="min-h-[108px] flex items-end justify-center">${pyramidSVG(n, n === m.targetFig)}</div>
+                  <div class="text-xs font-bold text-[#8A5A32]">圖 ${n}</div>
+                  <div class="text-sm font-black ${n === m.targetFig ? 'text-amber-600' : 'text-cyan-700'} tabular-nums">
+                    ${hideNum ? '數數看 ？' : `${cnt} 個`}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+          <div class="text-center">
+            <button id="btn-dots-expand" type="button" ${!canExpand ? 'disabled' : ''}
+              class="btn-cream px-4 py-1.5 rounded-full text-xs sm:text-sm font-extrabold cursor-pointer ${!canExpand ? 'opacity-50' : ''}">
+              ${canExpand ? `✨ 點我擺出「第 ${m.targetFig} 圖」觀察` : `✨ 已展開到第 ${m.targetFig} 圖（最底層多 ${m.targetFig} 個橘點！）`}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildSquaresVisual(m) {
+      const N = m.gridSize === 2 ? 2 : (state.sqExpanded ? 3 : 2);
+      const cell = 60, pad = 14;
+      const px = N * cell + pad * 2;
+      const hl = state.sqHlSize;
+      const list = [];
+      if (hl > 0 && hl <= N) {
+        for (let r = 0; r <= N - hl; r++) {
+          for (let c = 0; c <= N - hl; c++) list.push({ r, c, size: hl });
+        }
+      }
+      if (state.sqHlIdx >= list.length) state.sqHlIdx = 0;
+      const active = list[state.sqHlIdx];
+      const colors = { 1: '#0891B2', 2: '#EA580C', 3: '#059669' };
+
+      let lines = '';
+      for (let i = 0; i <= N; i++) {
+        const p = pad + i * cell;
+        lines += `<line x1="${pad}" y1="${p}" x2="${pad + N * cell}" y2="${p}" stroke="#5C3310" stroke-width="3.2" stroke-linecap="round"/>`;
+        lines += `<line x1="${p}" y1="${pad}" x2="${p}" y2="${pad + N * cell}" stroke="#5C3310" stroke-width="3.2" stroke-linecap="round"/>`;
+      }
+
+      let hlRect = '';
+      if (active) {
+        const x = pad + active.c * cell + 3;
+        const y = pad + active.r * cell + 3;
+        const w = active.size * cell - 6;
+        const col = colors[active.size];
+        hlRect = `
+          <rect x="${x}" y="${y}" width="${w}" height="${w}" rx="8"
+            fill="${col}" fill-opacity="0.26" stroke="${col}" stroke-width="4"/>
+          <text x="${x + w / 2}" y="${y + w / 2 + 6}" text-anchor="middle" font-size="18" font-weight="900" fill="${col}">#${state.sqHlIdx + 1}</text>
+        `;
+      }
+
+      return `
+        <div class="flex flex-col sm:flex-row items-center justify-around gap-4">
+          <div class="flex flex-col items-center gap-2">
+            <svg viewBox="0 0 ${px} ${px}" width="${Math.min(205, px)}" height="${Math.min(205, px)}">
+              ${lines}
+              ${hlRect}
+            </svg>
+            ${m.gridSize === 3 ? `
+              <button id="btn-sq-expand" type="button"
+                class="btn-cream px-3.5 py-1.5 rounded-full text-xs font-extrabold cursor-pointer">
+                ${state.sqExpanded ? '↩ 變回 2×2 比較看看' : '➕ 點我增加一行一列（變成 3×3）'}
+              </button>
+            ` : `<span class="text-xs font-bold text-[#8A5A32]">2 × 2 正方形方格</span>`}
+          </div>
+
+          <div class="space-y-2.5 text-center sm:text-left max-w-xs">
+            <div class="text-sm font-extrabold text-[#7A3B08]">🔎 透視掃描（點擊輪流看每一個）</div>
+            <div class="flex flex-wrap justify-center sm:justify-start gap-2">
+              ${[1, 2, 3].filter(s => s <= N).map(s => {
+                const cnt = (N - s + 1) * (N - s + 1);
+                const on = hl === s;
+                return `
+                  <button type="button" data-sq-hl="${s}"
+                    class="px-3 py-1.5 rounded-xl border-2 text-xs font-extrabold cursor-pointer transition-colors ${
+                      on ? 'bg-amber-500 text-white border-amber-600 shadow-sm' : 'btn-cream'
+                    }">
+                    ${s}×${s}（${cnt}個）
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            ${active ? `
+              <div class="flex items-center justify-center sm:justify-start gap-2 pt-1">
+                <span class="text-xs font-bold text-[#6E533B]">第 ${state.sqHlIdx + 1} / ${list.length} 個</span>
+                <button id="btn-sq-next" type="button" class="px-2.5 py-1 rounded-lg bg-[#7A3B08] text-white text-xs font-extrabold cursor-pointer">下一個 →</button>
+              </div>
+            ` : `<p class="text-xs text-[#8A5A32]">點上面按鈕，格子裡就會亮出每一個正方形的位置喔！</p>`}
+          </div>
+        </div>
+      `;
+    }
+
+    function buildMatchesVisual(m) {
+      const n = state.matchCount;
+      const sticks = 2 * n + 1;
+      const side = 48, h = Math.round(side * 0.866), padX = 20, baseY = 68, topY = baseY - h;
+      const pt = (step, top) => [padX + step * (side / 2), top ? topY : baseY];
+      const stick = (a, b, fresh) => `
+        <g>
+          <line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${fresh ? '#EA7B00' : '#7C4A2D'}" stroke-width="5.5" stroke-linecap="round"/>
+          <circle cx="${b[0]}" cy="${b[1]}" r="4.6" fill="${fresh ? '#E11D48' : '#B4693E'}"/>
+        </g>
+      `;
+
+      let svg = '';
+      svg += stick(pt(0, false), pt(1, true), n === 1);
+      svg += stick(pt(1, true), pt(2, false), n === 1);
+      svg += stick(pt(0, false), pt(2, false), n === 1);
+      for (let t = 2; t <= n; t++) {
+        const fresh = t === n;
+        if (t % 2 === 0) {
+          svg += stick(pt(t - 1, true), pt(t + 1, true), fresh);
+          svg += stick(pt(t, false), pt(t + 1, true), fresh);
+        } else {
+          svg += stick(pt(t - 1, false), pt(t + 1, false), fresh);
+          svg += stick(pt(t, true), pt(t + 1, false), fresh);
+        }
+      }
+      const w = Math.max(240, padX * 2 + (n + 1) * (side / 2) + 12);
+
+      return `
+        <div class="space-y-3">
+          <div class="overflow-x-auto pb-1">
+            <svg viewBox="0 0 ${w} 88" width="${w}" height="88" class="mx-auto">${svg}</svg>
+          </div>
+          <div class="flex flex-wrap items-center justify-center gap-2 text-xs sm:text-sm font-extrabold">
+            <button id="btn-m-minus" type="button" class="btn-cream px-3 py-1 rounded-full cursor-pointer">− 減少</button>
+            <span class="px-3 py-1 rounded-full bg-white border-2 border-[#EEDAB6] tabular-nums">
+              🔺 <strong class="text-amber-600">${n}</strong> 個三角形 ＝ 🪵 <strong class="text-emerald-600">${sticks}</strong> 根火柴棒
+            </span>
+            <button id="btn-m-plus" type="button" class="btn-cream px-3 py-1 rounded-full cursor-pointer">＋ 排 1 個</button>
+          </div>
+          <p class="text-center text-xs font-bold text-[#8A5A32]">
+            ✨ 規律小發現：第 1 個需要 3 根，後面每多接 1 個只要加 2 根（也就是 1 + 2 × ${n} = ${sticks}）
+          </p>
+        </div>
+      `;
+    }
+
+    function buildArrowsVisual(m) {
+      const cyc = ['↑', '→', '↓', '←'];
+      const solved = !!state.solved[m.id];
+
+      return `
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            ${state.arrowGrouped ? [0, 1, 2, 3].map(g => `
+              <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-2xl bg-white border-2 border-rose-200">
+                <span class="text-xs font-extrabold text-[#8A5A32]">第${g + 1}組</span>
+                ${cyc.map((sym, j) => `
+                  <div class="flex flex-col items-center">
+                    <span class="text-xl font-black text-rose-500 leading-none">${sym}</span>
+                    <span class="text-xs text-[#8A5A32] tabular-nums">${g * 4 + j + 1}</span>
+                  </div>
+                `).join('')}
+              </div>
+            `).join('') : Array.from({ length: 6 }, (_, i) => `
+              <div class="flex flex-col items-center justify-center w-11 h-14 rounded-2xl bg-white border-2 border-[#EEDAB6]">
+                <span class="text-2xl font-black text-rose-500 leading-none">${cyc[i % 4]}</span>
+                <span class="text-xs font-bold text-[#8A5A32] tabular-nums mt-0.5">${i + 1}</span>
+              </div>
+            `).join('') + `<span class="text-xl font-black text-[#8A5A32]">…</span>`}
+
+            <div class="flex flex-col items-center justify-center w-16 h-16 rounded-2xl border-2 ${
+              solved ? 'bg-emerald-50 border-emerald-500' : 'bg-amber-50 border-amber-500'
+            }">
+              <span class="text-3xl font-black ${solved ? 'text-emerald-600' : 'text-amber-600'} leading-none">${solved ? '↑' : '？'}</span>
+              <span class="text-xs font-extrabold text-[#7A3B08]">第 17 個</span>
+            </div>
+          </div>
+
+          <div class="text-center">
+            <button id="btn-arrow-grp" type="button" class="btn-cream px-4 py-1.5 rounded-full text-xs font-extrabold cursor-pointer">
+              ${state.arrowGrouped ? '🙈 收起 4 個一組' : '🔍 點我看「4 個一組」分組'}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildSequenceVisual(m) {
+      const nums = [2, 5, 9, 14, 20];
+      const diffs = ['+3', '+4', '+5', '+6', '+?'];
+      const solved = !!state.solved[m.id];
+
+      return `
+        <div class="space-y-3 overflow-x-auto">
+          <div class="min-w-[340px] max-w-lg mx-auto">
+            <div class="grid grid-cols-6 gap-1.5 h-10 items-end px-2">
+              ${diffs.map((d, i) => `
+                <div class="flex flex-col items-center translate-x-1/2">
+                  ${state.seqDiffs || solved ? `
+                    <span class="text-xs font-black px-2 py-0.5 rounded-full ${
+                      i === 4 ? (solved ? 'bg-emerald-500 text-white' : 'bg-amber-500 text-white') : 'bg-emerald-100 text-emerald-700'
+                    }">${i === 4 && solved ? '+7' : d}</span>
+                    <span class="text-emerald-600 text-xs leading-none">↷</span>
+                  ` : ''}
+                </div>
+              `).join('')}
+              <div></div>
+            </div>
+            <div class="grid grid-cols-6 gap-2 pt-1">
+              ${nums.map(v => `
+                <div class="h-14 sm:h-16 rounded-2xl bg-white border-2 border-[#7A3B08] flex items-center justify-center text-xl sm:text-2xl font-black text-[#5C3310] tabular-nums shadow-sm">
+                  ${v}
+                </div>
+              `).join('')}
+              <div class="h-14 sm:h-16 rounded-2xl border-2 flex items-center justify-center text-xl sm:text-2xl font-black tabular-nums ${
+                solved ? 'bg-emerald-50 border-emerald-500 text-emerald-600' : 'bg-amber-50 border-amber-500 text-amber-600'
+              }">
+                ${solved ? '27' : '□'}
+              </div>
+            </div>
+          </div>
+          <div class="text-center">
+            <button id="btn-seq-toggle" type="button" class="btn-cream px-4 py-1.5 rounded-full text-xs font-extrabold cursor-pointer">
+              ${state.seqDiffs ? '🙈 隱藏小青蛙跳幾格' : '🐸 點我看每次多跳了幾格'}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildAgesVisual(m) {
+      const off = state.ageOffset;
+      const bro = 12 + off, lil = 6 + off, sum = bro + lil;
+      const ratio = lil > 0 ? bro / lil : 0;
+      const label = off === 0 ? '今年（現在）' : off > 0 ? `${off} 年後` : `${Math.abs(off)} 年前`;
+      const hitSum = m.sub === 'sum30' && sum === 30;
+      const hit3x = m.sub === 'x3' && lil > 0 && bro === lil * 3;
+      const hit20 = m.sub === 'bro20' && bro === 20;
+
+      if (!state.ageMachineOpen) {
+        return `
+          <div class="space-y-3 text-center">
+            <div class="flex flex-wrap items-center justify-center gap-4 sm:gap-8">
+              <div class="bg-white border-2 border-[#EEDAB6] rounded-2xl px-5 py-3 flex items-center gap-3">
+                <span class="text-3xl">🧑</span>
+                <div class="text-left">
+                  <div class="text-xs font-bold text-[#8A5A32]">哥哥今年</div>
+                  <div class="text-2xl font-black text-blue-600 tabular-nums">12 歲</div>
+                </div>
+              </div>
+              <div class="bg-white border-2 border-[#EEDAB6] rounded-2xl px-5 py-3 flex items-center gap-3">
+                <span class="text-3xl">👦</span>
+                <div class="text-left">
+                  <div class="text-xs font-bold text-[#8A5A32]">弟弟今年</div>
+                  <div class="text-2xl font-black text-teal-600 tabular-nums">6 歲</div>
+                </div>
+              </div>
+            </div>
+            <button id="btn-open-tm" type="button" class="btn-cream px-4 py-1.5 rounded-full text-xs sm:text-sm font-extrabold cursor-pointer">
+              ⏳ 開啟「互動時光機」拉拉看
+            </button>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-extrabold">
+            <span>🚀 時光機：<strong id="tm-label" class="text-amber-600">${label}</strong></span>
+            <div class="flex items-center gap-1.5">
+              <button id="btn-tm-minus" type="button" class="btn-cream px-2.5 py-1 rounded-full text-xs cursor-pointer">◀ −1年</button>
+              <button id="btn-tm-zero" type="button" class="btn-cream px-2.5 py-1 rounded-full text-xs cursor-pointer">今年</button>
+              <button id="btn-tm-plus" type="button" class="btn-cream px-2.5 py-1 rounded-full text-xs cursor-pointer">+1年 ▶</button>
+            </div>
+          </div>
+          <input id="tm-slider" type="range" min="-5" max="10" value="${off}" class="w-full accent-amber-500 cursor-pointer" />
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="bg-white border-2 border-[#EEDAB6] rounded-xl p-2.5 space-y-1.5">
+              <div class="flex justify-between text-xs sm:text-sm font-extrabold"><span>🧑 哥哥</span><span id="tm-bro-age" class="text-blue-600 tabular-nums">${bro} 歲</span></div>
+              <div class="h-2.5 rounded-full bg-blue-100 overflow-hidden"><div id="tm-bro-bar" class="h-full bg-blue-500 rounded-full transition-all duration-150" style="width:${Math.min(100, (bro / 24) * 100)}%"></div></div>
+            </div>
+            <div class="bg-white border-2 border-[#EEDAB6] rounded-xl p-2.5 space-y-1.5">
+              <div class="flex justify-between text-xs sm:text-sm font-extrabold"><span>👦 弟弟</span><span id="tm-lil-age" class="text-teal-600 tabular-nums">${lil} 歲</span></div>
+              <div class="h-2.5 rounded-full bg-teal-100 overflow-hidden"><div id="tm-lil-bar" class="h-full bg-teal-500 rounded-full transition-all duration-150" style="width:${Math.min(100, (lil / 24) * 100)}%"></div></div>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-center gap-2 text-xs font-extrabold">
+            <span id="tm-pill-sum" class="px-2.5 py-1 rounded-full border ${hitSum ? 'bg-emerald-500 text-white border-emerald-600' : 'bg-white border-[#EEDAB6]'}">總和：${sum} 歲 ${hitSum ? '✨' : ''}</span>
+            <span id="tm-pill-ratio" class="px-2.5 py-1 rounded-full border ${hit3x ? 'bg-emerald-500 text-white border-emerald-600' : 'bg-white border-[#EEDAB6]'}">倍數：${Number.isInteger(ratio) ? ratio : ratio.toFixed(1)} 倍 ${hit3x ? '✨' : ''}</span>
+            <span id="tm-pill-gap" class="px-2.5 py-1 rounded-full border ${hit20 ? 'bg-emerald-500 text-white border-emerald-600' : 'bg-white border-[#EEDAB6]'}">永遠相差 6 歲 ${hit20 ? '✨' : ''}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function updateAgesInPlace(m) {
+      const off = state.ageOffset;
+      const bro = 12 + off, lil = 6 + off, sum = bro + lil;
+      const ratio = lil > 0 ? bro / lil : 0;
+      const label = off === 0 ? '今年（現在）' : off > 0 ? `${off} 年後` : `${Math.abs(off)} 年前`;
+      const hitSum = m.sub === 'sum30' && sum === 30;
+      const hit3x = m.sub === 'x3' && lil > 0 && bro === lil * 3;
+      const hit20 = m.sub === 'bro20' && bro === 20;
+
+      const slider = document.getElementById('tm-slider');
+      if (slider) slider.value = String(off);
+      const lbl = document.getElementById('tm-label');
+      if (lbl) lbl.textContent = label;
+      const broAgeEl = document.getElementById('tm-bro-age');
+      if (broAgeEl) broAgeEl.textContent = `${bro} 歲`;
+      const broBarEl = document.getElementById('tm-bro-bar');
+      if (broBarEl) broBarEl.style.width = `${Math.min(100, (bro / 24) * 100)}%`;
+      const lilAgeEl = document.getElementById('tm-lil-age');
+      if (lilAgeEl) lilAgeEl.textContent = `${lil} 歲`;
+      const lilBarEl = document.getElementById('tm-lil-bar');
+      if (lilBarEl) lilBarEl.style.width = `${Math.min(100, (lil / 24) * 100)}%`;
+
+      const pillSum = document.getElementById('tm-pill-sum');
+      if (pillSum) {
+        pillSum.textContent = `總和：${sum} 歲${hitSum ? ' ✨' : ''}`;
+        pillSum.className = `px-2.5 py-1 rounded-full border ${hitSum ? 'bg-emerald-500 text-white border-emerald-600' : 'bg-white border-[#EEDAB6]'}`;
+      }
+      const pillRatio = document.getElementById('tm-pill-ratio');
+      if (pillRatio) {
+        pillRatio.textContent = `倍數：${Number.isInteger(ratio) ? ratio : ratio.toFixed(1)} 倍${hit3x ? ' ✨' : ''}`;
+        pillRatio.className = `px-2.5 py-1 rounded-full border ${hit3x ? 'bg-emerald-500 text-white border-emerald-600' : 'bg-white border-[#EEDAB6]'}`;
+      }
+      const pillGap = document.getElementById('tm-pill-gap');
+      if (pillGap) {
+        pillGap.textContent = `永遠相差 6 歲${hit20 ? ' ✨' : ''}`;
+        pillGap.className = `px-2.5 py-1 rounded-full border ${hit20 ? 'bg-emerald-500 text-white border-emerald-600' : 'bg-white border-[#EEDAB6]'}`;
+      }
+    }
+
+    function buildThreeNumsVisual() {
+      const nums = state.lockInputs.map(v => v.trim() === '' ? null : Number(v));
+      const allFilled = nums.every(n => n !== null && !Number.isNaN(n));
+      const curSum = allFilled ? nums[0] + nums[1] + nums[2] : null;
+      return `
+        <div class="space-y-2.5">
+          <div class="grid grid-cols-2 gap-2 text-center">
+            <div class="bg-white border-2 border-[#EEDAB6] rounded-2xl p-2.5">
+              <div class="text-xs font-bold text-[#8A5A32]">線索 1</div>
+              <div class="text-sm font-black text-[#7A3B08]">三個<span class="text-amber-600">不同</span>的正整數</div>
+            </div>
+            <div class="bg-white border-2 border-[#EEDAB6] rounded-2xl p-2.5">
+              <div class="text-xs font-bold text-[#8A5A32]">線索 2</div>
+              <div class="text-sm font-black text-[#7A3B08]">三數總和 ＝ <span class="text-rose-600">22</span></div>
+            </div>
+            <div class="bg-white border-2 border-[#EEDAB6] rounded-2xl p-2.5">
+              <div class="text-xs font-bold text-[#8A5A32]">線索 3</div>
+              <div class="text-sm font-black text-[#7A3B08]">最大 ＝ 最小 × <span class="text-emerald-600">3</span></div>
+            </div>
+            <div class="bg-white border-2 border-[#EEDAB6] rounded-2xl p-2.5">
+              <div class="text-xs font-bold text-[#8A5A32]">線索 4</div>
+              <div class="text-sm font-black text-[#7A3B08]">中間 ＝ 最小 ＋ <span class="text-cyan-600">2</span></div>
+            </div>
+          </div>
+          <div id="lock-sum-pill" class="text-center text-xs font-extrabold">
+            ${allFilled
+              ? `<span class="inline-block px-3 py-1 rounded-full border ${curSum === 22 ? 'bg-emerald-100 text-emerald-700 border-emerald-300' : 'bg-white text-[#7A3B08] border-[#EEDAB6]'} tabular-nums">目前三數總和：${nums[0]} + ${nums[1]} + ${nums[2]} = ${curSum} ${curSum === 22 ? '✨ 正好 22！' : '（目標 22）'}</span>`
+              : `<span class="inline-block px-3 py-1 rounded-full bg-white text-[#8A5A32] border border-[#EEDAB6]">填入三個數字，就會即時幫你算總和喔！</span>`}
+          </div>
+        </div>
+      `;
+    }
+
+    /* =====================================================================
+       9. ANSWER INPUT BUILDERS (Number Input + Keypad / Arrows / 3-Dial Lock)
+       ===================================================================== */
+    function buildNumericAnswerHTML(m, isSolved) {
+      const val = isSolved ? state.solved[m.id] : '';
+      const keys = ['1','2','3','4','5','6','7','8','9','0','⌫'];
+      return `
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <div class="flex items-center gap-2">
+            <input id="mission-num-input" type="number" inputmode="numeric" placeholder="?" value="${val}" ${isSolved ? 'readonly' : ''}
+              class="w-28 text-center text-2xl font-black tabular-nums py-2.5 px-3 rounded-2xl bg-white border-[3px] ${
+                isSolved ? 'border-emerald-500 text-emerald-600' : 'border-[#7A3B08] focus:border-amber-500 text-[#5C3310]'
+              } outline-none shadow-sm" />
+            ${m.unit ? `<span class="text-base font-extrabold text-[#7A3B08]">${m.unit}</span>` : ''}
+          </div>
+          ${!isSolved ? `
+            <button id="btn-submit-num" type="button" class="btn-amber-3d px-7 py-2.5 rounded-full text-base font-black cursor-pointer">
+              送出答案！
+            </button>
+            <button id="btn-hint" type="button" class="btn-cream px-3.5 py-2.5 rounded-full text-sm font-extrabold cursor-pointer">
+              💡 提示
+            </button>
+          ` : ''}
+        </div>
+        ${!isSolved ? `
+          <div class="flex flex-wrap items-center justify-center gap-1.5 pt-1">
+            ${keys.map(k => `
+              <button type="button" data-kpad="${k}" class="key-tile w-10 h-10 rounded-xl text-base font-black tabular-nums cursor-pointer">${k}</button>
+            `).join('')}
+          </div>
+        ` : ''}
+      `;
+    }
+
+    function buildArrowChoicesHTML(m, isSolved) {
+      const opts = [
+        { k: 'up', s: '↑', l: '向上' },
+        { k: 'right', s: '→', l: '向右' },
+        { k: 'down', s: '↓', l: '向下' },
+        { k: 'left', s: '←', l: '向左' }
+      ];
+      return `
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          ${opts.map(o => {
+            const win = isSolved && o.k === 'up';
+            return `
+              <button type="button" data-arrow="${o.k}" ${isSolved ? 'disabled' : ''}
+                class="${win ? 'btn-green-3d' : 'key-tile'} py-3.5 rounded-2xl flex flex-col items-center justify-center gap-0.5 cursor-pointer">
+                <span class="text-3xl font-black leading-none ${win ? 'text-white' : 'text-rose-500'}">${o.s}</span>
+                <span class="text-sm font-extrabold mt-1">${o.l}</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+        ${!isSolved ? `
+          <div class="text-center">
+            <button id="btn-hint" type="button" class="btn-cream px-4 py-1.5 rounded-full text-xs sm:text-sm font-extrabold cursor-pointer">💡 看小熊提示</button>
+          </div>
+        ` : ''}
+      `;
+    }
+
+    function buildThreeLockControlsHTML(m, isSolved) {
+      const slots = [
+        { i: 0, label: '最小數字', col: 'text-amber-600' },
+        { i: 1, label: '中間數字', col: 'text-cyan-600' },
+        { i: 2, label: '最大數字', col: 'text-emerald-600' }
+      ];
+      const keys = ['1','2','3','4','5','6','7','8','9','0','⌫'];
+      return `
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          ${slots.map(s => `
+            <div class="bg-[#FFFDF7] border-2 border-[#7A3B08] rounded-2xl p-2.5 w-24 sm:w-28 flex flex-col items-center gap-1.5 shadow-sm">
+              <span class="text-xs font-extrabold ${s.col}">${s.label}</span>
+              <button type="button" data-dial="${s.i}" data-d="1" class="btn-cream w-full py-0.5 rounded-lg text-xs font-black cursor-pointer">▲</button>
+              <input id="lock-${s.i}" type="number" inputmode="numeric" placeholder="?" value="${state.lockInputs[s.i]}"
+                class="w-full text-center text-2xl font-black tabular-nums py-1 rounded-xl bg-white border-2 border-[#E6C99E] focus:border-amber-500 outline-none" />
+              <button type="button" data-dial="${s.i}" data-d="-1" class="btn-cream w-full py-0.5 rounded-lg text-xs font-black cursor-pointer">▼</button>
+            </div>
+          `).join('')}
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+          <button id="btn-lock-submit" type="button" class="btn-amber-3d px-7 py-2.5 rounded-full text-base font-black cursor-pointer">
+            🔓 解開密碼鎖！
+          </button>
+          <button id="btn-hint" type="button" class="btn-cream px-3.5 py-2.5 rounded-full text-sm font-extrabold cursor-pointer">
+            💡 提示
+          </button>
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-1.5">
+          ${keys.map(k => `
+            <button type="button" data-kpad="${k}" class="key-tile w-9 h-9 rounded-xl text-sm font-black tabular-nums cursor-pointer">${k}</button>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    /* =====================================================================
+       10. EVENT WIRING FOR VISUALS & ANSWERS
+       ===================================================================== */
+    function wireVisualEvents(m) {
+      if (m.type === 'dots') {
+        const b = document.getElementById('btn-dots-expand');
+        if (b && !b.disabled) {
+          b.addEventListener('click', () => {
+            SoundFX.pop(state.dotsVisible);
+            state.dotsVisible = m.targetFig;
+            refreshVisualStage(m);
+          });
+        }
+      } else if (m.type === 'squares') {
+        const exp = document.getElementById('btn-sq-expand');
+        if (exp) {
+          exp.addEventListener('click', () => {
+            SoundFX.woodClack();
+            state.sqExpanded = !state.sqExpanded;
+            state.sqHlSize = 0;
+            state.sqHlIdx = 0;
+            refreshVisualStage(m);
+          });
+        }
+        document.querySelectorAll('[data-sq-hl]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const s = Number(btn.dataset.sqHl);
+            SoundFX.pop(s);
+            if (state.sqHlSize === s) state.sqHlIdx += 1;
+            else { state.sqHlSize = s; state.sqHlIdx = 0; }
+            refreshVisualStage(m);
+          });
+        });
+        const nxt = document.getElementById('btn-sq-next');
+        if (nxt) {
+          nxt.addEventListener('click', () => {
+            SoundFX.click();
+            state.sqHlIdx += 1;
+            refreshVisualStage(m);
+          });
+        }
+      } else if (m.type === 'matches') {
+        document.getElementById('btn-m-minus').addEventListener('click', () => {
+          if (state.matchCount > 1) { SoundFX.woodClack(); state.matchCount -= 1; refreshVisualStage(m); }
+        });
+        document.getElementById('btn-m-plus').addEventListener('click', () => {
+          if (state.matchCount < 10) { SoundFX.woodClack(); state.matchCount += 1; refreshVisualStage(m); }
+        });
+      } else if (m.type === 'arrows') {
+        document.getElementById('btn-arrow-grp').addEventListener('click', () => {
+          SoundFX.click();
+          state.arrowGrouped = !state.arrowGrouped;
+          refreshVisualStage(m);
+        });
+      } else if (m.type === 'sequence') {
+        document.getElementById('btn-seq-toggle').addEventListener('click', () => {
+          SoundFX.pop(2);
+          state.seqDiffs = !state.seqDiffs;
+          refreshVisualStage(m);
+        });
+      } else if (m.type === 'ages') {
+        const openBtn = document.getElementById('btn-open-tm');
+        if (openBtn) {
+          openBtn.addEventListener('click', () => {
+            SoundFX.click();
+            state.ageMachineOpen = true;
+            refreshVisualStage(m);
+          });
+        }
+        const slider = document.getElementById('tm-slider');
+        if (slider) {
+          slider.addEventListener('input', (e) => {
+            state.ageOffset = Number(e.target.value);
+            updateAgesInPlace(m);
+          });
+          document.getElementById('btn-tm-minus').addEventListener('click', () => {
+            if (state.ageOffset > -5) { state.ageOffset -= 1; SoundFX.click(); updateAgesInPlace(m); }
+          });
+          document.getElementById('btn-tm-zero').addEventListener('click', () => {
+            state.ageOffset = 0; SoundFX.click(); updateAgesInPlace(m);
+          });
+          document.getElementById('btn-tm-plus').addEventListener('click', () => {
+            if (state.ageOffset < 10) { state.ageOffset += 1; SoundFX.click(); updateAgesInPlace(m); }
+          });
+        }
+      }
+    }
+
+    function wireAnswerEvents(m, isSolved) {
+      const hintBtn = document.getElementById('btn-hint');
+      if (hintBtn) {
+        hintBtn.addEventListener('click', () => {
+          SoundFX.hint();
+          state.showHint = !state.showHint;
+          const slot = document.getElementById('hint-slot');
+          if (slot) slot.classList.toggle('hidden', !state.showHint);
+        });
+      }
+
+      if (m.type === 'arrows') {
+        document.querySelectorAll('[data-arrow]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (state.solved[m.id]) return;
+            if (btn.dataset.arrow === 'up') {
+              handleCorrect(m, '↑ 向上', btn);
+            } else {
+              handleWrong('方向有點不太對喔！點上面的「4 個一組」再數數看第 17 個吧！');
+            }
+          });
+        });
+        return;
+      }
+
+      if (m.type === 'three_nums') {
+        const updateLiveSum = () => {
+          const pill = document.getElementById('lock-sum-pill');
+          if (!pill) return;
+          const ns = state.lockInputs.map(v => v.trim() === '' ? null : Number(v));
+          if (ns.every(n => n !== null && !Number.isNaN(n))) {
+            const s = ns[0] + ns[1] + ns[2];
+            pill.innerHTML = `<span class="inline-block px-3 py-1 rounded-full border ${s === 22 ? 'bg-emerald-100 text-emerald-700 border-emerald-300' : 'bg-white text-[#7A3B08] border-[#EEDAB6]'} tabular-nums">目前三數總和：${ns[0]} + ${ns[1]} + ${ns[2]} = ${s} ${s === 22 ? '✨ 正好 22！' : '（目標 22）'}</span>`;
+          } else {
+            pill.innerHTML = `<span class="inline-block px-3 py-1 rounded-full bg-white text-[#8A5A32] border border-[#EEDAB6]">填入三個數字，就會即時幫你算總和喔！</span>`;
+          }
+        };
+        [0, 1, 2].forEach(i => {
+          const el = document.getElementById(`lock-${i}`);
+          el.addEventListener('focus', () => { state.activeInputId = `lock-${i}`; });
+          el.addEventListener('input', () => { state.lockInputs[i] = el.value; updateLiveSum(); });
+          el.addEventListener('keydown', e => { if (e.key === 'Enter') checkThreeLock(m); });
+        });
+        document.querySelectorAll('[data-dial]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            SoundFX.click();
+            const i = Number(btn.dataset.dial);
+            const d = Number(btn.dataset.d);
+            const next = Math.max(1, (Number(state.lockInputs[i]) || 0) + d);
+            state.lockInputs[i] = String(next);
+            document.getElementById(`lock-${i}`).value = String(next);
+            updateLiveSum();
+          });
+        });
+        document.getElementById('btn-lock-submit').addEventListener('click', () => checkThreeLock(m));
+        wireKeypad(['lock-0', 'lock-1', 'lock-2']);
+        return;
+      }
+
+      // Standard numeric mission
+      const inp = document.getElementById('mission-num-input');
+      const sub = document.getElementById('btn-submit-num');
+      if (inp && !isSolved) {
+        state.activeInputId = 'mission-num-input';
+        const verify = () => {
+          const raw = inp.value.trim();
+          if (raw === '') { handleWrong('先填入一個數字再送出喔！'); return; }
+          const v = Number(raw);
+          if (v === m.answer) handleCorrect(m, m.answer, sub || inp);
+          else handleWrong(`差一點點喔！${v} 不太對，可以用上面的小工具觀察，或按「💡 提示」！`);
+        };
+        sub.addEventListener('click', verify);
+        inp.addEventListener('keydown', e => { if (e.key === 'Enter') verify(); });
+        wireKeypad(['mission-num-input']);
+      }
+    }
+
+    function wireKeypad(fallbackIds) {
+      document.querySelectorAll('[data-kpad]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          SoundFX.click();
+          let el = state.activeInputId ? document.getElementById(state.activeInputId) : null;
+          if (!el || el.readOnly) {
+            for (const id of fallbackIds) {
+              const cand = document.getElementById(id);
+              if (cand && !cand.readOnly) { el = cand; break; }
+            }
+          }
+          if (!el) return;
+          const k = btn.dataset.kpad;
+          if (k === '⌫') el.value = el.value.slice(0, -1);
+          else if (el.value.length < 4) el.value += k;
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+          el.focus();
+        });
+      });
+    }
+
+    function checkThreeLock(m) {
+      const vals = [0, 1, 2].map(i => document.getElementById(`lock-${i}`).value.trim());
+      if (vals.some(v => v === '')) { handleWrong('請把三個密碼數字都填滿喔！'); return; }
+      const nums = vals.map(Number);
+      if (nums.some(n => !Number.isInteger(n) || n <= 0)) {
+        handleWrong('題目要求三個「正整數」（1、2、3…）喔！');
+        return;
+      }
+      const [a, b, c] = [...nums].sort((x, y) => x - y);
+      if (a === b || b === c) {
+        if (a === 1 && b === 3 && c === 3) {
+          handleWrong('最小是 1 時，中間(1+2=3)和最大(1×3=3)重複了，而且總和也不到 22！把最小數字調大試試看！');
+        } else {
+          handleWrong('這三個數字有重複喔！題目要求三個「不同」的正整數。');
+        }
+        return;
+      }
+      if (b !== a + 2) {
+        handleWrong(`中間數字 (${b}) 要比最小數字 (${a}) 多 2，也就是 ${a + 2} 喔！`);
+        return;
+      }
+      if (c !== a * 3) {
+        handleWrong(`最大數字 (${c}) 要是最小數字 (${a}) 的 3 倍，也就是 ${a * 3} 喔！`);
+        return;
+      }
+      const total = a + b + c;
+      if (total !== 22) {
+        if (total < 22) {
+          handleWrong(`這組數字 (${a}、${b}、${c}) 符合倍數與差值條件，但總和是 ${total}，還不到 22 喔！把最小數字調大一點試試看！`);
+        } else {
+          handleWrong(`這組數字 (${a}、${b}、${c}) 符合倍數與差值條件，但總和是 ${total}，超過 22 囉！把最小數字調小一點試試看！`);
+        }
+        return;
+      }
+      const sig = `${a}、${b}、${c}`;
+      state.lockSolvedSets = [sig];
+      handleCorrect(m, sig, document.getElementById('btn-lock-submit'));
+    }
+
+    /* =====================================================================
+       11. MAP MODAL & GLOBAL CONTROLS
+       ===================================================================== */
+    function openMapModal() {
+      const list = document.getElementById('map-list');
+      list.innerHTML = CHAPTERS.map(ch => {
+        const done = isChapterDone(ch);
+        return `
+          <div class="rounded-2xl border-2 p-3 ${done ? 'bg-emerald-50/70 border-emerald-300' : 'bg-[#FFFDF7] border-[#EEDAB6]'}">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="font-extrabold text-sm text-[#7A3B08] flex items-center gap-1.5">
+                <span class="text-lg">${ch.badgeIcon}</span>
+                <span>第 ${ch.num} 關・${ch.name}</span>
+              </div>
+              <span class="text-xs font-extrabold ${done ? 'text-emerald-600' : 'text-[#8A5A32]'}">
+                ${done ? `🏅 已得「${ch.badgeName}」` : '進行中'}
+              </span>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              ${ch.missions.map((mid, j) => {
+                const idx = MISSIONS.findIndex(x => x.id === mid);
+                const ok = !!state.solved[mid];
+                const cur = state.screen === 'mission' && state.missionIdx === idx;
+                return `
+                  <button type="button" data-jump="${idx}"
+                    class="px-3 py-1 rounded-full text-xs font-extrabold cursor-pointer border-2 transition-all ${
+                      cur
+                        ? 'bg-amber-500 text-white border-amber-600'
+                        : ok
+                          ? 'bg-emerald-100 text-emerald-700 border-emerald-300'
+                          : 'bg-white text-[#7A3B08] border-[#E6C99E] hover:bg-amber-50'
+                    }">
+                    ${ok ? '✅' : '🎯'} 任務 ${idx + 1}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('map-badge-count').textContent = `${badgeCount()} / ${CHAPTERS.length}`;
+      document.getElementById('map-score').textContent = state.score;
+
+      list.querySelectorAll('[data-jump]').forEach(b => {
+        b.addEventListener('click', () => {
+          SoundFX.click();
+          closeMapModal();
+          goToMission(Number(b.dataset.jump));
+        });
+      });
+
+      const modal = document.getElementById('map-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeMapModal() {
+      const modal = document.getElementById('map-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function persistGiftedProgress() {
+      try {
+        const key = 'yaomi_math_classes_progress_v1';
+        const all = JSON.parse(localStorage.getItem(key) || '{}');
+        const ids = Object.keys(state.solved);
+        all['middle-gifted'] = {
+          solvedIds: ids,
+          total: MISSIONS.length,
+          completed: ids.length === MISSIONS.length,
+          score: state.score,
+          updatedAt: Date.now()
+        };
+        localStorage.setItem(key, JSON.stringify(all));
+      } catch (_) {}
+    }
+
+    function loadGiftedProgress() {
+      try {
+        const all = JSON.parse(localStorage.getItem('yaomi_math_classes_progress_v1') || '{}');
+        const saved = all['middle-gifted'];
+        if (!saved) return;
+        state.score = saved.score || 0;
+        (saved.solvedIds || []).forEach(id => {
+          const m = MISSIONS.find(x => x.id === id);
+          if (m) state.solved[id] = m.type === 'three_nums' ? '4、6、12' : m.answer;
+        });
+        CHAPTERS.forEach(ch => {
+          if (isChapterDone(ch)) state.badges[ch.id] = true;
+        });
+      } catch (_) {}
+    }
+
+    function resetAllGame() {
+      SoundFX.click();
+      state.screen = 'cover';
+      state.missionIdx = 0;
+      state.solved = {};
+      state.badges = {};
+      state.score = 0;
+      state.combo = 0;
+      state.bearMood = 'happy';
+      state.feedbackMsg = '';
+      state.feedbackType = '';
+      state.showHint = false;
+      state.lockInputs = ['', '', ''];
+      state.lockSolvedSets = [];
+      persistGiftedProgress();
+      closeMapModal();
+      render();
+    }
+
+    document.getElementById('btn-home').addEventListener('click', () => {
+      SoundFX.click();
+      state.screen = 'cover';
+      render();
+    });
+    document.getElementById('btn-map').addEventListener('click', () => { SoundFX.click(); openMapModal(); });
+    document.getElementById('btn-close-map').addEventListener('click', () => { SoundFX.click(); closeMapModal(); });
+    document.getElementById('map-modal').addEventListener('click', e => { if (e.target.id === 'map-modal') closeMapModal(); });
+    document.getElementById('btn-reset').addEventListener('click', resetAllGame);
+
+    document.getElementById('btn-sound').addEventListener('click', (e) => {
+      const on = SoundFX.toggle();
+      e.currentTarget.textContent = on ? '🔊' : '🔇';
+    });
+    document.getElementById('btn-prev').addEventListener('click', () => {
+      if (state.missionIdx > 0) { SoundFX.click(); goToMission(state.missionIdx - 1); }
+    });
+    document.getElementById('btn-next').addEventListener('click', () => {
+      SoundFX.click();
+      if (state.missionIdx < MISSIONS.length - 1) goToMission(state.missionIdx + 1);
+      else showVictoryScreen();
+    });
+
+    // Initial load & render
+    loadGiftedProgress();
+    render();
+  </script>
+</body>
+</html>

@@ -1,0 +1,565 @@
+/* 小熊數學探險學院｜8 大互動教學教具模組（平順原地更新、零干擾動畫） */
+(function (global) {
+  'use strict';
+
+  function polar(cx, cy, r, deg) {
+    const rad = ((deg - 90) * Math.PI) / 180;
+    return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
+  }
+
+  function slicePath(cx, cy, r, startDeg, endDeg) {
+    const [x1, y1] = polar(cx, cy, r, startDeg);
+    const [x2, y2] = polar(cx, cy, r, endDeg);
+    const largeArc = endDeg - startDeg > 180 ? 1 : 0;
+    return `M ${cx} ${cy} L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z`;
+  }
+
+  /* =====================================================================
+     1. 互動切蛋糕／披薩圓餅教具 (pie)
+     ===================================================================== */
+  function renderPie(container, cfg, vState, onChange) {
+    if (vState.den === undefined) vState.den = cfg.den || 4;
+    if (vState.selected === undefined) {
+      vState.selected = Array.from({ length: cfg.shaded || 0 }, (_, i) => i);
+    }
+    const den = vState.den;
+    const selSet = new Set(vState.selected.filter(i => i < den));
+    const fillColor = cfg.fillColor || '#F59E0B';
+    const baseColor = cfg.baseColor || '#FEF3C7';
+    const clickable = cfg.clickable !== false;
+    const cx = 90, cy = 90, r = 74;
+
+    let slices = '';
+    if (den === 1) {
+      const on = selSet.has(0);
+      slices = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${on ? fillColor : baseColor}" stroke="#7A3B08" stroke-width="3" data-slice="0" class="${clickable ? 'cursor-pointer' : ''}"/>`;
+    } else if (cfg.unequal) {
+      // 示範「沒有平分」的蛋糕（故意切一塊特別小、一塊特別大）
+      const cuts = [0, 70, 210, 360];
+      for (let i = 0; i < 3; i++) {
+        slices += `<path d="${slicePath(cx, cy, r, cuts[i], cuts[i + 1])}" fill="${i === 0 ? '#FB923C' : baseColor}" stroke="#7A3B08" stroke-width="3"/>`;
+      }
+    } else {
+      const step = 360 / den;
+      for (let i = 0; i < den; i++) {
+        const on = selSet.has(i);
+        slices += `<path d="${slicePath(cx, cy, r, i * step, (i + 1) * step)}" fill="${on ? fillColor : baseColor}" stroke="#7A3B08" stroke-width="2.8" data-slice="${i}" class="${clickable ? 'cursor-pointer hover:opacity-90' : ''}"/>`;
+      }
+    }
+
+    const cutButtons = Array.isArray(cfg.cutOptions) ? `
+      <div class="flex flex-wrap items-center justify-center gap-1.5">
+        <span class="text-xs font-bold text-[#8A5A32]">切份數：</span>
+        ${cfg.cutOptions.map(c => `
+          <button type="button" data-cut="${c}"
+            class="px-3 py-1 rounded-full text-xs font-extrabold cursor-pointer border-2 ${
+              den === c ? 'bg-amber-500 text-white border-amber-600' : 'btn-cream'
+            }">${c === 1 ? '完整 1 個' : `平分成 ${c} 份`}</button>
+        `).join('')}
+      </div>
+    ` : '';
+
+    container.innerHTML = `
+      <div class="flex flex-col items-center gap-3">
+        ${cutButtons}
+        <svg viewBox="0 0 180 180" width="176" height="176" class="select-none">
+          ${slices}
+          <circle cx="${cx}" cy="${cy}" r="4.5" fill="#7A3B08"/>
+        </svg>
+        <div class="text-xs sm:text-sm font-extrabold text-[#7A3B08] bg-white border-2 border-[#EEDAB6] rounded-full px-3.5 py-1 tabular-nums">
+          ${cfg.unequal
+            ? '⚠️ 仔細看看這 3 塊的大小一樣大嗎？'
+            : cfg.hideReadout
+              ? (clickable ? `已選取 ${selSet.size} 份（點擊蛋糕塊可選取或取消）` : (cfg.caption || `平分成 ${den} 份`))
+              : `目前選取：<strong class="text-amber-600">${selSet.size} / ${den}</strong>（平分成 ${den} 份中的 ${selSet.size} 份）`}
+        </div>
+      </div>
+    `;
+
+    if (clickable && !cfg.unequal) {
+      container.querySelectorAll('[data-slice]').forEach(el => {
+        el.addEventListener('click', () => {
+          MathKit.SoundFX.pop(Number(el.dataset.slice));
+          const idx = Number(el.dataset.slice);
+          if (selSet.has(idx)) selSet.delete(idx);
+          else selSet.add(idx);
+          vState.selected = Array.from(selSet).sort((a, b) => a - b);
+          renderPie(container, cfg, vState, onChange);
+          if (onChange) onChange(vState);
+        });
+      });
+    }
+
+    container.querySelectorAll('[data-cut]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        MathKit.SoundFX.click();
+        vState.den = Number(btn.dataset.cut);
+        vState.selected = [];
+        renderPie(container, cfg, vState, onChange);
+        if (onChange) onChange(vState);
+      });
+    });
+  }
+
+  /* =====================================================================
+     2. 互動雞蛋盒／集合分數教具 (eggbox)
+     ===================================================================== */
+  function renderEggbox(container, cfg, vState, onChange) {
+    const total = cfg.total || 6;
+    const cols = cfg.cols || Math.min(total, 6);
+    const icon = cfg.itemIcon || '🥚';
+    const clickable = cfg.clickable !== false;
+    if (vState.selected === undefined) {
+      vState.selected = Array.from({ length: cfg.shaded || 0 }, (_, i) => i);
+    }
+    const selSet = new Set(vState.selected);
+
+    container.innerHTML = `
+      <div class="space-y-3 text-center">
+        <div class="inline-grid gap-2 p-3 rounded-2xl bg-[#FFF4D6] border-2 border-[#D9B382]" style="grid-template-columns: repeat(${cols}, minmax(0, 1fr));">
+          ${Array.from({ length: total }, (_, i) => {
+            const on = selSet.has(i);
+            return `
+              <button type="button" data-egg="${i}" ${clickable ? '' : 'disabled'}
+                class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl border-2 flex items-center justify-center text-2xl transition-colors ${
+                  on ? 'bg-amber-400 border-amber-600 shadow-sm' : 'bg-white border-[#E6C99E]'
+                } ${clickable ? 'cursor-pointer hover:bg-amber-100' : ''}">
+                ${on ? icon : `<span class="opacity-35">${icon}</span>`}
+              </button>
+            `;
+          }).join('')}
+        </div>
+        <div class="text-xs sm:text-sm font-extrabold text-[#7A3B08]">
+          ${cfg.hideReadout
+            ? `一盒共 ${total} 個，目前已點亮 <strong class="text-amber-600">${selSet.size}</strong> 個`
+            : `已拿取：<strong class="text-amber-600">${selSet.size} / ${total}</strong> 盒（共 ${total} 個中的 ${selSet.size} 個）`}
+        </div>
+      </div>
+    `;
+
+    if (clickable) {
+      container.querySelectorAll('[data-egg]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.egg);
+          MathKit.SoundFX.pop(i);
+          if (selSet.has(i)) selSet.delete(i);
+          else selSet.add(i);
+          vState.selected = Array.from(selSet).sort((a, b) => a - b);
+          renderEggbox(container, cfg, vState, onChange);
+          if (onChange) onChange(vState);
+        });
+      });
+    }
+  }
+
+  /* =====================================================================
+     3. 互動分數條／等值分數與比大小教具 (bar_compare)
+     ===================================================================== */
+  function renderBarCompare(container, cfg, vState) {
+    const bars = cfg.bars || [];
+    if (vState.mult === undefined) vState.mult = 1;
+    const multOptions = cfg.multOptions || null;
+
+    container.innerHTML = `
+      <div class="space-y-3 max-w-md mx-auto">
+        ${bars.map((b, bi) => {
+          const mult = b.scalable ? vState.mult : 1;
+          const d = b.den * mult;
+          const n = b.num * mult;
+          const col = b.color || (bi === 0 ? '#F59E0B' : '#0EA5E9');
+          return `
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-xs sm:text-sm font-extrabold">
+                <span>${b.label || `分數 ${bi + 1}`}</span>
+                <span class="tabular-nums" style="color:${col}">${b.hideLabel ? '？' : `${n} / ${d}`}</span>
+              </div>
+              <div class="flex w-full h-9 rounded-xl overflow-hidden border-2 border-[#7A3B08] bg-white">
+                ${Array.from({ length: d }, (_, i) => `
+                  <div class="flex-1 border-r last:border-r-0 border-[#7A3B08]/40" style="background:${i < n ? col : '#FFFDF7'};"></div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        }).join('')}
+        ${multOptions ? `
+          <div class="flex flex-wrap items-center justify-center gap-1.5 pt-1">
+            <span class="text-xs font-bold text-[#8A5A32]">等值細切觀察：</span>
+            ${multOptions.map(m => `
+              <button type="button" data-bm="${m}"
+                class="px-3 py-1 rounded-full text-xs font-extrabold cursor-pointer border-2 ${
+                  vState.mult === m ? 'bg-amber-500 text-white border-amber-600' : 'btn-cream'
+                }">${m === 1 ? '原分數' : `各切細 ×${m}`}</button>
+            `).join('')}
+          </div>
+        ` : ''}
+      </div>
+    `;
+
+    container.querySelectorAll('[data-bm]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        MathKit.SoundFX.click();
+        vState.mult = Number(btn.dataset.bm);
+        renderBarCompare(container, cfg, vState);
+      });
+    });
+  }
+
+  /* =====================================================================
+     4. 帶分數與假分數圓餅教具 (mixed_pie)
+     ===================================================================== */
+  function renderMixedPie(container, cfg, vState) {
+    const num = cfg.num || 7;
+    const den = cfg.den || 4;
+    const wholes = Math.floor(num / den);
+    const rem = num % den;
+    const count = Math.ceil(num / den);
+    if (vState.mode === undefined) vState.mode = 'improper';
+
+    function drawOne(filled) {
+      const cx = 44, cy = 44, r = 36;
+      const step = 360 / den;
+      let s = '';
+      for (let i = 0; i < den; i++) {
+        s += `<path d="${slicePath(cx, cy, r, i * step, (i + 1) * step)}" fill="${i < filled ? '#F59E0B' : '#FEF3C7'}" stroke="#7A3B08" stroke-width="2.2"/>`;
+      }
+      return `<svg viewBox="0 0 88 88" width="84" height="84">${s}</svg>`;
+    }
+
+    const pies = [];
+    for (let p = 0; p < count; p++) {
+      const filled = Math.max(0, Math.min(den, num - p * den));
+      pies.push(drawOne(filled));
+    }
+
+    container.innerHTML = `
+      <div class="space-y-3 text-center">
+        <div class="flex flex-wrap items-center justify-center gap-3">${pies.join('')}</div>
+        <div class="flex flex-wrap items-center justify-center gap-2">
+          <button type="button" data-mm="improper" class="px-3 py-1 rounded-full text-xs font-extrabold border-2 cursor-pointer ${vState.mode === 'improper' ? 'bg-amber-500 text-white border-amber-600' : 'btn-cream'}">
+            看全部小塊（假分數）
+          </button>
+          <button type="button" data-mm="mixed" class="px-3 py-1 rounded-full text-xs font-extrabold border-2 cursor-pointer ${vState.mode === 'mixed' ? 'bg-amber-500 text-white border-amber-600' : 'btn-cream'}">
+            看完整圓（帶分數）
+          </button>
+        </div>
+        <div class="text-xs sm:text-sm font-extrabold text-[#7A3B08]">
+          ${cfg.hideAnswer
+            ? (vState.mode === 'improper' ? `每 1 個圓平分成 ${den} 塊，數數看塗色共有幾塊！` : `先數有幾個完整圓，再看最後一個圓塗了幾分之幾！`)
+            : (vState.mode === 'improper' ? `共有 ${num} 塊 ${1}/${den} ＝ ${num}/${den}` : `有 ${wholes} 個完整圓${rem ? ` 又 ${rem}/${den} 個圓` : ''}`)}
+        </div>
+      </div>
+    `;
+
+    container.querySelectorAll('[data-mm]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        MathKit.SoundFX.click();
+        vState.mode = btn.dataset.mm;
+        renderMixedPie(container, cfg, vState);
+      });
+    });
+  }
+
+  /* =====================================================================
+     5. 互動十格條／百格板小數教具 (decimal_grid)
+     ===================================================================== */
+  function renderDecimalGrid(container, cfg, vState, onChange) {
+    const mode = cfg.mode || 'tenths'; // 'tenths' | 'hundredths'
+    const maxCount = mode === 'tenths' ? (cfg.barsCount || 1) * 10 : 100;
+    const stepVal = mode === 'tenths' ? 0.1 : 0.01;
+    const clickable = cfg.clickable !== false;
+    if (vState.count === undefined) vState.count = cfg.shaded || 0;
+
+    const valStr = (vState.count * stepVal).toFixed(mode === 'tenths' ? 1 : 2);
+
+    let gridHTML = '';
+    if (mode === 'tenths') {
+      const bars = cfg.barsCount || 1;
+      gridHTML = Array.from({ length: bars }, (_, bi) => `
+        <div class="flex w-full max-w-md mx-auto h-11 rounded-xl overflow-hidden border-2 border-[#7A3B08] bg-white">
+          ${Array.from({ length: 10 }, (_, ci) => {
+            const idx = bi * 10 + ci;
+            const on = idx < vState.count;
+            return `<button type="button" data-dg="${idx}" ${clickable ? '' : 'disabled'}
+              class="flex-1 border-r last:border-r-0 border-[#7A3B08]/35 transition-colors ${on ? 'bg-amber-400' : 'bg-[#FFFDF7]'} ${clickable ? 'cursor-pointer hover:bg-amber-100' : ''}"></button>`;
+          }).join('')}
+        </div>
+      `).join('');
+    } else {
+      gridHTML = `
+        <div class="grid grid-cols-10 gap-0.5 w-48 h-48 mx-auto p-1.5 rounded-2xl bg-[#FFF4D6] border-2 border-[#7A3B08]">
+          ${Array.from({ length: 100 }, (_, i) => {
+            const on = i < vState.count;
+            return `<button type="button" data-dg="${i}" ${clickable ? '' : 'disabled'}
+              class="rounded-[2px] border border-[#7A3B08]/20 ${on ? 'bg-teal-500' : 'bg-white'} ${clickable ? 'cursor-pointer' : ''}"></button>`;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    container.innerHTML = `
+      <div class="space-y-3 text-center">
+        ${gridHTML}
+        ${clickable ? `
+          <div class="flex flex-wrap items-center justify-center gap-2 text-xs font-extrabold">
+            ${mode === 'hundredths' ? `<button type="button" data-dstep="-10" class="btn-cream px-2.5 py-1 rounded-full cursor-pointer">−0.1</button>` : ''}
+            <button type="button" data-dstep="-1" class="btn-cream px-2.5 py-1 rounded-full cursor-pointer">−${stepVal}</button>
+            <span class="px-3 py-1 rounded-full bg-white border-2 border-[#EEDAB6] tabular-nums text-sm">
+              ${cfg.hideReadout ? `已塗色 <strong class="text-amber-600">${vState.count}</strong> 格` : `目前小數：<strong class="text-amber-600">${valStr}</strong>`}
+            </span>
+            <button type="button" data-dstep="1" class="btn-cream px-2.5 py-1 rounded-full cursor-pointer">+${stepVal}</button>
+            ${mode === 'hundredths' ? `<button type="button" data-dstep="10" class="btn-cream px-2.5 py-1 rounded-full cursor-pointer">+0.1</button>` : ''}
+          </div>
+        ` : `
+          <div class="text-xs sm:text-sm font-extrabold text-[#7A3B08]">
+            ${cfg.caption || (cfg.hideReadout ? `數數看塗色了幾格！（1 格 ＝ ${stepVal}）` : `塗色代表：${valStr}`)}
+          </div>
+        `}
+      </div>
+    `;
+
+    if (clickable) {
+      container.querySelectorAll('[data-dg]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.dg);
+          MathKit.SoundFX.click();
+          vState.count = (i + 1 === vState.count) ? i : i + 1;
+          renderDecimalGrid(container, cfg, vState, onChange);
+          if (onChange) onChange(vState);
+        });
+      });
+      container.querySelectorAll('[data-dstep]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const d = Number(btn.dataset.dstep);
+          MathKit.SoundFX.click();
+          vState.count = Math.max(0, Math.min(maxCount, vState.count + d));
+          renderDecimalGrid(container, cfg, vState, onChange);
+          if (onChange) onChange(vState);
+        });
+      });
+    }
+  }
+
+  /* =====================================================================
+     6. 位值表與小數點搬家機 (place_value)
+     ===================================================================== */
+  function renderPlaceValue(container, cfg, vState) {
+    const base = cfg.baseValue !== undefined ? cfg.baseValue : 3.45;
+    if (vState.shift === undefined) vState.shift = 0; // -2..+2 (power of 10)
+    const val = Number((base * Math.pow(10, vState.shift)).toPrecision(10));
+    const fixed = val.toFixed(3);
+    const [intPart, decPart] = fixed.split('.');
+    const padded = intPart.padStart(3, ' ');
+    const cols = [
+      { label: '百位', d: padded[padded.length - 3].trim() || '' },
+      { label: '十位', d: padded[padded.length - 2].trim() || '' },
+      { label: '個位', d: padded[padded.length - 1], dot: true },
+      { label: '十分位', d: decPart[0] },
+      { label: '百分位', d: decPart[1] },
+      { label: '千分位', d: decPart[2] }
+    ];
+
+    container.innerHTML = `
+      <div class="space-y-3 text-center">
+        <div class="grid grid-cols-6 gap-1.5 max-w-lg mx-auto">
+          ${cols.map(c => `
+            <div class="bg-white border-2 border-[#EEDAB6] rounded-xl p-2 relative">
+              <div class="text-[11px] font-bold text-[#8A5A32]">${c.label}</div>
+              <div class="text-xl sm:text-2xl font-black tabular-nums text-[#5C3310] mt-0.5">${c.d === '' ? '·' : c.d}</div>
+              ${c.dot ? '<span class="absolute -right-2 bottom-1.5 text-2xl font-black text-rose-500">.</span>' : ''}
+            </div>
+          `).join('')}
+        </div>
+        ${cfg.interactive !== false ? `
+          <div class="flex flex-wrap items-center justify-center gap-1.5 text-xs font-extrabold">
+            <button type="button" data-pv="-1" class="btn-cream px-3 py-1 rounded-full cursor-pointer">÷ 10（往右退一位）</button>
+            <button type="button" data-pv="0" class="btn-cream px-3 py-1 rounded-full cursor-pointer">還原 ${base}</button>
+            <button type="button" data-pv="1" class="btn-cream px-3 py-1 rounded-full cursor-pointer">× 10（往左進一位）</button>
+          </div>
+          <div class="text-xs font-extrabold text-[#7A3B08] tabular-nums">
+            目前數值：<strong class="text-amber-600 text-base">${val}</strong>
+          </div>
+        ` : ''}
+      </div>
+    `;
+
+    container.querySelectorAll('[data-pv]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        MathKit.SoundFX.click();
+        const op = Number(btn.dataset.pv);
+        if (op === 0) vState.shift = 0;
+        else vState.shift = Math.max(-2, Math.min(2, vState.shift + op));
+        renderPlaceValue(container, cfg, vState);
+      });
+    });
+  }
+
+  /* =====================================================================
+     7. 互動方格周長與面積實驗板 (grid_geo — 圖形探險島)
+     ===================================================================== */
+  function renderGridGeo(container, cfg, vState) {
+    const w = cfg.w || 4;
+    const h = cfg.h || 3;
+    const cutW = cfg.cutW || 0;
+    const cutH = cfg.cutH || 0;
+    if (vState.view === undefined) vState.view = cfg.defaultView || 'both'; // 'perimeter' | 'area' | 'both'
+
+    const cell = 34, pad = 26;
+    const svgW = w * cell + pad * 2;
+    const svgH = h * cell + pad * 2;
+
+    let cells = '';
+    for (let r = 0; r < h; r++) {
+      for (let c = 0; c < w; c++) {
+        if (cutW > 0 && cutH > 0 && r < cutH && c >= w - cutW) continue;
+        const x = pad + c * cell;
+        const y = pad + r * cell;
+        const fill = (vState.view === 'area' || vState.view === 'both') ? '#A7F3D0' : '#FFFFFF';
+        cells += `<rect x="${x}" y="${y}" width="${cell}" height="${cell}" fill="${fill}" stroke="#94A3B8" stroke-width="1.2"/>`;
+      }
+    }
+
+    // 外圍周長線
+    let outlinePath = '';
+    if (cutW > 0 && cutH > 0) {
+      const x0 = pad, y0 = pad;
+      const x1 = pad + (w - cutW) * cell;
+      const y1 = pad + cutH * cell;
+      const x2 = pad + w * cell;
+      const y2 = pad + h * cell;
+      outlinePath = `M ${x0} ${y0} L ${x1} ${y0} L ${x1} ${y1} L ${x2} ${y1} L ${x2} ${y2} L ${x0} ${y2} Z`;
+    } else {
+      outlinePath = `M ${pad} ${pad} H ${pad + w * cell} V ${pad + h * cell} H ${pad} Z`;
+    }
+    const perimStroke = (vState.view === 'perimeter' || vState.view === 'both') ? '#E11D48' : '#7A3B08';
+    const perimWidth = (vState.view === 'perimeter' || vState.view === 'both') ? 4.5 : 2.5;
+
+    const unit = cfg.unit || '公分';
+
+    container.innerHTML = `
+      <div class="space-y-3 text-center">
+        <svg viewBox="0 0 ${svgW} ${svgH}" width="${Math.min(260, svgW)}" height="${Math.min(210, svgH)}" class="mx-auto">
+          ${cells}
+          <path d="${outlinePath}" fill="none" stroke="${perimStroke}" stroke-width="${perimWidth}" stroke-linejoin="round"/>
+          <text x="${pad + (w * cell) / 2}" y="${pad + h * cell + 19}" text-anchor="middle" font-size="13" font-weight="800" fill="#7A3B08">${cfg.bottomLabel || `${w} ${unit}`}</text>
+          <text x="${pad - 12}" y="${pad + (h * cell) / 2 + 4}" text-anchor="middle" font-size="13" font-weight="800" fill="#7A3B08">${cfg.leftLabel || `${h}`}</text>
+        </svg>
+        <div class="flex flex-wrap items-center justify-center gap-1.5 text-xs font-extrabold">
+          <button type="button" data-gv="perimeter" class="px-3 py-1 rounded-full border-2 cursor-pointer ${vState.view === 'perimeter' ? 'bg-rose-500 text-white border-rose-600' : 'btn-cream'}">📏 看外圍周長（紅線）</button>
+          <button type="button" data-gv="area" class="px-3 py-1 rounded-full border-2 cursor-pointer ${vState.view === 'area' ? 'bg-emerald-500 text-white border-emerald-600' : 'btn-cream'}">🟩 看內部面積（綠格）</button>
+          <button type="button" data-gv="both" class="px-3 py-1 rounded-full border-2 cursor-pointer ${vState.view === 'both' ? 'bg-amber-500 text-white border-amber-600' : 'btn-cream'}">👀 同時觀察</button>
+        </div>
+        <div class="text-xs font-bold text-[#8A5A32]">
+          每一小格邊長都是 1 ${unit}（1 格面積 ＝ 1 平方${unit}）
+        </div>
+      </div>
+    `;
+
+    container.querySelectorAll('[data-gv]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        MathKit.SoundFX.click();
+        vState.view = btn.dataset.gv;
+        renderGridGeo(container, cfg, vState);
+      });
+    });
+  }
+
+  /* =====================================================================
+     8. 高年級幾何面積割補實驗板 (shape_area — 面積大師 Level 2)
+     ===================================================================== */
+  function renderShapeArea(container, cfg, vState) {
+    const shape = cfg.shape || 'triangle'; // 'triangle' | 'parallelogram' | 'trapezoid'
+    if (vState.transformed === undefined) vState.transformed = false;
+
+    let svgBody = '';
+    let toggleText = '';
+    let formulaTip = '';
+
+    if (shape === 'triangle') {
+      const b = cfg.base || 10, h = cfg.height || 6;
+      toggleText = vState.transformed ? '↩ 還原成單一三角形' : '✨ 複製拼成長方形看看（為什麼要 ÷2？）';
+      formulaTip = '三角形面積 ＝ 底 × 高 ÷ 2';
+      svgBody = `
+        <rect x="45" y="28" width="170" height="92" fill="${vState.transformed ? '#FEF3C7' : 'none'}" stroke="#D97706" stroke-width="2" stroke-dasharray="6 4"/>
+        <polygon points="45,120 215,120 115,28" fill="#FDE68A" stroke="#7A3B08" stroke-width="3" stroke-linejoin="round"/>
+        ${vState.transformed ? `
+          <polygon points="45,120 115,28 45,28" fill="#BFDBFE" fill-opacity="0.7" stroke="#2563EB" stroke-width="2" stroke-dasharray="4 3"/>
+          <polygon points="215,120 115,28 215,28" fill="#BFDBFE" fill-opacity="0.7" stroke="#2563EB" stroke-width="2" stroke-dasharray="4 3"/>
+        ` : ''}
+        <line x1="115" y1="28" x2="115" y2="120" stroke="#E11D48" stroke-width="2.6" stroke-dasharray="5 3"/>
+        <rect x="115" y="108" width="12" height="12" fill="none" stroke="#E11D48" stroke-width="2"/>
+        <text x="130" y="142" text-anchor="middle" font-size="14" font-weight="900" fill="#7A3B08">底 = ${b} cm</text>
+        <text x="148" y="80" font-size="13" font-weight="900" fill="#E11D48">高 = ${h} cm</text>
+        ${cfg.slant ? `<text x="182" y="66" font-size="12" font-weight="700" fill="#64748B">斜邊 ${cfg.slant} cm</text>` : ''}
+      `;
+    } else if (shape === 'parallelogram') {
+      const b = cfg.base || 12, h = cfg.height || 5;
+      toggleText = vState.transformed ? '↩ 還原平行四邊形' : '✂️ 剪下左邊直角三角形移到右邊！';
+      formulaTip = '平行四邊形面積 ＝ 底 × 高（不是乘斜邊喔！）';
+      svgBody = vState.transformed ? `
+        <rect x="70" y="30" width="145" height="90" fill="#A7F3D0" stroke="#059669" stroke-width="3"/>
+        <polygon points="180,30 215,30 215,120" fill="#6EE7B7" stroke="#047857" stroke-width="2" stroke-dasharray="4 3"/>
+        <line x1="70" y1="30" x2="70" y2="120" stroke="#E11D48" stroke-width="2.5"/>
+        <text x="142" y="142" text-anchor="middle" font-size="14" font-weight="900" fill="#065F46">長（底）= ${b} cm</text>
+        <text x="42" y="78" text-anchor="middle" font-size="13" font-weight="900" fill="#E11D48">高 = ${h}</text>
+      ` : `
+        <polygon points="70,30 215,30 180,120 35,120" fill="#FDE68A" stroke="#7A3B08" stroke-width="3" stroke-linejoin="round"/>
+        <line x1="70" y1="30" x2="70" y2="120" stroke="#E11D48" stroke-width="2.6" stroke-dasharray="5 3"/>
+        <rect x="70" y="108" width="12" height="12" fill="none" stroke="#E11D48" stroke-width="2"/>
+        <text x="108" y="142" text-anchor="middle" font-size="14" font-weight="900" fill="#7A3B08">底 = ${b} cm</text>
+        <text x="104" y="80" font-size="13" font-weight="900" fill="#E11D48">高 = ${h} cm</text>
+        ${cfg.slant ? `<text x="206" y="80" font-size="12" font-weight="700" fill="#64748B">斜邊 ${cfg.slant}</text>` : ''}
+      `;
+    } else {
+      const top = cfg.top || 6, bot = cfg.bottom || 10, h = cfg.height || 5;
+      toggleText = vState.transformed ? '↩ 還原單一梯形' : '✨ 倒拼成大平行四邊形看看！';
+      formulaTip = '梯形面積 ＝ (上底 ＋ 下底) × 高 ÷ 2';
+      svgBody = `
+        <polygon points="55,32 135,32 165,120 35,120" fill="#FDE68A" stroke="#7A3B08" stroke-width="3" stroke-linejoin="round"/>
+        ${vState.transformed ? `
+          <polygon points="135,32 265,32 245,120 165,120" fill="#BFDBFE" fill-opacity="0.75" stroke="#2563EB" stroke-width="2.5" stroke-dasharray="5 3"/>
+        ` : ''}
+        <line x1="55" y1="32" x2="55" y2="120" stroke="#E11D48" stroke-width="2.6" stroke-dasharray="5 3"/>
+        <rect x="55" y="108" width="12" height="12" fill="none" stroke="#E11D48" stroke-width="2"/>
+        <text x="95" y="23" text-anchor="middle" font-size="13" font-weight="900" fill="#0284C7">上底 = ${top} cm</text>
+        <text x="100" y="142" text-anchor="middle" font-size="13" font-weight="900" fill="#7A3B08">下底 = ${bot} cm</text>
+        <text x="90" y="80" font-size="13" font-weight="900" fill="#E11D48">高 = ${h} cm</text>
+      `;
+    }
+
+    container.innerHTML = `
+      <div class="space-y-2.5 text-center">
+        <svg viewBox="0 0 280 154" width="276" height="152" class="mx-auto overflow-visible">
+          ${svgBody}
+        </svg>
+        <button type="button" data-stoggle="1" class="btn-cream px-4 py-1.5 rounded-full text-xs font-extrabold cursor-pointer">
+          ${toggleText}
+        </button>
+        <div class="text-xs font-bold text-[#8A5A32]">💡 ${formulaTip}</div>
+      </div>
+    `;
+
+    container.querySelector('[data-stoggle]').addEventListener('click', () => {
+      MathKit.SoundFX.click();
+      vState.transformed = !vState.transformed;
+      renderShapeArea(container, cfg, vState);
+    });
+  }
+
+  /* 分派入口 */
+  function renderVisual(container, visualCfg, vState, onChange) {
+    if (!visualCfg) { container.innerHTML = ''; return; }
+    switch (visualCfg.kind) {
+      case 'pie': return renderPie(container, visualCfg, vState, onChange);
+      case 'eggbox': return renderEggbox(container, visualCfg, vState, onChange);
+      case 'bar_compare': return renderBarCompare(container, visualCfg, vState);
+      case 'mixed_pie': return renderMixedPie(container, visualCfg, vState);
+      case 'decimal_grid': return renderDecimalGrid(container, visualCfg, vState, onChange);
+      case 'place_value': return renderPlaceValue(container, visualCfg, vState);
+      case 'grid_geo': return renderGridGeo(container, visualCfg, vState);
+      case 'shape_area': return renderShapeArea(container, visualCfg, vState);
+      default: container.innerHTML = '';
+    }
+  }
+
+  global.MathVisuals = { renderVisual };
+})(window);

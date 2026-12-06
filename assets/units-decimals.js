@@ -1,0 +1,544 @@
+/* 小數全系列 6 個單元（低年級、中年級 1、中年級 2、高年級 1、高年級 1-1、高年級 2） */
+window.MATH_UNITS = window.MATH_UNITS || {};
+
+Object.assign(window.MATH_UNITS, {
+  /* =====================================================================
+     小數＿低年級：一位小數起步（十格條與認識 0.1）
+     ===================================================================== */
+  'dec-low-1': {
+    id: 'dec-low-1',
+    grade: 'low',
+    gradeLabel: '低年級',
+    topic: '小數',
+    order: 3,
+    icon: '📏',
+    title: '小數＿低年級｜小熊量尺與一位小數',
+    coverTitle: '小熊量尺大冒險！',
+    coverDesc: '把 1 條積木平分成 10 格，每一小格就是 0.1！\n完成 6 道任務，贏得小數起步勳章喔！',
+    badgeIcon: '📏',
+    badgeName: '小數起步勳章',
+    summary: '認識 0.1、互動十格條點小數、10 個 0.1 是 1、一位小數比大小',
+    missions: [
+      {
+        id: 'dl1_1',
+        chapter: '認識 0.1',
+        prompt: '把 1 整條積木平分成 10 格，圖中塗色的 3 格可以用哪個小數表示？',
+        hint: '1 格是 0.1，3 格就是 0.3（讀作零點三）！',
+        visual: { kind: 'decimal_grid', mode: 'tenths', barsCount: 1, shaded: 3, clickable: false, hideReadout: true },
+        inputType: 'number',
+        allowDecimal: true,
+        answer: 0.3,
+        answerText: '0.3'
+      },
+      {
+        id: 'dl1_2',
+        chapter: '動手點出小數',
+        prompt: '請點擊十格條上的格子（或按 +0.1），塗出「0.7」！',
+        hint: '0.7 就是 7 個 0.1，把十格條塗滿 7 格就對囉！',
+        visual: { kind: 'decimal_grid', mode: 'tenths', barsCount: 1, shaded: 0, clickable: true },
+        inputType: 'grid_select',
+        targetCount: 7,
+        answerText: '0.7（7 格）'
+      },
+      {
+        id: 'dl1_3',
+        chapter: '滿十進一',
+        prompt: '如果把十格條的 10 格全部塗滿，10 個 0.1 合起來會等於多少？',
+        hint: '10 格合起來就是完整的一整條，也就是 1（1.0）！',
+        visual: { kind: 'decimal_grid', mode: 'tenths', barsCount: 1, shaded: 10, clickable: false, hideReadout: true },
+        inputType: 'number',
+        answer: 1,
+        answerText: '1'
+      },
+      {
+        id: 'dl1_4',
+        chapter: '大於 1 的一位小數',
+        prompt: '請在兩條十格條上塗出「1.4」（1 整條再加上 4 格）！',
+        hint: '1.4 是 14 個 0.1，也就是塗滿第 1 條的 10 格，再塗第 2 條的 4 格！',
+        visual: { kind: 'decimal_grid', mode: 'tenths', barsCount: 2, shaded: 0, clickable: true },
+        inputType: 'grid_select',
+        targetCount: 14,
+        answerText: '1.4（14 格）'
+      },
+      {
+        id: 'dl1_5',
+        chapter: '一位小數比大小',
+        prompt: '小熊的鉛筆長 1.2 公尺，小兔的跳繩長 0.9 公尺。哪一個比較長？',
+        hint: '先比個位數！1.2 的個位是 1，0.9 的個位是 0，所以 1.2 比 0.9 大喔！',
+        visual: { kind: 'decimal_grid', mode: 'tenths', barsCount: 2, shaded: 12, clickable: false, caption: '上方示範 1.2（超過一整條），0.9 還不到一整條！' },
+        inputType: 'choice',
+        choices: [
+          { label: '1.2 比較長', value: '1.2' },
+          { label: '0.9 比較長', value: '0.9' }
+        ],
+        answer: '1.2',
+        answerText: '1.2 比較長'
+      },
+      {
+        id: 'dl1_6',
+        chapter: '一位小數簡易加減',
+        prompt: '杯子裡原本有 0.4 公升果汁，再倒入 0.5 公升，現在一共有幾公升？',
+        hint: '4 個 0.1 加上 5 個 0.1，一共是 9 個 0.1 ＝ 0.9 公升！',
+        visual: { kind: 'decimal_grid', mode: 'tenths', barsCount: 1, shaded: 4, clickable: true },
+        inputType: 'number',
+        allowDecimal: true,
+        unit: '公升',
+        answer: 0.9,
+        answerText: '0.9 公升'
+      }
+    ]
+  },
+
+  /* =====================================================================
+     小數＿中年級 1：二位小數與位值大探索（百格板與百分位）
+     ===================================================================== */
+  'dec-mid-1': {
+    id: 'dec-mid-1',
+    grade: 'mid',
+    gradeLabel: '中年級',
+    topic: '小數',
+    order: 4,
+    icon: '🟩',
+    title: '小數＿中年級 1｜二位小數與百格板',
+    coverTitle: '百格板小數探索！',
+    coverDesc: '把 1 塊大積木平分成 100 小格，認識 0.01 與百分位，\n破解「0.3 和 0.29 誰大」的經典陷阱！',
+    badgeIcon: '🟩',
+    badgeName: '百格小數探索勳章',
+    summary: '互動百格板認識 0.01、位值拆解、破解二位小數比大小迷思',
+    missions: [
+      {
+        id: 'dm1_1',
+        chapter: '認識 0.01',
+        prompt: '百格板共有 100 小格，圖中塗綠色的有 25 格，請問這代表哪一個小數？',
+        hint: '1 小格是 0.01，25 小格就是 0.25（讀作零點二五）！',
+        visual: { kind: 'decimal_grid', mode: 'hundredths', shaded: 25, clickable: false, hideReadout: true },
+        inputType: 'number',
+        allowDecimal: true,
+        answer: 0.25,
+        answerText: '0.25'
+      },
+      {
+        id: 'dm1_2',
+        chapter: '百格板動手塗',
+        prompt: '請利用下方的 +0.1 和 +0.01 按鈕（或直接點擊格子），在百格板上塗出「0.34」！',
+        hint: '按 3 次 +0.1（30 格）再按 4 次 +0.01（4 格），一共 34 格就是 0.34！',
+        visual: { kind: 'decimal_grid', mode: 'hundredths', shaded: 0, clickable: true },
+        inputType: 'grid_select',
+        targetCount: 34,
+        answerText: '0.34（34 格）'
+      },
+      {
+        id: 'dm1_3',
+        chapter: '位值解碼',
+        prompt: '在「3.08」這個數裡面，數字「8」是在哪一個位值？',
+        hint: '小數點右邊第 1 位是十分位（0），第 2 位是百分位（8）！',
+        visual: { kind: 'place_value', baseValue: 3.08, interactive: false },
+        inputType: 'choice',
+        choices: [
+          { label: '個位', value: 'ones' },
+          { label: '十分位', value: 'tenths' },
+          { label: '百分位', value: 'hundredths' }
+        ],
+        answer: 'hundredths',
+        answerText: '百分位'
+      },
+      {
+        id: 'dm1_4',
+        chapter: '小數組成',
+        prompt: '「2 個 1、0 個 0.1 和 7 個 0.01」合起來是哪一個小數？',
+        hint: '個位寫 2、十分位寫 0、百分位寫 7 → 2.07（別忘了十分位的 0 喔！）',
+        visual: { kind: 'place_value', baseValue: 2.07, interactive: false },
+        inputType: 'number',
+        allowDecimal: true,
+        answer: 2.07,
+        answerText: '2.07'
+      },
+      {
+        id: 'dm1_5',
+        chapter: '破解比大小陷阱',
+        prompt: '注意陷阱！比較「0.3」和「0.29」，哪一個比較大？',
+        hint: '0.3 等於 0.30（百格板上的 30 格），而 0.29 只有 29 格！所以 0.3 比較大喔！',
+        visual: { kind: 'decimal_grid', mode: 'hundredths', shaded: 30, clickable: false, caption: '0.3 = 0.30（30 格）vs 0.29（29 格）' },
+        inputType: 'choice',
+        choices: [
+          { label: '0.3 比較大', value: '0.3' },
+          { label: '0.29 比較大', value: '0.29' },
+          { label: '一樣大', value: 'eq' }
+        ],
+        answer: '0.3',
+        answerText: '0.3 比較大（0.30 > 0.29）'
+      },
+      {
+        id: 'dm1_6',
+        chapter: '公分與公尺換算',
+        prompt: '1 公尺 ＝ 100 公分。請問「65 公分」等於幾公尺？',
+        hint: '1 公分是 0.01 公尺，所以 65 公分就是 0.65 公尺！',
+        visual: { kind: 'decimal_grid', mode: 'hundredths', shaded: 65, clickable: false, hideReadout: true },
+        inputType: 'number',
+        allowDecimal: true,
+        unit: '公尺',
+        answer: 0.65,
+        answerText: '0.65 公尺'
+      }
+    ]
+  },
+
+  /* =====================================================================
+     小數＿中年級 2：二位小數加減法與生活買東西
+     ===================================================================== */
+  'dec-mid-2': {
+    id: 'dec-mid-2',
+    grade: 'mid',
+    gradeLabel: '中年級',
+    topic: '小數',
+    order: 5,
+    icon: '🛒',
+    title: '小數＿中年級 2｜小數加減法與生活應用',
+    coverTitle: '小熊便利商店！',
+    coverDesc: '練習二位小數進位加法、退位減法與找錢計算，\n記住「小數點對齊」就能獲得小小店長勳章！',
+    badgeIcon: '🛒',
+    badgeName: '小小店長勳章',
+    summary: '小數點對齊、二位小數進位加法、整數減小數與找錢應用',
+    missions: [
+      {
+        id: 'dm2_1',
+        chapter: '小數加法',
+        prompt: '計算：1.24 ＋ 2.35 ＝ ？',
+        hint: '小數點對齊：百分位 4+5=9、十分位 2+3=5、個位 1+2=3 → 3.59！',
+        visual: { kind: 'place_value', baseValue: 1.24, interactive: false },
+        inputType: 'number',
+        allowDecimal: true,
+        answer: 3.59,
+        answerText: '3.59'
+      },
+      {
+        id: 'dm2_2',
+        chapter: '小數進位加法',
+        prompt: '小熊買了一杯 1.45 公升的紅茶和 2.38 公升的牛奶，合起來共有幾公升？',
+        hint: '百分位 5+8=13（寫 3 進 1），十分位 4+3+1=8，個位 1+2=3 → 3.83！',
+        visual: { kind: 'place_value', baseValue: 1.45, interactive: false },
+        inputType: 'number',
+        allowDecimal: true,
+        unit: '公升',
+        answer: 3.83,
+        answerText: '3.83 公升'
+      },
+      {
+        id: 'dm2_3',
+        chapter: '補零對齊加法',
+        prompt: '計算：2.6 ＋ 1.35 ＝ ？（小心別對錯位喔！）',
+        hint: '把 2.6 看成 2.60 再對齊小數點相加：2.60 + 1.35 = 3.95！',
+        visual: { kind: 'place_value', baseValue: 2.6, interactive: false },
+        inputType: 'number',
+        allowDecimal: true,
+        answer: 3.95,
+        answerText: '3.95'
+      },
+      {
+        id: 'dm2_4',
+        chapter: '小數退位減法',
+        prompt: '一條繩子長 4.2 公尺，剪掉 1.65 公尺後，還剩下幾公尺？',
+        hint: '把 4.2 寫成 4.20，再減去 1.65：4.20 − 1.65 = 2.55 公尺！',
+        visual: { kind: 'place_value', baseValue: 4.2, interactive: false },
+        inputType: 'number',
+        allowDecimal: true,
+        unit: '公尺',
+        answer: 2.55,
+        answerText: '2.55 公尺'
+      },
+      {
+        id: 'dm2_5',
+        chapter: '整數減小數',
+        prompt: '計算：5 − 1.25 ＝ ？',
+        hint: '把 5 想成 5.00，向個位借 1 變 4.00 + 1.00：1.00 − 0.25 = 0.75，再加 3 就是 3.75！',
+        visual: { kind: 'decimal_grid', mode: 'hundredths', shaded: 75, clickable: false, caption: '提示：1.00 減去 0.25 會剩下 0.75（75 格）！' },
+        inputType: 'number',
+        allowDecimal: true,
+        answer: 3.75,
+        answerText: '3.75'
+      },
+      {
+        id: 'dm2_6',
+        chapter: '綜合購物挑戰',
+        prompt: '買一本筆記本花 3.45 美元、買一枝筆花 1.55 美元，拿一張 10 美元紙鈔付錢，應找回多少美元？',
+        hint: '先算總共花多少：3.45 + 1.55 = 5.00，再用 10 − 5 = 5！',
+        visual: { kind: 'place_value', baseValue: 3.45, interactive: false },
+        inputType: 'number',
+        allowDecimal: true,
+        unit: '美元',
+        answer: 5,
+        answerText: '5 美元'
+      }
+    ]
+  },
+
+  /* =====================================================================
+     小數＿高年級 1：多位小數與小數點搬家（×10、×100、÷10）
+     ===================================================================== */
+  'dec-high-1': {
+    id: 'dec-high-1',
+    grade: 'high',
+    gradeLabel: '高年級',
+    topic: '小數',
+    order: 3,
+    icon: '🚚',
+    title: '小數＿高年級 1｜多位小數與小數點搬家',
+    coverTitle: '小數點搬家公司！',
+    coverDesc: '認識千分位與三位小數，操作小數點搬家機，\n輕鬆搞定 ×10、×100、÷10 與單位換算！',
+    badgeIcon: '🚚',
+    badgeName: '小數點搬家達人勳章',
+    summary: '千分位讀寫、互動小數點搬家（×10/÷10）、單位換算與四捨五入',
+    missions: [
+      {
+        id: 'dh1_1',
+        chapter: '認識千分位',
+        prompt: '把 1 平分成 1000 份，其中的 5 份用三位小數記作多少？',
+        hint: '千分位在小數點右邊第 3 位，十分位和百分位都要補 0 → 0.005！',
+        visual: { kind: 'place_value', baseValue: 0.005, interactive: false },
+        inputType: 'number',
+        allowDecimal: true,
+        answer: 0.005,
+        answerText: '0.005'
+      },
+      {
+        id: 'dh1_2',
+        chapter: '小數點搬家 ×10',
+        prompt: '點點下方的「× 10」按鈕觀察數字怎麼移動！請問 3.45 × 10 ＝ ？',
+        hint: '乘以 10 時，每個數字往左進一位（小數點往右移 1 位）→ 34.5！',
+        visual: { kind: 'place_value', baseValue: 3.45, interactive: true },
+        inputType: 'number',
+        allowDecimal: true,
+        answer: 34.5,
+        answerText: '34.5'
+      },
+      {
+        id: 'dh1_3',
+        chapter: '小數點搬家 ×100',
+        prompt: '把 0.285 放大成 100 倍（0.285 × 100）會變成多少？',
+        hint: '按兩次「× 10」試試看！小數點往右移 2 位 → 28.5！',
+        visual: { kind: 'place_value', baseValue: 0.285, interactive: true },
+        inputType: 'number',
+        allowDecimal: true,
+        answer: 28.5,
+        answerText: '28.5'
+      },
+      {
+        id: 'dh1_4',
+        chapter: '小數點搬家 ÷100',
+        prompt: '把 46 縮小成 1/100（46 ÷ 100）會變成多少？',
+        hint: '按兩次「÷ 10」觀察！小數點往左移 2 位 → 0.46！',
+        visual: { kind: 'place_value', baseValue: 46, interactive: true },
+        inputType: 'number',
+        allowDecimal: true,
+        answer: 0.46,
+        answerText: '0.46'
+      },
+      {
+        id: 'dh1_5',
+        chapter: '公升與毫升換算',
+        prompt: '1 公升 ＝ 1000 毫升。一罐牛奶有 350 毫升，等於幾公升？',
+        hint: '350 ÷ 1000，把小數點往左移 3 位 → 0.35 公升！',
+        visual: { kind: 'place_value', baseValue: 350, interactive: true },
+        inputType: 'number',
+        allowDecimal: true,
+        unit: '公升',
+        answer: 0.35,
+        answerText: '0.35 公升'
+      },
+      {
+        id: 'dh1_6',
+        chapter: '四捨五入取概數',
+        prompt: '將「4.368」用四捨五入法取概數到小數點後「第一位」（十分位），答案是多少？',
+        hint: '看小數第二位（百分位）是 6，大於等於 5 要進位！4.3 進位變成 4.4！',
+        visual: { kind: 'place_value', baseValue: 4.368, interactive: false },
+        inputType: 'number',
+        allowDecimal: true,
+        answer: 4.4,
+        answerText: '4.4'
+      }
+    ]
+  },
+
+  /* =====================================================================
+     小數＿高年級 1-1：小數乘法進階特訓（積的小數位數與大小判斷）
+     ===================================================================== */
+  'dec-high-1-1': {
+    id: 'dec-high-1-1',
+    grade: 'high',
+    gradeLabel: '高年級',
+    topic: '小數',
+    order: 4,
+    icon: '✖️',
+    title: '小數＿高年級 1-1｜小數乘法進階特訓',
+    coverTitle: '小數乘法特訓營！',
+    coverDesc: '精通小數乘小數的小數點定位與「不用算秒判大小」技巧，\n拿走小數乘法王勳章！',
+    badgeIcon: '✖️',
+    badgeName: '小數乘法王勳章',
+    summary: '整數×小數、小數×小數定位、乘數與 1 的大小關係、應用題',
+    missions: [
+      {
+        id: 'dh11_1',
+        chapter: '整數 × 小數',
+        prompt: '一顆蘋果重 0.35 公斤，買 4 顆一共重幾公斤？',
+        hint: '先算整數 35 × 4 = 140，再點回 2 位小數 → 1.40 ＝ 1.4 公斤！',
+        visual: { kind: 'decimal_grid', mode: 'hundredths', shaded: 35, clickable: false, caption: '1 顆蘋果 ＝ 0.35 公斤（35 格），4 顆就是 4 個 35 格！' },
+        inputType: 'number',
+        allowDecimal: true,
+        unit: '公斤',
+        answer: 1.4,
+        answerText: '1.4 公斤'
+      },
+      {
+        id: 'dh11_2',
+        chapter: '小數 × 小數',
+        prompt: '計算：0.6 × 0.4 ＝ ？',
+        hint: '6 × 4 = 24，兩個乘數各有 1 位小數（共 2 位小數），所以答案是 0.24！',
+        visual: { kind: 'decimal_grid', mode: 'hundredths', shaded: 24, clickable: false, hideReadout: true, caption: '橫 0.6 × 直 0.4 ＝ 百格板上的 24 格！' },
+        inputType: 'number',
+        allowDecimal: true,
+        answer: 0.24,
+        answerText: '0.24'
+      },
+      {
+        id: 'dh11_3',
+        chapter: '小數位數陷阱',
+        prompt: '計算：0.2 × 0.3 ＝ ？（小心不要少補 0 喔！）',
+        hint: '2 × 3 = 6，但總共要有 2 位小數，前面要補一個 0 → 0.06！',
+        visual: { kind: 'decimal_grid', mode: 'hundredths', shaded: 6, clickable: false, hideReadout: true },
+        inputType: 'number',
+        allowDecimal: true,
+        answer: 0.06,
+        answerText: '0.06'
+      },
+      {
+        id: 'dh11_4',
+        chapter: '好朋友速算',
+        prompt: '計算：2.5 × 0.4 ＝ ？',
+        hint: '25 × 4 = 100，總共點 2 位小數變成 1.00，也就是 1！',
+        visual: { kind: 'place_value', baseValue: 2.5, interactive: false },
+        inputType: 'number',
+        allowDecimal: true,
+        answer: 1,
+        answerText: '1'
+      },
+      {
+        id: 'dh11_5',
+        chapter: '不計算秒判大小',
+        prompt: '不用真的算出來！請問「8.4 × 0.85」的答案會比 8.4 大還是小？',
+        hint: '乘數 0.85「小於 1」，任何正數乘以小於 1 的數，結果都會變小喔！',
+        visual: { kind: 'place_value', baseValue: 8.4, interactive: false },
+        inputType: 'choice',
+        choices: [
+          { label: '比 8.4 大', value: 'gt' },
+          { label: '比 8.4 小', value: 'lt' },
+          { label: '等於 8.4', value: 'eq' }
+        ],
+        answer: 'lt',
+        answerText: '比 8.4 小（因為乘數 0.85 < 1）'
+      },
+      {
+        id: 'dh11_6',
+        chapter: '生活面積應用',
+        prompt: '一張長方形貼紙長 1.5 公分、寬 0.8 公分，面積是多少平方公分？',
+        hint: '15 × 8 = 120，兩個數各有 1 位小數（共 2 位），點回小數點得 1.20 ＝ 1.2 平方公分！',
+        visual: { kind: 'place_value', baseValue: 1.5, interactive: false },
+        inputType: 'number',
+        allowDecimal: true,
+        unit: '平方公分',
+        answer: 1.2,
+        answerText: '1.2 平方公分'
+      }
+    ]
+  },
+
+  /* =====================================================================
+     小數＿高年級 2：小數除法、商與餘數及生活應用
+     ===================================================================== */
+  'dec-high-2': {
+    id: 'dec-high-2',
+    grade: 'high',
+    gradeLabel: '高年級',
+    topic: '小數',
+    order: 5,
+    icon: '➗',
+    title: '小數＿高年級 2｜小數除法與餘數挑戰',
+    coverTitle: '小數除法挑戰館！',
+    coverDesc: '學會把除數變成整數，攻克「商變大」與「餘數小數點」\n兩大高年級必考題，獲得除法大師勳章！',
+    badgeIcon: '➗',
+    badgeName: '小數除法大師勳章',
+    summary: '整數÷小數、小數÷小數、分裝求商與餘數小數點定位',
+    missions: [
+      {
+        id: 'dh2_1',
+        chapter: '小數 ÷ 整數',
+        prompt: '把 4.8 公升果汁平分裝進 4 個水壺，每個水壺有幾公升？',
+        hint: '48 ÷ 4 = 12，商的小數點對齊被除數 → 1.2 公升！',
+        visual: { kind: 'place_value', baseValue: 4.8, interactive: false },
+        inputType: 'number',
+        allowDecimal: true,
+        unit: '公升',
+        answer: 1.2,
+        answerText: '1.2 公升'
+      },
+      {
+        id: 'dh2_2',
+        chapter: '整數 ÷ 小數',
+        prompt: '有 6 公升蜂蜜，每 0.5 公升裝成 1 瓶，一共可以裝滿幾瓶？',
+        hint: '1 公升可以裝 2 瓶（因為 0.5 + 0.5 = 1），6 公升就是 6 × 2 = 12 瓶！（或同乘 10：60 ÷ 5 = 12）',
+        visual: { kind: 'decimal_grid', mode: 'tenths', barsCount: 1, shaded: 5, clickable: false, caption: '每 0.5 公升（半條）裝 1 瓶 → 1 公升可裝 2 瓶！' },
+        inputType: 'number',
+        unit: '瓶',
+        answer: 12,
+        answerText: '12 瓶'
+      },
+      {
+        id: 'dh2_3',
+        chapter: '小數 ÷ 小數',
+        prompt: '計算：4.8 ÷ 0.6 ＝ ？',
+        hint: '被除數和除數同時乘以 10，變成 48 ÷ 6 ＝ 8！',
+        visual: { kind: 'place_value', baseValue: 4.8, interactive: true },
+        inputType: 'number',
+        allowDecimal: true,
+        answer: 8,
+        answerText: '8'
+      },
+      {
+        id: 'dh2_4',
+        chapter: '同乘 100 除法',
+        prompt: '計算：3 ÷ 0.25 ＝ ？',
+        hint: '1 裡面有 4 個 0.25，所以 3 裡面有 3 × 4 = 12 個！（或同乘 100：300 ÷ 25 = 12）',
+        visual: { kind: 'decimal_grid', mode: 'hundredths', shaded: 25, clickable: false, caption: '0.25 剛好是 1 塊百格板的 1/4！' },
+        inputType: 'number',
+        answer: 12,
+        answerText: '12'
+      },
+      {
+        id: 'dh2_5',
+        chapter: '不計算秒判大小',
+        prompt: '請問「9.5 ÷ 0.5」的結果會比 9.5 大還是小？',
+        hint: '除數 0.5「小於 1」，除以比 1 小的正數，商反而會變大喔！',
+        visual: { kind: 'place_value', baseValue: 9.5, interactive: false },
+        inputType: 'choice',
+        choices: [
+          { label: '比 9.5 大', value: 'gt' },
+          { label: '比 9.5 小', value: 'lt' },
+          { label: '等於 9.5', value: 'eq' }
+        ],
+        answer: 'gt',
+        answerText: '比 9.5 大（9.5 ÷ 0.5 = 19）'
+      },
+      {
+        id: 'dh2_6',
+        chapter: '必考餘數陷阱！',
+        prompt: '有 5.3 公升豆漿，每 0.8 公升裝 1 瓶，最多裝滿 6 瓶後，還「剩下」幾公升？（小心餘數的小數點！）',
+        hint: '6 瓶共用掉 0.8 × 6 = 4.8 公升，剩下 5.3 − 4.8 = 0.5 公升（不是 5 公升喔！）',
+        visual: { kind: 'place_value', baseValue: 5.3, interactive: false },
+        inputType: 'number',
+        allowDecimal: true,
+        unit: '公升',
+        answer: 0.5,
+        answerText: '0.5 公升'
+      }
+    ]
+  }
+});

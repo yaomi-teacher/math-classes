@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="小熊數學探險學院互動單元闖關頁面" />
+  <title>小熊數學探險學院｜互動單元闖關</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐻</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../assets/shared.css" />
+</head>
+<body class="min-h-screen m-0 p-0 antialiased selection:bg-amber-200 selection:text-amber-950">
+  <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50 w-full h-full"></canvas>
+
+  <div class="max-w-2xl mx-auto px-3 sm:px-5 py-5 sm:py-8 space-y-4">
+    <!-- 頂部進度列 -->
+    <header class="space-y-2.5">
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <div class="flex items-center gap-2 flex-wrap">
+          <a href="../index.html"
+            class="btn-cream inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs sm:text-sm font-extrabold">
+            <span>🏠</span>
+            <span>回總站</span>
+          </a>
+
+          <button id="btn-home" type="button" title="回到單元封面"
+            class="bear-pill flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-extrabold shadow-sm cursor-pointer hover:opacity-95">
+            <span class="w-5 h-5 inline-flex items-center justify-center" id="mini-bear-icon"></span>
+            <span id="top-unit-badge">小熊隊長</span>
+          </button>
+
+          <button id="btn-map" type="button"
+            class="btn-cream flex items-center gap-1 px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold cursor-pointer">
+            <span>🗺️</span>
+            <span>題目目錄</span>
+          </button>
+
+          <button id="btn-sound" type="button" title="切換音效"
+            class="btn-cream w-8 h-8 rounded-full flex items-center justify-center text-sm cursor-pointer" aria-label="切換音效">
+            🔊
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2.5 text-sm font-extrabold text-[#7A3B08]">
+          <span class="hidden sm:inline-flex items-center gap-1 bg-white/80 border border-[#E6C99E] px-2.5 py-1 rounded-full text-xs tabular-nums">
+            ⭐ <span id="hud-stars">0</span>/<span id="hud-total">6</span>
+          </span>
+          <span class="tabular-nums">進度: <span id="hud-percent">0%</span></span>
+        </div>
+      </div>
+
+      <div class="progress-track w-full h-4 rounded-full overflow-hidden p-0.5">
+        <div id="hud-progress-bar" class="progress-fill h-full rounded-full" style="width: 0%"></div>
+      </div>
+    </header>
+
+    <!-- 繪本風主卡片 -->
+    <main id="main-card" class="story-card px-5 py-7 sm:px-9 sm:py-9 min-h-[430px] flex flex-col justify-center"></main>
+
+    <!-- 底部切題導覽 -->
+    <div id="bottom-nav" class="hidden items-center justify-between text-xs sm:text-sm font-bold text-[#8A5A32] px-1">
+      <button id="btn-prev" type="button" class="btn-cream px-3.5 py-1.5 rounded-full cursor-pointer">← 上一題</button>
+      <div id="bottom-chapter-tag" class="text-center"></div>
+      <button id="btn-next" type="button" class="btn-cream px-3.5 py-1.5 rounded-full cursor-pointer">下一題 →</button>
+    </div>
+  </div>
+
+  <!-- 題目目錄彈窗 -->
+  <div id="map-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-[#3E1E04]/50 backdrop-blur-sm">
+    <div class="story-card max-w-lg w-full max-h-[85vh] overflow-y-auto p-5 sm:p-6 space-y-4 anim-pop">
+      <div class="flex items-center justify-between gap-2 border-b-2 border-[#F3E1C0] pb-3">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">🗺️</span>
+          <div>
+            <h2 id="map-unit-title" class="text-lg font-extrabold text-[#7A3B08]">題目目錄</h2>
+            <p class="text-xs text-[#8A5A32]">點選任一題目即可自由跳轉練習！</p>
+          </div>
+        </div>
+        <button id="btn-close-map" type="button" class="btn-cream w-9 h-9 rounded-full font-extrabold cursor-pointer">✕</button>
+      </div>
+      <div id="map-list" class="space-y-2"></div>
+      <div class="flex items-center justify-between pt-3 border-t-2 border-[#F3E1C0] flex-wrap gap-2">
+        <a href="../index.html" class="btn-cream px-3.5 py-1.5 rounded-full text-xs font-extrabold">🏠 回年級教材總站</a>
+        <button id="btn-reset" type="button" class="px-3.5 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-600 border-2 border-rose-200 text-xs font-extrabold cursor-pointer">
+          🔄 本單元重新開始
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../assets/shared-kit.js"></script>
+  <script src="../assets/visuals.js"></script>
+  <script src="../assets/units-fractions.js"></script>
+  <script src="../assets/units-decimals.js"></script>
+  <script src="../assets/units-geometry.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const params = new URLSearchParams(window.location.search);
+      const unitId = params.get('unit') || 'frac-low-2';
+      const UNIT = (window.MATH_UNITS && window.MATH_UNITS[unitId]) || window.MATH_UNITS['frac-low-2'];
+      const MISSIONS = UNIT.missions;
+      const Confetti = MathKit.createConfetti('confetti-canvas');
+
+      document.title = `${UNIT.title}｜小熊數學探險學院`;
+      document.getElementById('mini-bear-icon').innerHTML = MathKit.bearSVG('happy', 22);
+      document.getElementById('top-unit-badge').textContent = `${UNIT.gradeLabel}・${UNIT.topic}`;
+      document.getElementById('hud-total').textContent = MISSIONS.length;
+      document.getElementById('btn-sound').textContent = MathKit.SoundFX.isEnabled() ? '🔊' : '🔇';
+
+      // 載入已存進度
+      const saved = MathKit.ProgressStore.getUnit(UNIT.id);
+      const state = {
+        screen: 'cover', // 'cover' | 'mission' | 'victory'
+        missionIdx: 0,
+        solved: {},
+        score: saved.score || 0,
+        combo: 0,
+        bearMood: 'happy',
+        feedbackMsg: '',
+        feedbackType: '',
+        showHint: false,
+        vState: {},
+        activeInputId: null,
+        animateEnter: false,
+        animateCheer: false
+      };
+
+      (saved.solvedIds || []).forEach(id => {
+        const m = MISSIONS.find(x => x.id === id);
+        if (m) state.solved[id] = m.answerText || String(m.answer || '');
+      });
+
+      function solvedCount() { return Object.keys(state.solved).length; }
+
+      function persistProgress() {
+        const ids = Object.keys(state.solved);
+        MathKit.ProgressStore.saveUnit(UNIT.id, {
+          solvedIds: ids,
+          total: MISSIONS.length,
+          completed: ids.length === MISSIONS.length,
+          score: state.score
+        });
+      }
+
+      function updateHUD() {
+        const done = solvedCount();
+        const pct = Math.round((done / MISSIONS.length) * 100);
+        document.getElementById('hud-stars').textContent = done;
+        document.getElementById('hud-percent').textContent = `${pct}%`;
+        document.getElementById('hud-progress-bar').style.width = `${pct}%`;
+
+        const bnav = document.getElementById('bottom-nav');
+        if (state.screen === 'mission') {
+          bnav.classList.remove('hidden');
+          bnav.classList.add('flex');
+          const m = MISSIONS[state.missionIdx];
+          document.getElementById('bottom-chapter-tag').textContent =
+            `${m.chapter}（${state.missionIdx + 1} / ${MISSIONS.length}）`;
+          document.getElementById('btn-prev').disabled = state.missionIdx === 0;
+          document.getElementById('btn-prev').classList.toggle('opacity-40', state.missionIdx === 0);
+          document.getElementById('btn-next').textContent =
+            state.missionIdx === MISSIONS.length - 1 ? '查看勳章 🏆' : '下一題 →';
+        } else {
+          bnav.classList.add('hidden');
+          bnav.classList.remove('flex');
+        }
+      }
+
+      function goToMission(idx) {
+        state.screen = 'mission';
+        state.missionIdx = Math.max(0, Math.min(MISSIONS.length - 1, idx));
+        const m = MISSIONS[state.missionIdx];
+        const done = !!state.solved[m.id];
+        state.bearMood = done ? 'cheer' : 'happy';
+        state.feedbackMsg = done ? `這題已經完成囉！答案：${m.answerText} ⭐` : '';
+        state.feedbackType = done ? 'ok' : '';
+        state.showHint = false;
+        state.vState = {};
+        state.activeInputId = null;
+        state.animateEnter = true;
+        state.animateCheer = false;
+        render();
+      }
+
+      function markCorrect(m, anchorEl) {
+        const firstTime = !state.solved[m.id];
+        if (firstTime) {
+          state.solved[m.id] = m.answerText;
+          state.combo += 1;
+          const pts = 100 + Math.min(state.combo - 1, 5) * 20;
+          state.score += pts;
+          MathKit.SoundFX.correct(state.combo);
+          MathKit.floatToast(`+${pts} ⭐`, anchorEl, '#059669');
+          Confetti.launch(38);
+          persistProgress();
+        } else {
+          MathKit.SoundFX.correct(1);
+          MathKit.floatToast('太棒了！⭐', anchorEl, '#059669');
+        }
+
+        state.bearMood = 'cheer';
+        state.animateCheer = true;
+        state.feedbackType = 'ok';
+        state.feedbackMsg = `答對囉！答案就是 ${m.answerText} 🎉`;
+        render();
+      }
+
+      function markWrong(msg) {
+        state.combo = 0;
+        state.bearMood = 'think';
+        state.feedbackType = 'err';
+        state.feedbackMsg = msg;
+        MathKit.SoundFX.wrong();
+        // 原地更新提示區與表情，不重繪整張卡片或清空教具狀態
+        const fb = document.getElementById('feedback-slot');
+        if (fb) {
+          fb.className = 'rounded-2xl px-4 py-3 text-center text-sm sm:text-base font-extrabold anim-fade bg-rose-50 border-2 border-rose-300 text-rose-600';
+          fb.textContent = msg;
+          fb.classList.remove('hidden');
+        }
+        const bearBox = document.getElementById('bear-avatar-box');
+        if (bearBox) bearBox.innerHTML = MathKit.bearSVG('think', 62);
+        const wrap = document.getElementById('answer-box-wrap');
+        if (wrap) {
+          wrap.classList.remove('anim-shake');
+          void wrap.offsetWidth;
+          wrap.classList.add('anim-shake');
+        }
+      }
+
+      function showVictory() {
+        state.screen = 'victory';
+        if (solvedCount() === MISSIONS.length) {
+          MathKit.SoundFX.victory();
+          Confetti.launch(140);
+        }
+        render();
+      }
+
+      function render() {
+        updateHUD();
+        const card = document.getElementById('main-card');
+        if (state.screen === 'cover') renderCover(card);
+        else if (state.screen === 'victory') renderVictory(card);
+        else renderMission(card, MISSIONS[state.missionIdx]);
+      }
+
+      function renderCover(card) {
+        const done = solvedCount();
+        card.innerHTML = `
+          <div class="text-center space-y-6 py-4 anim-slide">
+            <div class="anim-bear-float">${MathKit.bearSVG('happy', 108)}</div>
+            <div class="space-y-2">
+              <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold">
+                <span>${UNIT.icon}</span>
+                <span>${UNIT.gradeLabel}・${UNIT.topic}</span>
+              </div>
+              <h1 class="text-3xl sm:text-4xl font-black tracking-tight text-[#7A3B08]">${UNIT.coverTitle}</h1>
+              <p class="text-base sm:text-lg text-[#6E533B] leading-relaxed max-w-md mx-auto font-medium whitespace-pre-line">${UNIT.coverDesc}</p>
+            </div>
+            <div class="pt-1 flex flex-wrap items-center justify-center gap-3">
+              <button id="btn-start" type="button"
+                class="btn-amber-3d px-10 py-3.5 rounded-full text-xl font-black tracking-wide cursor-pointer">
+                ${done > 0 && done < MISSIONS.length ? '繼續闖關！' : '馬上開工！'}
+              </button>
+            </div>
+            ${done > 0 ? `
+              <p class="text-xs font-bold text-[#8A5A32]">
+                目前已完成 ${done} / ${MISSIONS.length} 題${done === MISSIONS.length ? `・🏅 已獲得「${UNIT.badgeName}」` : ''}
+              </p>
+            ` : ''}
+          </div>
+        `;
+        document.getElementById('btn-start').addEventListener('click', () => {
+          MathKit.SoundFX.start();
+          const firstUnsolved = MISSIONS.findIndex(m => !state.solved[m.id]);
+          goToMission(firstUnsolved >= 0 ? firstUnsolved : 0);
+        });
+      }
+
+      function renderVictory(card) {
+        const done = solvedCount();
+        const allDone = done === MISSIONS.length;
+        card.innerHTML = `
+          <div class="text-center space-y-5 py-3 anim-slide">
+            <div class="${allDone ? 'anim-bear-cheer' : ''}">
+              ${MathKit.bearSVG(allDone ? 'crown' : 'happy', 108)}
+            </div>
+            <div class="space-y-1.5">
+              <div class="inline-block px-3.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold">
+                ${UNIT.icon} ${UNIT.title}
+              </div>
+              <h1 class="text-2xl sm:text-3xl font-black text-[#7A3B08]">
+                ${allDone ? `恭喜獲得「${UNIT.badgeName}」！` : '繼續加油，就快完成了！'}
+              </h1>
+              <p class="text-sm sm:text-base text-[#6E533B]">
+                完成 <strong class="text-amber-600">${done} / ${MISSIONS.length}</strong> 題・本單元積分 <strong class="text-emerald-600 tabular-nums">${state.score}</strong> 分
+              </p>
+            </div>
+
+            ${allDone ? `
+              <div class="inline-flex items-center gap-3 bg-[#FFF8E6] border-2 border-amber-400 rounded-2xl px-6 py-4">
+                <span class="text-5xl">${UNIT.badgeIcon}</span>
+                <div class="text-left">
+                  <div class="text-xs font-extrabold text-amber-700">榮耀解鎖</div>
+                  <div class="text-lg font-black text-[#7A3B08]">${UNIT.badgeName}</div>
+                </div>
+              </div>
+            ` : ''}
+
+            <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+              <a href="../index.html" class="btn-amber-3d px-7 py-3 rounded-full text-base font-black inline-block">
+                🏠 回到年級教材總站
+              </a>
+              ${!allDone ? `
+                <button id="btn-vic-cont" type="button" class="btn-green-3d px-6 py-3 rounded-full text-base font-black cursor-pointer">
+                  繼續完成剩餘題目
+                </button>
+              ` : `
+                <button id="btn-vic-replay" type="button" class="btn-cream px-6 py-3 rounded-full text-sm font-extrabold cursor-pointer">
+                  🔄 再練習一次
+                </button>
+              `}
+            </div>
+          </div>
+        `;
+        const cont = document.getElementById('btn-vic-cont');
+        if (cont) {
+          cont.addEventListener('click', () => {
+            MathKit.SoundFX.click();
+            const nxt = MISSIONS.findIndex(m => !state.solved[m.id]);
+            goToMission(nxt >= 0 ? nxt : 0);
+          });
+        }
+        const rep = document.getElementById('btn-vic-replay');
+        if (rep) rep.addEventListener('click', resetUnit);
+      }
+
+      function buildAnswerArea(m, isSolved) {
+        if (m.inputType === 'choice') {
+          return `
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${m.choices.map(c => {
+                const win = isSolved && c.value === m.answer;
+                return `
+                  <button type="button" data-choice="${c.value}" ${isSolved ? 'disabled' : ''}
+                    class="${win ? 'btn-green-3d' : 'key-tile'} px-4 py-3.5 rounded-2xl text-sm sm:text-base font-extrabold cursor-pointer text-center">
+                    ${c.label}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            ${!isSolved ? `<div class="text-center"><button id="btn-hint" type="button" class="btn-cream px-4 py-1.5 rounded-full text-xs sm:text-sm font-extrabold cursor-pointer">💡 看小熊提示</button></div>` : ''}
+          `;
+        }
+
+        if (m.inputType === 'pie_select' || m.inputType === 'egg_select' || m.inputType === 'grid_select') {
+          const btnText = m.inputType === 'pie_select' ? '🍰 確認出餐！' : m.inputType === 'egg_select' ? '📦 確認裝盒！' : '✅ 確認塗色！';
+          return isSolved ? '' : `
+            <div class="flex flex-wrap items-center justify-center gap-2.5">
+              <button id="btn-check-interactive" type="button" class="btn-amber-3d px-8 py-2.5 rounded-full text-base font-black cursor-pointer">
+                ${btnText}
+              </button>
+              <button id="btn-hint" type="button" class="btn-cream px-4 py-2.5 rounded-full text-sm font-extrabold cursor-pointer">
+                💡 提示
+              </button>
+            </div>
+          `;
+        }
+
+        if (m.inputType === 'fraction') {
+          const [en, ed] = String(m.answer).split('/');
+          const keys = ['1','2','3','4','5','6','7','8','9','0','⌫'];
+          return `
+            <div class="flex flex-wrap items-center justify-center gap-4">
+              <div class="flex flex-col items-center gap-1 bg-[#FFFDF7] border-2 border-[#EEDAB6] rounded-2xl px-4 py-2.5">
+                <input id="frac-num" type="number" inputmode="numeric" placeholder="分子" value="${isSolved ? en : ''}" ${isSolved ? 'readonly' : ''}
+                  class="w-20 text-center text-xl font-black tabular-nums py-1 rounded-xl bg-white border-2 ${isSolved ? 'border-emerald-500 text-emerald-600' : 'border-[#7A3B08] focus:border-amber-500'} outline-none" />
+                <div class="w-20 h-1 rounded-full bg-[#7A3B08]"></div>
+                <input id="frac-den" type="number" inputmode="numeric" placeholder="分母" value="${isSolved ? ed : ''}" ${isSolved ? 'readonly' : ''}
+                  class="w-20 text-center text-xl font-black tabular-nums py-1 rounded-xl bg-white border-2 ${isSolved ? 'border-emerald-500 text-emerald-600' : 'border-[#7A3B08] focus:border-amber-500'} outline-none" />
+              </div>
+              ${!isSolved ? `
+                <div class="flex flex-col gap-2">
+                  <button id="btn-check-frac" type="button" class="btn-amber-3d px-6 py-2.5 rounded-full text-base font-black cursor-pointer">送出分數！</button>
+                  <button id="btn-hint" type="button" class="btn-cream px-4 py-1.5 rounded-full text-xs sm:text-sm font-extrabold cursor-pointer">💡 提示</button>
+                </div>
+              ` : ''}
+            </div>
+            ${!isSolved ? `
+              <div class="flex flex-wrap items-center justify-center gap-1.5 pt-1">
+                ${keys.map(k => `<button type="button" data-kpad="${k}" class="key-tile w-10 h-10 rounded-xl text-base font-black tabular-nums cursor-pointer">${k}</button>`).join('')}
+              </div>
+            ` : ''}
+          `;
+        }
+
+        // Standard numeric / decimal input
+        const keys = m.allowDecimal
+          ? ['1','2','3','4','5','6','7','8','9','0','.','⌫']
+          : ['1','2','3','4','5','6','7','8','9','0','⌫'];
+        return `
+          <div class="flex flex-wrap items-center justify-center gap-3">
+            <div class="flex items-center gap-2">
+              <input id="num-input" type="text" inputmode="decimal" placeholder="?" value="${isSolved ? m.answer : ''}" ${isSolved ? 'readonly' : ''}
+                class="w-32 text-center text-2xl font-black tabular-nums py-2.5 px-3 rounded-2xl bg-white border-[3px] ${
+                  isSolved ? 'border-emerald-500 text-emerald-600' : 'border-[#7A3B08] focus:border-amber-500 text-[#5C3310]'
+                } outline-none shadow-sm" />
+              ${m.unit ? `<span class="text-base font-extrabold text-[#7A3B08]">${m.unit}</span>` : ''}
+            </div>
+            ${!isSolved ? `
+              <button id="btn-check-num" type="button" class="btn-amber-3d px-7 py-2.5 rounded-full text-base font-black cursor-pointer">
+                送出答案！
+              </button>
+              <button id="btn-hint" type="button" class="btn-cream px-3.5 py-2.5 rounded-full text-sm font-extrabold cursor-pointer">
+                💡 提示
+              </button>
+            ` : ''}
+          </div>
+          ${!isSolved ? `
+            <div class="flex flex-wrap items-center justify-center gap-1.5 pt-1">
+              ${keys.map(k => `<button type="button" data-kpad="${k}" class="key-tile w-10 h-10 rounded-xl text-base font-black tabular-nums cursor-pointer">${k}</button>`).join('')}
+            </div>
+          ` : ''}
+        `;
+      }
+
+      function renderMission(card, m) {
+        const isSolved = !!state.solved[m.id];
+        const enterCls = state.animateEnter ? 'anim-slide' : '';
+        const cheerCls = state.animateCheer ? 'anim-bear-cheer' : '';
+        state.animateEnter = false;
+        state.animateCheer = false;
+
+        card.innerHTML = `
+          <div class="space-y-5 ${enterCls}">
+            <!-- 小熊題目導引 -->
+            <div class="flex items-center gap-3.5 bg-[#FFF9E8] border-2 border-[#F2D9AA] rounded-2xl p-3 sm:p-4">
+              <div id="bear-avatar-box" class="shrink-0 ${cheerCls}">
+                ${MathKit.bearSVG(state.bearMood, 62)}
+              </div>
+              <div class="min-w-0 flex-1 space-y-0.5">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="px-2.5 py-0.5 rounded-full bg-[#7A3B08] text-white text-xs font-extrabold">
+                    任務 ${state.missionIdx + 1} / ${MISSIONS.length}
+                  </span>
+                  <span class="text-xs font-extrabold text-amber-700">${UNIT.icon} ${m.chapter}</span>
+                </div>
+                <p class="text-base sm:text-lg font-extrabold text-[#5C3310] leading-snug pt-0.5">${m.prompt}</p>
+              </div>
+            </div>
+
+            <!-- 互動教具區（平順原地更新） -->
+            <div id="visual-stage" class="bg-[#FFFDF7] border-2 border-[#EEDAB6] rounded-2xl p-4"></div>
+
+            <!-- 作答區 -->
+            <div id="answer-box-wrap" class="space-y-3">
+              ${buildAnswerArea(m, isSolved)}
+            </div>
+
+            <!-- 提示區（原地開關） -->
+            <div id="hint-slot" class="${state.showHint ? '' : 'hidden'} bg-amber-50 border-2 border-amber-300 rounded-2xl px-4 py-3 text-sm font-bold text-amber-900 anim-fade">
+              💡 小熊提示：${m.hint}
+            </div>
+
+            <!-- 回饋訊息區 -->
+            <div id="feedback-slot" class="${state.feedbackMsg ? '' : 'hidden'} rounded-2xl px-4 py-3 text-center text-sm sm:text-base font-extrabold anim-fade ${
+              state.feedbackType === 'ok'
+                ? 'bg-emerald-50 border-2 border-emerald-300 text-emerald-700'
+                : 'bg-rose-50 border-2 border-rose-300 text-rose-600'
+            }">
+              ${state.feedbackMsg}
+            </div>
+
+            ${isSolved ? `
+              <div class="text-center pt-1">
+                <button id="btn-go-next" type="button" class="btn-green-3d px-9 py-3 rounded-full text-lg font-black cursor-pointer">
+                  ${state.missionIdx === MISSIONS.length - 1 ? `🏆 領取「${UNIT.badgeName}」！` : '下一題出發 →'}
+                </button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+
+        // 渲染互動教具
+        const vContainer = document.getElementById('visual-stage');
+        MathVisuals.renderVisual(vContainer, m.visual, state.vState);
+
+        // 綁定提示
+        const hintBtn = document.getElementById('btn-hint');
+        if (hintBtn) {
+          hintBtn.addEventListener('click', () => {
+            MathKit.SoundFX.hint();
+            state.showHint = !state.showHint;
+            document.getElementById('hint-slot').classList.toggle('hidden', !state.showHint);
+          });
+        }
+
+        // 綁定作答驗證
+        if (!isSolved) {
+          if (m.inputType === 'choice') {
+            document.querySelectorAll('[data-choice]').forEach(btn => {
+              btn.addEventListener('click', () => {
+                if (btn.dataset.choice === m.answer) markCorrect(m, btn);
+                else markWrong('再觀察一下圖形或按「💡 提示」想想看喔！');
+              });
+            });
+          } else if (m.inputType === 'pie_select') {
+            document.getElementById('btn-check-interactive').addEventListener('click', (e) => {
+              const den = state.vState.den || m.visual.den;
+              const cnt = (state.vState.selected || []).length;
+              if (m.targetDen && den !== m.targetDen) {
+                markWrong(`目前切成了 ${den} 份，題目要求「平分成 ${m.targetDen} 份」喔！先點上面的切份數按鈕。`);
+              } else if (cnt !== m.targetNum) {
+                markWrong(`目前選了 ${cnt} 塊，再數數看題目要拿幾塊（${m.targetNum} 塊）喔！`);
+              } else {
+                markCorrect(m, e.currentTarget);
+              }
+            });
+          } else if (m.inputType === 'egg_select') {
+            document.getElementById('btn-check-interactive').addEventListener('click', (e) => {
+              const cnt = (state.vState.selected || []).length;
+              if (cnt === m.targetCount) markCorrect(m, e.currentTarget);
+              else markWrong(`目前點亮了 ${cnt} 個，題目需要 ${m.targetCount} 個喔！`);
+            });
+          } else if (m.inputType === 'grid_select') {
+            document.getElementById('btn-check-interactive').addEventListener('click', (e) => {
+              const cnt = state.vState.count || 0;
+              if (cnt === m.targetCount) markCorrect(m, e.currentTarget);
+              else markWrong(`目前塗了 ${cnt} 格，再調整看看是不是 ${m.targetCount} 格喔！`);
+            });
+          } else if (m.inputType === 'fraction') {
+            const nEl = document.getElementById('frac-num');
+            const dEl = document.getElementById('frac-den');
+            state.activeInputId = 'frac-num';
+            nEl.addEventListener('focus', () => { state.activeInputId = 'frac-num'; });
+            dEl.addEventListener('focus', () => { state.activeInputId = 'frac-den'; });
+            const verifyFrac = () => {
+              const nv = nEl.value.trim(), dv = dEl.value.trim();
+              if (!nv || !dv) { markWrong('請把上面的「分子」和下面的「分母」都填好喔！'); return; }
+              const res = MathKit.checkMathMatch(`${nv}/${dv}`, m.answer, {
+                requireFraction: true,
+                requireSimplified: !!m.requireSimplified
+              });
+              if (res.ok) markCorrect(m, document.getElementById('btn-check-frac'));
+              else if (res.reason === 'not_simplified') markWrong(`數值對囉！不過 ${nv}/${dv} 還可以再約分，請化成「最簡分數」喔！`);
+              else markWrong(`差一點點喔！${nv}/${dv} 不太對，點「💡 提示」看看吧！`);
+            };
+            document.getElementById('btn-check-frac').addEventListener('click', verifyFrac);
+            nEl.addEventListener('keydown', e => { if (e.key === 'Enter') dEl.focus(); });
+            dEl.addEventListener('keydown', e => { if (e.key === 'Enter') verifyFrac(); });
+            wireKeypad(['frac-num', 'frac-den']);
+          } else {
+            const inp = document.getElementById('num-input');
+            state.activeInputId = 'num-input';
+            const verifyNum = () => {
+              const raw = inp.value.trim();
+              if (!raw) { markWrong('請先填入答案喔！'); return; }
+              const res = MathKit.checkMathMatch(raw, m.answer);
+              if (res.ok) markCorrect(m, document.getElementById('btn-check-num'));
+              else markWrong(`差一點點喔！${raw} 不太對，可以利用上方教具觀察或按「💡 提示」！`);
+            };
+            document.getElementById('btn-check-num').addEventListener('click', verifyNum);
+            inp.addEventListener('keydown', e => { if (e.key === 'Enter') verifyNum(); });
+            wireKeypad(['num-input']);
+          }
+        }
+
+        const nextBtn = document.getElementById('btn-go-next');
+        if (nextBtn) {
+          nextBtn.addEventListener('click', () => {
+            MathKit.SoundFX.click();
+            if (state.missionIdx === MISSIONS.length - 1) showVictory();
+            else goToMission(state.missionIdx + 1);
+          });
+        }
+      }
+
+      function wireKeypad(fallbackIds) {
+        document.querySelectorAll('[data-kpad]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            MathKit.SoundFX.click();
+            let el = state.activeInputId ? document.getElementById(state.activeInputId) : null;
+            if (!el || el.readOnly) {
+              for (const id of fallbackIds) {
+                const c = document.getElementById(id);
+                if (c && !c.readOnly) { el = c; break; }
+              }
+            }
+            if (!el) return;
+            const k = btn.dataset.kpad;
+            if (k === '⌫') el.value = el.value.slice(0, -1);
+            else if (k === '.' && el.value.includes('.')) return;
+            else if (el.value.length < 7) el.value += k;
+            el.focus();
+          });
+        });
+      }
+
+      function openMap() {
+        document.getElementById('map-unit-title').textContent = `${UNIT.icon} ${UNIT.title}`;
+        document.getElementById('map-list').innerHTML = MISSIONS.map((m, i) => {
+          const ok = !!state.solved[m.id];
+          const cur = state.screen === 'mission' && state.missionIdx === i;
+          return `
+            <button type="button" data-jump="${i}"
+              class="w-full text-left px-4 py-3 rounded-2xl border-2 flex items-center justify-between gap-2 cursor-pointer ${
+                cur ? 'bg-amber-500 text-white border-amber-600'
+                  : ok ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
+                  : 'bg-[#FFFDF7] text-[#5C3310] border-[#EEDAB6] hover:bg-amber-50'
+              }">
+              <span class="text-sm font-extrabold">${ok ? '✅' : '🎯'} 第 ${i + 1} 題・${m.chapter}</span>
+              <span class="text-xs font-bold opacity-85">${ok ? '已完成' : '前往 →'}</span>
+            </button>
+          `;
+        }).join('');
+        document.querySelectorAll('[data-jump]').forEach(b => {
+          b.addEventListener('click', () => {
+            MathKit.SoundFX.click();
+            closeMap();
+            goToMission(Number(b.dataset.jump));
+          });
+        });
+        const modal = document.getElementById('map-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeMap() {
+        const modal = document.getElementById('map-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function resetUnit() {
+        MathKit.SoundFX.click();
+        state.screen = 'cover';
+        state.missionIdx = 0;
+        state.solved = {};
+        state.score = 0;
+        state.combo = 0;
+        persistProgress();
+        closeMap();
+        render();
+      }
+
+      document.getElementById('btn-home').addEventListener('click', () => {
+        MathKit.SoundFX.click();
+        state.screen = 'cover';
+        render();
+      });
+      document.getElementById('btn-map').addEventListener('click', () => { MathKit.SoundFX.click(); openMap(); });
+      document.getElementById('btn-close-map').addEventListener('click', () => { MathKit.SoundFX.click(); closeMap(); });
+      document.getElementById('map-modal').addEventListener('click', e => { if (e.target.id === 'map-modal') closeMap(); });
+      document.getElementById('btn-reset').addEventListener('click', resetUnit);
+      document.getElementById('btn-sound').addEventListener('click', (e) => {
+        e.currentTarget.textContent = MathKit.SoundFX.toggle() ? '🔊' : '🔇';
+      });
+      document.getElementById('btn-prev').addEventListener('click', () => {
+        if (state.missionIdx > 0) { MathKit.SoundFX.click(); goToMission(state.missionIdx - 1); }
+      });
+      document.getElementById('btn-next').addEventListener('click', () => {
+        MathKit.SoundFX.click();
+        if (state.missionIdx < MISSIONS.length - 1) goToMission(state.missionIdx + 1);
+        else showVictory();
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
