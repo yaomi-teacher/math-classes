@@ -202,14 +202,16 @@
 
     document.getElementById('mini-bear-icon').innerHTML = bearSVG('happy', 22);
 
-    const GIFTED_FROM_CAMPUS = new URLSearchParams(window.location.search).get('from') === 'campus';
-    const GIFTED_RETURN_HREF = GIFTED_FROM_CAMPUS ? '../campus.html' : '../index.html';
-    const GIFTED_RETURN_FULL = GIFTED_FROM_CAMPUS ? '🏫 回到可可校園地圖' : '🏠 回到年級教材總站';
-    if (GIFTED_FROM_CAMPUS) {
+    const GIFTED_FROM = new URLSearchParams(window.location.search).get('from');
+    const GIFTED_FROM_CAMPUS = GIFTED_FROM === 'campus';
+    const GIFTED_FROM_LIST = GIFTED_FROM === 'list';
+    const GIFTED_RETURN_HREF = GIFTED_FROM_CAMPUS ? '../campus.html' : GIFTED_FROM_LIST ? '../list.html' : '../index.html';
+    const GIFTED_RETURN_FULL = GIFTED_FROM_CAMPUS ? '🏫 回到可可校園 RPG' : GIFTED_FROM_LIST ? '📚 回到分年級清單' : '🏠 回到遊戲平台首頁';
+    if (GIFTED_FROM_CAMPUS || GIFTED_FROM_LIST) {
       const topBack = document.querySelector('header a[href="../index.html"]');
       if (topBack) {
-        topBack.setAttribute('href', '../campus.html');
-        topBack.innerHTML = '<span>🏫</span><span>回校園</span>';
+        topBack.setAttribute('href', GIFTED_RETURN_HREF);
+        topBack.innerHTML = GIFTED_FROM_CAMPUS ? '<span>🏫</span><span>回校園</span>' : '<span>📚</span><span>回清單</span>';
       }
     }
 

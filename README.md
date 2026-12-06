@@ -3,9 +3,11 @@
 這是一個純靜態網頁的國小數學線上教育教材總站，採用統一的「可可繪本風」設計，依 **低年級／中年級／高年級** 分類，全站共收錄 **15 個原生互動闖關單元**，內建 8 大互動視覺教具、Web Audio 合成音效、提示系統、全站進度儲存與專屬勳章獎勵。
 
 ## 線上體驗
-- 清單總站版：https://yaomi-teacher.github.io/math-classes/
-- 🏫 可可校園 RPG 模式：https://yaomi-teacher.github.io/math-classes/campus.html
+- 🎮 遊戲平台入口首頁（含雙模式體驗與姚老師聯絡資訊）：https://yaomi-teacher.github.io/math-classes/
+- 🏫 模式一｜可可校園 RPG 探險：https://yaomi-teacher.github.io/math-classes/campus.html
+- 📚 模式二｜分年級闖關清單：https://yaomi-teacher.github.io/math-classes/list.html
 - 🧭 開發方式與核心設計原則（採用 [LazyOS v4.2](https://github.com/seasu/lazyos)＋Mobile-First 直式優先規範）：詳見 [`AGENTS.md`](./AGENTS.md)
+- ✉️ 聯絡老師：姚老師（`yaomi7301@gmail.com`）
 
 ## 年級與單元總覽（共 15 單元）
 

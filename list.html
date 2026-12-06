@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="可可數學探險學院｜分年級闖關清單模式，涵蓋國小低、中、高年級 15 個互動數學與資優動腦單元。" />
+  <title>分年級闖關清單｜可可數學探險學院</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐱</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="./assets/shared.css" />
+</head>
+<body class="min-h-screen m-0 p-0 antialiased selection:bg-amber-200 selection:text-amber-950">
+  <div class="max-w-4xl mx-auto px-3 sm:px-6 py-3.5 sm:py-7 space-y-4 sm:space-y-5">
+
+    <!-- 頂部精簡導覽列：回遊戲平台首頁 / 切換校園 RPG / 勳章 / 音效 -->
+    <nav class="flex items-center justify-between gap-2">
+      <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+        <a href="./index.html"
+          class="btn-cream inline-flex items-center gap-1 h-9 px-3 rounded-full text-xs sm:text-sm font-extrabold shrink-0">
+          <span>🏠</span>
+          <span>平台首頁</span>
+        </a>
+        <a href="./campus.html"
+          class="btn-cream inline-flex items-center gap-1 h-9 px-3 rounded-full text-xs sm:text-sm font-extrabold shrink-0">
+          <span>🏫</span>
+          <span>校園 RPG</span>
+        </a>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-badges" type="button"
+          class="btn-cream h-9 px-3 rounded-full text-xs sm:text-sm font-extrabold cursor-pointer flex items-center gap-1">
+          <span>🏆</span>
+          <span class="hidden sm:inline">勳章牆</span>
+          <span id="badge-total" class="tabular-nums text-amber-600">0</span>
+        </button>
+        <button id="btn-sound" type="button" title="切換音效"
+          class="btn-cream w-9 h-9 rounded-full flex items-center justify-center text-sm cursor-pointer" aria-label="切換音效">
+          🔊
+        </button>
+      </div>
+    </nav>
+
+    <!-- 清單模式看板卡片 -->
+    <header class="story-card px-4 py-4 sm:px-6 sm:py-5">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3.5 sm:gap-5">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="hero-bear" class="shrink-0 w-14 sm:w-16 anim-bear-float"></div>
+          <div class="min-w-0 space-y-0.5">
+            <div class="inline-flex items-center gap-1 bear-pill px-2.5 py-0.5 rounded-full text-[11px] font-extrabold">
+              <span>📚</span>
+              <span>模式二・分年級闖關清單</span>
+            </div>
+            <h1 class="text-lg sm:text-2xl font-black tracking-tight text-[#7A3B08] truncate">挑選年級與數學單元</h1>
+            <p class="text-xs sm:text-sm text-[#6E533B] font-medium">
+              低／中／高年級共 15 個原生單元，搭配 8 大互動教具！
+            </p>
+          </div>
+        </div>
+
+        <!-- 總學習進度條 -->
+        <div class="w-full md:w-60 shrink-0 bg-[#FFF9E8] border-2 border-[#EEDAB6] rounded-2xl px-3.5 py-2.5 space-y-1.5">
+          <div class="flex items-center justify-between text-xs sm:text-sm font-extrabold text-[#7A3B08]">
+            <span>🏅 已通關單元</span>
+            <span id="overall-count" class="tabular-nums text-amber-600">0 / 15</span>
+          </div>
+          <div class="progress-track w-full h-3 rounded-full overflow-hidden p-0.5">
+            <div id="overall-bar" class="progress-fill h-full rounded-full" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 年級主分頁（手機 4 格一列直覺切換、桌機寬敞） -->
+    <section aria-label="年級切換" class="space-y-2.5">
+      <div id="grade-tabs" class="grid grid-cols-4 gap-1.5 sm:gap-2.5"></div>
+
+      <!-- 主題單列橫向滑動篩選 + 年級說明 -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 px-0.5">
+        <div id="topic-chips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"></div>
+        <div id="grade-desc" class="text-xs font-bold text-[#8A5A32]"></div>
+      </div>
+    </section>
+
+    <!-- 單元卡片列表（手機直式單欄大卡片、桌機雙欄舒適排版） -->
+    <main id="unit-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-5"></main>
+
+    <!-- 頁尾 -->
+    <footer class="text-center text-xs text-[#8A5A32] pt-2 pb-6 space-y-1">
+      <p class="font-bold">🐱 可可數學探險學院・全站進度與校園 RPG 模式即時同步</p>
+    </footer>
+  </div>
+
+  <!-- 勳章收藏牆彈窗 -->
+  <div id="badge-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-3 sm:p-4 bg-[#3E1E04]/50 backdrop-blur-sm">
+    <div class="story-card max-w-2xl w-full max-h-[86vh] overflow-y-auto p-4 sm:p-6 space-y-4 anim-pop">
+      <div class="flex items-center justify-between gap-2 border-b-2 border-[#F3E1C0] pb-3">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">🏆</span>
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-[#7A3B08]">可可數學勳章牆</h2>
+            <p class="text-xs text-[#8A5A32]">完成每個單元的全部題目，即可點亮專屬榮耀勳章！</p>
+          </div>
+        </div>
+        <button id="btn-close-badges" type="button" class="btn-cream w-9 h-9 rounded-full font-extrabold cursor-pointer">✕</button>
+      </div>
+      <div id="badge-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+      <div class="flex items-center justify-between pt-3 border-t-2 border-[#F3E1C0] flex-wrap gap-2">
+        <span id="badge-summary" class="text-xs sm:text-sm font-extrabold text-[#7A3B08]"></span>
+        <button id="btn-clear-progress" type="button" class="px-3.5 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-600 border-2 border-rose-200 text-xs font-extrabold cursor-pointer">
+          🔄 清除全部紀錄
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./assets/shared-kit.js"></script>
+  <script src="./assets/units-fractions.js"></script>
+  <script src="./assets/units-decimals.js"></script>
+  <script src="./assets/units-geometry.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      document.getElementById('hero-bear').innerHTML = MathKit.bearSVG('happy', 68);
+      const syncSoundIcon = () => {
+        document.getElementById('btn-sound').textContent = MathKit.SoundFX.isEnabled() ? '🔊' : '🔇';
+      };
+      syncSoundIcon();
+
+      const GIFTED_UNIT = {
+        id: 'middle-gifted',
+        grade: 'mid',
+        gradeLabel: '中年級',
+        topic: '資優動腦',
+        order: 1,
+        icon: '🧠',
+        title: '資優動腦＿中年級｜可可數學探險屋',
+        badgeIcon: '👑',
+        badgeName: '數學探險大師勳章',
+        summary: '點點金字塔、數正方形、火柴棒三角形、箭頭規律、數列、年齡時光機、三數密碼鎖',
+        totalMissions: 13,
+        href: './units/middle-gifted.html?from=list'
+      };
+
+      const ALL_UNITS = [
+        GIFTED_UNIT,
+        ...Object.values(window.MATH_UNITS || {}).map(u => ({
+          id: u.id,
+          grade: u.grade,
+          gradeLabel: u.gradeLabel,
+          topic: u.topic,
+          order: u.order || 99,
+          icon: u.icon,
+          title: u.title,
+          badgeIcon: u.badgeIcon,
+          badgeName: u.badgeName,
+          summary: u.summary,
+          totalMissions: u.missions.length,
+          href: `./units/play.html?unit=${encodeURIComponent(u.id)}&from=list`
+        }))
+      ].sort((a, b) => {
+        const gRank = { low: 1, mid: 2, high: 3 };
+        if (gRank[a.grade] !== gRank[b.grade]) return gRank[a.grade] - gRank[b.grade];
+        return a.order - b.order;
+      });
+
+      const GRADES = [
+        { key: 'low',  icon: '🌱', short: '低年級', desc: '一～二年級｜平分、認識分數與一位小數起步' },
+        { key: 'mid',  icon: '🌿', short: '中年級', desc: '三～四年級｜資優動腦、帶分數與等值分數、二位小數、周長與面積' },
+        { key: 'high', icon: '🌳', short: '高年級', desc: '五～六年級｜異分母與分數乘除、多位小數乘除、三角形平行四邊形梯形面積' },
+        { key: 'all',  icon: '📚', short: '全部',   desc: '一次瀏覽低、中、高年級全部 15 個互動單元' }
+      ];
+
+      const TOPIC_STYLES = {
+        '分數':       'bg-orange-100 text-orange-800 border-orange-300',
+        '小數':       'bg-cyan-100 text-cyan-800 border-cyan-300',
+        '周長與面積': 'bg-emerald-100 text-emerald-800 border-emerald-300',
+        '資優動腦':   'bg-amber-100 text-amber-900 border-amber-400'
+      };
+
+      let activeGrade = 'mid';
+      try {
+        const hashGrade = location.hash.replace('#', '');
+        const savedGrade = sessionStorage.getItem('math_classes_grade');
+        if (['low', 'mid', 'high', 'all'].includes(hashGrade)) activeGrade = hashGrade;
+        else if (['low', 'mid', 'high', 'all'].includes(savedGrade)) activeGrade = savedGrade;
+      } catch (_) {}
+      let activeTopic = '全部';
+
+      function getUnitProgress(unit) {
+        const p = MathKit.ProgressStore.getUnit(unit.id);
+        const solved = (p.solvedIds || []).length;
+        const total = unit.totalMissions;
+        const pct = Math.min(100, Math.round((solved / total) * 100));
+        return { solved, total, pct, completed: solved >= total };
+      }
+
+      function renderOverall() {
+        const completedCount = ALL_UNITS.filter(u => getUnitProgress(u).completed).length;
+        const pct = Math.round((completedCount / ALL_UNITS.length) * 100);
+        document.getElementById('overall-count').textContent = `${completedCount} / ${ALL_UNITS.length}`;
+        document.getElementById('overall-bar').style.width = `${pct}%`;
+        document.getElementById('badge-total').textContent = completedCount;
+      }
+
+      function renderGradeTabs() {
+        const wrap = document.getElementById('grade-tabs');
+        wrap.innerHTML = GRADES.map(g => {
+          const count = g.key === 'all' ? ALL_UNITS.length : ALL_UNITS.filter(u => u.grade === g.key).length;
+          const isActive = activeGrade === g.key;
+          return `
+            <button type="button" data-grade="${g.key}"
+              class="grade-tab ${isActive ? 'active' : ''} py-2.5 px-1.5 sm:px-3 sm:py-3 rounded-2xl font-black cursor-pointer flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5">
+              <span class="text-base sm:text-lg leading-none">${g.icon}</span>
+              <span class="text-xs sm:text-base whitespace-nowrap">${g.short}</span>
+              <span class="hidden sm:inline text-xs px-2 py-0.5 rounded-full ${isActive ? 'bg-white/20 text-white' : 'bg-[#FFF4D6] text-[#7A3B08]'} tabular-nums">${count}</span>
+            </button>
+          `;
+        }).join('');
+
+        wrap.querySelectorAll('[data-grade]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            MathKit.SoundFX.click();
+            activeGrade = btn.dataset.grade;
+            activeTopic = '全部';
+            try { sessionStorage.setItem('math_classes_grade', activeGrade); } catch (_) {}
+            renderPage();
+          });
+        });
+      }
+
+      function renderTopicsAndGrid() {
+        const gradeMeta = GRADES.find(g => g.key === activeGrade);
+        document.getElementById('grade-desc').textContent = gradeMeta ? gradeMeta.desc : '';
+
+        const byGrade = activeGrade === 'all' ? ALL_UNITS : ALL_UNITS.filter(u => u.grade === activeGrade);
+        const topics = ['全部', ...Array.from(new Set(byGrade.map(u => u.topic)))];
+
+        const chipsEl = document.getElementById('topic-chips');
+        chipsEl.innerHTML = topics.map(t => `
+          <button type="button" data-topic="${t}"
+            class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-extrabold border-2 cursor-pointer transition-colors ${
+              activeTopic === t
+                ? 'bg-amber-500 text-white border-amber-600'
+                : 'bg-white text-[#7A3B08] border-[#E6C99E] hover:bg-amber-50'
+            }">${t === '全部' ? '✨ 全部主題' : t}</button>
+        `).join('');
+
+        chipsEl.querySelectorAll('[data-topic]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            MathKit.SoundFX.click();
+            activeTopic = btn.dataset.topic;
+            renderTopicsAndGrid();
+          });
+        });
+
+        const visible = activeTopic === '全部' ? byGrade : byGrade.filter(u => u.topic === activeTopic);
+        const grid = document.getElementById('unit-grid');
+
+        grid.innerHTML = visible.map(u => {
+          const prog = getUnitProgress(u);
+          const topicCls = TOPIC_STYLES[u.topic] || 'bg-amber-100 text-amber-800 border-amber-300';
+          return `
+            <article class="unit-card p-4 sm:p-5 flex flex-col justify-between gap-3.5 sm:gap-4">
+              <div class="space-y-2.5">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold border ${topicCls}">${u.topic}</span>
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-[#FFF8E6] text-[#7A3B08] border border-[#E6C99E]">${u.gradeLabel}</span>
+                  </div>
+                  ${prog.completed
+                    ? `<span class="text-xs font-extrabold text-emerald-700 bg-emerald-100 border border-emerald-300 px-2.5 py-0.5 rounded-full">🏅 已通關</span>`
+                    : `<span class="text-xs font-bold text-[#8A5A32] tabular-nums">共 ${u.totalMissions} 題</span>`}
+                </div>
+
+                <div class="flex items-start gap-3">
+                  <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-[#FFF6DC] border-2 border-[#EEDAB6] flex items-center justify-center text-2xl shrink-0">
+                    ${u.icon}
+                  </div>
+                  <div class="min-w-0">
+                    <h2 class="text-base sm:text-lg font-black text-[#5C3310] leading-snug">${u.title}</h2>
+                    <p class="text-xs sm:text-sm text-[#7A5534] mt-1 leading-relaxed">${u.summary}</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="space-y-2.5 sm:space-y-3 pt-0.5">
+                <div class="space-y-1">
+                  <div class="flex items-center justify-between text-xs font-extrabold text-[#8A5A32] tabular-nums">
+                    <span>學習進度</span>
+                    <span>${prog.solved} / ${prog.total} 題（${prog.pct}%）</span>
+                  </div>
+                  <div class="w-full h-2.5 rounded-full bg-[#FFF4D6] border border-[#E6C99E] overflow-hidden">
+                    <div class="h-full rounded-full ${prog.completed ? 'bg-emerald-500' : 'bg-amber-500'}" style="width: ${prog.pct}%"></div>
+                  </div>
+                </div>
+
+                <a href="${u.href}"
+                  class="${prog.completed ? 'btn-green-3d' : 'btn-amber-3d'} block w-full text-center py-3 rounded-full text-sm sm:text-base font-black">
+                  ${prog.completed ? '✓ 再挑戰一次' : prog.solved > 0 ? '繼續闖關 →' : '開始闖關 →'}
+                </a>
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      function openBadgeModal() {
+        const grid = document.getElementById('badge-grid');
+        let count = 0;
+        grid.innerHTML = ALL_UNITS.map(u => {
+          const done = getUnitProgress(u).completed;
+          if (done) count += 1;
+          return `
+            <div class="rounded-2xl border-2 p-3 text-center space-y-1 ${
+              done ? 'bg-[#FFF8E6] border-amber-400' : 'bg-stone-50 border-stone-200 opacity-60'
+            }">
+              <div class="text-3xl">${done ? u.badgeIcon : '🔒'}</div>
+              <div class="text-xs font-black text-[#7A3B08]">${u.badgeName}</div>
+              <div class="text-[11px] font-bold text-[#8A5A32]">${u.gradeLabel}・${u.topic}</div>
+            </div>
+          `;
+        }).join('');
+        document.getElementById('badge-summary').textContent = `已點亮 ${count} / ${ALL_UNITS.length} 枚榮耀勳章`;
+        const modal = document.getElementById('badge-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeBadgeModal() {
+        const modal = document.getElementById('badge-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function renderPage() {
+        renderOverall();
+        renderGradeTabs();
+        renderTopicsAndGrid();
+      }
+
+      document.getElementById('btn-badges').addEventListener('click', () => { MathKit.SoundFX.click(); openBadgeModal(); });
+      document.getElementById('btn-close-badges').addEventListener('click', () => { MathKit.SoundFX.click(); closeBadgeModal(); });
+      document.getElementById('badge-modal').addEventListener('click', e => { if (e.target.id === 'badge-modal') closeBadgeModal(); });
+      document.getElementById('btn-clear-progress').addEventListener('click', () => {
+        MathKit.SoundFX.click();
+        MathKit.ProgressStore.clearAll();
+        closeBadgeModal();
+        renderPage();
+      });
+      document.getElementById('btn-sound').addEventListener('click', () => {
+        MathKit.SoundFX.toggle();
+        syncSoundIcon();
+      });
+
+      renderPage();
+    })();
+  </script>
+</body>
+</html>

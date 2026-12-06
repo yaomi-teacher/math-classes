@@ -102,19 +102,21 @@
 
       const params = new URLSearchParams(window.location.search);
       const unitId = params.get('unit') || 'frac-low-2';
-      const fromCampus = params.get('from') === 'campus';
-      const returnHref = fromCampus ? '../campus.html' : '../index.html';
-      const returnIcon = fromCampus ? '🏫' : '🏠';
-      const returnShort = fromCampus ? '回校園' : '回總站';
-      const returnFull = fromCampus ? '🏫 回到可可校園地圖' : '🏠 回到年級教材總站';
+      const fromParam = params.get('from');
+      const fromCampus = fromParam === 'campus';
+      const fromList = fromParam === 'list';
+      const returnHref = fromCampus ? '../campus.html' : fromList ? '../list.html' : '../index.html';
+      const returnIcon = fromCampus ? '🏫' : fromList ? '📚' : '🏠';
+      const returnShort = fromCampus ? '回校園' : fromList ? '回清單' : '回首頁';
+      const returnFull = fromCampus ? '🏫 回到可可校園 RPG' : fromList ? '📚 回到分年級清單' : '🏠 回到遊戲平台首頁';
 
       const topBackLink = document.querySelector('header a[href="../index.html"]');
-      if (topBackLink && fromCampus) {
+      if (topBackLink && (fromCampus || fromList)) {
         topBackLink.setAttribute('href', returnHref);
         topBackLink.innerHTML = `<span>${returnIcon}</span><span>${returnShort}</span>`;
       }
       const modalBackLink = document.querySelector('#map-modal a[href="../index.html"]');
-      if (modalBackLink && fromCampus) {
+      if (modalBackLink && (fromCampus || fromList)) {
         modalBackLink.setAttribute('href', returnHref);
         modalBackLink.textContent = returnFull;
       }

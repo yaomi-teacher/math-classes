@@ -109,16 +109,18 @@ AI 自行判斷需要哪些設計原則、規格、視覺參考、原型與驗�
 
 ## 1. 專案目標與架構
 
-- **定位**：國小分年級互動數學教育純靜態網站，收錄 **低年級（3 單元）／中年級（6 單元）／高年級（6 單元）共 15 個原生單元**，提供「清單總站」與「橫向走動 2.5D RPG 校園」雙入口。
+- **定位**：國小分年級互動數學教育遊戲平台（純靜態網站），收錄 **低年級（3 單元）／中年級（6 單元）／高年級（6 單元）共 15 個原生單元**，由遊戲平台首頁（`index.html`）提供「可可校園 RPG 模式」與「分年級闖關清單」雙模式體驗，並附姚老師簡介與聯絡資訊（`yaomi7301@gmail.com`）。
 - **線上網址（GitHub Pages, `main` 分支根目錄）**：
-  - 清單總站：https://yaomi-teacher.github.io/math-classes/
-  - 可可校園 RPG 模式：https://yaomi-teacher.github.io/math-classes/campus.html
+  - 遊戲平台首頁：https://yaomi-teacher.github.io/math-classes/
+  - 模式一｜可可校園 RPG 探險：https://yaomi-teacher.github.io/math-classes/campus.html
+  - 模式二｜分年級闖關清單：https://yaomi-teacher.github.io/math-classes/list.html
 - **核心檔案結構**：
-  - `index.html`：Mobile-First 分年級清單總站與成就牆
-  - `campus.html`：Mobile-First 直式掌機 2.5D RPG 校園（3 層樓 × 18 場景、6 種動物 NPC 困擾氣泡與靠近委託對話）
+  - `index.html`：Mobile-First 遊戲平台入口首頁（全站進度看板、雙遊戲模式主卡、姚老師簡介與聯絡資訊、勳章牆）
+  - `campus.html`：全螢幕沉浸式 Roblox 動態搖桿 2.5D RPG 校園（3 層樓 × 18 場景、6 種動物 NPC 困擾氣泡與靠近委託對話）
+  - `list.html`：Mobile-First 分年級闖關清單模式與 15 單元勳章牆
   - `assets/shared.css`、`assets/shared-kit.js`、`assets/visuals.js`：統一繪本風樣式、三花貓可可 SVG、Web Audio 音效、進度儲存與 8 種互動教具
   - `assets/units-fractions.js`、`assets/units-decimals.js`、`assets/units-geometry.js`：14 個分數／小數／幾何題庫單元
-  - `units/play.html`、`units/middle-gifted.html`：單題焦點播放器與中年級資優 7 關 13 題冒險（含 `?from=campus` 返回校園路由）
+  - `units/play.html`、`units/middle-gifted.html`：單題焦點播放器與中年級資優 7 關 13 題冒險（含 `?from=campus`、`?from=list` 返回路由）
   - `.nojekyll`：停用 Jekyll 以直接提供靜態檔案
 
 ## 2. 已確認設計原則（不可違反）

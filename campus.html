@@ -228,16 +228,22 @@
           </div>
         </div>
 
-        <!-- 背包底部工具列（音效＋切換清單總站） -->
-        <div class="px-4 py-3 border-t-2 border-[#E8CAA0] bg-[#FFF8E4] flex items-center justify-between gap-2 shrink-0">
+        <!-- 背包底部工具列（音效＋回平台首頁＋切換清單模式） -->
+        <div class="px-4 py-3 border-t-2 border-[#E8CAA0] bg-[#FFF8E4] flex items-center justify-between gap-2 shrink-0 flex-wrap">
           <button id="btn-bag-sound" type="button"
-            class="btn-cream px-3.5 py-2 rounded-xl text-xs font-extrabold cursor-pointer flex items-center gap-1.5">
+            class="btn-cream px-3 py-2 rounded-xl text-xs font-extrabold cursor-pointer flex items-center gap-1">
             🔊 音效：開
           </button>
-          <a href="./index.html"
-            class="btn-cream px-3.5 py-2 rounded-xl text-xs font-extrabold inline-flex items-center gap-1.5">
-            📚 切換清單總站
-          </a>
+          <div class="flex items-center gap-1.5">
+            <a href="./index.html"
+              class="btn-cream px-3 py-2 rounded-xl text-xs font-extrabold inline-flex items-center gap-1">
+              🏠 平台首頁
+            </a>
+            <a href="./list.html"
+              class="btn-cream px-3 py-2 rounded-xl text-xs font-extrabold inline-flex items-center gap-1">
+              📚 清單模式
+            </a>
+          </div>
         </div>
       </div>
     </div>
