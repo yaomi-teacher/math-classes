@@ -37,7 +37,7 @@
       display: block;
       width: 100%;
       height: 100%;
-      touch-action: manipulation;
+      touch-action: none;
       cursor: pointer;
     }
 
@@ -60,46 +60,6 @@
       border: 1.5px solid rgba(255, 232, 185, 0.48);
       color: #FFFDF7;
       box-shadow: 0 4px 14px rgba(40, 16, 2, 0.25);
-    }
-
-    /* 手機左下角半透明十字方向鍵 */
-    .glass-dpad-btn {
-      background: rgba(255, 251, 240, 0.56);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      color: #5C2B0C;
-      border: 2px solid rgba(107, 52, 16, 0.55);
-      box-shadow: 0 3px 0 rgba(107, 52, 16, 0.35);
-      user-select: none;
-      -webkit-user-select: none;
-      touch-action: none;
-      transition: transform 0.05s ease, background-color 0.08s ease;
-    }
-    .glass-dpad-btn:active, .glass-dpad-btn.pressed {
-      transform: translateY(2px);
-      background: rgba(253, 224, 71, 0.88);
-      border-color: #6B3410;
-    }
-
-    /* 手機右下角經典 RPG 圓形 A 鍵 */
-    .rpg-action-orb {
-      background: linear-gradient(180deg, rgba(255, 251, 240, 0.84) 0%, rgba(253, 230, 138, 0.88) 100%);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      border: 3px solid #6B3410;
-      color: #4A2002;
-      box-shadow: 0 5px 0 rgba(107, 52, 16, 0.55), 0 8px 18px rgba(46, 20, 4, 0.24);
-      user-select: none;
-      -webkit-user-select: none;
-      touch-action: manipulation;
-      transition: transform 0.08s ease, background 0.15s ease;
-    }
-    .rpg-action-orb.is-ready {
-      background: linear-gradient(180deg, #FDE047 0%, #F59E0B 100%);
-      box-shadow: 0 5px 0 #92400E, 0 0 0 5px rgba(251, 191, 36, 0.32);
-    }
-    .rpg-action-orb:active {
-      transform: translateY(3px);
     }
 
     /* 經典 RPG 溫潤木框對話視窗 & 冒險背包 */
@@ -126,7 +86,7 @@
 <body class="antialiased selection:bg-amber-200 selection:text-amber-950">
   <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50 w-full h-full"></canvas>
 
-  <!-- 100% 全螢幕沉浸式校園世界 -->
+  <!-- 100% 全螢幕沉浸式校園世界（手機與電腦全程零虛擬按鍵干擾！） -->
   <main id="rpg-world">
     <canvas id="rpg-canvas" aria-label="可可全螢幕 2.5D RPG 校園世界"></canvas>
     <div id="scene-fade" class="scene-fade"></div>
@@ -159,30 +119,11 @@
       </button>
     </div>
 
-    <!-- ===== 手機版限定（md 以上隱藏）：左下角半透明十字方向鍵 + 右下角單顆圓形 RPG 對話鍵 ===== -->
-    <div id="mobile-controls" class="md:hidden fixed safe-bottom left-3.5 right-3.5 flex items-end justify-between pointer-events-none z-20 transition-opacity duration-150">
-      <!-- 左手拇指：半透明十字方向鍵（每顆 48×48px） -->
-      <div class="grid grid-cols-3 gap-1.5 w-[156px] pointer-events-auto">
-        <div></div>
-        <button type="button" data-vkey="w" class="glass-dpad-btn w-12 h-12 rounded-2xl flex items-center justify-center text-base font-black cursor-pointer" aria-label="往上移動 W">▲</button>
-        <div></div>
-        <button type="button" data-vkey="a" class="glass-dpad-btn w-12 h-12 rounded-2xl flex items-center justify-center text-base font-black cursor-pointer" aria-label="往左走 A">◀</button>
-        <button type="button" data-vkey="s" class="glass-dpad-btn w-12 h-12 rounded-2xl flex items-center justify-center text-base font-black cursor-pointer" aria-label="往下移動 S">▼</button>
-        <button type="button" data-vkey="d" class="glass-dpad-btn w-12 h-12 rounded-2xl flex items-center justify-center text-base font-black cursor-pointer" aria-label="往右走 D">▶</button>
-      </div>
-
-      <!-- 右手拇指：單顆經典 RPG 圓形主動作鍵（走近 NPC 亮金光，平時點一下自動走向夥伴） -->
-      <button id="btn-action-orb" type="button"
-        class="rpg-action-orb pointer-events-auto w-[72px] h-[72px] rounded-full flex flex-col items-center justify-center leading-tight cursor-pointer">
-        <span id="orb-icon" class="text-xl">💬</span>
-        <span id="orb-label" class="text-[11px] font-black">找夥伴</span>
-      </button>
-    </div>
-
-    <!-- ===== 電腦版限定：溫柔半透明操作提示（開始走路幾秒後自動淡出，還原 100% 純淨畫面） ===== -->
-    <div id="desktop-hint" class="hidden md:flex fixed bottom-5 left-1/2 -translate-x-1/2 z-20 pointer-events-none transition-opacity duration-500">
-      <div class="rpg-hud-pill px-4 py-1.5 rounded-full text-xs font-bold tracking-wide">
-        WASD / 方向鍵散步・走近動物夥伴對話・穿過左右木門換教室
+    <!-- ===== 溫柔引導提示（開始走路幾秒後自動淡出，還原 100% 純淨無按鍵世界） ===== -->
+    <div id="walk-hint" class="fixed safe-bottom left-1/2 -translate-x-1/2 z-20 pointer-events-none transition-opacity duration-500 max-w-[92vw]">
+      <div class="rpg-hud-pill px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-bold tracking-wide text-center whitespace-nowrap">
+        <span class="md:hidden">👆 輕點地板或拖曳螢幕帶可可散步・點夥伴或木門互動</span>
+        <span class="hidden md:inline">WASD / 方向鍵或點擊地板散步・走近夥伴對話・穿過木門換教室</span>
       </div>
     </div>
 
@@ -589,7 +530,34 @@
       let activeInteract = null;
       let dialogOpen = false;
       let dismissedTargetKey = ''; // 點「先逛逛」後不重複攔住可可，走出範圍再重置！
-      let desktopHintDismissed = false;
+      let walkHintDismissed = false;
+
+      // 無按鍵觸控操控：支援「輕點即走」＋「隨處按住拖曳浮動隱形搖桿」
+      const touchStick = {
+        active: false,
+        pointerId: null,
+        startX: 0,
+        startY: 0,
+        curX: 0,
+        curY: 0,
+        isDragging: false,
+        dx: 0,
+        dy: 0
+      };
+      const tapRipples = [];
+
+      function spawnRipple(x, y, color = '#F59E0B') {
+        tapRipples.push({ x, y, createdAt: Date.now(), color });
+        if (tapRipples.length > 6) tapRipples.shift();
+      }
+
+      function resetTouchStick() {
+        touchStick.active = false;
+        touchStick.pointerId = null;
+        touchStick.isDragging = false;
+        touchStick.dx = 0;
+        touchStick.dy = 0;
+      }
 
       // 打字機狀態
       let typeTimer = null;
@@ -717,12 +685,12 @@
       function markWalkedOnce() {
         const meta = loadMeta();
         if (!meta.hasWalked) { meta.hasWalked = true; saveMeta(meta); checkNewAchievements(); }
-        if (!desktopHintDismissed) {
-          desktopHintDismissed = true;
+        if (!walkHintDismissed) {
+          walkHintDismissed = true;
           setTimeout(() => {
-            const h = document.getElementById('desktop-hint');
+            const h = document.getElementById('walk-hint');
             if (h) h.style.opacity = '0';
-          }, 3200);
+          }, 3000);
         }
       }
 
@@ -731,6 +699,7 @@
         if (nextIdx < 0 || nextIdx >= f.scenes.length || player.transitioning) return;
         player.transitioning = true;
         player.tapTarget = null;
+        resetTouchStick();
         dismissedTargetKey = '';
         closeRpgDialog();
         MathKit.SoundFX.click();
@@ -761,6 +730,7 @@
         player.y = 372;
         player.facing = 1;
         player.tapTarget = null;
+        resetTouchStick();
         dismissedTargetKey = '';
         closeRpgDialog();
         snapCamera();
@@ -806,7 +776,6 @@
         const prog = document.getElementById('dlg-progress');
         const textEl = document.getElementById('dlg-text');
         const acceptBtn = document.getElementById('btn-dlg-accept');
-        const mobileCtrl = document.getElementById('mobile-controls');
 
         if (hit.kind === 'room_npc') {
           const rm = hit.data;
@@ -853,9 +822,8 @@
 
         dialogOpen = true;
         dlg.classList.remove('hidden');
-        // 手機版開啟對話框時暫時隱藏底部虛擬鍵盤，讓視線 100% 專注在對話與兩個選項上
-        mobileCtrl.classList.add('opacity-0', 'pointer-events-none');
-        mobileCtrl.style.visibility = 'hidden';
+        const h = document.getElementById('walk-hint');
+        if (h) h.style.opacity = '0';
       }
 
       function closeRpgDialog() {
@@ -863,35 +831,6 @@
         clearInterval(typeTimer);
         typeTimer = null;
         document.getElementById('rpg-dialog').classList.add('hidden');
-        const mobileCtrl = document.getElementById('mobile-controls');
-        mobileCtrl.classList.remove('opacity-0', 'pointer-events-none');
-        mobileCtrl.style.visibility = 'visible';
-      }
-
-      function updateOrbState() {
-        const orb = document.getElementById('btn-action-orb');
-        const icon = document.getElementById('orb-icon');
-        const label = document.getElementById('orb-label');
-        if (activeInteract) {
-          orb.classList.add('is-ready');
-          if (activeInteract.kind === 'room_npc') {
-            icon.textContent = '🤝';
-            label.textContent = '幫忙';
-          } else if (activeInteract.kind === 'stairs') {
-            icon.textContent = '🪜';
-            label.textContent = '上下樓';
-          } else if (activeInteract.kind === 'trophy') {
-            icon.textContent = '🏆';
-            label.textContent = '看成就';
-          } else {
-            icon.textContent = '💬';
-            label.textContent = '對話';
-          }
-        } else {
-          orb.classList.remove('is-ready');
-          icon.textContent = '🐾';
-          label.textContent = '找夥伴';
-        }
       }
 
       function detectSceneObjects(force = false) {
@@ -928,13 +867,12 @@
         if (hit && newKey !== prevKey && newKey !== dismissedTargetKey) {
           // 剛走近 NPC → 停止自動尋路並自動彈出 RPG 委託對話框！
           player.tapTarget = null;
+          resetTouchStick();
           if (!force) MathKit.SoundFX.pop(3);
           openRpgDialog(hit);
         } else if (!hit && dialogOpen) {
           closeRpgDialog();
         }
-
-        updateOrbState();
       }
 
       function walkToCurrentNpc() {
@@ -1709,6 +1647,26 @@
           drawWoodenDoor('right', floor.scenes[player.sceneIdx + 1], t);
         }
 
+        // 5.5 輕點地板的溫柔腳印光波回饋
+        for (let i = tapRipples.length - 1; i >= 0; i--) {
+          const rp = tapRipples[i];
+          const age = (now - rp.createdAt) / 480;
+          if (age >= 1) { tapRipples.splice(i, 1); continue; }
+          const alpha = 1 - age;
+          ctx.save();
+          ctx.globalAlpha = alpha * 0.78;
+          ctx.strokeStyle = rp.color;
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          ctx.ellipse(rp.x, rp.y, 10 + age * 22, 5 + age * 10, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillStyle = rp.color;
+          ctx.beginPath();
+          ctx.arc(rp.x, rp.y, 3.2 * (1 - age * 0.5), 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
         // 6. 2.5D 深度排序繪製動物 NPC 與可可
         const npcWorried = sc.kind === 'room' ? !isRoomDone(sc.unitId, sc.total) : false;
         const npcHighlighted = activeInteract && (activeInteract.kind === 'room_npc' || activeInteract.kind === 'lobby_npc');
@@ -1728,6 +1686,37 @@
         }
 
         ctx.restore();
+
+        // 8. 無按鍵浮動跟隨光環（僅在手指按住拖曳瞬間出現，放開立刻隱形還原 100% 純淨畫面！）
+        if (touchStick.active && touchStick.isDragging) {
+          const maxR = 38;
+          const vx = touchStick.curX - touchStick.startX;
+          const vy = touchStick.curY - touchStick.startY;
+          const dist = Math.hypot(vx, vy) || 1;
+          const clamped = Math.min(maxR, dist);
+          const kx = touchStick.startX + (vx / dist) * clamped;
+          const ky = touchStick.startY + (vy / dist) * clamped;
+
+          ctx.save();
+          // 外圈柔霧光環
+          ctx.beginPath();
+          ctx.arc(touchStick.startX, touchStick.startY, 44, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(255, 252, 240, 0.28)';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(107, 52, 16, 0.42)';
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+
+          // 內圈蜂蜜圓點
+          ctx.beginPath();
+          ctx.arc(kx, ky, 18, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(251, 191, 36, 0.82)';
+          ctx.fill();
+          ctx.strokeStyle = '#6B3410';
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+          ctx.restore();
+        }
       }
 
       /* =====================================================================
@@ -1749,6 +1738,10 @@
             const len = Math.hypot(dx, dy);
             dx = (dx / len) * player.speedX;
             dy = (dy / len) * player.speedY;
+          } else if (touchStick.active && touchStick.isDragging && (touchStick.dx !== 0 || touchStick.dy !== 0)) {
+            player.tapTarget = null;
+            dx = touchStick.dx * player.speedX;
+            dy = touchStick.dy * player.speedY;
           } else if (player.tapTarget) {
             const tx = player.tapTarget.x - player.x;
             const ty = player.tapTarget.y - player.y;
@@ -1802,12 +1795,10 @@
       }
 
       /* =====================================================================
-         8. 鍵盤 ASDW / 方向鍵、手機半透明十字鍵、點地板散步與點木門過場
+         8. 鍵盤 ASDW / 方向鍵 + 手機／觸控無按鍵操控（輕點即走＋隨處拖曳浮動搖桿）
          ===================================================================== */
       function setKey(k, isDown) {
         keys[k] = isDown;
-        const btn = document.querySelector(`[data-vkey="${k}"]`);
-        if (btn) btn.classList.toggle('pressed', isDown);
       }
 
       window.addEventListener('keydown', (e) => {
@@ -1847,31 +1838,41 @@
 
       window.addEventListener('blur', () => {
         ['w', 'a', 's', 'd'].forEach(k => setKey(k, false));
+        resetTouchStick();
       });
 
-      document.querySelectorAll('[data-vkey]').forEach(btn => {
-        const k = btn.dataset.vkey;
-        const down = (e) => { e.preventDefault(); setKey(k, true); };
-        const up = () => { setKey(k, false); savePos(); };
-        btn.addEventListener('pointerdown', down);
-        btn.addEventListener('pointerup', up);
-        btn.addEventListener('pointerleave', up);
-        btn.addEventListener('pointercancel', up);
-        btn.addEventListener('contextmenu', e => e.preventDefault());
-      });
-
-      canvas.addEventListener('click', (e) => {
+      function handleWorldTap(clientX, clientY) {
         if (player.transitioning) return;
         const rect = canvas.getBoundingClientRect();
-        const sx = e.clientX - rect.left;
-        const sy = e.clientY - rect.top;
+        const sx = clientX - rect.left;
+        const sy = clientY - rect.top;
         const wx = sx / view.scale - view.offsetX + view.camX;
         const wy = sy / view.scale - view.offsetY;
+        const floor = getFloor();
         const sc = getScene();
 
-        // 點在 NPC 身上 → 若已在身邊就開啟對話，否則走過去找夥伴
-        if (Math.hypot(wx - sc.npcX, wy - sc.npcY) < 56) {
+        // 1. 直接點左側木門 → 自動走穿左門回上一間
+        if (player.sceneIdx > 0 && wx <= 68 && wy >= 268 && wy <= 440) {
+          if (dialogOpen && activeInteract) { dismissedTargetKey = activeInteract.key; closeRpgDialog(); }
+          MathKit.SoundFX.click();
+          spawnRipple(34, 368, '#F59E0B');
+          player.tapTarget = { x: 20, y: 368 };
+          return;
+        }
+        // 2. 直接點右側木門 → 自動走穿右門進下一間
+        if (player.sceneIdx < floor.scenes.length - 1 && wx >= WORLD_W - 68 && wy >= 268 && wy <= 440) {
+          if (dialogOpen && activeInteract) { dismissedTargetKey = activeInteract.key; closeRpgDialog(); }
+          MathKit.SoundFX.click();
+          spawnRipple(WORLD_W - 34, 368, '#F59E0B');
+          player.tapTarget = { x: WORLD_W - 20, y: 368 };
+          return;
+        }
+
+        // 3. 直接點動物夥伴 → 若已在身邊就開啟對話，否則自動小跑步過去找夥伴！
+        if (Math.hypot(wx - sc.npcX, wy - sc.npcY) < 58) {
+          spawnRipple(sc.npcX, sc.npcY + 14, '#F59E0B');
           if (activeInteract && (activeInteract.kind === 'room_npc' || activeInteract.kind === 'lobby_npc')) {
+            MathKit.SoundFX.pop(3);
             openRpgDialog(activeInteract);
           } else {
             walkToCurrentNpc();
@@ -1879,27 +1880,100 @@
           return;
         }
 
-        // 點在地板上 → 可可自然走過去（如果對話框開著則順手收起）
+        // 4. 大廳裡直接點榮譽獎盃櫃或木樓梯 → 自動走過去互動！
+        if (sc.kind === 'lobby') {
+          if (Math.hypot(wx - 455, wy - 270) < 62) {
+            dismissedTargetKey = '';
+            MathKit.SoundFX.click();
+            spawnRipple(455, 332, '#F59E0B');
+            player.tapTarget = { x: 455, y: 332 };
+            return;
+          }
+          if (Math.hypot(wx - 650, wy - 270) < 64) {
+            dismissedTargetKey = '';
+            MathKit.SoundFX.click();
+            spawnRipple(650, 332, '#F59E0B');
+            player.tapTarget = { x: 650, y: 332 };
+            return;
+          }
+        }
+
+        // 5. 輕點地板任意處 → 綻放溫柔腳印漣漪，可可自動走過去！
         if (dialogOpen && activeInteract) {
           dismissedTargetKey = activeInteract.key;
           closeRpgDialog();
         }
         MathKit.SoundFX.click();
-        player.tapTarget = {
-          x: Math.max(10, Math.min(WORLD_W - 10, wx)),
-          y: Math.max(FLOOR_MIN_Y, Math.min(FLOOR_MAX_Y, wy))
-        };
+        const tx = Math.max(16, Math.min(WORLD_W - 16, wx));
+        const ty = Math.max(FLOOR_MIN_Y, Math.min(FLOOR_MAX_Y, wy));
+        spawnRipple(tx, ty, '#D97706');
+        player.tapTarget = { x: tx, y: ty };
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (player.transitioning) return;
+        if (!document.getElementById('bag-modal').classList.contains('hidden')) return;
+        if (e.button !== undefined && e.button !== 0) return;
+
+        const rect = canvas.getBoundingClientRect();
+        touchStick.active = true;
+        touchStick.pointerId = e.pointerId;
+        touchStick.startX = e.clientX - rect.left;
+        touchStick.startY = e.clientY - rect.top;
+        touchStick.curX = touchStick.startX;
+        touchStick.curY = touchStick.startY;
+        touchStick.isDragging = false;
+        touchStick.dx = 0;
+        touchStick.dy = 0;
+        try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
       });
 
-      // 手機右下圓形 A 鍵
-      document.getElementById('btn-action-orb').addEventListener('click', () => {
-        if (activeInteract) {
-          MathKit.SoundFX.pop(3);
-          openRpgDialog(activeInteract);
-        } else {
-          walkToCurrentNpc();
+      canvas.addEventListener('pointermove', (e) => {
+        if (!touchStick.active || e.pointerId !== touchStick.pointerId) return;
+        const rect = canvas.getBoundingClientRect();
+        const cx = e.clientX - rect.left;
+        const cy = e.clientY - rect.top;
+        touchStick.curX = cx;
+        touchStick.curY = cy;
+
+        const vx = cx - touchStick.startX;
+        const vy = cy - touchStick.startY;
+        const dist = Math.hypot(vx, vy);
+
+        if (dist >= 12) {
+          if (!touchStick.isDragging) {
+            touchStick.isDragging = true;
+            player.tapTarget = null;
+            // 拖曳時若對話框開著，自動順暢收起不卡走路
+            if (dialogOpen && activeInteract) {
+              dismissedTargetKey = activeInteract.key;
+              closeRpgDialog();
+            }
+          }
+          const mag = Math.min(1, (dist - 6) / 36);
+          touchStick.dx = (vx / dist) * mag;
+          touchStick.dy = (vy / dist) * mag;
+        } else if (touchStick.isDragging) {
+          touchStick.dx = 0;
+          touchStick.dy = 0;
         }
       });
+
+      function finishPointer(e, canceled) {
+        if (!touchStick.active || e.pointerId !== touchStick.pointerId) return;
+        const wasDrag = touchStick.isDragging;
+        try { canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+        resetTouchStick();
+        if (!canceled && !wasDrag) {
+          handleWorldTap(e.clientX, e.clientY);
+        } else {
+          savePos();
+        }
+      }
+
+      canvas.addEventListener('pointerup', (e) => finishPointer(e, false));
+      canvas.addEventListener('pointercancel', (e) => finishPointer(e, true));
+      canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
       // 對話框操作
       document.getElementById('dlg-text').addEventListener('click', finishTypewriter);
