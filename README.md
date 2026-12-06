@@ -5,7 +5,7 @@
 ## 線上體驗
 - 清單總站版：https://yaomi-teacher.github.io/math-classes/
 - 🏫 可可校園 RPG 模式：https://yaomi-teacher.github.io/math-classes/campus.html
-- 📐 核心設計原則（Mobile-First 直式優先規範）：詳見 [`DESIGN_PRINCIPLES.md`](./DESIGN_PRINCIPLES.md)
+- 🧭 開發方式與核心設計原則（採用 [LazyOS v4.2](https://github.com/seasu/lazyos)＋Mobile-First 直式優先規範）：詳見 [`AGENTS.md`](./AGENTS.md)
 
 ## 年級與單元總覽（共 15 單元）
 
