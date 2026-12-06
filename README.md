@@ -4,7 +4,8 @@
 
 ## 線上體驗
 - 清單總站版：https://yaomi-teacher.github.io/math-classes/
-- 🏫 可可校園地圖版：https://yaomi-teacher.github.io/math-classes/campus.html
+- 🏫 可可校園 RPG 模式：https://yaomi-teacher.github.io/math-classes/campus.html
+- 📐 核心設計原則（Mobile-First 直式優先規範）：詳見 [`DESIGN_PRINCIPLES.md`](./DESIGN_PRINCIPLES.md)
 
 ## 年級與單元總覽（共 15 單元）
 

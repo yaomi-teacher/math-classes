@@ -2,8 +2,8 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="description" content="可可校園 RPG 大冒險｜橫向走動式 RPG 校園，傾聽教室裡動物夥伴的數學困擾，靠近接受委託闖關解題、收集校園成就！" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="description" content="可可校園 RPG 大冒險｜Mobile-First 直式行動優先 RPG 校園，傾聽教室裡動物夥伴的數學困擾，靠近接受委託闖關解題、收集校園成就！" />
   <title>可可校園 RPG 大冒險｜幫助夥伴解決數學困擾</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐱</text></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -12,18 +12,36 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="./assets/shared.css" />
   <style>
+    html, body {
+      height: 100%;
+      overscroll-behavior: none;
+    }
+    .app-shell {
+      height: 100vh;
+      height: 100dvh;
+      padding-top: max(0.5rem, env(safe-area-inset-top));
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    }
+    @media (min-width: 768px) {
+      .app-shell {
+        height: auto;
+        min-height: 100vh;
+        padding-top: 1.25rem;
+        padding-bottom: 1.5rem;
+      }
+    }
     .rpg-stage-wrap {
       position: relative;
-      border-radius: 22px;
-      border: 3.5px solid #7A3B08;
+      border-radius: 20px;
+      border: 3px solid #7A3B08;
       overflow: hidden;
       background: #FFF9E4;
-      box-shadow: 0 10px 26px rgba(122, 59, 8, 0.14);
+      box-shadow: 0 8px 22px rgba(122, 59, 8, 0.14);
     }
     #rpg-canvas {
       display: block;
       width: 100%;
-      height: auto;
+      height: 100%;
       touch-action: manipulation;
       cursor: pointer;
     }
@@ -33,7 +51,7 @@
       background: #3E1E04;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.16s ease;
+      transition: opacity 0.15s ease;
     }
     .scene-fade.active { opacity: 0.72; }
 
@@ -41,30 +59,37 @@
       background: linear-gradient(180deg, #FFFFFF 0%, #FFF8E6 100%);
       color: #7A3B08;
       border: 2.5px solid #7A3B08;
-      box-shadow: 0 4px 0 #C89F68;
+      box-shadow: 0 3.5px 0 #C89F68;
       user-select: none;
       -webkit-user-select: none;
       touch-action: none;
       transition: transform 0.06s ease, box-shadow 0.06s ease, background-color 0.08s ease;
     }
     .vkey-btn:active, .vkey-btn.pressed {
-      transform: translateY(3px);
+      transform: translateY(2.5px);
       box-shadow: 0 1px 0 #C89F68;
       background: #FDE68A;
     }
-    .rpg-dialog-overlay {
-      background: rgba(255, 253, 245, 0.96);
+
+    .rpg-dialog-panel {
+      background: #FFFDF7;
       border: 3px solid #7A3B08;
-      box-shadow: 0 8px 24px rgba(62, 30, 4, 0.24);
+      box-shadow: 0 4px 12px rgba(122, 59, 8, 0.1);
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .rpg-dialog-panel.is-quest {
+      background: #FFFBEB;
+      border-color: #D97706;
+      box-shadow: 0 6px 18px rgba(217, 119, 6, 0.22);
     }
   </style>
 </head>
-<body class="min-h-screen m-0 p-0 antialiased selection:bg-amber-200 selection:text-amber-950">
+<body class="m-0 p-0 antialiased overflow-hidden md:overflow-auto selection:bg-amber-200 selection:text-amber-950">
   <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50 w-full h-full"></canvas>
 
   <!-- 成就解鎖提示橫幅 -->
-  <div id="ach-toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden max-w-[92vw]">
-    <div class="story-card px-4 py-2.5 flex items-center gap-2.5 bg-[#FFFBEB] shadow-xl anim-pop">
+  <div id="ach-toast" class="fixed top-3 left-1/2 -translate-x-1/2 z-50 hidden max-w-[92vw]">
+    <div class="story-card px-4 py-2 flex items-center gap-2.5 bg-[#FFFBEB] shadow-xl anim-pop">
       <span id="ach-toast-icon" class="text-2xl">🏆</span>
       <div class="text-left">
         <div class="text-[11px] font-extrabold text-amber-600">校園成就解鎖！</div>
@@ -73,15 +98,17 @@
     </div>
   </div>
 
-  <div class="max-w-4xl mx-auto px-3 sm:px-5 py-3 sm:py-6 space-y-2.5 sm:space-y-4">
-    <!-- 頂部導覽列（手機直式精準兩列） -->
-    <header class="space-y-2">
+  <!-- Mobile-First 100dvh 零捲動直式掌機框架（電腦版自動延展為寬景舒適版面） -->
+  <div class="app-shell max-w-4xl mx-auto px-2.5 sm:px-5 flex flex-col gap-2 sm:gap-3">
+
+    <!-- 1. 精簡頂部 App Bar + 樓層分段切換（手機只佔 ~78px） -->
+    <header class="shrink-0 space-y-1.5 sm:space-y-2">
       <div class="flex items-center justify-between gap-1.5">
         <div class="flex items-center gap-1.5 min-w-0">
-          <a href="./index.html"
-            class="btn-cream inline-flex items-center gap-1 h-9 px-2.5 sm:px-3 rounded-full text-xs sm:text-sm font-extrabold shrink-0">
+          <a href="./index.html" title="回清單總站"
+            class="btn-cream inline-flex items-center justify-center gap-1 h-9 px-2.5 sm:px-3 rounded-full text-xs sm:text-sm font-extrabold shrink-0">
             <span>📚</span>
-            <span class="hidden sm:inline">清單版</span>
+            <span class="hidden sm:inline">清單總站</span>
           </a>
           <div class="bear-pill flex items-center gap-1.5 h-9 px-2.5 sm:px-3.5 rounded-full text-xs sm:text-sm font-extrabold shadow-sm truncate">
             <span class="w-5 h-5 inline-flex items-center justify-center shrink-0" id="mini-koko"></span>
@@ -90,10 +117,14 @@
         </div>
 
         <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btn-rooms" type="button"
+            class="btn-cream h-9 px-2.5 sm:px-3 rounded-full text-xs sm:text-sm font-extrabold cursor-pointer flex items-center gap-1">
+            <span>🗺️</span>
+            <span>教室</span>
+          </button>
           <button id="btn-achievements" type="button"
             class="btn-cream h-9 px-2.5 sm:px-3 rounded-full text-xs sm:text-sm font-extrabold cursor-pointer flex items-center gap-1">
             <span>🏆</span>
-            <span class="hidden sm:inline">成就</span>
             <span id="hud-ach" class="tabular-nums text-amber-600">0/8</span>
           </button>
           <button id="btn-sound" type="button" title="切換音效"
@@ -103,100 +134,129 @@
         </div>
       </div>
 
-      <!-- 3 層樓切換分頁 -->
-      <div id="floor-tabs" class="grid grid-cols-3 gap-1.5 sm:gap-2.5"></div>
+      <!-- 3 層樓精簡分段條 -->
+      <div id="floor-tabs" class="grid grid-cols-3 gap-1.5 sm:gap-2"></div>
     </header>
 
-    <!-- 樓層場景路線條 -->
-    <nav aria-label="樓層教室路線" class="bg-white/90 border-2 border-[#EEDAB6] rounded-2xl px-2.5 py-2">
+    <!-- 桌機版教室路線條（手機收納進 🗺️ 教室抽屜，讓出最大遊戲視野！） -->
+    <nav aria-label="樓層教室路線" class="hidden md:block shrink-0 bg-white/90 border-2 border-[#EEDAB6] rounded-2xl px-2.5 py-2">
       <div id="scene-strip" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
     </nav>
 
-    <!-- RPG 主遊戲視窗 -->
-    <main class="space-y-3">
-      <div class="rpg-stage-wrap">
-        <canvas id="rpg-canvas" width="760" height="440" aria-label="可可橫向走動 RPG 校園場景"></canvas>
-        <div id="scene-fade" class="scene-fade"></div>
+    <!-- 2. 主遊戲舞台（手機直式自適應佔滿中段大畫面 + 特寫跟隨鏡頭；電腦版寬景全覽） -->
+    <div id="stage-wrap" class="rpg-stage-wrap flex-1 min-h-[210px] md:flex-none md:h-[430px]">
+      <canvas id="rpg-canvas" aria-label="可可橫向走動 RPG 校園場景"></canvas>
+      <div id="scene-fade" class="scene-fade"></div>
 
-        <!-- 左上角：目前教室位置 -->
-        <div id="zone-pill"
-          class="absolute top-2.5 left-2.5 pointer-events-none px-3 py-1 rounded-full bg-[#7A3B08]/90 text-white text-xs font-extrabold shadow-md">
-          📍 2F 榮譽大廳
+      <!-- 舞台頂部精簡 HUD（不擋角色、不擋氣泡） -->
+      <div class="absolute top-2 left-2 right-2 flex items-center justify-between gap-1.5 pointer-events-none">
+        <button id="zone-pill" type="button"
+          class="pointer-events-auto px-2.5 py-1 rounded-full bg-[#7A3B08]/90 text-white text-[11px] sm:text-xs font-extrabold shadow-md truncate max-w-[65%] cursor-pointer">
+          📍 載入中…
+        </button>
+        <div id="room-prog-pill"
+          class="px-2.5 py-1 rounded-full bg-white/95 border-2 border-[#7A3B08] text-[#7A3B08] text-[11px] sm:text-xs font-black shadow-sm shrink-0 tabular-nums">
+          0/6 題
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. 專屬固定高度 RPG 委託對話區（絕不遮蓋舞台角色，也絕不上下推擠下方按鍵！） -->
+    <section id="npc-dialog-panel" aria-live="polite"
+      class="rpg-dialog-panel shrink-0 h-[94px] sm:h-[96px] rounded-2xl px-3 py-2 sm:px-4 sm:py-2.5 flex items-center justify-between gap-2.5">
+      <div class="min-w-0 flex-1 flex flex-col justify-center gap-0.5">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <span id="dlg-badge" class="px-2 py-0.5 rounded-full bg-amber-100 text-[#7A3B08] text-[11px] font-black shrink-0">💬 探索中</span>
+          <span id="dlg-speaker" class="text-xs sm:text-sm font-black text-[#7A3B08] truncate"></span>
+        </div>
+        <p id="dlg-text" class="text-xs sm:text-sm font-bold text-[#5C3310] leading-snug line-clamp-2"></p>
+      </div>
+      <div class="shrink-0">
+        <button id="btn-dlg-accept" type="button"
+          class="btn-amber-3d px-3 sm:px-4 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-black cursor-pointer whitespace-nowrap">
+          🤝 幫忙解決！
+        </button>
+      </div>
+    </section>
+
+    <!-- 4. 底部拇指熱區操作台（手機：左 WASD 十字鍵 + 右大互動鍵與換教室鍵；桌機：簡潔鍵盤引導列） -->
+    <footer class="shrink-0 story-card px-3 py-2.5 sm:px-4 sm:py-3">
+      <div class="flex items-center justify-between gap-3">
+        <!-- 左手拇指區：W A S D 十字虛擬鍵盤（每顆 ≥ 48px 好按不誤觸） -->
+        <div class="grid grid-cols-3 gap-1.5 w-[156px] sm:w-[168px] shrink-0">
+          <div></div>
+          <button type="button" data-vkey="w" class="vkey-btn h-11 sm:h-12 rounded-xl flex flex-col items-center justify-center leading-none cursor-pointer" aria-label="往上移動 W">
+            <span class="text-xs sm:text-sm font-black">▲</span>
+            <span class="text-[9px] font-extrabold opacity-75">W</span>
+          </button>
+          <div></div>
+          <button type="button" data-vkey="a" class="vkey-btn h-11 sm:h-12 rounded-xl flex flex-col items-center justify-center leading-none cursor-pointer" aria-label="往左走切換教室 A">
+            <span class="text-xs sm:text-sm font-black">◀</span>
+            <span class="text-[9px] font-extrabold opacity-75">A</span>
+          </button>
+          <button type="button" data-vkey="s" class="vkey-btn h-11 sm:h-12 rounded-xl flex flex-col items-center justify-center leading-none cursor-pointer" aria-label="往下移動 S">
+            <span class="text-xs sm:text-sm font-black">▼</span>
+            <span class="text-[9px] font-extrabold opacity-75">S</span>
+          </button>
+          <button type="button" data-vkey="d" class="vkey-btn h-11 sm:h-12 rounded-xl flex flex-col items-center justify-center leading-none cursor-pointer" aria-label="往右走切換教室 D">
+            <span class="text-xs sm:text-sm font-black">▶</span>
+            <span class="text-[9px] font-extrabold opacity-75">D</span>
+          </button>
         </div>
 
-        <!-- RPG 委託對話浮窗（靠近有困擾的 NPC 時在畫面下方自動開啟！固定覆蓋不推擠下方虛擬鍵盤） -->
-        <div id="npc-dialog-box" class="hidden absolute bottom-1.5 left-1.5 right-1.5 sm:bottom-3 sm:left-4 sm:right-4 rpg-dialog-overlay rounded-xl sm:rounded-2xl p-2 sm:p-3.5 anim-fade">
-          <div class="flex items-center justify-between gap-2 sm:gap-3">
-            <div class="min-w-0 flex-1 space-y-0.5">
-              <div class="flex items-center gap-1 sm:gap-1.5 flex-wrap">
-                <span id="dlg-badge" class="px-1.5 sm:px-2 py-0.5 rounded-full bg-amber-500 text-white text-[10px] sm:text-[11px] font-black">❗ 委託任務</span>
-                <span id="dlg-speaker" class="text-[11px] sm:text-sm font-black text-[#7A3B08] truncate"></span>
-                <span id="dlg-progress" class="hidden sm:inline text-[11px] font-bold text-[#8A5A32] tabular-nums"></span>
-              </div>
-              <p id="dlg-text" class="text-[11px] sm:text-sm font-bold text-[#5C3310] leading-tight sm:leading-snug line-clamp-2"></p>
-            </div>
-            <div class="flex items-center shrink-0">
-              <button id="btn-dlg-accept" type="button"
-                class="btn-amber-3d px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-sm font-black cursor-pointer whitespace-nowrap">
-                🤝 幫忙解決！
-              </button>
-            </div>
+        <!-- 桌機鍵盤快捷提示（手機隱藏，完全不佔手機直式寶貴空間） -->
+        <div class="hidden md:flex flex-col justify-center gap-1 px-2 text-xs font-bold text-[#7A5534]">
+          <div>⌨️ <strong class="text-[#7A3B08]">W A S D</strong> 或方向鍵自由走動，走到左右邊界切換教室</div>
+          <div>💬 靠近動物夥伴自動開啟委託，按 <strong class="text-[#7A3B08]">空白鍵 / Enter</strong> 立刻幫忙解題</div>
+        </div>
+
+        <!-- 右手拇指區：大顆 RPG 主動作鍵 + 上/下一間快速切換 -->
+        <div class="flex-1 md:flex-none md:w-56 min-w-0 flex flex-col justify-center gap-1.5">
+          <button id="btn-interact" type="button"
+            class="btn-cream w-full h-[54px] sm:h-[58px] px-3 rounded-2xl text-sm sm:text-base font-black cursor-pointer truncate">
+            🐾 走去找夥伴
+          </button>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button id="btn-prev-room" type="button"
+              class="btn-cream h-8 px-2 rounded-xl text-[11px] font-extrabold cursor-pointer truncate">
+              ◀ 上一間
+            </button>
+            <button id="btn-next-room" type="button"
+              class="btn-cream h-8 px-2 rounded-xl text-[11px] font-extrabold cursor-pointer truncate">
+              下一間 ▶
+            </button>
           </div>
         </div>
       </div>
+    </footer>
+  </div>
 
-      <!-- 下方：手機虛擬 WASD 鍵盤 + NPC 委託資訊列 -->
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-stretch">
-        <!-- 虛擬鍵盤（手機直式大拇指順手操控 W A S D + 對話互動鍵） -->
-        <div class="md:col-span-6 story-card p-3.5 sm:p-4 flex items-center justify-between gap-3">
-          <div class="grid grid-cols-3 gap-1.5 w-40 sm:w-44 shrink-0">
-            <div></div>
-            <button type="button" data-vkey="w" class="vkey-btn h-12 rounded-xl flex flex-col items-center justify-center leading-none cursor-pointer" aria-label="往上移動 W">
-              <span class="text-sm font-black">▲</span>
-              <span class="text-[10px] font-extrabold opacity-75">W</span>
-            </button>
-            <div></div>
-            <button type="button" data-vkey="a" class="vkey-btn h-12 rounded-xl flex flex-col items-center justify-center leading-none cursor-pointer" aria-label="往左走切換場景 A">
-              <span class="text-sm font-black">◀</span>
-              <span class="text-[10px] font-extrabold opacity-75">A</span>
-            </button>
-            <button type="button" data-vkey="s" class="vkey-btn h-12 rounded-xl flex flex-col items-center justify-center leading-none cursor-pointer" aria-label="往下移動 S">
-              <span class="text-sm font-black">▼</span>
-              <span class="text-[10px] font-extrabold opacity-75">S</span>
-            </button>
-            <button type="button" data-vkey="d" class="vkey-btn h-12 rounded-xl flex flex-col items-center justify-center leading-none cursor-pointer" aria-label="往右走切換場景 D">
-              <span class="text-sm font-black">▶</span>
-              <span class="text-[10px] font-extrabold opacity-75">D</span>
-            </button>
-          </div>
-
-          <div class="flex-1 min-w-0 flex flex-col justify-center gap-2">
-            <button id="btn-interact" type="button"
-              class="btn-cream w-full min-h-[54px] px-3 py-2.5 rounded-2xl text-sm sm:text-base font-black cursor-pointer">
-              🐾 走近夥伴對話
-            </button>
-            <p class="text-[11px] font-bold text-[#8A5A32] text-center leading-snug">
-              ⌨️ <strong class="text-[#7A3B08]">W A S D</strong> / 方向鍵移動・空白鍵幫忙<br/>
-              走到左右邊界自動切換教室！
-            </p>
+  <!-- 手機優先底部抽屜：樓層全部教室清單 -->
+  <div id="rooms-modal" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center sm:p-4 bg-[#3E1E04]/50 backdrop-blur-sm">
+    <div class="story-card w-full sm:max-w-lg max-h-[82vh] overflow-y-auto rounded-b-none sm:rounded-b-3xl rounded-t-3xl p-4 sm:p-5 space-y-3 anim-pop">
+      <div class="flex items-center justify-between gap-2 border-b-2 border-[#F3E1C0] pb-2.5">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">🗺️</span>
+          <div>
+            <h2 id="rooms-modal-title" class="text-base font-black text-[#7A3B08]">教室導覽清單</h2>
+            <p class="text-xs text-[#8A5A32]">點一下直接前往教室，或操作可可走到左右邊界切換</p>
           </div>
         </div>
-
-        <!-- 教室夥伴與進度摘要卡 -->
-        <div id="info-card" class="md:col-span-6 story-card p-3.5 sm:p-4 flex flex-col justify-center gap-2"></div>
+        <button id="btn-close-rooms" type="button" class="btn-cream w-9 h-9 rounded-full font-extrabold cursor-pointer">✕</button>
       </div>
-    </main>
+      <div id="rooms-drawer-list" class="space-y-2"></div>
+    </div>
   </div>
 
   <!-- 校園成就彈窗 -->
-  <div id="ach-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-3 sm:p-4 bg-[#3E1E04]/50 backdrop-blur-sm">
-    <div class="story-card max-w-xl w-full max-h-[86vh] overflow-y-auto p-4 sm:p-6 space-y-4 anim-pop">
+  <div id="ach-modal" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center sm:p-4 bg-[#3E1E04]/50 backdrop-blur-sm">
+    <div class="story-card w-full sm:max-w-xl max-h-[84vh] overflow-y-auto rounded-b-none sm:rounded-b-3xl rounded-t-3xl p-4 sm:p-6 space-y-4 anim-pop">
       <div class="flex items-center justify-between gap-2 border-b-2 border-[#F3E1C0] pb-3">
         <div class="flex items-center gap-2">
           <span class="text-2xl">🏆</span>
           <div>
             <h2 class="text-base sm:text-lg font-extrabold text-[#7A3B08]">可可校園榮譽成就榜</h2>
-            <p class="text-xs text-[#8A5A32]">幫助校園裡所有有困擾的動物夥伴，點亮全部 8 項成就！</p>
+            <p class="text-xs text-[#8A5A32]">幫助校園裡有困擾的動物夥伴，點亮全部 8 項成就！</p>
           </div>
         </div>
         <button id="btn-close-ach" type="button" class="btn-cream w-9 h-9 rounded-full font-extrabold cursor-pointer">✕</button>
@@ -217,187 +277,189 @@
     (function () {
       'use strict';
 
-      document.getElementById('mini-koko').innerHTML = MathKit.bearSVG('happy', 22);
+      document.getElementById('mini-koko').innerHTML = MathKit.bearSVG('happy', 20);
       document.getElementById('btn-sound').textContent = MathKit.SoundFX.isEnabled() ? '🔊' : '🔇';
       const Confetti = MathKit.createConfetti('confetti-canvas');
 
       /* =====================================================================
-         1. 3 層樓 × 18 個橫向相連 RPG 場景與有困擾的動物 NPC 角色設定
-            每個教室 NPC 會不定時在頭頂冒出困擾氣泡，靠近時開啟 RPG 委託視窗！
+         1. 世界座標與 3 層樓 × 18 個橫向相連 RPG 場景與動物 NPC
+            Mobile-First 設計：固定邏輯世界 760×390，手機自動切換特寫跟隨鏡頭，
+            讓主角可可、動物夥伴、驚嘆號與困擾泡泡在 360px 螢幕上大而清晰！
          ===================================================================== */
-      const W = 760, H = 440;
-      const FLOOR_MIN_Y = 278;
-      const FLOOR_MAX_Y = 394;
+      const WORLD_W = 760;
+      const WORLD_H = 390;
+      const FLOOR_MIN_Y = 252;
+      const FLOOR_MAX_Y = 358;
 
       const FLOORS = [
         {
-          id: '1f', short: '1F 低年級', nextFloor: '2f', nextLabel: '🪜 上樓去 2F 中年級',
+          id: '1f', short: '1F 低年級', mobileShort: '1F 低', nextFloor: '2f', nextLabel: '🪜 去 2F 中年級',
           scenes: [
             {
               kind: 'lobby', id: '1f_lobby', name: '1F 陽光大廳', icon: '🏫',
               wall: '#FEF3C7', floorA: '#F5DEB3', floorB: '#EED2A2',
-              npcType: 'owl', npcName: '貓頭鷹校長', npcX: 210, npcY: 306,
-              murmurs: ['聽說右邊教室的夥伴們遇到數學難題了…', '可可，大家都在等妳去幫忙呢！', '走到最右邊界就能進教室喔！'],
-              questAsk: '可可！1F 右邊的三間教室都有動物夥伴正為分數和小數傷腦筋，往右走到邊界去幫幫他們吧！'
+              npcType: 'owl', npcName: '貓頭鷹校長', npcX: 255, npcY: 286,
+              murmurs: ['右邊教室的夥伴遇到難題了…', '可可，大家都在等妳幫忙呢！', '往右走到邊界就能進教室喔！'],
+              questAsk: '可可！1F 右邊三間教室的夥伴正為分數和小數傷腦筋，往右走到邊界去幫幫他們吧！'
             },
             {
               kind: 'room', unitId: 'frac-low-1', name: '分數探險教室', icon: '🍕', topic: '分數', total: 6,
               wall: '#FFEDD5', floorA: '#F6E0B5', floorB: '#EED4A2', rug: '#FB923C',
-              npcType: 'bunny', npcName: '奶油小兔', npcX: 430, npcY: 312,
-              murmurs: ['嗚嗚…蛋糕沒切平分怎麼算分數？', '6 顆雞蛋拿 2 顆是幾分之幾呀…', '1/2 和 1/4 到底誰比較大塊？'],
-              thanks: ['謝謝可可！我終於搞懂平分和分數了！', '現在切蛋糕絕對不會切歪囉 🎉'],
-              questAsk: '可可救命呀！我不知道怎麼平分蛋糕，也搞不懂 1/2 跟 1/4 誰比較大，妳可以幫我完成這 6 題分數練習嗎？',
+              npcType: 'bunny', npcName: '奶油小兔', npcX: 410, npcY: 288,
+              murmurs: ['嗚嗚…蛋糕沒平分怎麼算分數？', '6 顆蛋拿 2 顆是幾分之幾呀…', '1/2 和 1/4 到底誰比較大？'],
+              thanks: ['謝謝可可！我終於搞懂分數了！', '現在切蛋糕絕對不會切歪囉 🎉'],
+              questAsk: '可可救命呀！我搞不懂平分蛋糕，也不確定 1/2 跟 1/4 誰比較大，妳能幫我解這 6 題嗎？',
               href: './units/play.html?unit=frac-low-1&from=campus', desc: '蛋糕平分概念、雞蛋農場與分數比大小'
             },
             {
-              kind: 'room', unitId: 'frac-low-2', name: '可可烘焙教室', icon: '🧁', topic: '分數', total: 6,
-              wall: '#FFE4E6', floorA: '#F6E0B5', floorB: '#EED4A2', rug: '#F43F5E',
-              npcType: 'chick', npcName: '蛋黃小雞', npcX: 430, npcY: 312,
-              murmurs: ['糟了！5/8 個披薩要拿幾塊才對？', '客人催餐了，3/6 還差幾塊湊滿 1 個？', '可可店長快來救救烘焙屋！'],
-              thanks: ['太棒了！全部烘焙訂單準時出餐！', '可可店長是最厲害的烘焙大師 🧁'],
-              questAsk: '可可店長！烤箱一次來了好幾張分數蛋糕訂單，我數到眼花撩亂了…快幫我一起點出正確的分數出餐吧！',
-              href: './units/play.html?unit=frac-low-2&from=campus', desc: '幫蛋黃小雞完成披薩與杯子蛋糕訂單！'
+              kind: 'room', unitId: 'frac-low-2', name: '可可烘焙屋', icon: '🎂', topic: '分數', total: 6,
+              wall: '#FCE7F3', floorA: '#F5DEC0', floorB: '#EBD0AE', rug: '#F472B6',
+              npcType: 'shiba', npcName: '烘焙柴犬', npcX: 410, npcY: 288,
+              murmurs: ['客人點 3/4 個蛋糕要切幾片？', '已經做了 2/5，還差幾片滿 1 個？', '訂單爆滿啦，誰來幫幫我…'],
+              thanks: ['太棒了！今天的訂單全部準時出爐！', '可可真的是最棒的甜點小幫手 🎂'],
+              questAsk: '汪嗚！烘焙屋訂單來不及做完，我算不清客人要幾片蛋糕，可可可以幫我接單嗎？',
+              href: './units/play.html?unit=frac-low-2&from=campus', desc: '互動點擊烘焙分數訂單與湊滿 1 個蛋糕'
             },
             {
-              kind: 'room', unitId: 'dec-low-1', name: '小數量尺教室', icon: '📏', topic: '小數', total: 6,
-              wall: '#CFFAFE', floorA: '#F6E0B5', floorB: '#EED4A2', rug: '#0891B2',
-              npcType: 'shiba', npcName: '柴犬阿汪', npcX: 430, npcY: 312,
-              murmurs: ['汪嗚…0.7 在十格條要塗幾格呀？', '10 個 0.1 合起來會變成什麼呢？', '1.2 和 0.9 哪條繩子比較長汪…'],
-              thanks: ['汪汪！謝謝可可教我認識一位小數！', '現在量東西完全難不倒我了 ✨'],
-              questAsk: '汪嗚～可可妳來得正好！我把積木分成 10 格，卻不知道 0.3、0.7 和 1.4 怎麼數，可以教教我嗎？',
-              href: './units/play.html?unit=dec-low-1&from=campus', desc: '十格條認識 0.1、滿十進一與一位小數'
+              kind: 'room', unitId: 'dec-low-1', name: '小數量尺工坊', icon: '📏', topic: '小數', total: 6,
+              wall: '#E0F2FE', floorA: '#F5DFBA', floorB: '#EBD3AA', rug: '#38BDF8',
+              npcType: 'panda', npcName: '量尺熊貓', npcX: 410, npcY: 288,
+              murmurs: ['10 個 0.1 湊起來是多少呀？', '0.8 跟 1.2 到底誰比較長呢…', '小數點點在哪裡才對呀？'],
+              thanks: ['哇！原來 10 個 0.1 就是 1 呀！', '謝謝可可，我學會看小數量尺了 📏'],
+              questAsk: '可可，我在量竹子長度時被 0.1 和一位小數搞迷糊了，可以陪我一起量一量嗎？',
+              href: './units/play.html?unit=dec-low-1&from=campus', desc: '十格條認識 0.1、滿十進一與一位小數比大小'
             }
           ]
         },
         {
-          id: '2f', short: '2F 中年級', nextFloor: '3f', nextLabel: '🪜 上樓去 3F 高年級',
+          id: '2f', short: '2F 中年級', mobileShort: '2F 中', nextFloor: '3f', nextLabel: '🪜 去 3F 高年級',
           scenes: [
             {
-              kind: 'lobby', id: '2f_lobby', name: '2F 榮譽大廳', icon: '🏫',
+              kind: 'lobby', id: '2f_lobby', name: '2F 榮譽大廳', icon: '🏛️',
               wall: '#FEF3C7', floorA: '#F5DEB3', floorB: '#EED2A2',
-              npcType: 'owl', npcName: '貓頭鷹校長', npcX: 210, npcY: 306,
-              murmurs: ['中年級的夥伴們都在教室裡苦惱呢…', '往右走就能遇見資優秘密基地喔！', '記得常來獎盃櫃看看成就進度！'],
-              questAsk: '歡迎來到 2F 中年級館！往右走到邊界進入各間教室，靠近頭上有「！」的動物夥伴就能幫助他們解決數學難題喔！'
+              npcType: 'owl', npcName: '貓頭鷹導遊', npcX: 255, npcY: 286,
+              murmurs: ['2F 有資優基地和 5 間教室！', '走到右邊的教室看看誰需要幫忙～', '看看獎盃櫃解鎖了幾個成就吧！'],
+              questAsk: '歡迎來到 2F 中年級！右邊有資優秘密基地、分數、小數與圖形教室，快去幫幫夥伴吧！'
             },
             {
-              kind: 'room', unitId: 'middle-gifted', name: '資優秘密基地', icon: '🧠', topic: '資優動腦', total: 13,
-              wall: '#FEF9C3', floorA: '#F6E0B5', floorB: '#EED4A2', rug: '#EAB308',
-              npcType: 'owl', npcName: '博士貓頭鷹', npcX: 430, npcY: 312,
-              murmurs: ['51 根火柴棒到底能排幾個三角形呢…', '總和 22 的三數密碼鎖打不開呀！', '第 17 個箭頭朝哪邊？想破頭了…'],
-              thanks: ['哇！13 道資優謎題全部被可可破解了！', '妳真是我們學院的動腦王 👑'],
-              questAsk: '可可！我收集了 13 道超燒腦的規律、火柴棒、兄弟時光機和三數密碼鎖難題，好幾個我都卡住了，能幫我一起破解嗎？',
-              href: './units/middle-gifted.html?from=campus', desc: '7 大關 13 題規律、火柴棒、時光機與密碼鎖'
+              kind: 'room', unitId: 'middle-gifted', name: '資優秘密基地', icon: '🌟', topic: '資優', total: 13,
+              wall: '#FEF08A', floorA: '#F6E2B8', floorB: '#ECD4A4', rug: '#F59E0B',
+              npcType: 'owl', npcName: '博士貓頭鷹', npcX: 410, npcY: 288,
+              murmurs: ['40 減掉某個數等於 15，是幾？！', '三數相加等於 22 的密碼鎖打不開…', '這張 3×3 方格藏了幾個正方形？'],
+              thanks: ['太神啦！可可把 7 大資優機關全破了！', '妳簡直是我們學院的解謎大師 🌟'],
+              questAsk: '可可救星來了！基地的 7 大動腦機關和密碼鎖全卡住了，能幫我一起破解這 13 題嗎？',
+              href: './units/middle-gifted.html?from=campus', desc: '7 大關 13 題：點點金字塔、時光機與密碼鎖'
             },
             {
-              kind: 'room', unitId: 'frac-mid-1', name: '分數變身工坊', icon: '🍰', topic: '分數', total: 6,
-              wall: '#FFEDD5', floorA: '#F6E0B5', floorB: '#EED4A2', rug: '#EA580C',
-              npcType: 'fox', npcName: '橘子小狐', npcX: 430, npcY: 312,
-              murmurs: ['7/4 個披薩換成帶分數是多少呀…', '2 又 1/4 怎麼變回假分數呢？', '分子比分母大的分數叫什麼名字？'],
-              thanks: ['太神啦！假分數跟帶分數我都會互換了！', '謝謝可可來工坊幫我大忙 🍰'],
-              questAsk: '唉呀可可！廚房的披薩紀錄寫著 7/4 又有 2 又 1/4，我不會把它們互相變身比較大小，快來幫幫我吧！',
-              href: './units/play.html?unit=frac-mid-1&from=campus', desc: '真分數、假分數與帶分數互換魔法'
+              kind: 'room', unitId: 'frac-mid-1', name: '分數變身實驗室', icon: '🧪', topic: '分數', total: 6,
+              wall: '#F3E8FF', floorA: '#F5E0BD', floorB: '#EAD2AC', rug: '#A855F7',
+              npcType: 'fox', npcName: '煉金小狐', npcX: 410, npcY: 288,
+              murmurs: ['7/3 怎麼變成帶分數才好呢…', '真分數和假分數長好像喔！', '調配魔法藥水算錯分數了啦！'],
+              thanks: ['啵！魔法藥水調配成功了！', '多虧可可教我假分數和帶分數互換 🧪'],
+              questAsk: '糟糕！我的變身藥水需要把假分數換成帶分數，但我老是算錯，可可幫幫我好嗎？',
+              href: './units/play.html?unit=frac-mid-1&from=campus', desc: '真分數、假分數、帶分數辨認與互換'
             },
             {
-              kind: 'room', unitId: 'frac-mid-2', name: '等值拼圖教室', icon: '🧩', topic: '分數', total: 6,
-              wall: '#FED7AA', floorA: '#F6E0B5', floorB: '#EED4A2', rug: '#D97706',
-              npcType: 'bunny', npcName: '奶油小兔', npcX: 430, npcY: 312,
-              murmurs: ['1 減掉 3/8 到底還剩多少呀…', '1/2 怎麼會跟 3/6 一樣大呢？', '這幾塊等值拼圖我拼不起來嗚嗚…'],
-              thanks: ['哇！等值拼圖全部拼好了，謝謝可可！', '同分母加減現在我也超拿手 🧩'],
-              questAsk: '可可幫幫我！這些分數條拼圖寫著 1/2 = 3/□，還有整數減分數的題目，我一個人算不出來，陪我一起完成好嗎？',
-              href: './units/play.html?unit=frac-mid-2&from=campus', desc: '同分母加減與分數條等值探索'
+              kind: 'room', unitId: 'frac-mid-2', name: '分數條工坊', icon: '🧩', topic: '分數', total: 6,
+              wall: '#FFEDD5', floorA: '#F5E0BD', floorB: '#EAD2AC', rug: '#F97316',
+              npcType: 'bunny', npcName: '拼圖小兔', npcX: 410, npcY: 288,
+              murmurs: ['1/2 到底等於幾個 1/6 呀？', '同分母借位減法好容易忘記借 1…', '這些分數條怎麼拼才一樣長？'],
+              thanks: ['哇！分數條全都對齊得好整齊！', '謝謝可可陪我一起完成 🧩'],
+              questAsk: '可可！我想找出跟 1/2 一樣長的分數條，還要算同分母加減，能幫我一起拼拼看嗎？',
+              href: './units/play.html?unit=frac-mid-2&from=campus', desc: '同分母加減與互動分數條等值探索'
             },
             {
-              kind: 'room', unitId: 'dec-mid-1', name: '百格板實驗室', icon: '🟩', topic: '小數', total: 6,
-              wall: '#CFFAFE', floorA: '#F6E0B5', floorB: '#EED4A2', rug: '#0891B2',
-              npcType: 'panda', npcName: '圓圓熊貓', npcX: 430, npcY: 312,
-              murmurs: ['怪了…0.3 和 0.29 誰比較大呀？', '3.08 的 8 是在哪一個位值呢…', '65 公分要怎麼寫成幾公尺？'],
-              thanks: ['原來 0.3 就是 0.30！謝謝可可解惑！', '百格板實驗大成功 🟩'],
-              questAsk: '可可！我一直在研究百格板，可是同學說 0.29 比 0.3 大，我覺得哪裡怪怪的…妳能幫我一起做 6 個二位小數實驗嗎？',
-              href: './units/play.html?unit=dec-mid-1&from=campus', desc: '百格板 0.01、百分位與破解 0.3 vs 0.29'
+              kind: 'room', unitId: 'dec-mid-1', name: '百格板探險室', icon: '🔢', topic: '小數', total: 6,
+              wall: '#DBEAFE', floorA: '#F5E0BD', floorB: '#EAD2AC', rug: '#3B82F6',
+              npcType: 'panda', npcName: '方格熊貓', npcX: 410, npcY: 288,
+              murmurs: ['0.3 跟 0.29 到底是誰比較大？！', '百格板塗 7 格是 0.7 還是 0.07？', '百分位和十分位總是搞混嗚嗚…'],
+              thanks: ['原來 0.30 比 0.29 大！差點掉進陷阱！', '謝謝可可救了我 🔢'],
+              questAsk: '可可快看！朋友說 0.29 比 0.3 大，我覺得怪怪的但說不出口，快來百格板幫我驗證！',
+              href: './units/play.html?unit=dec-mid-1&from=campus', desc: '百格板認識 0.01 與破解 0.3 vs 0.29 陷阱'
             },
             {
-              kind: 'room', unitId: 'dec-mid-2', name: '可可福利社', icon: '🛒', topic: '小數', total: 6,
-              wall: '#E0F2FE', floorA: '#F6E0B5', floorB: '#EED4A2', rug: '#0284C7',
-              npcType: 'shiba', npcName: '柴犬店員', npcX: 430, npcY: 312,
-              murmurs: ['收銀機壞了！5 減 1.25 要找多少？', '2.6 加 1.35 小數點怎麼對齊汪？', '排隊的同學越來越多了，救命呀！'],
-              thanks: ['汪汪！收銀帳目全部算對了，太感謝！', '有可可幫忙，福利社生意超好 🛒'],
-              questAsk: '汪嗚！福利社的收銀機突然當機，買東西找錢的小數加減我怕算錯，可可快來幫我算清楚吧！',
-              href: './units/play.html?unit=dec-mid-2&from=campus', desc: '二位小數加減法與生活買東西找錢'
+              kind: 'room', unitId: 'dec-mid-2', name: '小數點商店', icon: '🛒', topic: '小數', total: 6,
+              wall: '#CCFBF1', floorA: '#F5E0BD', floorB: '#EAD2AC', rug: '#14B8A6',
+              npcType: 'shiba', npcName: '店長阿汪', npcX: 410, npcY: 288,
+              murmurs: ['收銀機的小數點沒對齊啦！', '50 元買 18.75 元要找多少錢？', '排隊客人好多，我算不過來了…'],
+              thanks: ['帳目一毛不差！可可真是最強小店長！', '下次再來小數點商店玩喔 🛒'],
+              questAsk: '汪汪！小數點商店大特價，好多客人在等結帳找錢，可可快來幫我算小數加減法！',
+              href: './units/play.html?unit=dec-mid-2&from=campus', desc: '小數點對齊、二位小數加減與生活找錢'
             },
             {
-              kind: 'room', unitId: 'geo-mid-1', name: '圖形探險教室', icon: '🏝️', topic: '周長與面積', total: 6,
-              wall: '#D1FAE5', floorA: '#F6E0B5', floorB: '#EED4A2', rug: '#059669',
-              npcType: 'owl', npcName: '貓頭鷹導遊', npcX: 430, npcY: 312,
-              murmurs: ['周長和面積每次都讓我搞混呀…', '24 公分繩子圍的正方形面積多大？', '那塊 L 型草地到底有幾平方公分？'],
-              thanks: ['外圍是周長、裡面是面積，我完全懂了！', '謝謝可可帶我逛圖形探險島 🏝️'],
-              questAsk: '可可！我幫學校畫草地地圖時，把「邊邊有多長」跟「面有多大」全混在一起了，可以陪我一起用方格板算一次嗎？',
-              href: './units/play.html?unit=geo-mid-1&from=campus', desc: '多長還是多大？外圍周長與內部面積實驗'
+              kind: 'room', unitId: 'geo-mid-1', name: '圖形探險島', icon: '📐', topic: '幾何', total: 6,
+              wall: '#DCFCE7', floorA: '#F5E0BD', floorB: '#EAD2AC', rug: '#22C55E',
+              npcType: 'chick', npcName: '建築小雞', npcX: 410, npcY: 288,
+              murmurs: ['圍籬笆要算周長還是面積呀？', '這個 L 型花園的面積怎麼切？', '格子數著數著就眼花了…'],
+              thanks: ['嗶嗶！花園圍欄和草皮面積都算對了！', '謝謝可可幫我蓋好小花園 📐'],
+              questAsk: '嗶嗶～我要幫花園圍籬笆又鋪草皮，老是把周長和面積搞混，可可可以教我算嗎？',
+              href: './units/play.html?unit=geo-mid-1&from=campus', desc: '互動方格板區分周長與面積、L 型面積'
             }
           ]
         },
         {
-          id: '3f', short: '3F 高年級', nextFloor: '1f', nextLabel: '🪜 下樓回 1F 低年級',
+          id: '3f', short: '3F 高年級', mobileShort: '3F 高', nextFloor: '1f', nextLabel: '🪜 回 1F 低年級',
           scenes: [
             {
-              kind: 'lobby', id: '3f_lobby', name: '3F 天台大廳', icon: '🏫',
-              wall: '#DCFCE7', floorA: '#F5DEB3', floorB: '#EED2A2',
-              npcType: 'fox', npcName: '學霸小狐', npcX: 210, npcY: 306,
-              murmurs: ['3F 高年級的數學委託很有挑戰性喔！', '往右走就有 6 位夥伴等著妳幫忙！', '全部解完就能成為學院傳奇畢業生！'],
-              questAsk: '可可！3F 高年級館住著分數煉金師、太空員和幾何大師，他們各自遇到了高年級數學難題，往右走去接受委託吧！'
+              kind: 'lobby', id: '3f_lobby', name: '3F 星空大廳', icon: '🔭',
+              wall: '#E0E7FF', floorA: '#F0DCB8', floorB: '#E5CEA6',
+              npcType: 'owl', npcName: '星空館長', npcX: 255, npcY: 286,
+              murmurs: ['3F 都是高年級的進階挑戰喔！', '右邊 6 間教室的夥伴在等你支援！', '通關後就是真正的數學探險王！'],
+              questAsk: '可可妳上到 3F 啦！這裡有異分母、分數乘除、多位小數與割補面積 6 位夥伴需要幫忙！'
             },
             {
-              kind: 'room', unitId: 'frac-high-1', name: '通分煉金教室', icon: '⚗️', topic: '分數', total: 6,
-              wall: '#FFEDD5', floorA: '#F6E0B5', floorB: '#EED4A2', rug: '#EA580C',
-              npcType: 'fox', npcName: '煉金狐狸', npcX: 430, npcY: 312,
-              murmurs: ['1/2 加 1/3 分母不同不能直接加呀…', '12/18 要約分到最簡是多少呢？', '藥水配方 5/6 減 1/4 算不出來！'],
-              thanks: ['完美！異分母藥水終於調配成功了！', '可可是最強的通分煉金師 ⚗️'],
-              questAsk: '可可救救我的煉金實驗！兩種藥水分母不一樣沒辦法相加減，我也不確定有沒有約到最簡分數，快來幫我算算！',
-              href: './units/play.html?unit=frac-high-1&from=campus', desc: '最簡分數約分、通分與異分母加減'
+              kind: 'room', unitId: 'frac-high-1', name: '異分母通分館', icon: '⚖️', topic: '分數', total: 6,
+              wall: '#EDE9FE', floorA: '#F4DFBC', floorB: '#E9D1AA', rug: '#8B5CF6',
+              npcType: 'fox', npcName: '天平狐狸', npcX: 410, npcY: 288,
+              murmurs: ['1/3 加 1/4 分母不同怎麼加？', '12/18 約分到最簡是多少呀…', '兩邊天平怎麼調才公平呢？'],
+              thanks: ['太俐落了！通分約分全都難不倒可可！', '天平終於恢復平衡啦 ⚖️'],
+              questAsk: '可可！不同分母的分數沒辦法直接放上天平加減，可以幫我一起約分和通分嗎？',
+              href: './units/play.html?unit=frac-high-1&from=campus', desc: '最簡分數約分、通分比大小與異分母加減'
             },
             {
-              kind: 'room', unitId: 'frac-high-2', name: '分數太空站', icon: '🚀', topic: '分數', total: 6,
-              wall: '#FEE2E2', floorA: '#F6E0B5', floorB: '#EED4A2', rug: '#DC2626',
-              npcType: 'panda', npcName: '太空熊貓', npcX: 430, npcY: 312,
-              murmurs: ['2/3 除以 1/6 怎麼變大了呀？', '火箭燃料 3/8 公斤買 4 包多重？', '分數乘除計算卡關，發射要延誤了…'],
-              thanks: ['倒數發射成功！感謝可可領航員！', '分數乘除法已經難不倒太空站了 🚀'],
-              questAsk: '呼叫可可！太空站的燃料補給全都是分數乘法和分數除法，不趕快算出來火箭就無法升空，請幫幫我！',
-              href: './units/play.html?unit=frac-high-2&from=campus', desc: '分數乘法、倒數除法與生活應用題'
+              kind: 'room', unitId: 'frac-high-2', name: '分數乘除競技場', icon: '⚡', topic: '分數', total: 6,
+              wall: '#FEE2E2', floorA: '#F4DFBC', floorB: '#E9D1AA', rug: '#EF4444',
+              npcType: 'chick', npcName: '挑戰小雞', npcX: 410, npcY: 288,
+              murmurs: ['除以一個分數為什麼要乘倒數？', '3/4 乘以 2/5 先約分好快喔…', '這道分數應用題卡關好久了！'],
+              thanks: ['哇賽！可可的倒數神功超厲害！', '競技場滿分過關 ⚡'],
+              questAsk: '嗶！分數乘除競技場的考題好快，我每次除以分數都忘記變倒數，可可快來助陣！',
+              href: './units/play.html?unit=frac-high-2&from=campus', desc: '分數乘分數、除以分數變倒數與應用題'
             },
             {
-              kind: 'room', unitId: 'dec-high-1', name: '小數點搬家社', icon: '🚚', topic: '小數', total: 6,
-              wall: '#CFFAFE', floorA: '#F6E0B5', floorB: '#EED4A2', rug: '#0891B2',
-              npcType: 'shiba', npcName: '搬家阿汪', npcX: 430, npcY: 312,
-              murmurs: ['0.285 乘 100 小數點要移去哪汪？', '350 毫升到底是幾公升呀…', '4.368 四捨五入到十分位是多少？'],
-              thanks: ['汪汪！小數點搬家任務全部準確送達！', '謝謝可可幫我們算對每個位值 🚚'],
-              questAsk: '汪嗚！今天搬家公司接到好多 ×10、×100、÷100 還有毫升換公升的包裹，小數點跑來跑去讓我頭好暈，快幫幫我！',
-              href: './units/play.html?unit=dec-high-1&from=campus', desc: '千分位、×10/÷10 搬家機與四捨五入'
+              kind: 'room', unitId: 'dec-high-1', name: '小數點搬家太空站', icon: '🚀', topic: '小數', total: 6,
+              wall: '#E0F2FE', floorA: '#F4DFBC', floorB: '#E9D1AA', rug: '#0EA5E9',
+              npcType: 'panda', npcName: '太空熊貓', npcX: 410, npcY: 288,
+              murmurs: ['乘以 100 小數點要往左還是右？', '2.35 公里到底是多少公尺呀？', '火箭座標的四捨五入差一點點…'],
+              thanks: ['座標校準完畢！火箭順利發射 🚀', '謝謝可可幫我把小數點搬到正確位置！'],
+              questAsk: '呼叫可可！太空站的單位換算和小數點搬家機失靈了，快來幫我校正這 6 組數據！',
+              href: './units/play.html?unit=dec-high-1&from=campus', desc: '千分位、×10/÷10 搬家機、單位換算與概數'
             },
             {
-              kind: 'room', unitId: 'dec-high-1-1', name: '乘法特訓教室', icon: '✖️', topic: '小數', total: 6,
-              wall: '#E0F2FE', floorA: '#F6E0B5', floorB: '#EED4A2', rug: '#0284C7',
-              npcType: 'bunny', npcName: '速算小兔', npcX: 430, npcY: 312,
-              murmurs: ['0.2 × 0.3 是 0.6 還是 0.06 呀？', '乘以 0.85 怎麼反而越乘越小了…', '小數點到底要往左數幾位才對？'],
-              thanks: ['原來小數位數要相加補 0！謝謝可可！', '我現在秒判大小超厲害 ✖️'],
-              questAsk: '可可！我寫小數乘法考卷總是忘記補 0，也搞不懂為什麼乘以小於 1 的數會變小，可以陪我一起特訓這 6 題嗎？',
-              href: './units/play.html?unit=dec-high-1-1&from=campus', desc: '小數×小數定位與不計算秒判大小'
+              kind: 'room', unitId: 'dec-high-1-1', name: '小數乘法特訓班', icon: '✖️', topic: '小數', total: 6,
+              wall: '#CFFAFE', floorA: '#F4DFBC', floorB: '#E9D1AA', rug: '#06B6D4',
+              npcType: 'bunny', npcName: '飛毛腿兔', npcX: 410, npcY: 288,
+              murmurs: ['0.4 × 0.3 是 1.2 還是 0.12？！', '乘以小於 1 的數會變小對嗎？', '小數位數加起來要點在哪兒…'],
+              thanks: ['抓到訣竅了！數小數位數超清楚！', '謝謝可可陪我完成特訓 ✖️'],
+              questAsk: '可可！我算 0.4 × 0.3 總是把小數點點錯位，可以幫我一起特訓小數乘法定位嗎？',
+              href: './units/play.html?unit=dec-high-1-1&from=campus', desc: '小數乘小數定位與乘數大小關係判斷'
             },
             {
-              kind: 'room', unitId: 'dec-high-2', name: '除法挑戰館', icon: '➗', topic: '小數', total: 6,
-              wall: '#DBEAFE', floorA: '#F6E0B5', floorB: '#EED4A2', rug: '#2563EB',
-              npcType: 'chick', npcName: '挑戰小雞', npcX: 430, npcY: 312,
-              murmurs: ['5.3 公升每 0.8 裝一瓶剩幾公升呀…', '除數是小數的時候怎麼算才對？', '餘數到底是 5 還是 0.5 呢嗚嗚…'],
-              thanks: ['太感動了！再也不會掉進餘數陷阱！', '謝謝可可幫我破解小數除法 ➗'],
-              questAsk: '嗚嗚可可！我幫大家分裝 5.3 公升豆漿，算到剩下 5 公升嚇一大跳，一定是小數點點錯了…快來教我小數除法吧！',
-              href: './units/play.html?unit=dec-high-2&from=campus', desc: '整數/小數除小數與餘數小數點陷阱'
+              kind: 'room', unitId: 'dec-high-2', name: '小數除法實驗室', icon: '➗', topic: '小數', total: 6,
+              wall: '#FEF9C3', floorA: '#F4DFBC', floorB: '#E9D1AA', rug: '#EAB308',
+              npcType: 'shiba', npcName: '科學柴犬', npcX: 410, npcY: 288,
+              murmurs: ['除數是小數要同時放大幾倍？', '分裝飲料剩下的是 2 還是 0.2？！', '餘數的小數點陷阱太狡猾了…'],
+              thanks: ['汪！終於破解餘數小數點陷阱了！', '可可的細心度 100 分 ➗'],
+              questAsk: '汪嗚～我在分裝果汁時老是搞錯「餘數」原本的小數點位置，可可快來幫我檢查！',
+              href: './units/play.html?unit=dec-high-2&from=campus', desc: '除數為小數計算與分裝餘數小數點陷阱'
             },
             {
-              kind: 'room', unitId: 'geo-high-1', name: '面積大師工坊', icon: '📐', topic: '周長與面積', total: 6,
-              wall: '#D1FAE5', floorA: '#F6E0B5', floorB: '#EED4A2', rug: '#059669',
-              npcType: 'owl', npcName: '幾何大師', npcX: 430, npcY: 312,
-              murmurs: ['平行四邊形要乘垂直高還是斜邊？', '梯形公式為什麼最後要除以 2 呢…', '知道三角形面積怎麼反推高呀？'],
-              thanks: ['割補實驗太清楚了！謝謝可可大師！', '三角形、平行四邊形、梯形全搞定 📐'],
-              questAsk: '可可！工坊裡有一堆三角形、平行四邊形和梯形木板等著量面積，還藏著斜邊陷阱，一起動手做割補實驗算出它們吧！',
-              href: './units/play.html?unit=geo-high-1&from=campus', desc: '三角形、平行四邊形與梯形割補實驗'
+              kind: 'room', unitId: 'geo-high-1', name: '幾何割補大師殿', icon: '🔺', topic: '幾何', total: 6,
+              wall: '#D1FAE5', floorA: '#F4DFBC', floorB: '#E9D1AA', rug: '#10B981',
+              npcType: 'owl', npcName: '幾何大師', npcX: 410, npcY: 288,
+              murmurs: ['算三角形面積老是忘記除以 2…', '梯形的(上底+下底)×高÷2 怎麼推？', '平行四邊形斜邊才不是高喔！'],
+              thanks: ['漂亮！割補實驗全部完美驗證！', '頒發幾何大師徽章給可可 🔺'],
+              questAsk: '可可！大師殿的三角形、平行四邊形和梯形割補圖卡需要妳親手拼拼看，一起挑戰嗎？',
+              href: './units/play.html?unit=geo-high-1&from=campus', desc: '互動割補實驗：三角形、平行四邊形與梯形面積'
             }
           ]
         }
@@ -406,32 +468,38 @@
       const ALL_ROOMS = FLOORS.flatMap(f => f.scenes.filter(s => s.kind === 'room'));
 
       /* =====================================================================
-         2. 校園成就系統（8 項成就）
+         2. 進度同步與 8 大校園成就
          ===================================================================== */
-      const ACH_KEY = 'yaomi_campus_ach_meta_v1';
-      function loadMeta() { try { return JSON.parse(localStorage.getItem(ACH_KEY) || '{}'); } catch (_) { return {}; } }
-      function saveMeta(m) { try { localStorage.setItem(ACH_KEY, JSON.stringify(m)); } catch (_) {} }
-      function roomSolved(unitId) { return (MathKit.ProgressStore.getUnit(unitId).solvedIds || []).length; }
+      const META_KEY = 'yaomi_campus_meta_v1';
+      function loadMeta() {
+        try { return JSON.parse(localStorage.getItem(META_KEY) || '{}'); } catch (_) { return {}; }
+      }
+      function saveMeta(m) {
+        try { localStorage.setItem(META_KEY, JSON.stringify(m)); } catch (_) {}
+      }
+
+      const progress = MathKit.ProgressStore.load();
+      function roomSolved(unitId) { return (progress[unitId] || []).length; }
       function isRoomDone(unitId, total) { return roomSolved(unitId) >= total; }
+      function floorStats(f) {
+        const rooms = f.scenes.filter(s => s.kind === 'room');
+        return { done: rooms.filter(r => isRoomDone(r.unitId, r.total)).length, total: rooms.length };
+      }
 
       function computeAchievements() {
         const meta = loadMeta();
         const doneRooms = ALL_ROOMS.filter(r => isRoomDone(r.unitId, r.total));
-        const f1Done = FLOORS[0].scenes.filter(s => s.kind === 'room').every(r => isRoomDone(r.unitId, r.total));
-        const f2Done = FLOORS[1].scenes.filter(s => s.kind === 'room').every(r => isRoomDone(r.unitId, r.total));
-        const f3Done = FLOORS[2].scenes.filter(s => s.kind === 'room').every(r => isRoomDone(r.unitId, r.total));
-        const fracDone = ALL_ROOMS.filter(r => r.topic === '分數').every(r => isRoomDone(r.unitId, r.total));
-        const decDone  = ALL_ROOMS.filter(r => r.topic === '小數').every(r => isRoomDone(r.unitId, r.total));
-
+        const totalSolved = ALL_ROOMS.reduce((s, r) => s + roomSolved(r.unitId), 0);
+        const f1 = floorStats(FLOORS[0]), f2 = floorStats(FLOORS[1]), f3 = floorStats(FLOORS[2]);
         return [
-          { id: 'walked',   icon: '🐾', name: '新生報到',       desc: '操作可可首次走進校園教室探索', unlocked: !!meta.hasWalked },
-          { id: 'first',    icon: '🤝', name: '熱心小幫手',     desc: '幫助校園裡任意 1 位夥伴解決困擾', unlocked: doneRooms.length >= 1 },
-          { id: 'f1_clear', icon: '🌱', name: '1F 低年級達人',  desc: '幫助 1F 全部 3 位低年級夥伴',     unlocked: f1Done },
-          { id: 'f2_clear', icon: '🌿', name: '2F 中年級制霸',  desc: '幫助 2F 全部 6 位中年級夥伴',     unlocked: f2Done },
-          { id: 'f3_clear', icon: '🌳', name: '3F 高年級學霸',  desc: '幫助 3F 全部 6 位高年級夥伴',     unlocked: f3Done },
-          { id: 'frac_pro', icon: '🍕', name: '分數王國大師',   desc: '解決全校 6 間分數教室的難題',     unlocked: fracDone },
-          { id: 'dec_pro',  icon: '📏', name: '小數精密專家',   desc: '解決全校 6 間小數教室的難題',     unlocked: decDone },
-          { id: 'graduate', icon: '👑', name: '可可學院畢業生', desc: '幫助全校 15 位夥伴 100% 通關！',  unlocked: doneRooms.length === ALL_ROOMS.length }
+          { id: 'walker',  icon: '🐾', name: '校園探險新手', desc: '操作可可在校園中踏出第一步', unlocked: !!meta.hasWalked },
+          { id: 'first',   icon: '⭐', name: '熱心小幫手',   desc: '成功幫助任意 1 位夥伴完成委託', unlocked: doneRooms.length >= 1 },
+          { id: 'gifted',  icon: '🌟', name: '資優基地大師', desc: '幫博士貓頭鷹解開全部 13 道資優題', unlocked: isRoomDone('middle-gifted', 13) },
+          { id: 'low',     icon: '🌱', name: '1F 低年級救星', desc: '幫助 1F 全部 3 位低年級夥伴', unlocked: f1.done === f1.total },
+          { id: 'mid',     icon: '🌿', name: '2F 中年級救星', desc: '幫助 2F 全部 6 位中年級夥伴', unlocked: f2.done === f2.total },
+          { id: 'high',    icon: '🌳', name: '3F 高年級救星', desc: '幫助 3F 全部 6 位高年級夥伴', unlocked: f3.done === f3.total },
+          { id: 'scholar', icon: '🏅', name: '解題小達人',   desc: '全校累計幫夥伴解決 30 道以上題目', unlocked: totalSolved >= 30 },
+          { id: 'legend',  icon: '👑', name: '可可校園英雄', desc: '幫助全校 15 位動物夥伴全數通關', unlocked: doneRooms.length === ALL_ROOMS.length }
         ];
       }
 
@@ -440,18 +508,16 @@
         const meta = loadMeta();
         const seen = new Set(meta.seenAch || []);
         const list = computeAchievements();
-        let newly = null;
-        for (const a of list) {
-          if (a.unlocked && !seen.has(a.id)) { seen.add(a.id); newly = a; }
-        }
-        if (newly) {
-          meta.seenAch = Array.from(seen);
+        const newly = list.filter(a => a.unlocked && !seen.has(a.id));
+        if (newly.length) {
+          newly.forEach(a => seen.add(a.id));
+          meta.seenAch = [...seen];
           saveMeta(meta);
-          MathKit.SoundFX.victory();
-          Confetti.launch(55);
-          document.getElementById('ach-toast-icon').textContent = newly.icon;
-          document.getElementById('ach-toast-name').textContent = `${newly.name}：${newly.desc}`;
+          MathKit.SoundFX.fanfare();
+          Confetti.burst(50);
           const el = document.getElementById('ach-toast');
+          document.getElementById('ach-toast-icon').textContent = newly[0].icon;
+          document.getElementById('ach-toast-name').textContent = newly[0].name;
           el.classList.remove('hidden');
           clearTimeout(toastTimer);
           toastTimer = setTimeout(() => el.classList.add('hidden'), 3400);
@@ -460,10 +526,10 @@
       }
 
       /* =====================================================================
-         3. 玩家「可可」狀態、不定時 NPC 困擾泡泡計時器、邊界切景
+         3. 玩家「可可」狀態、動態 HiDPI 特寫鏡頭與 NPC 困擾氣泡
          ===================================================================== */
       let saved = null;
-      try { saved = JSON.parse(sessionStorage.getItem('koko_rpg_pos_v3') || 'null'); } catch (_) {}
+      try { saved = JSON.parse(sessionStorage.getItem('koko_rpg_pos_v4') || 'null'); } catch (_) {}
 
       const startFloor = (saved && FLOORS.find(f => f.id === saved.floorId)) || FLOORS[1];
       const startSceneIdx = (saved && saved.sceneIdx >= 0 && saved.sceneIdx < startFloor.scenes.length) ? saved.sceneIdx : 1;
@@ -471,10 +537,10 @@
       const player = {
         floorId: startFloor.id,
         sceneIdx: startSceneIdx,
-        x: saved && typeof saved.x === 'number' ? saved.x : 155,
-        y: saved && typeof saved.y === 'number' ? saved.y : 340,
+        x: saved && typeof saved.x === 'number' ? saved.x : 195,
+        y: saved && typeof saved.y === 'number' ? saved.y : 318,
         speedX: 4.8,
-        speedY: 3.4,
+        speedY: 3.3,
         facing: 1,
         walkPhase: 0,
         moving: false,
@@ -483,18 +549,88 @@
       };
 
       const keys = { w: false, a: false, s: false, d: false };
-      let activeInteract = null; // { kind: 'room_npc'|'lobby_npc'|'trophy'|'stairs', data }
+      let activeInteract = null;
 
-      // NPC 不定時自言自語困擾氣泡狀態
-      const murmurState = {
-        text: '',
-        visibleUntil: 0,
-        nextAt: 0,
-        idx: 0
+      // Mobile-First 動態視窗與跟隨鏡頭（手機放大特寫、桌機寬景全覽）
+      const view = {
+        cssW: 375,
+        cssH: 320,
+        dpr: 1,
+        scale: 1,
+        viewW: 400,
+        viewH: 390,
+        camX: 0,
+        offsetX: 0,
+        offsetY: 0,
+        isMobileZoom: true
       };
+
+      const murmurState = { text: '', visibleUntil: 0, nextAt: 0, idx: 0 };
 
       function getFloor() { return FLOORS.find(f => f.id === player.floorId) || FLOORS[1]; }
       function getScene() { return getFloor().scenes[player.sceneIdx]; }
+
+      function snapCamera() {
+        if (view.viewW >= WORLD_W) {
+          view.camX = 0;
+        } else {
+          // 讓鏡頭優先把可可放在左側 ~40%，剛進教室就能一眼看見右側的動物 NPC！
+          const desired = player.x - view.viewW * 0.38;
+          view.camX = Math.max(0, Math.min(WORLD_W - view.viewW, desired));
+        }
+      }
+
+      function updateCamera() {
+        if (view.viewW >= WORLD_W) {
+          view.camX = 0;
+          return;
+        }
+        const bias = player.facing >= 0 ? 0.38 : 0.62;
+        const target = Math.max(0, Math.min(WORLD_W - view.viewW, player.x - view.viewW * bias));
+        view.camX += (target - view.camX) * 0.14;
+      }
+
+      const stageWrap = document.getElementById('stage-wrap');
+      const canvas = document.getElementById('rpg-canvas');
+      const ctx = canvas.getContext('2d');
+
+      function resizeCanvas() {
+        const rect = stageWrap.getBoundingClientRect();
+        const cssW = Math.max(260, Math.round(rect.width));
+        const cssH = Math.max(200, Math.round(rect.height));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+
+        view.cssW = cssW;
+        view.cssH = cssH;
+        view.dpr = dpr;
+
+        canvas.width = Math.round(cssW * dpr);
+        canvas.height = Math.round(cssH * dpr);
+
+        const isDesktopWide = cssW >= 640;
+        let scale;
+        if (isDesktopWide) {
+          scale = Math.min(cssW / WORLD_W, cssH / WORLD_H);
+        } else {
+          // 手機直式優先：保證邏輯寬度至少 390px（角色與氣泡大且清晰）、高度完整呈現教室
+          scale = cssH / WORLD_H;
+          if (cssW / scale < 390) scale = cssW / 390;
+          if (cssW / scale > WORLD_W) scale = cssW / WORLD_W;
+        }
+
+        view.scale = scale;
+        view.viewW = cssW / scale;
+        view.viewH = cssH / scale;
+        view.isMobileZoom = view.viewW < WORLD_W - 8;
+        view.offsetX = view.viewW > WORLD_W ? (view.viewW - WORLD_W) / 2 : 0;
+        view.offsetY = view.viewH > WORLD_H ? (view.viewH - WORLD_H) * 0.56 : 0;
+        snapCamera();
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+      if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(resizeCanvas).observe(stageWrap);
+      }
 
       function resetNpcMurmur(immediate = true) {
         const sc = getScene();
@@ -504,12 +640,12 @@
         const now = Date.now();
         if (immediate && pool && pool.length) {
           murmurState.text = pool[0];
-          murmurState.visibleUntil = now + 3800;
-          murmurState.nextAt = now + 5200;
+          murmurState.visibleUntil = now + 4000;
+          murmurState.nextAt = now + 5400;
         } else {
           murmurState.text = '';
           murmurState.visibleUntil = 0;
-          murmurState.nextAt = now + 1400;
+          murmurState.nextAt = now + 1200;
         }
       }
 
@@ -522,14 +658,14 @@
         if (now >= murmurState.nextAt) {
           murmurState.idx = (murmurState.idx + 1) % pool.length;
           murmurState.text = pool[murmurState.idx];
-          murmurState.visibleUntil = now + 3600 + Math.random() * 1100;
-          murmurState.nextAt = murmurState.visibleUntil + 1300 + Math.random() * 1600;
+          murmurState.visibleUntil = now + 3800 + Math.random() * 1000;
+          murmurState.nextAt = murmurState.visibleUntil + 1200 + Math.random() * 1400;
         }
       }
 
       function savePos() {
         try {
-          sessionStorage.setItem('koko_rpg_pos_v3', JSON.stringify({
+          sessionStorage.setItem('koko_rpg_pos_v4', JSON.stringify({
             floorId: player.floorId, sceneIdx: player.sceneIdx,
             x: Math.round(player.x), y: Math.round(player.y)
           }));
@@ -552,28 +688,30 @@
         fade.classList.add('active');
         setTimeout(() => {
           player.sceneIdx = nextIdx;
-          if (enterFrom === 'left') { player.x = 76; player.facing = 1; }
-          else if (enterFrom === 'right') { player.x = W - 76; player.facing = -1; }
-          else { player.x = 155; player.facing = 1; }
+          if (enterFrom === 'left') { player.x = 92; player.facing = 1; }
+          else if (enterFrom === 'right') { player.x = WORLD_W - 92; player.facing = -1; }
+          else { player.x = 195; player.facing = 1; }
           player.y = Math.max(FLOOR_MIN_Y + 12, Math.min(FLOOR_MAX_Y - 12, player.y));
+          snapCamera();
           savePos();
           resetNpcMurmur(true);
           renderSceneStrip();
           detectSceneObjects(true);
           fade.classList.remove('active');
-          setTimeout(() => { player.transitioning = false; }, 140);
-        }, 150);
+          setTimeout(() => { player.transitioning = false; }, 130);
+        }, 140);
       }
 
       function switchFloor(floorId) {
         const f = FLOORS.find(x => x.id === floorId);
         if (!f) return;
         player.floorId = f.id;
-        player.sceneIdx = 0;
-        player.x = 130;
-        player.y = 340;
+        player.sceneIdx = 1; // 切換樓層直接進第一間教室，馬上看到可愛動物夥伴！
+        player.x = 195;
+        player.y = 318;
         player.facing = 1;
         player.tapTarget = null;
+        snapCamera();
         savePos();
         resetNpcMurmur(true);
         renderFloorTabs();
@@ -582,26 +720,39 @@
       }
 
       /* =====================================================================
-         4. 鄰近 NPC 感測（靠近 NPC 自動浮出 RPG 委託對話框，可立刻接取題型！）
+         4. 鄰近 NPC 感測與固定高度 RPG 委託對話框（零遮擋、零按鍵位移）
          ===================================================================== */
       let lastUIKey = '';
       function detectSceneObjects(force = false) {
         const floor = getFloor();
         const sc = getScene();
-        document.getElementById('zone-pill').textContent = `📍 ${sc.icon} ${sc.name}（${player.sceneIdx + 1}/${floor.scenes.length}）`;
+        document.getElementById('zone-pill').textContent = `📍 ${sc.icon} ${sc.name} (${player.sceneIdx + 1}/${floor.scenes.length})`;
+
+        const progPill = document.getElementById('room-prog-pill');
+        if (sc.kind === 'room') {
+          const solved = roomSolved(sc.unitId);
+          const done = solved >= sc.total;
+          progPill.textContent = done ? '⭐ 已幫助完成' : `${sc.topic} ${solved}/${sc.total} 題`;
+          progPill.className = `px-2.5 py-1 rounded-full border-2 text-[11px] sm:text-xs font-black shadow-sm shrink-0 tabular-nums ${
+            done ? 'bg-emerald-50 border-emerald-600 text-emerald-700' : 'bg-white/95 border-[#7A3B08] text-[#7A3B08]'
+          }`;
+        } else {
+          const st = floorStats(floor);
+          progPill.textContent = `${floor.mobileShort} ${st.done}/${st.total} 室`;
+          progPill.className = 'px-2.5 py-1 rounded-full bg-white/95 border-2 border-[#7A3B08] text-[#7A3B08] text-[11px] sm:text-xs font-black shadow-sm shrink-0 tabular-nums';
+        }
 
         let hit = null;
         if (sc.kind === 'lobby') {
-          if (Math.hypot(player.x - sc.npcX, player.y - sc.npcY) < 92) {
+          if (Math.hypot(player.x - sc.npcX, player.y - sc.npcY) < 96) {
             hit = { kind: 'lobby_npc', data: sc };
-          } else if (Math.hypot(player.x - 415, player.y - 298) < 86) {
-            hit = { kind: 'trophy', label: '🏆 查看校園榮譽成就' };
-          } else if (Math.hypot(player.x - 600, player.y - 300) < 88) {
+          } else if (Math.hypot(player.x - 425, player.y - 274) < 86) {
+            hit = { kind: 'trophy', label: '🏆 看成就' };
+          } else if (Math.hypot(player.x - 600, player.y - 274) < 88) {
             hit = { kind: 'stairs', label: floor.nextLabel, nextFloor: floor.nextFloor };
           }
         } else {
-          // 教室 NPC（站在教室中央偏右，靠近即開啟委託對話與題型！）
-          if (Math.hypot(player.x - sc.npcX, player.y - sc.npcY) < 108) {
+          if (Math.hypot(player.x - sc.npcX, player.y - sc.npcY) < 112) {
             hit = { kind: 'room_npc', data: sc };
           }
         }
@@ -610,17 +761,30 @@
         activeInteract = hit;
         const key = `${sc.id || sc.unitId}|${hit ? hit.kind : 'none'}`;
         if (force || key !== lastUIKey) {
-          // 剛走近 NPC 時播放輕柔提示音
           if (!force && hit && hit.kind === 'room_npc' && prevKind !== 'room_npc') {
             MathKit.SoundFX.pop(3);
           }
           lastUIKey = key;
-          renderDialogAndInfo();
+          renderDialogAndControls();
         }
       }
 
+      function walkToCurrentNpc() {
+        const sc = getScene();
+        MathKit.SoundFX.click();
+        const side = player.x <= sc.npcX ? -62 : 62;
+        player.tapTarget = {
+          x: Math.max(40, Math.min(WORLD_W - 40, sc.npcX + side)),
+          y: Math.max(FLOOR_MIN_Y, Math.min(FLOOR_MAX_Y, sc.npcY + 18))
+        };
+      }
+
       function triggerInteract() {
-        if (!activeInteract) { MathKit.SoundFX.click(); return; }
+        if (!activeInteract) {
+          // 離夥伴太遠時按主動作鍵 → 自動走過去找夥伴！對手機小朋友超直覺！
+          walkToCurrentNpc();
+          return;
+        }
         if (activeInteract.kind === 'room_npc') {
           MathKit.SoundFX.start();
           savePos();
@@ -637,168 +801,216 @@
         }
       }
 
-      function renderDialogAndInfo() {
-        const dlgBox = document.getElementById('npc-dialog-box');
+      function renderDialogAndControls() {
+        const panel = document.getElementById('npc-dialog-panel');
         const dlgBadge = document.getElementById('dlg-badge');
         const dlgSpeaker = document.getElementById('dlg-speaker');
-        const dlgProg = document.getElementById('dlg-progress');
         const dlgText = document.getElementById('dlg-text');
         const dlgBtn = document.getElementById('btn-dlg-accept');
         const interactBtn = document.getElementById('btn-interact');
-        const infoCard = document.getElementById('info-card');
+        const prevBtn = document.getElementById('btn-prev-room');
+        const nextBtn = document.getElementById('btn-next-room');
+
         const floor = getFloor();
         const sc = getScene();
 
-        // 1. RPG 委託對話浮窗
+        // 上/下一間按鈕狀態
+        const hasPrev = player.sceneIdx > 0;
+        const hasNext = player.sceneIdx < floor.scenes.length - 1;
+        prevBtn.disabled = !hasPrev;
+        nextBtn.disabled = !hasNext;
+        prevBtn.classList.toggle('opacity-40', !hasPrev);
+        nextBtn.classList.toggle('opacity-40', !hasNext);
+        prevBtn.textContent = hasPrev ? `◀ ${floor.scenes[player.sceneIdx - 1].icon} 上一間` : '◀ 到底囉';
+        nextBtn.textContent = hasNext ? `${floor.scenes[player.sceneIdx + 1].icon} 下一間 ▶` : '到底囉 ▶';
+
         if (activeInteract && activeInteract.kind === 'room_npc') {
           const rm = activeInteract.data;
           const solved = roomSolved(rm.unitId);
           const done = solved >= rm.total;
-          dlgBox.classList.remove('hidden');
+          panel.classList.add('is-quest');
           dlgBadge.textContent = done ? '⭐ 已幫助完成' : '❗ 求助委託';
-          dlgBadge.className = `px-2 py-0.5 rounded-full text-white text-[11px] font-black ${done ? 'bg-emerald-500' : 'bg-amber-500'}`;
-          dlgSpeaker.textContent = `${rm.npcName}（${rm.name}）`;
-          dlgProg.textContent = `${rm.topic}・${solved}/${rm.total} 題`;
+          dlgBadge.className = `px-2 py-0.5 rounded-full text-white text-[11px] font-black shrink-0 ${done ? 'bg-emerald-500' : 'bg-amber-500'}`;
+          dlgSpeaker.textContent = `${rm.npcName}・${rm.name}`;
           dlgText.textContent = done
-            ? `「太感謝可可幫我解決了所有難題！如果還想再練習一次，隨時都可以找我喔！」`
+            ? `「太感謝可可幫我解決全部難題！隨時都可以再來跟我練習一次喔！」`
             : `「${rm.questAsk}」`;
-          dlgBtn.textContent = done ? '✓ 再次挑戰' : '🤝 幫忙解決！';
-          dlgBtn.className = `${done ? 'btn-green-3d' : 'btn-amber-3d'} px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-sm font-black cursor-pointer whitespace-nowrap`;
+          dlgBtn.textContent = done ? '✓ 再玩一次' : '🤝 幫忙解決！';
+          dlgBtn.className = `${done ? 'btn-green-3d' : 'btn-amber-3d'} px-3 sm:px-4 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-black cursor-pointer whitespace-nowrap`;
 
           interactBtn.textContent = done ? '✓ 再玩一次' : '🤝 幫忙解決！';
-          interactBtn.className = `${done ? 'btn-green-3d' : 'btn-amber-3d'} w-full min-h-[54px] px-3 py-2.5 rounded-2xl text-sm sm:text-base font-black cursor-pointer`;
+          interactBtn.className = `${done ? 'btn-green-3d' : 'btn-amber-3d'} w-full h-[54px] sm:h-[58px] px-3 rounded-2xl text-sm sm:text-base font-black cursor-pointer truncate`;
         } else if (activeInteract && activeInteract.kind === 'lobby_npc') {
-          dlgBox.classList.remove('hidden');
+          panel.classList.add('is-quest');
           dlgBadge.textContent = '💬 校園導覽';
-          dlgBadge.className = 'px-1.5 sm:px-2 py-0.5 rounded-full bg-[#7A3B08] text-white text-[10px] sm:text-[11px] font-black';
+          dlgBadge.className = 'px-2 py-0.5 rounded-full bg-[#7A3B08] text-white text-[11px] font-black shrink-0';
           dlgSpeaker.textContent = sc.npcName;
-          dlgProg.textContent = '';
           dlgText.textContent = `「${sc.questAsk}」`;
           dlgBtn.textContent = '👉 進教室！';
-          dlgBtn.className = 'btn-amber-3d px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-sm font-black cursor-pointer whitespace-nowrap';
+          dlgBtn.className = 'btn-amber-3d px-3 sm:px-4 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-black cursor-pointer whitespace-nowrap';
 
-          interactBtn.textContent = '👉 前往第一間教室';
-          interactBtn.className = 'btn-amber-3d w-full min-h-[54px] px-3 py-2.5 rounded-2xl text-sm font-black cursor-pointer';
+          interactBtn.textContent = '👉 進第一間教室';
+          interactBtn.className = 'btn-amber-3d w-full h-[54px] sm:h-[58px] px-3 rounded-2xl text-sm sm:text-base font-black cursor-pointer truncate';
         } else if (activeInteract && (activeInteract.kind === 'trophy' || activeInteract.kind === 'stairs')) {
-          dlgBox.classList.remove('hidden');
-          dlgBadge.textContent = activeInteract.kind === 'trophy' ? '🏆 榮譽成就' : '🪜 樓層切換';
-          dlgBadge.className = 'px-1.5 sm:px-2 py-0.5 rounded-full bg-amber-500 text-white text-[10px] sm:text-[11px] font-black';
+          panel.classList.add('is-quest');
+          dlgBadge.textContent = activeInteract.kind === 'trophy' ? '🏆 榮譽成就' : '🪜 樓層樓梯';
+          dlgBadge.className = 'px-2 py-0.5 rounded-full bg-amber-500 text-white text-[11px] font-black shrink-0';
           dlgSpeaker.textContent = activeInteract.kind === 'trophy' ? '校長榮譽獎盃櫃' : '校園樓梯口';
-          dlgProg.textContent = '';
           dlgText.textContent = activeInteract.kind === 'trophy'
             ? '看看可可已經幫了幾位夥伴、解鎖了多少校園成就！'
             : '準備好前往其他年級的教室樓層了嗎？';
           dlgBtn.textContent = activeInteract.label;
-          dlgBtn.className = 'btn-amber-3d px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-[11px] sm:text-sm font-black cursor-pointer whitespace-nowrap';
+          dlgBtn.className = 'btn-amber-3d px-3 sm:px-4 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-black cursor-pointer whitespace-nowrap';
 
           interactBtn.textContent = activeInteract.label;
-          interactBtn.className = 'btn-amber-3d w-full min-h-[54px] px-3 py-2.5 rounded-2xl text-sm font-black cursor-pointer';
+          interactBtn.className = 'btn-amber-3d w-full h-[54px] sm:h-[58px] px-3 rounded-2xl text-sm sm:text-base font-black cursor-pointer truncate';
         } else {
-          dlgBox.classList.add('hidden');
-          interactBtn.textContent = '🐾 走近夥伴對話';
-          interactBtn.className = 'btn-cream w-full min-h-[54px] px-3 py-2.5 rounded-2xl text-sm font-extrabold cursor-pointer opacity-75';
-        }
+          // 探索模式（同樣固定高度，不遮舞台不推擠鍵盤！）
+          panel.classList.remove('is-quest');
+          if (sc.kind === 'room') {
+            const done = isRoomDone(sc.unitId, sc.total);
+            dlgBadge.textContent = done ? '⭐ 已解決' : '❗ 夥伴求助';
+            dlgBadge.className = `px-2 py-0.5 rounded-full text-[11px] font-black shrink-0 ${done ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}`;
+            dlgSpeaker.textContent = `${sc.npcName}在等你喔`;
+            dlgText.textContent = done
+              ? `已經幫${sc.npcName}解決難題啦！可以走近再挑戰，或往左右邊界去下一間教室。`
+              : `${sc.npcName}正為「${sc.desc}」傷腦筋！走近他開啟題型。`;
+          } else {
+            dlgBadge.textContent = '🏫 大廳探索';
+            dlgBadge.className = 'px-2 py-0.5 rounded-full bg-amber-100 text-[#7A3B08] text-[11px] font-black shrink-0';
+            dlgSpeaker.textContent = sc.name;
+            dlgText.textContent = '走近校長對話、逛獎盃櫃與樓梯，或往右走到邊界進入教室！';
+          }
+          dlgBtn.textContent = '🐾 找夥伴';
+          dlgBtn.className = 'btn-cream px-3 sm:px-4 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-extrabold cursor-pointer whitespace-nowrap';
 
-        // 2. 右側教室與路線資訊卡
-        const leftName = player.sceneIdx > 0 ? floor.scenes[player.sceneIdx - 1].name : null;
-        const rightName = player.sceneIdx < floor.scenes.length - 1 ? floor.scenes[player.sceneIdx + 1].name : null;
-        const navHint = [
-          leftName ? `◀ 往左走：${leftName}` : '',
-          rightName ? `▶ 往右走：${rightName}` : ''
-        ].filter(Boolean).join('　｜　');
-
-        if (sc.kind === 'room') {
-          const solved = roomSolved(sc.unitId);
-          const done = solved >= sc.total;
-          infoCard.innerHTML = `
-            <div class="flex items-center gap-3">
-              <div class="w-11 h-11 rounded-2xl border-2 border-[#EEDAB6] flex items-center justify-center text-2xl shrink-0" style="background:${sc.wall};">${sc.icon}</div>
-              <div class="min-w-0 flex-1">
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-extrabold">${sc.topic}</span>
-                  ${done
-                    ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[11px] font-extrabold">⭐ 已解決</span>'
-                    : `<span class="text-[11px] font-bold text-[#8A5A32] tabular-nums">進度 ${solved}/${sc.total} 題</span>`}
-                </div>
-                <div class="text-sm sm:text-base font-black text-[#5C3310] mt-0.5">${sc.name}・${sc.npcName}</div>
-                <p class="text-xs text-[#7A5534] leading-snug">${done ? '已幫夥伴完成所有數學難題！往左右邊界走去下一間吧！' : '走近教室裡頭上有「！」的夥伴，開啟委託題型幫他解困！'}</p>
-              </div>
-            </div>
-            <div class="text-[11px] font-extrabold text-[#8A5A32] bg-[#FFF9E8] border border-[#EEDAB6] rounded-xl px-3 py-1.5 text-center truncate">${navHint}</div>
-          `;
-        } else {
-          infoCard.innerHTML = `
-            <div class="flex items-center gap-3">
-              <div class="w-11 h-11 rounded-2xl bg-[#FFF8E6] border-2 border-[#EEDAB6] flex items-center justify-center text-2xl shrink-0">🏫</div>
-              <div class="min-w-0 flex-1">
-                <div class="text-sm sm:text-base font-black text-[#5C3310]">${sc.name}</div>
-                <p class="text-xs text-[#7A5534] leading-snug">可以找 ${sc.npcName} 聊聊、查看獎盃櫃、搭樓梯換樓層，或一直往右走到邊界進入教室！</p>
-              </div>
-            </div>
-            <div class="text-[11px] font-extrabold text-[#8A5A32] bg-[#FFF9E8] border border-[#EEDAB6] rounded-xl px-3 py-1.5 text-center truncate">${navHint}</div>
-          `;
+          interactBtn.textContent = '🐾 走去找夥伴';
+          interactBtn.className = 'btn-cream w-full h-[54px] sm:h-[58px] px-3 rounded-2xl text-sm sm:text-base font-extrabold cursor-pointer truncate';
         }
       }
 
       /* =====================================================================
-         5. 樓層分頁 & 場景路線條
+         5. 頂部樓層切換、桌機路線條與手機底部教室抽屜
          ===================================================================== */
       function renderFloorTabs() {
-        const wrap = document.getElementById('floor-tabs');
-        wrap.innerHTML = FLOORS.map(f => {
-          const rms = f.scenes.filter(s => s.kind === 'room');
-          const done = rms.filter(r => isRoomDone(r.unitId, r.total)).length;
+        document.getElementById('floor-tabs').innerHTML = FLOORS.map(f => {
           const active = f.id === player.floorId;
+          const st = floorStats(f);
           return `
             <button type="button" data-floor="${f.id}"
-              class="grade-tab ${active ? 'active' : ''} py-2 px-2 rounded-2xl font-black cursor-pointer flex items-center justify-center gap-1.5 text-xs sm:text-sm">
-              <span class="whitespace-nowrap">${f.short}</span>
-              <span class="text-[11px] px-1.5 py-0.5 rounded-full ${active ? 'bg-white/20 text-white' : 'bg-[#FFF4D6] text-[#7A3B08]'} tabular-nums">${done}/${rms.length}</span>
+              class="h-8 sm:h-10 px-2 rounded-xl border-2 text-xs sm:text-sm font-extrabold cursor-pointer flex items-center justify-center gap-1 transition-colors ${
+                active
+                  ? 'bg-[#7A3B08] text-white border-[#7A3B08] shadow-sm'
+                  : 'bg-white/95 text-[#7A3B08] border-[#EEDAB6] hover:bg-amber-50'
+              }">
+              <span class="sm:hidden">${f.mobileShort}</span>
+              <span class="hidden sm:inline">${f.short}</span>
+              <span class="px-1.5 py-0.5 rounded-full text-[10px] font-black tabular-nums ${
+                active ? 'bg-amber-400 text-[#4A2002]' : 'bg-amber-100 text-amber-800'
+              }">${st.done}/${st.total}</span>
             </button>
           `;
         }).join('');
-        wrap.querySelectorAll('[data-floor]').forEach(b => {
-          b.addEventListener('click', () => { MathKit.SoundFX.click(); switchFloor(b.dataset.floor); });
+
+        document.querySelectorAll('[data-floor]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            MathKit.SoundFX.click();
+            switchFloor(btn.dataset.floor);
+          });
         });
       }
 
       function renderSceneStrip() {
-        const f = getFloor();
-        const wrap = document.getElementById('scene-strip');
-        wrap.innerHTML = f.scenes.map((sc, idx) => {
-          const cur = idx === player.sceneIdx;
+        const floor = getFloor();
+        const strip = document.getElementById('scene-strip');
+        if (!strip) return;
+        strip.innerHTML = floor.scenes.map((sc, idx) => {
+          const isCur = idx === player.sceneIdx;
           const done = sc.kind === 'room' && isRoomDone(sc.unitId, sc.total);
           return `
-            <button type="button" data-jump-sc="${idx}"
-              class="shrink-0 whitespace-nowrap px-2.5 py-1 rounded-full text-xs font-extrabold border-2 cursor-pointer transition-colors ${
-                cur
-                  ? 'bg-[#7A3B08] text-white border-[#7A3B08]'
+            <button type="button" data-jump="${idx}"
+              class="shrink-0 px-2.5 py-1.5 rounded-xl border-2 text-xs font-extrabold cursor-pointer flex items-center gap-1 transition-colors ${
+                isCur
+                  ? 'bg-amber-400 text-[#4A2002] border-[#7A3B08] shadow-sm'
                   : done
-                    ? 'bg-emerald-50 text-emerald-700 border-emerald-300'
+                    ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
                     : 'bg-[#FFFDF7] text-[#7A3B08] border-[#EEDAB6] hover:bg-amber-50'
               }">
-              ${done ? '⭐' : sc.icon} ${sc.name}
+              <span>${sc.icon}</span>
+              <span>${sc.name}</span>
+              ${sc.kind === 'room' ? (done ? '<span class="text-emerald-600">★</span>' : '<span class="text-amber-600 font-black">!</span>') : ''}
+            </button>
+          `;
+        }).join('<span class="text-[#C89F68] text-xs font-black shrink-0">›</span>');
+
+        strip.querySelectorAll('[data-jump]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.jump);
+            if (idx !== player.sceneIdx) transitionToScene(idx, 'jump');
+          });
+        });
+      }
+
+      function openRoomsModal() {
+        const floor = getFloor();
+        document.getElementById('rooms-modal-title').textContent = `${floor.short}・全部教室清單`;
+        document.getElementById('rooms-drawer-list').innerHTML = floor.scenes.map((sc, idx) => {
+          const isCur = idx === player.sceneIdx;
+          const isRoom = sc.kind === 'room';
+          const solved = isRoom ? roomSolved(sc.unitId) : 0;
+          const done = isRoom && solved >= sc.total;
+          return `
+            <button type="button" data-drawer-jump="${idx}"
+              class="w-full text-left rounded-2xl border-2 p-3 flex items-center justify-between gap-3 cursor-pointer transition-colors ${
+                isCur
+                  ? 'bg-[#FFF8E6] border-[#7A3B08]'
+                  : done
+                    ? 'bg-emerald-50/70 border-emerald-300'
+                    : 'bg-white border-[#EEDAB6]'
+              }">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-10 h-10 rounded-xl border-2 border-[#EEDAB6] flex items-center justify-center text-xl shrink-0" style="background:${sc.wall};">${sc.icon}</div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-sm font-black text-[#7A3B08] truncate">${sc.name}</span>
+                    ${isCur ? '<span class="px-1.5 py-0.5 rounded-full bg-[#7A3B08] text-white text-[10px] font-black">目前</span>' : ''}
+                  </div>
+                  <div class="text-xs text-[#7A5534] truncate">夥伴：${sc.npcName}${isRoom ? `・${sc.desc}` : ''}</div>
+                </div>
+              </div>
+              <div class="shrink-0">
+                ${isRoom
+                  ? (done
+                      ? '<span class="px-2 py-1 rounded-full bg-emerald-500 text-white text-[11px] font-black">★ 完成</span>'
+                      : `<span class="px-2 py-1 rounded-full bg-amber-100 text-amber-800 text-[11px] font-black tabular-nums">! ${solved}/${sc.total}</span>`)
+                  : '<span class="px-2 py-1 rounded-full bg-stone-100 text-[#7A3B08] text-[11px] font-black">大廳</span>'}
+              </div>
             </button>
           `;
         }).join('');
 
-        wrap.querySelectorAll('[data-jump-sc]').forEach(b => {
-          b.addEventListener('click', () => {
-            const idx = Number(b.dataset.jumpSc);
-            if (idx !== player.sceneIdx) transitionToScene(idx, idx > player.sceneIdx ? 'left' : 'right');
+        document.querySelectorAll('[data-drawer-jump]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.drawerJump);
+            closeRoomsModal();
+            if (idx !== player.sceneIdx) transitionToScene(idx, 'jump');
           });
         });
 
-        const activeBtn = wrap.querySelector(`[data-jump-sc="${player.sceneIdx}"]`);
-        if (activeBtn) activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        const m = document.getElementById('rooms-modal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      }
+
+      function closeRoomsModal() {
+        const m = document.getElementById('rooms-modal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
       }
 
       /* =====================================================================
-         6. 自繪可愛向量 RPG 角色群（可可 + 6 種動物 NPC + 困擾氣泡 + 驚嘆號）
+         6. 繪製 6 種高辨識度動物 RPG NPC、困擾氣泡與三花貓主角「可可」
          ===================================================================== */
-      const canvas = document.getElementById('rpg-canvas');
-      const ctx = canvas.getContext('2d');
-
       function roundRect(x, y, w, h, r) {
         ctx.beginPath();
         ctx.moveTo(x + r, y);
@@ -809,253 +1021,345 @@
         ctx.closePath();
       }
 
-      /* 繪製 6 種可愛向量動物 NPC（兔、柴犬、貓頭鷹、狐狸、熊貓、小雞） */
-      function drawAnimalNPC(type, x, y, t, worried, isHighlighted, faceDir, name) {
-        const breathe = Math.sin(t * 2.8) * 2;
-        const wobble = worried ? Math.sin(t * 4.2) * 0.04 : 0;
+      function drawNpcFace(worried, happy, eyeY, mouthY, cheekColor) {
+        ctx.fillStyle = cheekColor || '#FDA4AF';
+        ctx.globalAlpha = 0.55;
+        ctx.beginPath(); ctx.ellipse(-11, eyeY + 4, 4, 2.3, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(11, eyeY + 4, 4, 2.3, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 1;
 
-        ctx.save();
-        ctx.translate(x, y + breathe);
+        ctx.strokeStyle = '#3E1E04';
+        ctx.fillStyle = '#3E1E04';
+        ctx.lineWidth = 2.2;
+        ctx.lineCap = 'round';
 
-        // 互動發光圈（靠近時亮起金色 RPG 互動環）
-        if (isHighlighted) {
-          ctx.fillStyle = `rgba(251, 191, 36, ${0.28 + Math.sin(t * 6) * 0.12})`;
-          ctx.beginPath(); ctx.ellipse(0, 22 - breathe, 38, 13, 0, 0, Math.PI * 2); ctx.fill();
-          ctx.strokeStyle = '#F59E0B'; ctx.lineWidth = 3;
-          ctx.stroke();
+        if (happy) {
+          ctx.beginPath(); ctx.arc(-7.5, eyeY + 1, 3.6, Math.PI * 1.12, Math.PI * 1.88); ctx.stroke();
+          ctx.beginPath(); ctx.arc(7.5, eyeY + 1, 3.6, Math.PI * 1.12, Math.PI * 1.88); ctx.stroke();
+        } else {
+          ctx.beginPath(); ctx.arc(-7.5, eyeY, 3.1, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(7.5, eyeY, 3.1, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath(); ctx.arc(-8.5, eyeY - 1.1, 1.1, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(6.5, eyeY - 1.1, 1.1, 0, Math.PI * 2); ctx.fill();
         }
 
-        // 地面陰影
-        ctx.fillStyle = 'rgba(92, 51, 16, 0.2)';
-        ctx.beginPath(); ctx.ellipse(0, 24 - breathe, 21, 7.5, 0, 0, Math.PI * 2); ctx.fill();
+        if (worried) {
+          ctx.strokeStyle = '#5C3310';
+          ctx.lineWidth = 2.1;
+          ctx.beginPath(); ctx.moveTo(-12, eyeY - 4); ctx.lineTo(-5, eyeY - 7); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(12, eyeY - 4); ctx.lineTo(5, eyeY - 7); ctx.stroke();
+          ctx.fillStyle = '#38BDF8';
+          ctx.strokeStyle = '#0284C7';
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.moveTo(15, eyeY - 11);
+          ctx.quadraticCurveTo(19, eyeY - 5, 15, eyeY - 3);
+          ctx.quadraticCurveTo(11, eyeY - 5, 15, eyeY - 11);
+          ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = '#5C3310';
+          ctx.lineWidth = 1.9;
+          ctx.beginPath();
+          ctx.moveTo(-4, mouthY + 1);
+          ctx.quadraticCurveTo(-1.5, mouthY - 2, 0, mouthY + 0.5);
+          ctx.quadraticCurveTo(1.5, mouthY + 2.5, 4, mouthY - 0.5);
+          ctx.stroke();
+        } else {
+          ctx.strokeStyle = '#5C3310';
+          ctx.lineWidth = 1.9;
+          ctx.beginPath();
+          ctx.arc(0, mouthY - 1, 3.8, 0.18 * Math.PI, 0.82 * Math.PI);
+          ctx.stroke();
+        }
+      }
 
-        ctx.rotate(wobble);
-
-        const pal = {
-          bunny: { body: '#FFFDF9', head: '#FFFDF9', acc: '#FB7185', accent2: '#FBCFE8' },
-          shiba: { body: '#F59E0B', head: '#F59E0B', acc: '#EF4444', accent2: '#FEF3C7' },
-          owl:   { body: '#8C6239', head: '#8C6239', acc: '#0284C7', accent2: '#FDE68A' },
-          fox:   { body: '#EA580C', head: '#EA580C', acc: '#10B981', accent2: '#FFFDF7' },
-          panda: { body: '#FFFFFF', head: '#FFFFFF', acc: '#3B82F6', accent2: '#1E293B' },
-          chick: { body: '#FACC15', head: '#FACC15', acc: '#F97316', accent2: '#FEF08A' }
-        }[type] || { body: '#FFFDF9', head: '#FFFDF9', acc: '#F59E0B', accent2: '#FDE68A' };
-
-        // 身體＋可愛圍裙/領結
-        ctx.fillStyle = pal.body; ctx.strokeStyle = '#5C3310'; ctx.lineWidth = 2.5;
-        ctx.beginPath(); ctx.ellipse(0, 10, 16, 13, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = pal.acc;
-        ctx.beginPath(); ctx.ellipse(0, 14, 11, 7, 0, 0, Math.PI * 2); ctx.fill();
-
-        // 頭部與耳朵特徵
+      function drawAnimalNPC(type, x, y, t, worried, isHighlighted, faceDir, name) {
         ctx.save();
-        ctx.translate(0, -14);
+        ctx.translate(x, y);
+
+        if (isHighlighted) {
+          const pulse = 0.72 + Math.sin(t * 6) * 0.25;
+          ctx.fillStyle = `rgba(251, 191, 36, ${0.32 * pulse})`;
+          ctx.beginPath(); ctx.ellipse(0, 14, 34, 14, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#F59E0B';
+          ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.ellipse(0, 14, 34, 14, 0, 0, Math.PI * 2); ctx.stroke();
+        }
+
+        ctx.fillStyle = 'rgba(122, 59, 8, 0.22)';
+        ctx.beginPath(); ctx.ellipse(0, 14, 21, 8, 0, 0, Math.PI * 2); ctx.fill();
+
+        const idleBob = Math.sin(t * 3.1 + x * 0.02) * 2.2;
+        const worriedWobble = worried ? Math.sin(t * 5.2) * 0.05 : 0;
+
+        ctx.save();
+        ctx.translate(0, idleBob);
+        ctx.rotate(worriedWobble);
+        ctx.scale(faceDir, 1);
 
         if (type === 'bunny') {
-          ctx.fillStyle = '#FFFDF9'; ctx.strokeStyle = '#5C3310'; ctx.lineWidth = 2.5;
-          ctx.beginPath(); ctx.ellipse(-10, -22, 6.5, 16, -0.12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          ctx.beginPath(); ctx.ellipse(10, -22, 6.5, 16, 0.12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#F9A8D4'; ctx.strokeStyle = '#7A3B08'; ctx.lineWidth = 2.6;
+          roundRect(-14, -4, 28, 22, 11); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#FFFFFF'; roundRect(-7, 2, 14, 14, 5); ctx.fill();
+          ctx.fillStyle = '#FFFDF7'; ctx.strokeStyle = '#7A3B08'; ctx.lineWidth = 2.6;
+          ctx.beginPath(); ctx.ellipse(-9, -42, 6, 17, -0.14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.ellipse(9, -42, 6, 17, 0.14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
           ctx.fillStyle = '#FBCFE8';
-          ctx.beginPath(); ctx.ellipse(-10, -21, 3.2, 10, -0.12, 0, Math.PI * 2); ctx.fill();
-          ctx.beginPath(); ctx.ellipse(10, -21, 3.2, 10, 0.12, 0, Math.PI * 2); ctx.fill();
-        } else if (type === 'shiba' || type === 'fox') {
-          ctx.fillStyle = pal.head; ctx.strokeStyle = '#5C3310'; ctx.lineWidth = 2.5;
-          ctx.beginPath(); ctx.moveTo(-19, -5); ctx.lineTo(-16, -24); ctx.lineTo(-4, -12); ctx.closePath(); ctx.fill(); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(19, -5); ctx.lineTo(16, -24); ctx.lineTo(4, -12); ctx.closePath(); ctx.fill(); ctx.stroke();
-        } else if (type === 'panda') {
-          ctx.fillStyle = '#1E293B'; ctx.strokeStyle = '#1E293B'; ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.arc(-16, -15, 7.5, 0, Math.PI * 2); ctx.fill();
-          ctx.beginPath(); ctx.arc(16, -15, 7.5, 0, Math.PI * 2); ctx.fill();
-        } else if (type === 'chick') {
-          ctx.fillStyle = '#F59E0B';
-          ctx.beginPath(); ctx.ellipse(0, -20, 4, 7, 0.2, 0, Math.PI * 2); ctx.fill();
-          ctx.beginPath(); ctx.ellipse(-5, -18, 3.5, 6, -0.3, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(-9, -42, 3, 11, -0.14, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(9, -42, 3, 11, 0.14, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#FFFDF7'; ctx.strokeStyle = '#7A3B08'; ctx.lineWidth = 2.8;
+          ctx.beginPath(); ctx.ellipse(0, -18, 20, 18, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          drawNpcFace(worried, !worried, -18, -10, '#F9A8D4');
+        } else if (type === 'shiba') {
+          ctx.fillStyle = '#60A5FA'; ctx.strokeStyle = '#7A3B08'; ctx.lineWidth = 2.6;
+          roundRect(-15, -4, 30, 22, 11); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#FDE68A'; roundRect(-9, 1, 18, 16, 4); ctx.fill();
+          ctx.fillStyle = '#F59E0B'; ctx.strokeStyle = '#7A3B08'; ctx.lineWidth = 2.6;
+          ctx.beginPath(); ctx.moveTo(-16, -28); ctx.lineTo(-19, -43); ctx.lineTo(-5, -34); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(16, -28); ctx.lineTo(19, -43); ctx.lineTo(5, -34); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.ellipse(0, -18, 21, 18, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#FFFBEB';
+          ctx.beginPath(); ctx.ellipse(0, -12, 15, 11, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#3E1E04';
+          ctx.beginPath(); ctx.ellipse(0, -14, 3.2, 2.2, 0, 0, Math.PI * 2); ctx.fill();
+          drawNpcFace(worried, !worried, -20, -9, '#FDA4AF');
         } else if (type === 'owl') {
-          ctx.fillStyle = '#6B4226'; ctx.strokeStyle = '#5C3310'; ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.moveTo(-18, -10); ctx.lineTo(-22, -20); ctx.lineTo(-10, -14); ctx.closePath(); ctx.fill(); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(18, -10); ctx.lineTo(22, -20); ctx.lineTo(10, -14); ctx.closePath(); ctx.fill(); ctx.stroke();
-        }
-
-        // 圓臉主體
-        ctx.fillStyle = pal.head; ctx.strokeStyle = '#5C3310'; ctx.lineWidth = 2.5;
-        ctx.beginPath(); ctx.ellipse(0, 0, 23, 19, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
-        // 臉部特色斑塊
-        const lx = faceDir * 2;
-        if (type === 'shiba' || type === 'fox') {
-          ctx.fillStyle = pal.accent2;
-          ctx.beginPath(); ctx.ellipse(lx, 7, 17, 10, 0, 0, Math.PI * 2); ctx.fill();
-        } else if (type === 'owl') {
+          ctx.fillStyle = '#92400E'; ctx.strokeStyle = '#451A03'; ctx.lineWidth = 2.6;
+          ctx.beginPath(); ctx.ellipse(0, 4, 18, 16, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
           ctx.fillStyle = '#FEF3C7';
-          ctx.beginPath(); ctx.arc(-8 + lx, 0, 8.5, 0, Math.PI * 2); ctx.fill();
-          ctx.beginPath(); ctx.arc(8 + lx, 0, 8.5, 0, Math.PI * 2); ctx.fill();
-          // 圓眼鏡
-          ctx.strokeStyle = '#7A3B08'; ctx.lineWidth = 1.8;
-          ctx.beginPath(); ctx.arc(-8 + lx, 0, 7.5, 0, Math.PI * 2); ctx.stroke();
-          ctx.beginPath(); ctx.arc(8 + lx, 0, 7.5, 0, Math.PI * 2); ctx.stroke();
-        } else if (type === 'panda') {
+          ctx.beginPath(); ctx.ellipse(0, 6, 11, 12, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#B45309'; ctx.strokeStyle = '#451A03'; ctx.lineWidth = 2.6;
+          ctx.beginPath(); ctx.ellipse(0, -17, 21, 18, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
           ctx.fillStyle = '#1E293B';
-          ctx.beginPath(); ctx.ellipse(-9 + lx, 0, 6.2, 5, -0.25, 0, Math.PI * 2); ctx.fill();
-          ctx.beginPath(); ctx.ellipse(9 + lx, 0, 6.2, 5, 0.25, 0, Math.PI * 2); ctx.fill();
-        }
-
-        // 眼睛（困擾時微微八字眉，完成時彎彎開心眼）
-        if (!worried) {
-          ctx.strokeStyle = type === 'panda' ? '#FFFFFF' : '#2D1B12';
-          ctx.lineWidth = 2.6; ctx.lineCap = 'round';
-          ctx.beginPath(); ctx.moveTo(-12 + lx, 1); ctx.quadraticCurveTo(-8.5 + lx, -4, -5 + lx, 1); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(5 + lx, 1); ctx.quadraticCurveTo(8.5 + lx, -4, 12 + lx, 1); ctx.stroke();
-        } else {
-          ctx.fillStyle = type === 'panda' ? '#FFFFFF' : '#2D1B12';
-          ctx.beginPath(); ctx.arc(-8.5 + lx, 0.5, 2.7, 0, Math.PI * 2); ctx.fill();
-          ctx.beginPath(); ctx.arc(8.5 + lx, 0.5, 2.7, 0, Math.PI * 2); ctx.fill();
-          // 困擾八字眉 + 小汗滴
-          ctx.strokeStyle = '#5C3310'; ctx.lineWidth = 1.8; ctx.lineCap = 'round';
-          ctx.beginPath(); ctx.moveTo(-12 + lx, -4.5); ctx.lineTo(-6 + lx, -7); ctx.stroke();
-          ctx.beginPath(); ctx.moveTo(12 + lx, -4.5); ctx.lineTo(6 + lx, -7); ctx.stroke();
-          ctx.fillStyle = '#38BDF8';
-          ctx.beginPath(); ctx.ellipse(17, -7, 2.5, 4, 0.2, 0, Math.PI * 2); ctx.fill();
-        }
-
-        // 嘴／喙
-        if (type === 'owl' || type === 'chick') {
-          ctx.fillStyle = '#F97316';
-          ctx.beginPath(); ctx.moveTo(-4 + lx, 5); ctx.lineTo(4 + lx, 5); ctx.lineTo(lx, 10.5); ctx.closePath(); ctx.fill();
-        } else {
-          ctx.fillStyle = '#3B2314';
-          ctx.beginPath(); ctx.ellipse(lx, 5.5, 2.5, 1.8, 0, 0, Math.PI * 2); ctx.fill();
-          ctx.strokeStyle = '#3B2314'; ctx.lineWidth = 1.8; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(-22, -33); ctx.lineTo(0, -42); ctx.lineTo(22, -33); ctx.lineTo(0, -25); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = '#FBBF24'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(16, -32); ctx.lineTo(20, -22); ctx.stroke();
+          ctx.fillStyle = '#FFFBEB'; ctx.strokeStyle = '#451A03'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(-8, -17, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.arc(8, -17, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#F59E0B';
+          ctx.beginPath(); ctx.moveTo(-3.5, -13); ctx.lineTo(3.5, -13); ctx.lineTo(0, -7); ctx.closePath(); ctx.fill();
+          drawNpcFace(worried, !worried, -17, -6, '#FDBA74');
+        } else if (type === 'fox') {
+          ctx.fillStyle = '#EA580C'; ctx.strokeStyle = '#7A3B08'; ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.ellipse(-18, 8, 12, 7, -0.4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#FFFDF7'; ctx.beginPath(); ctx.arc(-26, 4, 4.5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#A855F7'; ctx.strokeStyle = '#581C87'; ctx.lineWidth = 2.6;
+          roundRect(-14, -4, 28, 22, 11); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#F97316'; ctx.strokeStyle = '#7A3B08'; ctx.lineWidth = 2.6;
+          ctx.beginPath(); ctx.moveTo(-18, -26); ctx.lineTo(-22, -45); ctx.lineTo(-4, -34); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(18, -26); ctx.lineTo(22, -45); ctx.lineTo(4, -34); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.ellipse(0, -18, 21, 17, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#FFFBEB';
+          ctx.beginPath(); ctx.moveTo(-20, -16); ctx.quadraticCurveTo(0, -8, 20, -16); ctx.quadraticCurveTo(14, -1, 0, -1); ctx.quadraticCurveTo(-14, -1, -20, -16); ctx.fill();
+          drawNpcFace(worried, !worried, -19, -9, '#FDA4AF');
+        } else if (type === 'panda') {
+          ctx.fillStyle = '#38BDF8'; ctx.strokeStyle = '#1E293B'; ctx.lineWidth = 2.6;
+          roundRect(-15, -4, 30, 22, 11); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#1E293B';
+          ctx.beginPath(); ctx.arc(-15, -33, 7.5, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(15, -33, 7.5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#FFFFFF'; ctx.strokeStyle = '#1E293B'; ctx.lineWidth = 2.8;
+          ctx.beginPath(); ctx.ellipse(0, -18, 21, 18, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#334155';
+          ctx.beginPath(); ctx.ellipse(-8.5, -18, 5.8, 6.8, -0.2, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(8.5, -18, 5.8, 6.8, 0.2, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath(); ctx.arc(-8, -18.5, 2.3, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(8, -18.5, 2.3, 0, Math.PI * 2); ctx.fill();
+          if (worried) {
+            ctx.fillStyle = '#38BDF8';
+            ctx.beginPath(); ctx.moveTo(16, -28); ctx.quadraticCurveTo(20, -22, 16, -20); ctx.quadraticCurveTo(12, -22, 16, -28); ctx.fill();
+          }
+          ctx.strokeStyle = '#1E293B'; ctx.lineWidth = 2;
           ctx.beginPath();
-          if (worried) { ctx.moveTo(-4 + lx, 10.5); ctx.quadraticCurveTo(lx, 8, 4 + lx, 10.5); }
-          else { ctx.moveTo(-4.5 + lx, 9); ctx.quadraticCurveTo(lx, 13, 4.5 + lx, 9); }
+          if (worried) { ctx.moveTo(-4, -9); ctx.quadraticCurveTo(0, -12, 4, -9); }
+          else { ctx.arc(0, -10, 3.6, 0.15 * Math.PI, 0.85 * Math.PI); }
           ctx.stroke();
+        } else {
+          ctx.fillStyle = '#FDE047'; ctx.strokeStyle = '#7A3B08'; ctx.lineWidth = 2.6;
+          ctx.beginPath(); ctx.ellipse(0, 2, 18, 16, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#FACC15';
+          ctx.beginPath(); ctx.ellipse(0, -17, 19, 17, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = '#7A3B08'; ctx.lineWidth = 2.6;
+          ctx.beginPath(); ctx.moveTo(0, -34); ctx.quadraticCurveTo(-5, -42, 0, -43); ctx.quadraticCurveTo(6, -42, 3, -34); ctx.stroke();
+          ctx.fillStyle = '#F97316';
+          ctx.beginPath(); ctx.moveTo(-4, -12); ctx.lineTo(4, -12); ctx.lineTo(0, -7); ctx.closePath(); ctx.fill();
+          drawNpcFace(worried, !worried, -19, -7, '#FB7185');
         }
         ctx.restore();
 
-        // 頭頂 RPG 任務標記（未解決：跳動金色 ❗；已解決：翠綠 ⭐）
-        const markBob = Math.sin(t * 5.2) * 3.5;
-        const markY = (type === 'bunny' ? -58 : -48) + markBob;
+        // 頭頂 RPG 委託標記（未解決跳動金色「!」，解決後翠綠「★」）
+        const badgeBob = Math.sin(t * 5.2) * 3.5;
+        const badgeY = (type === 'bunny' ? -72 : -62) + badgeBob;
+        ctx.beginPath();
+        ctx.arc(0, badgeY, 13, 0, Math.PI * 2);
         ctx.fillStyle = worried ? '#F59E0B' : '#10B981';
-        ctx.strokeStyle = '#7A3B08'; ctx.lineWidth = 2.2;
-        ctx.beginPath(); ctx.arc(0, markY, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fill();
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 2.6;
+        ctx.stroke();
         ctx.fillStyle = '#FFFFFF';
-        ctx.font = '900 14px "Noto Sans TC", sans-serif';
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(worried ? '!' : '★', 0, markY + 0.5);
+        ctx.font = '900 15px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(worried ? '!' : '★', 0, badgeY + 0.5);
 
-        // NPC 腳下小名牌
-        roundRect(-36, 26 - breathe, 72, 18, 9);
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.9)'; ctx.fill();
-        ctx.strokeStyle = '#D9B382'; ctx.lineWidth = 1.5; ctx.stroke();
+        // NPC 腳下名牌
+        ctx.font = '800 12px "Noto Sans TC", sans-serif';
+        const nw = Math.max(58, ctx.measureText(name).width + 16);
+        roundRect(-nw / 2, 19, nw, 20, 10);
+        ctx.fillStyle = 'rgba(255, 253, 247, 0.96)'; ctx.fill();
+        ctx.strokeStyle = '#7A3B08'; ctx.lineWidth = 1.6; ctx.stroke();
         ctx.fillStyle = '#7A3B08';
-        ctx.font = '800 10.5px "Noto Sans TC", sans-serif';
-        ctx.fillText(name, 0, 35 - breathe);
+        ctx.fillText(name, 0, 29.5);
 
         ctx.restore();
       }
 
-      /* 繪製 NPC 頭頂不定時冒出的「困擾泡泡」 */
-      function drawMurmurBubble(x, y, text) {
+      // 繪製 NPC 不定時冒出的困擾氣泡（手機特寫鏡頭下自動限制在可見畫面內、超大清晰字體！）
+      function drawMurmurBubble(npcX, npcY, text) {
+        if (!text) return;
         ctx.save();
-        ctx.font = '800 12.5px "Noto Sans TC", sans-serif';
-        const tw = Math.min(260, ctx.measureText(text).width + 26);
-        const bx = Math.max(tw / 2 + 16, Math.min(W - tw / 2 - 16, x));
-        const by = y - 82;
+        ctx.font = '800 14.5px "Noto Sans TC", sans-serif';
+        const padX = 14;
+        const maxW = Math.min(280, view.viewW - 24);
+        let display = text;
+        let tw = ctx.measureText(display).width;
+        if (tw > maxW - padX * 2) {
+          // 過長自動切兩行，手機直式絕不被截斷
+          const mid = Math.ceil(display.length / 2);
+          const l1 = display.slice(0, mid);
+          const l2 = display.slice(mid);
+          const bw = Math.min(maxW, Math.max(ctx.measureText(l1).width, ctx.measureText(l2).width) + padX * 2);
+          const bh = 46;
+          const minX = view.camX + 10;
+          const maxX = view.camX + Math.min(WORLD_W, view.viewW) - bw - 10;
+          const bx = Math.max(minX, Math.min(maxX, npcX - bw / 2));
+          const by = npcY - 126;
 
-        roundRect(bx - tw / 2, by - 18, tw, 34, 14);
-        ctx.fillStyle = '#FFFFFF'; ctx.fill();
+          ctx.fillStyle = 'rgba(122, 59, 8, 0.14)';
+          roundRect(bx + 2, by + 3, bw, bh, 14); ctx.fill();
+          ctx.fillStyle = '#FFFFFF';
+          roundRect(bx, by, bw, bh, 14); ctx.fill();
+          ctx.strokeStyle = '#7A3B08'; ctx.lineWidth = 2.4; ctx.stroke();
+
+          const tailX = Math.max(bx + 18, Math.min(bx + bw - 18, npcX));
+          ctx.beginPath();
+          ctx.moveTo(tailX - 7, by + bh - 1);
+          ctx.lineTo(tailX, by + bh + 9);
+          ctx.lineTo(tailX + 7, by + bh - 1);
+          ctx.closePath();
+          ctx.fillStyle = '#FFFFFF'; ctx.fill();
+          ctx.strokeStyle = '#7A3B08'; ctx.lineWidth = 2.2; ctx.stroke();
+          ctx.fillStyle = '#FFFFFF'; ctx.fillRect(tailX - 7, by + bh - 4, 14, 5);
+
+          ctx.fillStyle = '#5C3310';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(l1, bx + bw / 2, by + 15);
+          ctx.fillText(l2, bx + bw / 2, by + 33);
+          ctx.restore();
+          return;
+        }
+
+        const bw = tw + padX * 2;
+        const bh = 32;
+        const minX = view.camX + 10;
+        const maxX = view.camX + Math.min(WORLD_W, view.viewW) - bw - 10;
+        const bx = Math.max(minX, Math.min(maxX, npcX - bw / 2));
+        const by = npcY - 114;
+
+        ctx.fillStyle = 'rgba(122, 59, 8, 0.14)';
+        roundRect(bx + 2, by + 3, bw, bh, 14); ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        roundRect(bx, by, bw, bh, 14); ctx.fill();
         ctx.strokeStyle = '#7A3B08'; ctx.lineWidth = 2.4; ctx.stroke();
 
-        // 泡泡小尾巴
-        ctx.fillStyle = '#FFFFFF';
+        const tailX = Math.max(bx + 18, Math.min(bx + bw - 18, npcX));
         ctx.beginPath();
-        ctx.moveTo(bx - 6, by + 15); ctx.lineTo(bx + 6, by + 15); ctx.lineTo(bx, by + 24); ctx.closePath();
-        ctx.fill();
-        ctx.strokeStyle = '#7A3B08'; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(bx - 6, by + 16); ctx.lineTo(bx, by + 24); ctx.lineTo(bx + 6, by + 16); ctx.stroke();
+        ctx.moveTo(tailX - 7, by + bh - 1);
+        ctx.lineTo(tailX, by + bh + 9);
+        ctx.lineTo(tailX + 7, by + bh - 1);
+        ctx.closePath();
+        ctx.fillStyle = '#FFFFFF'; ctx.fill();
+        ctx.strokeStyle = '#7A3B08'; ctx.lineWidth = 2.2; ctx.stroke();
+        ctx.fillStyle = '#FFFFFF'; ctx.fillRect(tailX - 7, by + bh - 4, 14, 5);
 
         ctx.fillStyle = '#5C3310';
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(text, bx, by - 1);
+        ctx.fillText(display, bx + bw / 2, by + bh / 2 + 0.5);
         ctx.restore();
       }
 
-      /* 繪製主角三花貓「可可」（款式 D 八字瀏海胖臉） */
+      // 款式 D 三花貓主角「可可」
       function drawKokoRPG(x, y, phase, moving, facing) {
-        const bob = moving ? Math.abs(Math.sin(phase * 1.45)) * 5 : 0;
-        const pawShift = moving ? Math.sin(phase * 1.45) * 6 : 0;
-        const tailWag = Math.sin(Date.now() * 0.006) * 0.28;
+        const bob = moving ? Math.abs(Math.sin(phase)) * 4.8 : Math.sin(Date.now() * 0.004) * 1.4;
+        const legSwing = moving ? Math.sin(phase) * 5.2 : 0;
 
         ctx.save();
-        ctx.translate(x, y - bob);
+        ctx.translate(x, y);
 
-        ctx.fillStyle = 'rgba(92, 51, 16, 0.22)';
-        ctx.beginPath(); ctx.ellipse(0, 26 + bob * 0.7, 23, 8, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(122, 59, 8, 0.25)';
+        ctx.beginPath(); ctx.ellipse(0, 15, 22, 8.5, 0, 0, Math.PI * 2); ctx.fill();
 
         ctx.save();
-        ctx.translate(facing > 0 ? -15 : 15, 13);
-        ctx.rotate(tailWag + (facing > 0 ? -0.45 : 0.45));
-        ctx.strokeStyle = '#6B3A14'; ctx.lineWidth = 7; ctx.lineCap = 'round';
-        ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(facing > 0 ? -14 : 14, -8, facing > 0 ? -12 : 12, -20); ctx.stroke();
-        ctx.strokeStyle = '#EE8B28'; ctx.lineWidth = 4; ctx.stroke();
-        ctx.restore();
+        ctx.translate(0, -bob);
+        ctx.scale(facing, 1);
 
-        ctx.fillStyle = '#FFFDF8'; ctx.strokeStyle = '#6B3A14'; ctx.lineWidth = 2.4;
-        ctx.beginPath(); ctx.ellipse(-8, 22 + pawShift * 0.45, 6.5, 4.8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.beginPath(); ctx.ellipse(8, 22 - pawShift * 0.45, 6.5, 4.8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#7A3B08'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(-14, 4); ctx.quadraticCurveTo(-28, -4 + Math.sin(phase * 0.8) * 3, -24, -15); ctx.stroke();
+        ctx.strokeStyle = '#F59E0B'; ctx.lineWidth = 3.2; ctx.stroke();
 
-        ctx.fillStyle = '#FFFDF8'; ctx.strokeStyle = '#6B3A14'; ctx.lineWidth = 2.6;
-        ctx.beginPath(); ctx.ellipse(0, 11, 17, 13, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#FFFDF7'; ctx.strokeStyle = '#7A3B08'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.ellipse(-7, 11 + legSwing * 0.55, 5.5, 4.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(7, 11 - legSwing * 0.55, 5.5, 4.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = '#FFFDF7'; ctx.strokeStyle = '#7A3B08'; ctx.lineWidth = 2.8;
+        ctx.beginPath(); ctx.ellipse(0, 2, 16, 13, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#EF4444'; ctx.fillRect(-12, -5, 24, 4.5);
+        ctx.fillStyle = '#FBBF24'; ctx.strokeStyle = '#7A3B08'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(4, -2, 3.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = '#3E2723'; ctx.strokeStyle = '#7A3B08'; ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.moveTo(-18, -23); ctx.lineTo(-15, -40); ctx.lineTo(-2, -31); ctx.closePath(); ctx.fill(); ctx.stroke();
         ctx.fillStyle = '#F59E0B';
-        ctx.beginPath(); ctx.ellipse(0, 2, 13, 4.2, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(18, -23); ctx.lineTo(15, -40); ctx.lineTo(2, -31); ctx.closePath(); ctx.fill(); ctx.stroke();
 
         ctx.save();
-        ctx.translate(0, -15);
-        ctx.fillStyle = '#EE8B28'; ctx.strokeStyle = '#6B3A14'; ctx.lineWidth = 2.6;
-        ctx.beginPath(); ctx.moveTo(-19, -5); ctx.lineTo(-17, -23); ctx.lineTo(-4, -13); ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#462C20';
-        ctx.beginPath(); ctx.moveTo(19, -5); ctx.lineTo(17, -23); ctx.lineTo(4, -13); ctx.closePath(); ctx.fill(); ctx.stroke();
-
-        roundRect(-27, -16, 54, 40, 19);
-        ctx.fillStyle = '#FFFDF8'; ctx.fill();
-        ctx.save();
-        roundRect(-27, -16, 54, 40, 19);
-        ctx.clip();
-        ctx.fillStyle = '#EE8B28';
-        ctx.beginPath(); ctx.moveTo(-29, -18); ctx.lineTo(0, -18); ctx.quadraticCurveTo(-3, -3, -29, -1); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = '#462C20';
-        ctx.beginPath(); ctx.moveTo(29, -18); ctx.lineTo(0, -18); ctx.quadraticCurveTo(3, -3, 29, -1); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(0, -18, 22, 18.5, 0, 0, Math.PI * 2);
+        ctx.fillStyle = '#FFFDF7'; ctx.fill(); ctx.clip();
+        ctx.fillStyle = '#3E2723'; ctx.beginPath(); ctx.ellipse(-12, -31, 14, 11, -0.25, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#F59E0B'; ctx.beginPath(); ctx.ellipse(12, -31, 14, 11, 0.25, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
-        roundRect(-27, -16, 54, 40, 19);
-        ctx.strokeStyle = '#6B3A14'; ctx.lineWidth = 2.6; ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(0, -18, 22, 18.5, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = '#7A3B08'; ctx.lineWidth = 2.8; ctx.stroke();
 
-        const lookX = facing * 2.5;
-        ctx.fillStyle = 'rgba(253, 164, 175, 0.78)';
-        ctx.beginPath(); ctx.ellipse(-15 + lookX, 8, 4.6, 2.7, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.ellipse(15 + lookX, 8, 4.6, 2.7, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#FDA4AF'; ctx.globalAlpha = 0.55;
+        ctx.beginPath(); ctx.ellipse(-11.5, -13, 4.2, 2.4, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(13, -13, 4.2, 2.4, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 1;
 
-        ctx.fillStyle = '#2D1B12';
-        ctx.beginPath(); ctx.arc(-10.5 + lookX, 3, 2.9, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(10.5 + lookX, 3, 2.9, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#3E1E04';
+        ctx.beginPath(); ctx.arc(-6, -17, 3.2, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(9.5, -17, 3.2, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#FFFFFF';
-        ctx.beginPath(); ctx.arc(-11.4 + lookX, 2, 1.1, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(9.6 + lookX, 2, 1.1, 0, Math.PI * 2); ctx.fill();
-
+        ctx.beginPath(); ctx.arc(-7, -18.2, 1.2, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(8.5, -18.2, 1.2, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#F472B6';
-        ctx.beginPath(); ctx.ellipse(lookX, 6.2, 2.5, 1.7, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = '#3B2314'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.ellipse(2, -13.5, 2.2, 1.6, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#7A3B08'; ctx.lineWidth = 1.8; ctx.lineCap = 'round';
         ctx.beginPath();
-        ctx.moveTo(-5 + lookX, 9.2);
-        ctx.quadraticCurveTo(-2.5 + lookX, 12.6, lookX, 9.6);
-        ctx.quadraticCurveTo(2.5 + lookX, 12.6, 5 + lookX, 9.2);
+        ctx.moveTo(-2.5, -10); ctx.quadraticCurveTo(0, -7.5, 2, -10.5);
+        ctx.quadraticCurveTo(4, -7.5, 6.5, -10);
         ctx.stroke();
         ctx.restore();
 
-        roundRect(-24, -60, 48, 19, 9.5);
-        ctx.fillStyle = 'rgba(62, 30, 4, 0.84)'; ctx.fill();
+        roundRect(-24, -60, 48, 20, 10);
+        ctx.fillStyle = 'rgba(62, 30, 4, 0.86)'; ctx.fill();
         ctx.fillStyle = '#FFFFFF';
-        ctx.font = '800 11.5px "Noto Sans TC", sans-serif';
+        ctx.font = '800 12px "Noto Sans TC", sans-serif';
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText('可可', 0, -50.5);
+        ctx.fillText('可可', 0, -50);
 
         ctx.restore();
       }
@@ -1069,13 +1373,13 @@
         ctx.fillStyle = 'rgba(255,255,255,0.88)';
         const cx = x + ((cloudOffset % (w + 60)) - 20);
         ctx.beginPath();
-        ctx.arc(cx, y + 28, 13, 0, Math.PI * 2);
-        ctx.arc(cx + 14, y + 24, 15, 0, Math.PI * 2);
-        ctx.arc(cx + 28, y + 29, 12, 0, Math.PI * 2);
+        ctx.arc(cx, y + 26, 12, 0, Math.PI * 2);
+        ctx.arc(cx + 13, y + 22, 14, 0, Math.PI * 2);
+        ctx.arc(cx + 26, y + 27, 11, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
         roundRect(x, y, w, h, 10);
-        ctx.strokeStyle = '#9A6332'; ctx.lineWidth = 4; ctx.stroke();
+        ctx.strokeStyle = '#9A6332'; ctx.lineWidth = 3.5; ctx.stroke();
         ctx.beginPath();
         ctx.moveTo(x + w / 2, y); ctx.lineTo(x + w / 2, y + h);
         ctx.moveTo(x, y + h / 2); ctx.lineTo(x + w, y + h / 2);
@@ -1089,139 +1393,153 @@
         const t = now * 0.001;
         const glow = 0.65 + Math.sin(t * 5) * 0.35;
 
-        ctx.clearRect(0, 0, W, H);
+        ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
+        ctx.clearRect(0, 0, view.cssW, view.cssH);
+
+        ctx.save();
+        ctx.scale(view.scale, view.scale);
+
+        // 先鋪滿延伸牆面與延伸地板（確保任何手機螢幕比例都零留白黑邊）
+        const bgWallBottom = view.offsetY + 224;
+        ctx.fillStyle = sc.wall;
+        ctx.fillRect(0, 0, view.viewW, bgWallBottom);
+        ctx.fillStyle = sc.floorB;
+        ctx.fillRect(0, bgWallBottom, view.viewW, view.viewH - bgWallBottom + 20);
+
+        // 套用跟隨鏡頭平移
+        ctx.translate(view.offsetX - view.camX, view.offsetY);
 
         // 1. 教室後牆與木紋腰板
         ctx.fillStyle = sc.wall;
-        ctx.fillRect(0, 0, W, 252);
+        ctx.fillRect(-100, -100, WORLD_W + 200, 324);
         ctx.fillStyle = '#E8CAA0';
-        ctx.fillRect(0, 198, W, 54);
+        ctx.fillRect(-100, 174, WORLD_W + 200, 50);
         ctx.fillStyle = '#B98349';
-        ctx.fillRect(0, 196, W, 6);
+        ctx.fillRect(-100, 172, WORLD_W + 200, 6);
         ctx.fillStyle = '#8C5225';
-        ctx.fillRect(0, 248, W, 6);
+        ctx.fillRect(-100, 220, WORLD_W + 200, 6);
 
         // 2. 2.5D 木紋地板
-        for (let row = 0; row < 6; row++) {
+        for (let row = 0; row < 7; row++) {
           ctx.fillStyle = row % 2 === 0 ? sc.floorA : sc.floorB;
-          ctx.fillRect(0, 254 + row * 32, W, 32);
+          ctx.fillRect(-100, 226 + row * 30, WORLD_W + 200, 30);
           ctx.strokeStyle = 'rgba(138, 90, 50, 0.14)';
-          ctx.lineWidth = 1.5;
-          ctx.beginPath(); ctx.moveTo(0, 254 + row * 32); ctx.lineTo(W, 254 + row * 32); ctx.stroke();
+          ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.moveTo(-100, 226 + row * 30); ctx.lineTo(WORLD_W + 100, 226 + row * 30); ctx.stroke();
         }
 
         // 3. 左右陽光窗戶
-        drawWindow(56, 56, 118, 108, t * 8);
-        drawWindow(W - 174, 56, 118, 108, t * 8 + 45);
+        drawWindow(56, 46, 112, 98, t * 8);
+        drawWindow(WORLD_W - 168, 46, 112, 98, t * 8 + 45);
 
-        // 4. 場景專屬背景（大廳 vs 教室）
+        // 4. 場景專屬物件（大廳 vs 教室）
         if (sc.kind === 'lobby') {
-          roundRect(228, 46, 304, 102, 16);
+          roundRect(226, 42, 308, 92, 14);
           ctx.fillStyle = '#166534'; ctx.fill();
-          ctx.strokeStyle = '#B45309'; ctx.lineWidth = 5; ctx.stroke();
+          ctx.strokeStyle = '#B45309'; ctx.lineWidth = 4.5; ctx.stroke();
           ctx.fillStyle = '#FDE68A';
-          ctx.font = '900 22px "Noto Sans TC", sans-serif';
+          ctx.font = '900 20px "Noto Sans TC", sans-serif';
           ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.fillText(`🏫 ${sc.name}`, 380, 82);
+          ctx.fillText(`🏫 ${sc.name}`, 380, 74);
           ctx.fillStyle = '#FFFFFF';
           ctx.font = '700 13px "Noto Sans TC", sans-serif';
-          ctx.fillText('往右走去幫助各間教室有困擾的夥伴！', 380, 118);
+          ctx.fillText('往右走去幫助各間教室有困擾的夥伴！', 380, 108);
 
-          // 獎盃櫃 x=415
+          // 獎盃櫃 x=425
           const nearT = activeInteract && activeInteract.kind === 'trophy';
           if (nearT) {
-            roundRect(357, 186, 116, 104, 14);
+            roundRect(369, 166, 112, 98, 13);
             ctx.fillStyle = `rgba(251, 191, 36, ${0.35 * glow})`; ctx.fill();
-            ctx.strokeStyle = '#F59E0B'; ctx.lineWidth = 4; ctx.stroke();
+            ctx.strokeStyle = '#F59E0B'; ctx.lineWidth = 3.5; ctx.stroke();
           }
-          roundRect(365, 194, 100, 90, 10);
+          roundRect(377, 174, 96, 84, 10);
           ctx.fillStyle = '#8C5225'; ctx.fill();
-          ctx.strokeStyle = '#5C3310'; ctx.lineWidth = 3; ctx.stroke();
-          roundRect(374, 203, 82, 50, 6);
+          ctx.strokeStyle = '#5C3310'; ctx.lineWidth = 2.8; ctx.stroke();
+          roundRect(385, 182, 80, 46, 6);
           ctx.fillStyle = '#FEF3C7'; ctx.fill();
-          ctx.font = '28px sans-serif'; ctx.fillText('🏆', 415, 228);
+          ctx.font = '26px sans-serif'; ctx.fillText('🏆', 425, 206);
           ctx.fillStyle = '#FFFFFF'; ctx.font = '800 12px "Noto Sans TC", sans-serif';
-          ctx.fillText('榮譽獎盃櫃', 415, 268);
+          ctx.fillText('榮譽獎盃櫃', 425, 243);
 
           // 樓梯 x=600
           const nearS = activeInteract && activeInteract.kind === 'stairs';
           if (nearS) {
-            roundRect(537, 184, 126, 108, 14);
+            roundRect(539, 164, 122, 102, 13);
             ctx.fillStyle = `rgba(251, 191, 36, ${0.35 * glow})`; ctx.fill();
-            ctx.strokeStyle = '#F59E0B'; ctx.lineWidth = 4; ctx.stroke();
+            ctx.strokeStyle = '#F59E0B'; ctx.lineWidth = 3.5; ctx.stroke();
           }
-          roundRect(545, 192, 110, 92, 10);
+          roundRect(547, 172, 106, 86, 10);
           ctx.fillStyle = '#FFFDF7'; ctx.fill();
-          ctx.strokeStyle = '#7A3B08'; ctx.lineWidth = 3; ctx.stroke();
+          ctx.strokeStyle = '#7A3B08'; ctx.lineWidth = 2.8; ctx.stroke();
           for (let i = 0; i < 4; i++) {
             ctx.fillStyle = i % 2 === 0 ? '#EEDAB6' : '#DEC095';
-            ctx.fillRect(555 + i * 10, 258 - i * 14, 90 - i * 10, 12);
+            ctx.fillRect(556 + i * 9, 236 - i * 13, 86 - i * 9, 11);
           }
           ctx.fillStyle = '#7A3B08'; ctx.font = '900 12px "Noto Sans TC", sans-serif';
-          ctx.fillText(floor.nextLabel.replace('🪜 ', ''), 600, 208);
-
+          ctx.fillText(floor.nextLabel.replace('🪜 ', ''), 600, 188);
         } else {
           const solved = roomSolved(sc.unitId);
           const done = solved >= sc.total;
 
           // 中央大黑板
-          roundRect(216, 46, 328, 116, 14);
+          roundRect(216, 40, 328, 104, 14);
           ctx.fillStyle = '#166534'; ctx.fill();
-          ctx.strokeStyle = '#B45309'; ctx.lineWidth = 5; ctx.stroke();
+          ctx.strokeStyle = '#B45309'; ctx.lineWidth = 4.5; ctx.stroke();
           ctx.fillStyle = '#FFFFFF';
-          ctx.font = '900 22px "Noto Sans TC", sans-serif';
+          ctx.font = '900 20px "Noto Sans TC", sans-serif';
           ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.fillText(`${sc.icon} ${sc.name}`, 380, 80);
+          ctx.fillText(`${sc.icon} ${sc.name}`, 380, 72);
           ctx.fillStyle = done ? '#86EFAC' : '#FDE68A';
-          ctx.font = '800 14px "Noto Sans TC", sans-serif';
-          ctx.fillText(done ? '⭐ 已幫夥伴解決全部難題！' : `${sc.topic}・進度 ${solved} / ${sc.total} 題`, 380, 116);
+          ctx.font = '800 13.5px "Noto Sans TC", sans-serif';
+          ctx.fillText(done ? '⭐ 已幫夥伴解決全部難題！' : `${sc.topic}・進度 ${solved} / ${sc.total} 題`, 380, 106);
           ctx.fillStyle = '#D97706';
-          ctx.fillRect(260, 156, 240, 8);
+          ctx.fillRect(262, 138, 236, 7);
 
-          // 教室溫馨大地毯
-          roundRect(250, 282, 310, 94, 24);
+          // 溫馨教室大地毯
+          roundRect(240, 258, 300, 88, 22);
           ctx.fillStyle = sc.rug;
           ctx.globalAlpha = 0.22; ctx.fill();
           ctx.globalAlpha = 1;
-          ctx.strokeStyle = sc.rug; ctx.lineWidth = 2.5; ctx.stroke();
+          ctx.strokeStyle = sc.rug; ctx.lineWidth = 2.4; ctx.stroke();
 
-          // 兩側盆栽與小課桌裝飾
-          ctx.font = '32px sans-serif';
-          ctx.fillText('🪴', 110, 246);
-          ctx.fillText('🪴', W - 110, 246);
+          ctx.font = '28px sans-serif';
+          ctx.fillText('🪴', 110, 220);
+          ctx.fillText('🪴', WORLD_W - 110, 220);
 
-          // 夥伴旁邊的題目小書桌
-          roundRect(496, 250, 74, 42, 9);
+          // 夥伴旁邊的小書桌
+          roundRect(474, 224, 70, 40, 8);
           ctx.fillStyle = '#FEF3C7'; ctx.fill();
-          ctx.strokeStyle = '#8C5225'; ctx.lineWidth = 2.5; ctx.stroke();
+          ctx.strokeStyle = '#8C5225'; ctx.lineWidth = 2.4; ctx.stroke();
           ctx.fillStyle = '#8C5225';
-          ctx.fillRect(504, 292, 9, 14); ctx.fillRect(552, 292, 9, 14);
-          ctx.font = '20px sans-serif';
-          ctx.fillText(sc.icon, 533, 271);
+          ctx.fillRect(482, 264, 8, 13); ctx.fillRect(528, 264, 8, 13);
+          ctx.font = '19px sans-serif';
+          ctx.fillText(sc.icon, 509, 244);
         }
 
-        // 5. 左右邊界切換場景路標
-        const arrowShift = Math.sin(t * 4.5) * 4;
+        // 5. 左右邊界切換教室路標
+        const arrowShift = Math.sin(t * 4.5) * 3.5;
         if (player.sceneIdx > 0) {
           const prevSc = floor.scenes[player.sceneIdx - 1];
-          ctx.fillStyle = 'rgba(245, 158, 11, 0.25)';
-          ctx.fillRect(0, 270, 22, 134);
-          roundRect(10 + arrowShift * 0.5, 314, 102, 34, 14);
-          ctx.fillStyle = 'rgba(122, 59, 8, 0.88)'; ctx.fill();
+          ctx.fillStyle = 'rgba(245, 158, 11, 0.26)';
+          ctx.fillRect(0, 244, 22, 128);
+          roundRect(10 + arrowShift * 0.5, 290, 96, 32, 13);
+          ctx.fillStyle = 'rgba(122, 59, 8, 0.9)'; ctx.fill();
           ctx.fillStyle = '#FFFFFF'; ctx.font = '800 11.5px "Noto Sans TC", sans-serif';
-          ctx.fillText(`◀ ${prevSc.icon} 上一間`, 61 + arrowShift * 0.5, 331);
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(`◀ ${prevSc.icon} 上一間`, 58 + arrowShift * 0.5, 306);
         }
         if (player.sceneIdx < floor.scenes.length - 1) {
           const nextSc = floor.scenes[player.sceneIdx + 1];
-          ctx.fillStyle = 'rgba(245, 158, 11, 0.25)';
-          ctx.fillRect(W - 22, 270, 22, 134);
-          roundRect(W - 112 - arrowShift * 0.5, 314, 102, 34, 14);
-          ctx.fillStyle = 'rgba(122, 59, 8, 0.88)'; ctx.fill();
+          ctx.fillStyle = 'rgba(245, 158, 11, 0.26)';
+          ctx.fillRect(WORLD_W - 22, 244, 22, 128);
+          roundRect(WORLD_W - 106 - arrowShift * 0.5, 290, 96, 32, 13);
+          ctx.fillStyle = 'rgba(122, 59, 8, 0.9)'; ctx.fill();
           ctx.fillStyle = '#FFFFFF'; ctx.font = '800 11.5px "Noto Sans TC", sans-serif';
-          ctx.fillText(`${nextSc.icon} 下一間 ▶`, W - 61 - arrowShift * 0.5, 331);
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(`${nextSc.icon} 下一間 ▶`, WORLD_W - 58 - arrowShift * 0.5, 306);
         }
 
-        // 6. 依 Y 軸深度排序繪製 NPC 與可可（2.5D 真實前後遮擋感！）
+        // 6. 2.5D 深度排序繪製動物 NPC 與可可
         const npcWorried = sc.kind === 'room' ? !isRoomDone(sc.unitId, sc.total) : false;
         const npcHighlighted = activeInteract && (activeInteract.kind === 'room_npc' || activeInteract.kind === 'lobby_npc');
         const npcFaceDir = player.x < sc.npcX ? -1 : 1;
@@ -1234,10 +1552,12 @@
           drawKokoRPG(player.x, player.y, player.walkPhase, player.moving, player.facing);
         }
 
-        // 7. NPC 不定時自言自語困擾氣泡（沒打開下方委託框時顯示，讓角色像活的一樣！）
+        // 7. NPC 不定時自言自語困擾氣泡（放大清晰字體，靠近時自動由下方專屬對話框接手）
         if (!npcHighlighted && murmurState.text && now < murmurState.visibleUntil) {
           drawMurmurBubble(sc.npcX, sc.npcY, murmurState.text);
         }
+
+        ctx.restore();
       }
 
       /* =====================================================================
@@ -1284,12 +1604,11 @@
             player.walkPhase += 0.26;
             markWalkedOnce();
 
-            // 走到左右邊界自動切換教室場景！
-            if (player.x >= W - 26) {
+            if (player.x >= WORLD_W - 26) {
               if (player.sceneIdx < floor.scenes.length - 1) {
                 transitionToScene(player.sceneIdx + 1, 'left');
               } else {
-                player.x = W - 26;
+                player.x = WORLD_W - 26;
                 player.tapTarget = null;
               }
             } else if (player.x <= 26) {
@@ -1306,12 +1625,13 @@
           player.moving = false;
         }
 
+        updateCamera();
         drawScene();
         requestAnimationFrame(tick);
       }
 
       /* =====================================================================
-         8. 鍵盤 ASDW / 方向鍵、手機虛擬鍵盤與點擊畫布
+         8. 鍵盤 ASDW / 方向鍵、手機拇指虛擬鍵盤與點擊畫布
          ===================================================================== */
       function setKey(k, isDown) {
         keys[k] = isDown;
@@ -1356,33 +1676,40 @@
       canvas.addEventListener('click', (e) => {
         if (player.transitioning) return;
         const rect = canvas.getBoundingClientRect();
-        const cx = ((e.clientX - rect.left) / rect.width) * W;
-        const cy = ((e.clientY - rect.top) / rect.height) * H;
+        const sx = e.clientX - rect.left;
+        const sy = e.clientY - rect.top;
+        // 將螢幕點擊還原回世界座標（精準對應手機鏡頭縮放與平移）
+        const wx = sx / view.scale - view.offsetX + view.camX;
+        const wy = sy / view.scale - view.offsetY;
         const sc = getScene();
 
-        // 若點在 NPC 身上且已經在身邊 → 直接接受委託！否則走過去找 NPC
-        if (Math.hypot(cx - sc.npcX, cy - sc.npcY) < 46) {
+        if (Math.hypot(wx - sc.npcX, wy - sc.npcY) < 52) {
           if (activeInteract && (activeInteract.kind === 'room_npc' || activeInteract.kind === 'lobby_npc')) {
             triggerInteract();
           } else {
-            MathKit.SoundFX.click();
-            player.tapTarget = { x: sc.npcX - 58, y: Math.max(FLOOR_MIN_Y, Math.min(FLOOR_MAX_Y, sc.npcY + 14)) };
+            walkToCurrentNpc();
           }
           return;
         }
 
         MathKit.SoundFX.click();
         player.tapTarget = {
-          x: Math.max(10, Math.min(W - 10, cx)),
-          y: Math.max(FLOOR_MIN_Y, Math.min(FLOOR_MAX_Y, cy))
+          x: Math.max(10, Math.min(WORLD_W - 10, wx)),
+          y: Math.max(FLOOR_MIN_Y, Math.min(FLOOR_MAX_Y, wy))
         };
       });
 
       document.getElementById('btn-interact').addEventListener('click', triggerInteract);
       document.getElementById('btn-dlg-accept').addEventListener('click', triggerInteract);
+      document.getElementById('btn-prev-room').addEventListener('click', () => {
+        if (player.sceneIdx > 0) transitionToScene(player.sceneIdx - 1, 'right');
+      });
+      document.getElementById('btn-next-room').addEventListener('click', () => {
+        if (player.sceneIdx < getFloor().scenes.length - 1) transitionToScene(player.sceneIdx + 1, 'left');
+      });
 
       /* =====================================================================
-         9. 成就彈窗與音效切換
+         9. 底部抽屜、成就彈窗與音效切換
          ===================================================================== */
       function openAchModal() {
         const list = computeAchievements();
@@ -1410,13 +1737,20 @@
         m.classList.remove('flex');
       }
 
+      document.getElementById('btn-rooms').addEventListener('click', () => { MathKit.SoundFX.click(); openRoomsModal(); });
+      document.getElementById('zone-pill').addEventListener('click', () => { MathKit.SoundFX.click(); openRoomsModal(); });
+      document.getElementById('btn-close-rooms').addEventListener('click', () => { MathKit.SoundFX.click(); closeRoomsModal(); });
+      document.getElementById('rooms-modal').addEventListener('click', e => { if (e.target.id === 'rooms-modal') closeRoomsModal(); });
+
       document.getElementById('btn-achievements').addEventListener('click', () => { MathKit.SoundFX.click(); openAchModal(); });
       document.getElementById('btn-close-ach').addEventListener('click', () => { MathKit.SoundFX.click(); closeAchModal(); });
       document.getElementById('ach-modal').addEventListener('click', e => { if (e.target.id === 'ach-modal') closeAchModal(); });
+
       document.getElementById('btn-sound').addEventListener('click', (e) => {
         e.currentTarget.textContent = MathKit.SoundFX.toggle() ? '🔊' : '🔇';
       });
 
+      resizeCanvas();
       resetNpcMurmur(true);
       renderFloorTabs();
       renderSceneStrip();
