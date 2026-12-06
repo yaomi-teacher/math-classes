@@ -115,7 +115,7 @@ AI 自行判斷需要哪些設計原則、規格、視覺參考、原型與驗�
   - 模式一｜可可校園 RPG 探險：https://yaomi-teacher.github.io/math-classes/campus.html
   - 模式二｜分年級闖關清單：https://yaomi-teacher.github.io/math-classes/list.html
 - **核心檔案結構**：
-  - `index.html`：Mobile-First 遊戲平台入口首頁（全站進度看板、雙遊戲模式主卡、姚老師簡介與聯絡資訊、勳章牆）
+  - `index.html`：Mobile-First 極簡入口首頁（標題與簡介、兩個遊戲模式主按鈕、無外框姚老師簡介與聯絡資訊）
   - `campus.html`：全螢幕沉浸式 Roblox 動態搖桿 2.5D RPG 校園（3 層樓 × 18 場景、6 種動物 NPC 困擾氣泡與靠近委託對話）
   - `list.html`：Mobile-First 分年級闖關清單模式與 15 單元勳章牆
   - `assets/shared.css`、`assets/shared-kit.js`、`assets/visuals.js`：統一繪本風樣式、三花貓可可 SVG、Web Audio 音效、進度儲存與 8 種互動教具

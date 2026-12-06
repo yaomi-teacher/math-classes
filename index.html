@@ -3,371 +3,80 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="可可數學探險學院｜國小互動數學遊戲平台，提供「可可校園 RPG」與「分年級闖關」兩種模式，涵蓋低、中、高年級 15 大數學單元。" />
-  <title>可可數學探險學院｜國小互動數學遊戲平台</title>
+  <meta name="description" content="可可數學探險學院｜跟可可玩遊戲，輕鬆學數學！" />
+  <title>可可數學探險學院</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐱</text></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="./assets/shared.css" />
-  <style>
-    .mode-card {
-      background: #FFFDF7;
-      border: 3px solid #7A3B08;
-      border-radius: 24px;
-      box-shadow: 0 7px 0 #E5C89A, 0 14px 28px rgba(122, 59, 8, 0.12);
-      transition: transform 0.14s ease, box-shadow 0.14s ease;
-    }
-    .mode-card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 9px 0 #DFBD88, 0 18px 32px rgba(122, 59, 8, 0.16);
-    }
-    .mode-banner-rpg {
-      background: linear-gradient(180deg, #FEF3C7 0%, #FEF3C7 56%, #E5C08E 56%, #E5C08E 66%, #F2D5A3 66%, #E7C389 100%);
-    }
-    .mode-banner-list {
-      background: linear-gradient(135deg, #FFF7DF 0%, #FFEBC2 55%, #FDE4B2 100%);
-    }
-  </style>
 </head>
-<body class="min-h-screen m-0 p-0 antialiased selection:bg-amber-200 selection:text-amber-950">
-  <div class="max-w-4xl mx-auto px-3.5 sm:px-6 py-4 sm:py-8 space-y-5 sm:space-y-7">
+<body class="min-h-[100dvh] m-0 p-0 antialiased selection:bg-amber-200 selection:text-amber-950">
+  <div class="max-w-md sm:max-w-lg mx-auto min-h-[100dvh] px-5 py-8 sm:py-12 flex flex-col justify-between gap-10">
 
-    <!-- 1. 平台主視覺看板（手機直式大字體、超短好讀文案） -->
-    <header class="story-card px-4 py-4 sm:px-7 sm:py-6 space-y-3.5 sm:space-y-4">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div class="flex items-center gap-3 sm:gap-4 min-w-0">
-          <div id="hero-koko" class="shrink-0 w-16 sm:w-20 anim-bear-float"></div>
-          <div class="min-w-0 flex-1 space-y-0.5">
-            <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-[#7A3B08] leading-snug whitespace-nowrap">
-              可可數學探險學院
-            </h1>
-            <p class="text-[15px] sm:text-base text-[#6E533B] font-bold leading-snug">
-              跟可可玩遊戲，輕鬆學數學！
-            </p>
-          </div>
+    <!-- 上半：標題、簡介與兩種遊戲按鈕（極簡清爽、無多餘區塊） -->
+    <div class="my-auto space-y-7 sm:space-y-8">
+      <header class="text-center space-y-3">
+        <div id="hero-koko" class="w-24 h-24 sm:w-28 sm:h-28 mx-auto anim-bear-float"></div>
+        <div class="space-y-1.5">
+          <h1 class="text-3xl sm:text-4xl font-black tracking-tight text-[#7A3B08] leading-tight">
+            可可數學探險學院
+          </h1>
+          <p class="text-base sm:text-lg text-[#6E533B] font-bold">
+            跟可可玩遊戲，輕鬆學數學！
+          </p>
         </div>
+      </header>
 
-        <div class="flex items-center justify-end gap-2 shrink-0">
-          <button id="btn-badges" type="button"
-            class="btn-cream h-10 px-3.5 sm:px-4 rounded-full text-sm sm:text-base font-extrabold cursor-pointer flex items-center gap-1.5">
-            <span>🏆</span>
-            <span>勳章</span>
-            <span id="badge-total" class="tabular-nums text-amber-600">0</span>
-          </button>
-          <button id="btn-sound" type="button" title="切換音效"
-            class="btn-cream w-10 h-10 rounded-full flex items-center justify-center text-base cursor-pointer" aria-label="切換音效">
-            🔊
-          </button>
+      <main aria-label="選擇遊戲方式" class="space-y-4">
+        <a href="./campus.html"
+          class="btn-green-3d block w-full text-center py-4 px-5 rounded-2xl space-y-0.5">
+          <div class="text-xl sm:text-2xl font-black tracking-wide">🏫 可可校園 RPG</div>
+          <div class="text-sm font-bold opacity-95">跑跳逛教室・幫動物解題</div>
+        </a>
+
+        <a href="./list.html"
+          class="btn-amber-3d block w-full text-center py-4 px-5 rounded-2xl space-y-0.5">
+          <div class="text-xl sm:text-2xl font-black tracking-wide">📚 分年級闖關清單</div>
+          <div class="text-sm font-bold opacity-95">挑年級單元・專心練題</div>
+        </a>
+      </main>
+    </div>
+
+    <!-- 下半：老師簡介與聯絡資訊（直接自然排版，不用卡片外框包覆） -->
+    <footer aria-label="關於姚老師與聯絡資訊" class="pt-5 border-t border-[#E6C99E]">
+      <div class="flex items-start gap-3.5">
+        <div id="teacher-avatar"
+          class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[#FFF4D6] border-2 border-[#7A3B08]/35 flex items-center justify-center text-2xl sm:text-3xl shrink-0">
+          👩‍🏫
         </div>
-      </div>
-
-      <!-- 全平台即時同步進度條 -->
-      <div class="bg-[#FFF9E8] border-2 border-[#EEDAB6] rounded-2xl px-4 py-3 space-y-2">
-        <div class="flex items-center justify-between gap-2 text-sm sm:text-base font-extrabold text-[#7A3B08] flex-wrap">
-          <span>🏅 學習進度</span>
-          <div class="flex items-center gap-3 tabular-nums">
-            <span class="text-amber-600">單元 <strong id="overall-count">0/15</strong></span>
-            <span class="text-emerald-700">成就 <strong id="campus-ach-count">0/8</strong></span>
-          </div>
-        </div>
-        <div class="progress-track w-full h-3.5 rounded-full overflow-hidden p-0.5">
-          <div id="overall-bar" class="progress-fill h-full rounded-full" style="width: 0%"></div>
-        </div>
-      </div>
-    </header>
-
-    <!-- 2. 兩大遊戲模式入口（大字體、1 句短說明、小朋友一眼就懂！） -->
-    <main aria-label="選擇遊戲模式" class="space-y-3.5 sm:space-y-4">
-      <div class="flex items-center justify-between px-1">
-        <h2 class="text-lg sm:text-xl font-black text-[#7A3B08]">✨ 選一個模式開始玩</h2>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
-        <!-- 模式一：可可校園 RPG -->
-        <article class="mode-card overflow-hidden flex flex-col justify-between">
-          <div>
-            <div class="mode-banner-rpg relative h-36 sm:h-40 border-b-2 border-[#EEDAB6] px-4 py-3 flex flex-col justify-between overflow-hidden">
-              <div class="flex items-center justify-between gap-2">
-                <span class="px-3 py-1 rounded-full bg-emerald-600 text-white text-xs sm:text-sm font-black shadow-sm">
-                  🌟 推薦玩法
-                </span>
-                <span class="px-2.5 py-0.5 rounded-full bg-[#5C2B0C]/80 text-[#FFFDF7] text-xs font-bold">
-                  18 個場景
-                </span>
-              </div>
-
-              <div class="flex items-end justify-between gap-2 pb-0.5">
-                <div class="flex items-end gap-2">
-                  <div id="card-rpg-koko" class="w-12 h-12 shrink-0 drop-shadow-sm"></div>
-                  <div class="bg-white/95 border-2 border-[#7A3B08] rounded-xl px-3 py-1 text-sm font-black text-[#5C3310] shadow-sm">
-                    「可可，幫我解題！」
-                  </div>
-                </div>
-                <div class="flex items-center gap-0.5 text-2xl shrink-0">
-                  <span>🦉</span>
-                  <span>🦊</span>
-                </div>
-              </div>
-            </div>
-
-            <div class="p-4 sm:p-5 space-y-3">
-              <div class="space-y-1">
-                <h3 class="text-xl sm:text-2xl font-black text-[#5C3310]">🏫 可可校園 RPG</h3>
-                <p class="text-[15px] sm:text-base text-[#5C3310] font-bold leading-relaxed">
-                  在校園跑跳逛教室，幫動物夥伴解數學難題！
-                </p>
-              </div>
-              <div class="flex flex-wrap gap-2 text-sm font-extrabold">
-                <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-300">🕹️ 搖桿跑跳</span>
-                <span class="px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-300">🐾 動物求助</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="px-4 pb-4 sm:px-5 sm:pb-5">
-            <a href="./campus.html"
-              class="btn-green-3d block w-full text-center py-3.5 rounded-2xl text-lg font-black tracking-wide">
-              ▶ 進入校園 RPG
+        <div class="min-w-0 flex-1 space-y-1">
+          <div class="text-base font-black text-[#7A3B08]">關於姚老師</div>
+          <p class="text-[15px] text-[#5C3310] font-medium leading-relaxed">
+            我是<strong>姚老師</strong>！用遊戲與教學，陪國小孩子快樂思考、輕鬆愛上數學。
+          </p>
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 pt-0.5">
+            <a href="mailto:yaomi7301@gmail.com"
+              class="text-[15px] font-bold text-[#7A3B08] underline decoration-[#D4A76A] underline-offset-4 hover:text-amber-700 break-all">
+              ✉️ yaomi7301@gmail.com
             </a>
-          </div>
-        </article>
-
-        <!-- 模式二：分年級闖關清單 -->
-        <article class="mode-card overflow-hidden flex flex-col justify-between">
-          <div>
-            <div class="mode-banner-list relative h-36 sm:h-40 border-b-2 border-[#EEDAB6] px-4 py-3 flex flex-col justify-between overflow-hidden">
-              <div class="flex items-center justify-between gap-2">
-                <span class="px-3 py-1 rounded-full bg-amber-500 text-white text-xs sm:text-sm font-black shadow-sm">
-                  🎯 自由挑題
-                </span>
-                <span class="px-2.5 py-0.5 rounded-full bg-[#5C2B0C]/80 text-[#FFFDF7] text-xs font-bold">
-                  15 個單元
-                </span>
-              </div>
-
-              <div class="space-y-1.5 pb-0.5">
-                <div class="grid grid-cols-3 gap-1.5 text-sm font-black text-[#5C3310]">
-                  <div class="bg-white/95 border-2 border-[#E5C590] rounded-xl py-1.5 text-center">🌱 低年級</div>
-                  <div class="bg-white/95 border-2 border-[#E5C590] rounded-xl py-1.5 text-center">🌿 中年級</div>
-                  <div class="bg-white/95 border-2 border-[#E5C590] rounded-xl py-1.5 text-center">🌳 高年級</div>
-                </div>
-                <div class="flex items-center justify-center gap-2 text-xl">
-                  <span>🍕</span><span>📏</span><span>📐</span><span>🌟</span>
-                </div>
-              </div>
-            </div>
-
-            <div class="p-4 sm:p-5 space-y-3">
-              <div class="space-y-1">
-                <h3 class="text-xl sm:text-2xl font-black text-[#5C3310]">📚 分年級闖關清單</h3>
-                <p class="text-[15px] sm:text-base text-[#5C3310] font-bold leading-relaxed">
-                  依年級挑單元，用互動教具專心練習！
-                </p>
-              </div>
-              <div class="flex flex-wrap gap-2 text-sm font-extrabold">
-                <span class="px-3 py-1 rounded-full bg-orange-50 text-orange-800 border border-orange-300">🍕 分數</span>
-                <span class="px-3 py-1 rounded-full bg-cyan-50 text-cyan-800 border border-cyan-300">📏 小數</span>
-                <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-300">📐 幾何・資優</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="px-4 pb-4 sm:px-5 sm:pb-5">
-            <a href="./list.html"
-              class="btn-amber-3d block w-full text-center py-3.5 rounded-2xl text-lg font-black tracking-wide">
-              ▶ 挑選年級關卡
-            </a>
-          </div>
-        </article>
-      </div>
-    </main>
-
-    <!-- 3. 老師簡介與聯絡資訊專區（親切簡短、大字好點） -->
-    <section aria-label="老師簡介與聯絡資訊" class="story-card px-4 py-5 sm:px-7 sm:py-6">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-6">
-        <div class="flex items-start gap-3.5 min-w-0">
-          <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-[#FFF4D6] border-[2.5px] border-[#7A3B08] flex items-center justify-center text-3xl sm:text-4xl shrink-0 shadow-sm">
-            👩‍🏫
-          </div>
-          <div class="min-w-0 space-y-1.5">
-            <h2 class="text-lg sm:text-xl font-black text-[#7A3B08]">關於姚老師</h2>
-            <p class="text-[15px] sm:text-base text-[#5C3310] font-medium leading-relaxed">
-              我是<strong>姚老師</strong>！用遊戲與教學，陪國小孩子快樂思考、輕鬆愛上數學。
-            </p>
+            <button id="btn-copy-email" type="button"
+              class="text-sm font-extrabold text-[#8A5A32] hover:text-[#7A3B08] cursor-pointer">
+              📋 複製信箱
+            </button>
           </div>
         </div>
-
-        <div class="w-full md:w-72 shrink-0 bg-[#FFF9E8] border-2 border-[#EEDAB6] rounded-2xl p-3.5 space-y-2.5">
-          <div class="text-sm font-black text-[#7A3B08] flex items-center gap-1.5">
-            <span>💌</span>
-            <span>聯絡姚老師</span>
-          </div>
-          <a href="mailto:yaomi7301@gmail.com"
-            class="btn-cream w-full py-2.5 px-3 rounded-xl text-[15px] font-black flex items-center justify-center gap-1.5 break-all">
-            <span>✉️</span>
-            <span>yaomi7301@gmail.com</span>
-          </a>
-          <button id="btn-copy-email" type="button"
-            class="w-full py-2 px-3 rounded-xl bg-white hover:bg-amber-50 border border-[#E6C99E] text-[#7A3B08] text-sm font-extrabold cursor-pointer transition-colors">
-            📋 複製信箱
-          </button>
-        </div>
       </div>
-    </section>
-
-    <footer class="text-center text-sm text-[#8A5A32] pt-1 pb-6">
-      <p class="font-bold">🐱 可可數學探險學院・姚老師互動數學平台</p>
     </footer>
   </div>
 
-  <!-- 勳章收藏牆彈窗 -->
-  <div id="badge-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-3 sm:p-4 bg-[#3E1E04]/50 backdrop-blur-sm">
-    <div class="story-card max-w-2xl w-full max-h-[86vh] overflow-y-auto p-4 sm:p-6 space-y-4 anim-pop">
-      <div class="flex items-center justify-between gap-2 border-b-2 border-[#F3E1C0] pb-3">
-        <div class="flex items-center gap-2">
-          <span class="text-2xl">🏆</span>
-          <div>
-            <h2 class="text-lg font-black text-[#7A3B08]">可可數學勳章牆</h2>
-            <p class="text-sm text-[#8A5A32] font-bold">通關單元就能點亮專屬勳章！</p>
-          </div>
-        </div>
-        <button id="btn-close-badges" type="button" class="btn-cream w-10 h-10 rounded-full text-base font-black cursor-pointer">✕</button>
-      </div>
-      <div id="badge-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
-      <div class="flex items-center justify-between pt-3 border-t-2 border-[#F3E1C0] flex-wrap gap-2">
-        <span id="badge-summary" class="text-sm font-extrabold text-[#7A3B08]"></span>
-        <button id="btn-clear-progress" type="button" class="px-4 py-2 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-600 border-2 border-rose-200 text-sm font-extrabold cursor-pointer">
-          🔄 清除紀錄
-        </button>
-      </div>
-    </div>
-  </div>
-
   <script src="./assets/shared-kit.js"></script>
-  <script src="./assets/units-fractions.js"></script>
-  <script src="./assets/units-decimals.js"></script>
-  <script src="./assets/units-geometry.js"></script>
   <script>
     (function () {
       'use strict';
 
-      document.getElementById('hero-koko').innerHTML = MathKit.bearSVG('happy', 80);
-      document.getElementById('card-rpg-koko').innerHTML = MathKit.bearSVG('cheer', 48);
-
-      const syncSoundIcon = () => {
-        document.getElementById('btn-sound').textContent = MathKit.SoundFX.isEnabled() ? '🔊' : '🔇';
-      };
-      syncSoundIcon();
-
-      const GIFTED_UNIT = {
-        id: 'middle-gifted',
-        grade: 'mid',
-        gradeLabel: '中年級',
-        topic: '資優動腦',
-        order: 1,
-        badgeIcon: '👑',
-        badgeName: '數學探險大師勳章',
-        totalMissions: 13
-      };
-
-      const ALL_UNITS = [
-        GIFTED_UNIT,
-        ...Object.values(window.MATH_UNITS || {}).map(u => ({
-          id: u.id,
-          grade: u.grade,
-          gradeLabel: u.gradeLabel,
-          topic: u.topic,
-          order: u.order || 99,
-          badgeIcon: u.badgeIcon,
-          badgeName: u.badgeName,
-          totalMissions: u.missions.length
-        }))
-      ].sort((a, b) => {
-        const gRank = { low: 1, mid: 2, high: 3 };
-        if (gRank[a.grade] !== gRank[b.grade]) return gRank[a.grade] - gRank[b.grade];
-        return a.order - b.order;
-      });
-
-      function getUnitProgress(unit) {
-        const p = MathKit.ProgressStore.getUnit(unit.id);
-        const solved = (p.solvedIds || []).length;
-        return { solved, total: unit.totalMissions, completed: !!(p && p.completed) || solved >= unit.totalMissions };
-      }
-
-      function computeCampusAchCount() {
-        let meta = {};
-        try { meta = JSON.parse(localStorage.getItem('yaomi_campus_meta_v1') || '{}'); } catch (_) {}
-        const lowIds = ALL_UNITS.filter(u => u.grade === 'low');
-        const midIds = ALL_UNITS.filter(u => u.grade === 'mid');
-        const highIds = ALL_UNITS.filter(u => u.grade === 'high');
-        const doneRooms = ALL_UNITS.filter(u => getUnitProgress(u).completed).length;
-        const totalSolved = ALL_UNITS.reduce((s, u) => s + getUnitProgress(u).solved, 0);
-        const flags = [
-          !!meta.hasWalked,
-          doneRooms >= 1,
-          getUnitProgress(GIFTED_UNIT).completed,
-          lowIds.length > 0 && lowIds.every(u => getUnitProgress(u).completed),
-          midIds.length > 0 && midIds.every(u => getUnitProgress(u).completed),
-          highIds.length > 0 && highIds.every(u => getUnitProgress(u).completed),
-          totalSolved >= 30,
-          doneRooms === ALL_UNITS.length
-        ];
-        return flags.filter(Boolean).length;
-      }
-
-      function renderSummary() {
-        const completedCount = ALL_UNITS.filter(u => getUnitProgress(u).completed).length;
-        const pct = Math.round((completedCount / ALL_UNITS.length) * 100);
-        document.getElementById('overall-count').textContent = `${completedCount}/${ALL_UNITS.length}`;
-        document.getElementById('overall-bar').style.width = `${pct}%`;
-        document.getElementById('badge-total').textContent = completedCount;
-        document.getElementById('campus-ach-count').textContent = `${computeCampusAchCount()}/8`;
-      }
-
-      function openBadgeModal() {
-        const grid = document.getElementById('badge-grid');
-        let count = 0;
-        grid.innerHTML = ALL_UNITS.map(u => {
-          const done = getUnitProgress(u).completed;
-          if (done) count += 1;
-          return `
-            <div class="rounded-2xl border-2 p-3 text-center space-y-1 ${
-              done ? 'bg-[#FFF8E6] border-amber-400' : 'bg-stone-50 border-stone-200 opacity-60'
-            }">
-              <div class="text-3xl">${done ? u.badgeIcon : '🔒'}</div>
-              <div class="text-sm font-black text-[#7A3B08]">${u.badgeName}</div>
-              <div class="text-xs font-bold text-[#8A5A32]">${u.gradeLabel}・${u.topic}</div>
-            </div>
-          `;
-        }).join('');
-        document.getElementById('badge-summary').textContent = `已點亮 ${count} / ${ALL_UNITS.length} 枚勳章`;
-        const modal = document.getElementById('badge-modal');
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-      }
-
-      function closeBadgeModal() {
-        const modal = document.getElementById('badge-modal');
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-      }
-
-      document.getElementById('btn-badges').addEventListener('click', () => { MathKit.SoundFX.click(); openBadgeModal(); });
-      document.getElementById('btn-close-badges').addEventListener('click', () => { MathKit.SoundFX.click(); closeBadgeModal(); });
-      document.getElementById('badge-modal').addEventListener('click', e => { if (e.target.id === 'badge-modal') closeBadgeModal(); });
-      document.getElementById('btn-clear-progress').addEventListener('click', () => {
-        MathKit.SoundFX.click();
-        MathKit.ProgressStore.clearAll();
-        try { localStorage.removeItem('yaomi_campus_meta_v1'); } catch (_) {}
-        closeBadgeModal();
-        renderSummary();
-      });
-      document.getElementById('btn-sound').addEventListener('click', () => {
-        MathKit.SoundFX.toggle();
-        syncSoundIcon();
-      });
+      document.getElementById('hero-koko').innerHTML = MathKit.bearSVG('happy', 104);
 
       const copyBtn = document.getElementById('btn-copy-email');
       copyBtn.addEventListener('click', async () => {
@@ -384,15 +93,13 @@
             document.execCommand('copy');
             ta.remove();
           }
-          copyBtn.textContent = '✓ 已複製信箱！';
-          setTimeout(() => { copyBtn.textContent = '📋 複製信箱'; }, 2400);
+          copyBtn.textContent = '✓ 已複製';
+          setTimeout(() => { copyBtn.textContent = '📋 複製信箱'; }, 2200);
         } catch (_) {
-          copyBtn.textContent = '✉️ 請點上方信箱';
-          setTimeout(() => { copyBtn.textContent = '📋 複製信箱'; }, 2400);
+          copyBtn.textContent = '請點信箱寄信';
+          setTimeout(() => { copyBtn.textContent = '📋 複製信箱'; }, 2200);
         }
       });
-
-      renderSummary();
     })();
   </script>
 </body>
