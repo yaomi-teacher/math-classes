@@ -202,6 +202,17 @@
 
     document.getElementById('mini-bear-icon').innerHTML = bearSVG('happy', 22);
 
+    const GIFTED_FROM_CAMPUS = new URLSearchParams(window.location.search).get('from') === 'campus';
+    const GIFTED_RETURN_HREF = GIFTED_FROM_CAMPUS ? '../campus.html' : '../index.html';
+    const GIFTED_RETURN_FULL = GIFTED_FROM_CAMPUS ? '🏫 回到可可校園地圖' : '🏠 回到年級教材總站';
+    if (GIFTED_FROM_CAMPUS) {
+      const topBack = document.querySelector('header a[href="../index.html"]');
+      if (topBack) {
+        topBack.setAttribute('href', '../campus.html');
+        topBack.innerHTML = '<span>🏫</span><span class="hidden sm:inline">回校園</span>';
+      }
+    }
+
     /* =====================================================================
        2. WEB AUDIO SYNTHESIZED SOUND ENGINE
        ===================================================================== */
@@ -658,8 +669,11 @@
           </div>
 
           <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <a href="${GIFTED_RETURN_HREF}" class="btn-amber-3d px-7 py-3 rounded-full text-base font-black inline-block">
+              ${GIFTED_RETURN_FULL}
+            </a>
             ${done < MISSIONS.length ? `
-              <button id="btn-vic-continue" type="button" class="btn-amber-3d px-7 py-3 rounded-full text-base font-black cursor-pointer">
+              <button id="btn-vic-continue" type="button" class="btn-green-3d px-6 py-3 rounded-full text-base font-black cursor-pointer">
                 繼續把剩下的完成！
               </button>
             ` : ''}

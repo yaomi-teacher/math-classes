@@ -102,6 +102,23 @@
 
       const params = new URLSearchParams(window.location.search);
       const unitId = params.get('unit') || 'frac-low-2';
+      const fromCampus = params.get('from') === 'campus';
+      const returnHref = fromCampus ? '../campus.html' : '../index.html';
+      const returnIcon = fromCampus ? '🏫' : '🏠';
+      const returnShort = fromCampus ? '回校園' : '回總站';
+      const returnFull = fromCampus ? '🏫 回到可可校園地圖' : '🏠 回到年級教材總站';
+
+      const topBackLink = document.querySelector('header a[href="../index.html"]');
+      if (topBackLink && fromCampus) {
+        topBackLink.setAttribute('href', returnHref);
+        topBackLink.innerHTML = `<span>${returnIcon}</span><span class="hidden sm:inline">${returnShort}</span>`;
+      }
+      const modalBackLink = document.querySelector('#map-modal a[href="../index.html"]');
+      if (modalBackLink && fromCampus) {
+        modalBackLink.setAttribute('href', returnHref);
+        modalBackLink.textContent = returnFull;
+      }
+
       const UNIT = (window.MATH_UNITS && window.MATH_UNITS[unitId]) || window.MATH_UNITS['frac-low-2'];
       const MISSIONS = UNIT.missions;
       const Confetti = MathKit.createConfetti('confetti-canvas');
@@ -314,8 +331,8 @@
             ` : ''}
 
             <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
-              <a href="../index.html" class="btn-amber-3d px-7 py-3 rounded-full text-base font-black inline-block">
-                🏠 回到年級教材總站
+              <a href="${returnHref}" class="btn-amber-3d px-7 py-3 rounded-full text-base font-black inline-block">
+                ${returnFull}
               </a>
               ${!allDone ? `
                 <button id="btn-vic-cont" type="button" class="btn-green-3d px-6 py-3 rounded-full text-base font-black cursor-pointer">

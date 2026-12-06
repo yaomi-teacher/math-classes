@@ -3,7 +3,8 @@
 這是一個純靜態網頁的國小數學線上教育教材總站，採用統一的「可可繪本風」設計，依 **低年級／中年級／高年級** 分類，全站共收錄 **15 個原生互動闖關單元**，內建 8 大互動視覺教具、Web Audio 合成音效、提示系統、全站進度儲存與專屬勳章獎勵。
 
 ## 線上體驗
-- GitHub Pages：https://yaomi-teacher.github.io/math-classes/
+- 清單總站版：https://yaomi-teacher.github.io/math-classes/
+- 🏫 可可校園地圖版：https://yaomi-teacher.github.io/math-classes/campus.html
 
 ## 年級與單元總覽（共 15 單元）
 
