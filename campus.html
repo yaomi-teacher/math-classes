@@ -75,12 +75,12 @@
       box-shadow: 0 14px 36px rgba(24, 32, 42, 0.36), inset 0 2px 0 #FFFFFF;
     }
 
-    /* 導引羅盤氣泡 */
+    /* 導引羅盤氣泡（奶油白高對比，讓各種彩色圖示都清楚醒目） */
     .compass-pill {
-      background: rgba(255, 210, 90, 0.94);
-      color: #2B1808;
+      background: rgba(255, 253, 245, 0.94);
+      color: #3E1E04;
       border: 2px solid #6B3A18;
-      box-shadow: 0 6px 18px rgba(24, 32, 42, 0.28);
+      box-shadow: 0 6px 18px rgba(24, 32, 42, 0.24);
       transition: transform 0.14s ease, opacity 0.25s ease;
     }
     .compass-pill:active { transform: scale(0.96); }
@@ -173,9 +173,9 @@
       </button>
     </div>
 
-    <!-- 新手微提示（移動幾步後自動淡出） -->
+    <!-- 新手微提示（置於下方搖桿上方安全區，絕不擋住頂部 HUD，移動後自動淡出） -->
     <div id="walk-hint"
-      class="fixed left-1/2 -translate-x-1/2 safe-top mt-14 sm:mt-16 z-10 pointer-events-none transition-opacity duration-700">
+      class="fixed left-1/2 -translate-x-1/2 bottom-32 sm:bottom-6 z-10 pointer-events-none transition-opacity duration-700">
       <div class="village-glass px-4 py-1.5 rounded-full text-xs sm:text-sm font-extrabold whitespace-nowrap">
         <span class="sm:hidden">🕹️ 左下搖桿逛村莊・點木屋或夥伴互動</span>
         <span class="hidden sm:inline">⌨️ WASD / 方向鍵逛村莊・空白鍵跳躍・點木屋或小地圖直達</span>
@@ -490,7 +490,7 @@
         { x: 1365, y: 745, kind: 'willow', s: 1.15 },
         // 西側櫻花與果樹
         { x: 245, y: 635, kind: 'sakura', s: 1.2 },
-        { x: 895, y: 525, kind: 'sakura', s: 1.05 },
+        { x: 970, y: 555, kind: 'sakura', s: 1.05 },
         { x: 580, y: 540, kind: 'oak', s: 1.05 },
         { x: 250, y: 920, kind: 'autumn', s: 1.1 },
         { x: 525, y: 1030, kind: 'orange', s: 1.0 },
@@ -906,7 +906,7 @@
         let best = null, bestD = Infinity;
         for (const c of COTTAGES) {
           if (isRoomDone(c.unitId, c.total)) continue;
-          const d = Math.hypot(c.x - player.x, (c.y + 88) - player.y);
+          const d = Math.hypot((c.x + 16) - player.x, (c.y + 92) - player.y);
           if (d < bestD) { bestD = d; best = c; }
         }
         return best;
@@ -939,12 +939,14 @@
           document.getElementById('compass-text').textContent = '全村 15 屋全通關！';
         }
 
-        // 偵測靠近的木屋夥伴／村長／獎盃涼亭
+        // 偵測靠近的木屋門口／動物夥伴／村長／獎盃涼亭
         let hit = null;
         let minDist = Infinity;
         for (const c of COTTAGES) {
-          const nx = c.x, ny = c.y + 88;
-          const d = Math.hypot(player.x - nx, player.y - ny);
+          const nx = c.x - 42, ny = c.y + 78;
+          const dNpc = Math.hypot(player.x - nx, player.y - ny);
+          const dDoor = Math.hypot(player.x - c.x, player.y - (c.y + 74));
+          const d = Math.min(dNpc, dDoor);
           if (d < 86 && d < minDist) {
             minDist = d;
             hit = { kind: 'cottage', key: `cottage|${c.unitId}`, data: c };
@@ -1103,7 +1105,8 @@
               const c = COTTAGES.find(x => x.unitId === btn.dataset.jumpUnit);
               if (!c) return;
               closeBagModal();
-              teleportTo(c.x, c.y + 132);
+              teleportTo(c.x + 28, c.y + 92);
+              player.facing = -1;
             });
           });
         } else {
@@ -1163,12 +1166,12 @@
         MathKit.SoundFX.click();
         dismissedTargetKey = '';
         closeRpgDialog();
-        const tx = target.x;
-        const ty = target.y + 115;
-        // 如果距離很遠（跨溪或超過 720px），直接走去太久的話先沿方向走，若跨溪則自動帶路傳送至該聚落附近
+        const tx = target.x + 28;
+        const ty = target.y + 92;
         const d = Math.hypot(tx - player.x, ty - player.y);
         if (d > 780) {
-          teleportTo(tx, ty + 24);
+          teleportTo(tx, ty);
+          player.facing = -1;
         } else {
           spawnRipple(tx, ty, '#FFD25A');
           player.tapTarget = { x: tx, y: ty };
@@ -2080,7 +2083,7 @@
         for (const c of COTTAGES) {
           if (c.x >= minX && c.x <= maxX && c.y >= minY && c.y <= maxY) {
             drawables.push({ sortY: c.y + 42, draw: () => drawCottage(c, t) });
-            const nx = c.x, ny = c.y + 88;
+            const nx = c.x - 42, ny = c.y + 78;
             const done = isRoomDone(c.unitId, c.total);
             const hl = activeInteract && activeInteract.kind === 'cottage' && activeInteract.data.unitId === c.unitId;
             const dir = player.x < nx ? -1 : 1;
@@ -2305,15 +2308,15 @@
 
         // 點任一木屋或門口夥伴 → 若已在身邊就開對話，否則自動走去門口！
         for (const c of COTTAGES) {
-          if (Math.abs(wx - c.x) < 84 && wy >= c.y - 110 && wy <= c.y + 115) {
-            spawnRipple(c.x, c.y + 92, '#FFD25A');
+          if (Math.abs(wx - c.x) < 86 && wy >= c.y - 110 && wy <= c.y + 115) {
+            spawnRipple(c.x + 28, c.y + 92, '#FFD25A');
             if (activeInteract && activeInteract.kind === 'cottage' && activeInteract.data.unitId === c.unitId) {
               MathKit.SoundFX.pop(3);
               openRpgDialog(activeInteract);
             } else {
               dismissedTargetKey = '';
               MathKit.SoundFX.click();
-              player.tapTarget = { x: c.x, y: c.y + 102 };
+              player.tapTarget = { x: c.x + 28, y: c.y + 92 };
             }
             return;
           }
