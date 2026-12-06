@@ -144,7 +144,7 @@
     </nav>
 
     <!-- 2. 主遊戲舞台（手機直式自適應佔滿中段大畫面 + 特寫跟隨鏡頭；電腦版寬景全覽） -->
-    <div id="stage-wrap" class="rpg-stage-wrap flex-1 min-h-[210px] md:flex-none md:h-[430px]">
+    <div id="stage-wrap" class="rpg-stage-wrap flex-1 min-h-[210px] md:flex-none md:h-[400px]">
       <canvas id="rpg-canvas" aria-label="可可橫向走動 RPG 校園場景"></canvas>
       <div id="scene-fade" class="scene-fade"></div>
 
@@ -182,23 +182,23 @@
     <!-- 4. 底部拇指熱區操作台（手機：左 WASD 十字鍵 + 右大互動鍵與換教室鍵；桌機：簡潔鍵盤引導列） -->
     <footer class="shrink-0 story-card px-3 py-2.5 sm:px-4 sm:py-3">
       <div class="flex items-center justify-between gap-3">
-        <!-- 左手拇指區：W A S D 十字虛擬鍵盤（每顆 ≥ 48px 好按不誤觸） -->
+        <!-- 左手拇指區：W A S D 十字虛擬鍵盤（每顆 ≥ 48×48px 好按不誤觸） -->
         <div class="grid grid-cols-3 gap-1.5 w-[156px] sm:w-[168px] shrink-0">
           <div></div>
-          <button type="button" data-vkey="w" class="vkey-btn h-11 sm:h-12 rounded-xl flex flex-col items-center justify-center leading-none cursor-pointer" aria-label="往上移動 W">
+          <button type="button" data-vkey="w" class="vkey-btn h-12 rounded-xl flex flex-col items-center justify-center leading-none cursor-pointer" aria-label="往上移動 W">
             <span class="text-xs sm:text-sm font-black">▲</span>
             <span class="text-[9px] font-extrabold opacity-75">W</span>
           </button>
           <div></div>
-          <button type="button" data-vkey="a" class="vkey-btn h-11 sm:h-12 rounded-xl flex flex-col items-center justify-center leading-none cursor-pointer" aria-label="往左走切換教室 A">
+          <button type="button" data-vkey="a" class="vkey-btn h-12 rounded-xl flex flex-col items-center justify-center leading-none cursor-pointer" aria-label="往左走切換教室 A">
             <span class="text-xs sm:text-sm font-black">◀</span>
             <span class="text-[9px] font-extrabold opacity-75">A</span>
           </button>
-          <button type="button" data-vkey="s" class="vkey-btn h-11 sm:h-12 rounded-xl flex flex-col items-center justify-center leading-none cursor-pointer" aria-label="往下移動 S">
+          <button type="button" data-vkey="s" class="vkey-btn h-12 rounded-xl flex flex-col items-center justify-center leading-none cursor-pointer" aria-label="往下移動 S">
             <span class="text-xs sm:text-sm font-black">▼</span>
             <span class="text-[9px] font-extrabold opacity-75">S</span>
           </button>
-          <button type="button" data-vkey="d" class="vkey-btn h-11 sm:h-12 rounded-xl flex flex-col items-center justify-center leading-none cursor-pointer" aria-label="往右走切換教室 D">
+          <button type="button" data-vkey="d" class="vkey-btn h-12 rounded-xl flex flex-col items-center justify-center leading-none cursor-pointer" aria-label="往右走切換教室 D">
             <span class="text-xs sm:text-sm font-black">▶</span>
             <span class="text-[9px] font-extrabold opacity-75">D</span>
           </button>
@@ -478,9 +478,17 @@
         try { localStorage.setItem(META_KEY, JSON.stringify(m)); } catch (_) {}
       }
 
-      const progress = MathKit.ProgressStore.load();
-      function roomSolved(unitId) { return (progress[unitId] || []).length; }
-      function isRoomDone(unitId, total) { return roomSolved(unitId) >= total; }
+      const progress = MathKit.ProgressStore.loadAll();
+      function roomSolved(unitId) {
+        const entry = progress[unitId];
+        if (!entry) return 0;
+        if (Array.isArray(entry)) return entry.length;
+        return Array.isArray(entry.solvedIds) ? entry.solvedIds.length : 0;
+      }
+      function isRoomDone(unitId, total) {
+        const entry = progress[unitId];
+        return !!(entry && entry.completed) || roomSolved(unitId) >= total;
+      }
       function floorStats(f) {
         const rooms = f.scenes.filter(s => s.kind === 'room');
         return { done: rooms.filter(r => isRoomDone(r.unitId, r.total)).length, total: rooms.length };
@@ -513,8 +521,8 @@
           newly.forEach(a => seen.add(a.id));
           meta.seenAch = [...seen];
           saveMeta(meta);
-          MathKit.SoundFX.fanfare();
-          Confetti.burst(50);
+          MathKit.SoundFX.victory();
+          Confetti.launch(50);
           const el = document.getElementById('ach-toast');
           document.getElementById('ach-toast-icon').textContent = newly[0].icon;
           document.getElementById('ach-toast-name').textContent = newly[0].name;
