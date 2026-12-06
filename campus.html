@@ -199,15 +199,15 @@
       </div>
     </div>
 
-    <!-- 暖木繪本 RPG 對話框（走近木屋夥伴／地標自動滑出，推搖桿即自然收起不卡走路！） -->
+    <!-- 暖木繪本 RPG 事件對話框（畫面正中央置中，絕不遮擋底部虛擬搖桿與跳躍環！） -->
     <div id="rpg-dialog"
-      class="hidden fixed left-3 right-3 sm:left-1/2 sm:-translate-x-1/2 sm:w-full sm:max-w-xl safe-bottom z-30 anim-pop">
-      <div class="rpg-dialog-box p-3.5 sm:p-4 flex items-center gap-3 sm:gap-4">
+      class="hidden fixed inset-0 z-30 items-center justify-center p-4 pointer-events-none">
+      <div class="rpg-dialog-box pointer-events-auto w-full max-w-md sm:max-w-lg p-4 sm:p-5 flex items-center gap-3.5 sm:gap-4 anim-pop">
         <div id="dlg-portrait"
           class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-[#FFF3D1] border-2 border-[#6B3A18] flex items-center justify-center text-3xl sm:text-4xl shrink-0 shadow-sm">
           🦉
         </div>
-        <div class="min-w-0 flex-1 space-y-1.5">
+        <div class="min-w-0 flex-1 space-y-2">
           <div class="flex items-center gap-1.5 flex-wrap">
             <span id="dlg-speaker" class="px-2.5 py-0.5 rounded-full bg-[#6B3A18] text-white text-sm font-black">貓頭鷹校長</span>
             <span id="dlg-status-pill" class="px-2 py-0.5 rounded-full bg-amber-500 text-white text-xs font-black">❗ 求助</span>
@@ -887,19 +887,18 @@
 
         dialogOpen = true;
         dlg.classList.remove('hidden');
+        dlg.classList.add('flex');
         const h = document.getElementById('walk-hint');
         if (h) h.style.opacity = '0';
-        const jr = document.getElementById('roblox-jump-ring');
-        if (jr) { jr.style.opacity = '0'; jr.style.pointerEvents = 'none'; }
       }
 
       function closeRpgDialog() {
         dialogOpen = false;
         clearInterval(typeTimer);
         typeTimer = null;
-        document.getElementById('rpg-dialog').classList.add('hidden');
-        const jr = document.getElementById('roblox-jump-ring');
-        if (jr) { jr.style.opacity = ''; jr.style.pointerEvents = ''; }
+        const dlg = document.getElementById('rpg-dialog');
+        dlg.classList.add('hidden');
+        dlg.classList.remove('flex');
       }
 
       function getNearestUnsolvedCottage() {
@@ -1146,10 +1145,8 @@
         const modal = document.getElementById('bag-modal');
         modal.classList.add('hidden');
         modal.classList.remove('flex');
-        if (!dialogOpen) {
-          const jr = document.getElementById('roblox-jump-ring');
-          if (jr) { jr.style.opacity = ''; jr.style.pointerEvents = ''; }
-        }
+        const jr = document.getElementById('roblox-jump-ring');
+        if (jr) { jr.style.opacity = ''; jr.style.pointerEvents = ''; }
       }
 
       document.getElementById('hud-location').addEventListener('click', () => { MathKit.SoundFX.click(); openBagModal('map'); });
@@ -2165,7 +2162,7 @@
           ctx.fillStyle = 'rgba(255, 210, 90, 0.92)'; ctx.fill();
           ctx.strokeStyle = 'rgba(107, 58, 24, 0.65)'; ctx.lineWidth = 2.4; ctx.stroke();
           ctx.restore();
-        } else if (view.cssW < 768 && !dialogOpen && bagClosed) {
+        } else if (view.cssW < 768 && bagClosed) {
           const rx = 76, ry = view.cssH - 78;
           ctx.save();
           ctx.beginPath(); ctx.arc(rx, ry, 44, 0, Math.PI * 2);
