@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="可可數學探險學院｜國小互動數學遊戲平台，提供「可可校園 RPG 探險」與「分年級闖關清單」兩種體驗模式，涵蓋低、中、高年級 15 大數學單元。" />
+  <meta name="description" content="可可數學探險學院｜國小互動數學遊戲平台，提供「可可校園 RPG」與「分年級闖關」兩種模式，涵蓋低、中、高年級 15 大數學單元。" />
   <title>可可數學探險學院｜國小互動數學遊戲平台</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐱</text></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -16,12 +16,12 @@
       background: #FFFDF7;
       border: 3px solid #7A3B08;
       border-radius: 24px;
-      box-shadow: 0 8px 0 #E5C89A, 0 14px 28px rgba(122, 59, 8, 0.12);
+      box-shadow: 0 7px 0 #E5C89A, 0 14px 28px rgba(122, 59, 8, 0.12);
       transition: transform 0.14s ease, box-shadow 0.14s ease;
     }
     .mode-card:hover {
       transform: translateY(-2px);
-      box-shadow: 0 10px 0 #DFBD88, 0 18px 32px rgba(122, 59, 8, 0.16);
+      box-shadow: 0 9px 0 #DFBD88, 0 18px 32px rgba(122, 59, 8, 0.16);
     }
     .mode-banner-rpg {
       background: linear-gradient(180deg, #FEF3C7 0%, #FEF3C7 56%, #E5C08E 56%, #E5C08E 66%, #F2D5A3 66%, #E7C389 100%);
@@ -34,115 +34,102 @@
 <body class="min-h-screen m-0 p-0 antialiased selection:bg-amber-200 selection:text-amber-950">
   <div class="max-w-4xl mx-auto px-3.5 sm:px-6 py-4 sm:py-8 space-y-5 sm:space-y-7">
 
-    <!-- 1. 遊戲平台主視覺看板（Mobile-First 直式精巧緊湊，電腦寬敞大器） -->
+    <!-- 1. 平台主視覺看板（手機直式大字體、超短好讀文案） -->
     <header class="story-card px-4 py-4 sm:px-7 sm:py-6 space-y-4">
-      <div class="flex items-start sm:items-center justify-between gap-3">
+      <div class="flex items-center justify-between gap-2.5">
         <div class="flex items-center gap-3 sm:gap-4 min-w-0">
           <div id="hero-koko" class="shrink-0 w-16 sm:w-20 anim-bear-float"></div>
-          <div class="min-w-0 space-y-1">
-            <div class="inline-flex items-center gap-1 bear-pill px-2.5 py-0.5 rounded-full text-[11px] sm:text-xs font-extrabold">
-              <span>🎮</span>
-              <span>國小互動數學遊戲平台</span>
-            </div>
-            <h1 class="text-xl sm:text-3xl font-black tracking-tight text-[#7A3B08] leading-tight">
+          <div class="min-w-0 space-y-0.5">
+            <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-[#7A3B08] leading-snug">
               可可數學探險學院
             </h1>
-            <p class="text-xs sm:text-sm text-[#6E533B] font-medium leading-snug">
-              跟三花貓可可一起動手玩數學！收錄低／中／高年級 15 大單元與 8 種互動教具。
+            <p class="text-[15px] sm:text-base text-[#6E533B] font-bold leading-snug">
+              跟可可玩遊戲，輕鬆學數學！
             </p>
           </div>
         </div>
 
         <div class="flex items-center gap-1.5 shrink-0">
           <button id="btn-badges" type="button"
-            class="btn-cream h-9 px-2.5 sm:px-3.5 rounded-full text-xs sm:text-sm font-extrabold cursor-pointer flex items-center gap-1">
+            class="btn-cream h-10 px-3 sm:px-4 rounded-full text-sm sm:text-base font-extrabold cursor-pointer flex items-center gap-1">
             <span>🏆</span>
-            <span class="hidden sm:inline">勳章牆</span>
+            <span class="hidden sm:inline">勳章</span>
             <span id="badge-total" class="tabular-nums text-amber-600">0</span>
           </button>
           <button id="btn-sound" type="button" title="切換音效"
-            class="btn-cream w-9 h-9 rounded-full flex items-center justify-center text-sm cursor-pointer" aria-label="切換音效">
+            class="btn-cream w-10 h-10 rounded-full flex items-center justify-center text-base cursor-pointer" aria-label="切換音效">
             🔊
           </button>
         </div>
       </div>
 
       <!-- 全平台即時同步進度條 -->
-      <div class="bg-[#FFF9E8] border-2 border-[#EEDAB6] rounded-2xl px-3.5 py-2.5 sm:px-4 sm:py-3 space-y-1.5">
-        <div class="flex items-center justify-between gap-2 text-xs sm:text-sm font-extrabold text-[#7A3B08] flex-wrap">
-          <span>🏅 全學院通關進度（雙模式即時同步）</span>
-          <div class="flex items-center gap-2.5 tabular-nums">
-            <span class="text-amber-600">單元 <strong id="overall-count">0 / 15</strong></span>
-            <span class="text-emerald-700">校園成就 <strong id="campus-ach-count">0 / 8</strong></span>
+      <div class="bg-[#FFF9E8] border-2 border-[#EEDAB6] rounded-2xl px-4 py-3 space-y-2">
+        <div class="flex items-center justify-between gap-2 text-sm sm:text-base font-extrabold text-[#7A3B08] flex-wrap">
+          <span>🏅 學習進度</span>
+          <div class="flex items-center gap-3 tabular-nums">
+            <span class="text-amber-600">單元 <strong id="overall-count">0/15</strong></span>
+            <span class="text-emerald-700">成就 <strong id="campus-ach-count">0/8</strong></span>
           </div>
         </div>
-        <div class="progress-track w-full h-3 rounded-full overflow-hidden p-0.5">
+        <div class="progress-track w-full h-3.5 rounded-full overflow-hidden p-0.5">
           <div id="overall-bar" class="progress-fill h-full rounded-full" style="width: 0%"></div>
         </div>
       </div>
     </header>
 
-    <!-- 2. 兩大遊戲模式體驗入口（首頁核心視覺焦點！） -->
-    <main aria-label="選擇遊戲體驗模式" class="space-y-3 sm:space-y-4">
+    <!-- 2. 兩大遊戲模式入口（大字體、1 句短說明、小朋友一眼就懂！） -->
+    <main aria-label="選擇遊戲模式" class="space-y-3.5 sm:space-y-4">
       <div class="flex items-center justify-between px-1">
-        <h2 class="text-base sm:text-xl font-black text-[#7A3B08] flex items-center gap-1.5">
-          <span>✨</span>
-          <span>選擇你喜歡的冒險模式</span>
-        </h2>
-        <span class="text-xs font-bold text-[#8A5A32]">兩種模式進度互通</span>
+        <h2 class="text-lg sm:text-xl font-black text-[#7A3B08]">✨ 選一個模式開始玩</h2>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
-        <!-- 模式一：可可校園 RPG 探險 -->
+        <!-- 模式一：可可校園 RPG -->
         <article class="mode-card overflow-hidden flex flex-col justify-between">
           <div>
-            <!-- 迷你繪本 RPG 視覺預覽橫幅 -->
             <div class="mode-banner-rpg relative h-36 sm:h-40 border-b-2 border-[#EEDAB6] px-4 py-3 flex flex-col justify-between overflow-hidden">
-              <div class="flex items-center justify-between">
-                <span class="px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[11px] font-black shadow-sm">
-                  🌟 推薦・沉浸互動
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-3 py-1 rounded-full bg-emerald-600 text-white text-xs sm:text-sm font-black shadow-sm">
+                  🌟 推薦玩法
                 </span>
-                <span class="px-2.5 py-0.5 rounded-full bg-[#5C2B0C]/80 text-[#FFFDF7] text-[11px] font-bold">
-                  1F～3F 共 18 場景
+                <span class="px-2.5 py-0.5 rounded-full bg-[#5C2B0C]/80 text-[#FFFDF7] text-xs font-bold">
+                  18 個場景
                 </span>
               </div>
 
-              <!-- 迷你教室場景示意（黑板＋可可＋動物夥伴） -->
               <div class="flex items-end justify-between gap-2 pb-0.5">
                 <div class="flex items-end gap-2">
                   <div id="card-rpg-koko" class="w-12 h-12 shrink-0 drop-shadow-sm"></div>
-                  <div class="bg-white/95 border-2 border-[#7A3B08] rounded-xl px-2.5 py-1 text-[11px] font-black text-[#5C3310] shadow-sm">
-                    「可可救命呀，幫我解題！」
+                  <div class="bg-white/95 border-2 border-[#7A3B08] rounded-xl px-3 py-1 text-sm font-black text-[#5C3310] shadow-sm">
+                    「可可，幫我解題！」
                   </div>
                 </div>
-                <div class="flex items-center gap-1 text-2xl shrink-0">
+                <div class="flex items-center gap-0.5 text-2xl shrink-0">
                   <span>🦉</span>
                   <span>🦊</span>
-                  <span>🐰</span>
                 </div>
               </div>
             </div>
 
-            <!-- 卡片內容 -->
             <div class="p-4 sm:p-5 space-y-3">
-              <div>
-                <h3 class="text-lg sm:text-xl font-black text-[#5C3310]">🏫 可可校園 RPG 模式</h3>
-                <p class="text-xs sm:text-sm text-[#6E533B] mt-1 leading-relaxed">
-                  化身為三花貓可可在校園自由奔跑與跳躍，穿過教室木門傾聽 6 種動物夥伴的數學困擾，接受委託解題、解鎖 8 大校園成就！
+              <div class="space-y-1">
+                <h3 class="text-xl sm:text-2xl font-black text-[#5C3310]">🏫 可可校園 RPG</h3>
+                <p class="text-[15px] sm:text-base text-[#5C3310] font-bold leading-relaxed">
+                  在校園跑跳逛教室，幫動物夥伴解數學難題！
                 </p>
               </div>
-              <div class="flex flex-wrap gap-1.5 text-[11px] font-extrabold">
-                <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-300">🕹️ Roblox 動態搖桿＋跳躍</span>
-                <span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-300">💬 NPC 困擾委託</span>
-                <span class="px-2.5 py-1 rounded-full bg-sky-50 text-sky-800 border border-sky-300">🚪 穿門逛 15 間教室</span>
+              <div class="flex flex-wrap gap-2 text-sm font-extrabold">
+                <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-300">🕹️ 搖桿跑跳</span>
+                <span class="px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-300">🐾 動物求助</span>
               </div>
             </div>
           </div>
 
           <div class="px-4 pb-4 sm:px-5 sm:pb-5">
             <a href="./campus.html"
-              class="btn-green-3d block w-full text-center py-3.5 rounded-2xl text-sm sm:text-base font-black tracking-wide">
-              ▶ 進入可可校園 RPG
+              class="btn-green-3d block w-full text-center py-3.5 rounded-2xl text-lg font-black tracking-wide">
+              ▶ 進入校園 RPG
             </a>
           </div>
         </article>
@@ -150,58 +137,54 @@
         <!-- 模式二：分年級闖關清單 -->
         <article class="mode-card overflow-hidden flex flex-col justify-between">
           <div>
-            <!-- 迷你分年級闖關視覺預覽橫幅 -->
             <div class="mode-banner-list relative h-36 sm:h-40 border-b-2 border-[#EEDAB6] px-4 py-3 flex flex-col justify-between overflow-hidden">
-              <div class="flex items-center justify-between">
-                <span class="px-2.5 py-1 rounded-full bg-amber-500 text-white text-[11px] font-black shadow-sm">
-                  🎯 精準挑選・專心練習
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-3 py-1 rounded-full bg-amber-500 text-white text-xs sm:text-sm font-black shadow-sm">
+                  🎯 自由挑題
                 </span>
-                <span class="px-2.5 py-0.5 rounded-full bg-[#5C2B0C]/80 text-[#FFFDF7] text-[11px] font-bold">
-                  15 單元・8 大教具
+                <span class="px-2.5 py-0.5 rounded-full bg-[#5C2B0C]/80 text-[#FFFDF7] text-xs font-bold">
+                  15 個單元
                 </span>
               </div>
 
-              <!-- 三年段＋四大主題視覺徽章 -->
               <div class="space-y-1.5 pb-0.5">
-                <div class="grid grid-cols-3 gap-1.5 text-[11px] font-black text-[#5C3310]">
-                  <div class="bg-white/90 border-2 border-[#E5C590] rounded-xl py-1.5 text-center">🌱 低年級 3 關</div>
-                  <div class="bg-white/90 border-2 border-[#E5C590] rounded-xl py-1.5 text-center">🌿 中年級 6 關</div>
-                  <div class="bg-white/90 border-2 border-[#E5C590] rounded-xl py-1.5 text-center">🌳 高年級 6 關</div>
+                <div class="grid grid-cols-3 gap-1.5 text-sm font-black text-[#5C3310]">
+                  <div class="bg-white/95 border-2 border-[#E5C590] rounded-xl py-1.5 text-center">🌱 低年級</div>
+                  <div class="bg-white/95 border-2 border-[#E5C590] rounded-xl py-1.5 text-center">🌿 中年級</div>
+                  <div class="bg-white/95 border-2 border-[#E5C590] rounded-xl py-1.5 text-center">🌳 高年級</div>
                 </div>
-                <div class="flex items-center justify-center gap-2 text-lg">
-                  <span>🍕</span><span>🎂</span><span>📏</span><span>🔢</span><span>📐</span><span>🔺</span><span>🌟</span>
+                <div class="flex items-center justify-center gap-2 text-xl">
+                  <span>🍕</span><span>📏</span><span>📐</span><span>🌟</span>
                 </div>
               </div>
             </div>
 
-            <!-- 卡片內容 -->
             <div class="p-4 sm:p-5 space-y-3">
-              <div>
-                <h3 class="text-lg sm:text-xl font-black text-[#5C3310]">📚 分年級闖關清單</h3>
-                <p class="text-xs sm:text-sm text-[#6E533B] mt-1 leading-relaxed">
-                  依國小低、中、高年級與數學主題直接挑選想練習的單元！內建切蛋糕、雞蛋農場、百格板、時光機與幾何割補等互動視覺教具。
+              <div class="space-y-1">
+                <h3 class="text-xl sm:text-2xl font-black text-[#5C3310]">📚 分年級闖關清單</h3>
+                <p class="text-[15px] sm:text-base text-[#5C3310] font-bold leading-relaxed">
+                  依年級挑單元，用互動教具專心練習！
                 </p>
               </div>
-              <div class="flex flex-wrap gap-1.5 text-[11px] font-extrabold">
-                <span class="px-2.5 py-1 rounded-full bg-orange-50 text-orange-800 border border-orange-300">🍕 分數 6 單元</span>
-                <span class="px-2.5 py-1 rounded-full bg-cyan-50 text-cyan-800 border border-cyan-300">📏 小數 6 單元</span>
-                <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-300">📐 幾何 2 單元</span>
-                <span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-900 border border-amber-300">🌟 資優動腦</span>
+              <div class="flex flex-wrap gap-2 text-sm font-extrabold">
+                <span class="px-3 py-1 rounded-full bg-orange-50 text-orange-800 border border-orange-300">🍕 分數</span>
+                <span class="px-3 py-1 rounded-full bg-cyan-50 text-cyan-800 border border-cyan-300">📏 小數</span>
+                <span class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-300">📐 幾何・資優</span>
               </div>
             </div>
           </div>
 
           <div class="px-4 pb-4 sm:px-5 sm:pb-5">
             <a href="./list.html"
-              class="btn-amber-3d block w-full text-center py-3.5 rounded-2xl text-sm sm:text-base font-black tracking-wide">
-              ▶ 進入分年級闖關清單
+              class="btn-amber-3d block w-full text-center py-3.5 rounded-2xl text-lg font-black tracking-wide">
+              ▶ 挑選年級關卡
             </a>
           </div>
         </article>
       </div>
     </main>
 
-    <!-- 3. 老師簡介與聯絡資訊專區 -->
+    <!-- 3. 老師簡介與聯絡資訊專區（親切簡短、大字好點） -->
     <section aria-label="老師簡介與聯絡資訊" class="story-card px-4 py-5 sm:px-7 sm:py-6">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 sm:gap-6">
         <div class="flex items-start gap-3.5 min-w-0">
@@ -209,40 +192,33 @@
             👩‍🏫
           </div>
           <div class="min-w-0 space-y-1.5">
-            <div class="flex items-center gap-2 flex-wrap">
-              <h2 class="text-base sm:text-lg font-black text-[#7A3B08]">關於姚老師</h2>
-              <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-[11px] font-extrabold">
-                國小互動數學教材設計
-              </span>
-            </div>
-            <p class="text-xs sm:text-sm text-[#6E533B] leading-relaxed">
-              嗨！我是<strong>姚老師</strong>，致力於為國小低、中、高年級的孩子設計好玩又有感的互動數學與資優動腦教材。透過動手操作教具與故事化的闖關體驗，陪伴孩子把抽象的分數、小數與幾何觀念變得直覺好懂，在快樂探索中愛上思考！
+            <h2 class="text-lg sm:text-xl font-black text-[#7A3B08]">關於姚老師</h2>
+            <p class="text-[15px] sm:text-base text-[#5C3310] font-medium leading-relaxed">
+              我是<strong>姚老師</strong>！用遊戲與互動教具，陪國小孩子快樂思考、輕鬆愛上數學。
             </p>
           </div>
         </div>
 
-        <!-- 聯絡姚老師資訊卡 -->
         <div class="w-full md:w-72 shrink-0 bg-[#FFF9E8] border-2 border-[#EEDAB6] rounded-2xl p-3.5 space-y-2.5">
-          <div class="text-xs font-black text-[#7A3B08] flex items-center gap-1.5">
+          <div class="text-sm font-black text-[#7A3B08] flex items-center gap-1.5">
             <span>💌</span>
-            <span>聯絡姚老師（教材建議・教學交流）</span>
+            <span>聯絡姚老師</span>
           </div>
           <a href="mailto:yaomi7301@gmail.com"
-            class="btn-cream w-full py-2.5 px-3 rounded-xl text-xs sm:text-sm font-black flex items-center justify-center gap-1.5 break-all">
+            class="btn-cream w-full py-2.5 px-3 rounded-xl text-[15px] font-black flex items-center justify-center gap-1.5 break-all">
             <span>✉️</span>
             <span>yaomi7301@gmail.com</span>
           </a>
           <button id="btn-copy-email" type="button"
-            class="w-full py-1.5 px-3 rounded-xl bg-white hover:bg-amber-50 border border-[#E6C99E] text-[#7A3B08] text-xs font-extrabold cursor-pointer transition-colors">
-            📋 複製 Email 信箱
+            class="w-full py-2 px-3 rounded-xl bg-white hover:bg-amber-50 border border-[#E6C99E] text-[#7A3B08] text-sm font-extrabold cursor-pointer transition-colors">
+            📋 複製信箱
           </button>
         </div>
       </div>
     </section>
 
-    <!-- 頁尾 -->
-    <footer class="text-center text-xs text-[#8A5A32] pt-1 pb-6 space-y-1">
-      <p class="font-bold">🐱 可可數學探險學院・姚老師國小線上互動數學遊戲平台（進度自動儲存於目前裝置）</p>
+    <footer class="text-center text-sm text-[#8A5A32] pt-1 pb-6">
+      <p class="font-bold">🐱 可可數學探險學院・姚老師互動數學平台</p>
     </footer>
   </div>
 
@@ -253,17 +229,17 @@
         <div class="flex items-center gap-2">
           <span class="text-2xl">🏆</span>
           <div>
-            <h2 class="text-base sm:text-lg font-extrabold text-[#7A3B08]">可可數學勳章牆</h2>
-            <p class="text-xs text-[#8A5A32]">在 RPG 校園或分年級清單通關任一單元，都會同步點亮專屬勳章！</p>
+            <h2 class="text-lg font-black text-[#7A3B08]">可可數學勳章牆</h2>
+            <p class="text-sm text-[#8A5A32] font-bold">通關單元就能點亮專屬勳章！</p>
           </div>
         </div>
-        <button id="btn-close-badges" type="button" class="btn-cream w-9 h-9 rounded-full font-extrabold cursor-pointer">✕</button>
+        <button id="btn-close-badges" type="button" class="btn-cream w-10 h-10 rounded-full text-base font-black cursor-pointer">✕</button>
       </div>
       <div id="badge-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
       <div class="flex items-center justify-between pt-3 border-t-2 border-[#F3E1C0] flex-wrap gap-2">
-        <span id="badge-summary" class="text-xs sm:text-sm font-extrabold text-[#7A3B08]"></span>
-        <button id="btn-clear-progress" type="button" class="px-3.5 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-600 border-2 border-rose-200 text-xs font-extrabold cursor-pointer">
-          🔄 清除全部紀錄
+        <span id="badge-summary" class="text-sm font-extrabold text-[#7A3B08]"></span>
+        <button id="btn-clear-progress" type="button" class="px-4 py-2 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-600 border-2 border-rose-200 text-sm font-extrabold cursor-pointer">
+          🔄 清除紀錄
         </button>
       </div>
     </div>
@@ -344,10 +320,10 @@
       function renderSummary() {
         const completedCount = ALL_UNITS.filter(u => getUnitProgress(u).completed).length;
         const pct = Math.round((completedCount / ALL_UNITS.length) * 100);
-        document.getElementById('overall-count').textContent = `${completedCount} / ${ALL_UNITS.length}`;
+        document.getElementById('overall-count').textContent = `${completedCount}/${ALL_UNITS.length}`;
         document.getElementById('overall-bar').style.width = `${pct}%`;
         document.getElementById('badge-total').textContent = completedCount;
-        document.getElementById('campus-ach-count').textContent = `${computeCampusAchCount()} / 8`;
+        document.getElementById('campus-ach-count').textContent = `${computeCampusAchCount()}/8`;
       }
 
       function openBadgeModal() {
@@ -361,12 +337,12 @@
               done ? 'bg-[#FFF8E6] border-amber-400' : 'bg-stone-50 border-stone-200 opacity-60'
             }">
               <div class="text-3xl">${done ? u.badgeIcon : '🔒'}</div>
-              <div class="text-xs font-black text-[#7A3B08]">${u.badgeName}</div>
-              <div class="text-[11px] font-bold text-[#8A5A32]">${u.gradeLabel}・${u.topic}</div>
+              <div class="text-sm font-black text-[#7A3B08]">${u.badgeName}</div>
+              <div class="text-xs font-bold text-[#8A5A32]">${u.gradeLabel}・${u.topic}</div>
             </div>
           `;
         }).join('');
-        document.getElementById('badge-summary').textContent = `已點亮 ${count} / ${ALL_UNITS.length} 枚榮耀勳章`;
+        document.getElementById('badge-summary').textContent = `已點亮 ${count} / ${ALL_UNITS.length} 枚勳章`;
         const modal = document.getElementById('badge-modal');
         modal.classList.remove('hidden');
         modal.classList.add('flex');
@@ -408,11 +384,11 @@
             document.execCommand('copy');
             ta.remove();
           }
-          copyBtn.textContent = '✓ 已複製 yaomi7301@gmail.com！';
-          setTimeout(() => { copyBtn.textContent = '📋 複製 Email 信箱'; }, 2400);
+          copyBtn.textContent = '✓ 已複製信箱！';
+          setTimeout(() => { copyBtn.textContent = '📋 複製信箱'; }, 2400);
         } catch (_) {
-          copyBtn.textContent = '✉️ 請直接點擊上方信箱聯絡';
-          setTimeout(() => { copyBtn.textContent = '📋 複製 Email 信箱'; }, 2400);
+          copyBtn.textContent = '✉️ 請點上方信箱';
+          setTimeout(() => { copyBtn.textContent = '📋 複製信箱'; }, 2400);
         }
       });
 
