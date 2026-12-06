@@ -69,6 +69,24 @@
       box-shadow: 0 10px 30px rgba(44, 21, 5, 0.34), inset 0 0 0 2px #F3D5A5;
     }
 
+    /* Roblox 風格極簡半透明跳躍圓環（純玻璃感圓圈，無重按鈕邊框，手機限定） */
+    .roblox-jump-ring {
+      background: rgba(255, 253, 245, 0.28);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      border: 2.5px solid rgba(255, 253, 245, 0.72);
+      box-shadow: 0 4px 14px rgba(54, 24, 5, 0.18), inset 0 0 0 1.5px rgba(107, 52, 16, 0.22);
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+      transition: transform 0.08s ease, background-color 0.1s ease, opacity 0.16s ease;
+    }
+    .roblox-jump-ring:active, .roblox-jump-ring.pressed {
+      transform: scale(0.92);
+      background: rgba(251, 191, 36, 0.55);
+      border-color: rgba(255, 253, 245, 0.95);
+    }
+
     .safe-top {
       top: max(0.75rem, env(safe-area-inset-top));
     }
@@ -86,7 +104,7 @@
 <body class="antialiased selection:bg-amber-200 selection:text-amber-950">
   <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50 w-full h-full"></canvas>
 
-  <!-- 100% 全螢幕沉浸式校園世界（手機與電腦全程零虛擬按鍵干擾！） -->
+  <!-- 100% 全螢幕沉浸式校園世界（Roblox 動態搖桿＋跳躍＋輕點互動！） -->
   <main id="rpg-world">
     <canvas id="rpg-canvas" aria-label="可可全螢幕 2.5D RPG 校園世界"></canvas>
     <div id="scene-fade" class="scene-fade"></div>
@@ -119,11 +137,20 @@
       </button>
     </div>
 
-    <!-- ===== 溫柔引導提示（開始走路幾秒後自動淡出，還原 100% 純淨無按鍵世界） ===== -->
-    <div id="walk-hint" class="fixed safe-bottom left-1/2 -translate-x-1/2 z-20 pointer-events-none transition-opacity duration-500 max-w-[92vw]">
+    <!-- ===== Roblox 風格右下極簡透明跳躍感應環（僅手機顯示，支援邊跑邊跳，開對話時自動隱形） ===== -->
+    <button id="roblox-jump-ring" type="button" aria-label="可可跳躍"
+      class="md:hidden roblox-jump-ring fixed safe-bottom right-5 w-16 h-16 rounded-full z-20 flex items-center justify-center cursor-pointer">
+      <svg viewBox="0 0 24 24" class="w-7 h-7" fill="none" stroke="#5C2B0C" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.82">
+        <path d="M12 19V5" />
+        <path d="M6 11l6-6 6 6" />
+      </svg>
+    </button>
+
+    <!-- ===== 溫柔引導提示（開始移動幾秒後自動淡出，還原 100% 純淨畫面） ===== -->
+    <div id="walk-hint" class="fixed top-14 left-1/2 -translate-x-1/2 z-20 pointer-events-none transition-opacity duration-500 max-w-[92vw]">
       <div class="rpg-hud-pill px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-bold tracking-wide text-center whitespace-nowrap">
-        <span class="md:hidden">👆 輕點地板或拖曳螢幕帶可可散步・點夥伴或木門互動</span>
-        <span class="hidden md:inline">WASD / 方向鍵或點擊地板散步・走近夥伴對話・穿過木門換教室</span>
+        <span class="md:hidden">🕹️ 左側滑動搖桿自由奔跑・點夥伴對話・右下圓環跳躍</span>
+        <span class="hidden md:inline">WASD / 方向鍵移動・空白鍵跳躍・走近夥伴對話・穿過木門換教室</span>
       </div>
     </div>
 
@@ -517,11 +544,14 @@
         sceneIdx: startSceneIdx,
         x: saved && typeof saved.x === 'number' ? saved.x : 250,
         y: saved && typeof saved.y === 'number' ? saved.y : 372,
-        speedX: 5.0,
-        speedY: 3.4,
+        z: 0,
+        vz: 0,
+        speedX: 5.4,
+        speedY: 3.7,
         facing: 1,
         walkPhase: 0,
         moving: false,
+        lastDustAt: 0,
         tapTarget: null,
         transitioning: false
       };
@@ -532,7 +562,7 @@
       let dismissedTargetKey = ''; // 點「先逛逛」後不重複攔住可可，走出範圍再重置！
       let walkHintDismissed = false;
 
-      // 無按鍵觸控操控：支援「輕點即走」＋「隨處按住拖曳浮動隱形搖桿」
+      // Roblox 風格動態搖桿（360° 類比變速＋跟隨式底座）＋ 輕點即走 ＋ 奔跑煙塵
       const touchStick = {
         active: false,
         pointerId: null,
@@ -545,10 +575,34 @@
         dy: 0
       };
       const tapRipples = [];
+      const dustPuffs = [];
 
       function spawnRipple(x, y, color = '#F59E0B') {
         tapRipples.push({ x, y, createdAt: Date.now(), color });
         if (tapRipples.length > 6) tapRipples.shift();
+      }
+
+      function spawnDust(x, y, count = 1) {
+        const now = Date.now();
+        for (let i = 0; i < count; i++) {
+          dustPuffs.push({
+            x: x + (Math.random() - 0.5) * 14,
+            y: y + 12 + (Math.random() - 0.5) * 5,
+            vx: (Math.random() - 0.5) * 0.9,
+            vy: -0.35 - Math.random() * 0.45,
+            r: 4 + Math.random() * 3.5,
+            createdAt: now
+          });
+        }
+        if (dustPuffs.length > 22) dustPuffs.splice(0, dustPuffs.length - 22);
+      }
+
+      function triggerJump() {
+        if (player.transitioning || player.z > 0.5) return;
+        player.vz = 9.6;
+        MathKit.SoundFX.pop(5);
+        spawnDust(player.x, player.y, 4);
+        markWalkedOnce();
       }
 
       function resetTouchStick() {
@@ -824,6 +878,8 @@
         dlg.classList.remove('hidden');
         const h = document.getElementById('walk-hint');
         if (h) h.style.opacity = '0';
+        const jr = document.getElementById('roblox-jump-ring');
+        if (jr) { jr.style.opacity = '0'; jr.style.pointerEvents = 'none'; }
       }
 
       function closeRpgDialog() {
@@ -831,6 +887,8 @@
         clearInterval(typeTimer);
         typeTimer = null;
         document.getElementById('rpg-dialog').classList.add('hidden');
+        const jr = document.getElementById('roblox-jump-ring');
+        if (jr) { jr.style.opacity = ''; jr.style.pointerEvents = ''; }
       }
 
       function detectSceneObjects(force = false) {
@@ -1030,12 +1088,18 @@
         const m = document.getElementById('bag-modal');
         m.classList.remove('hidden');
         m.classList.add('flex');
+        const jr = document.getElementById('roblox-jump-ring');
+        if (jr) { jr.style.opacity = '0'; jr.style.pointerEvents = 'none'; }
       }
 
       function closeBagModal() {
         const m = document.getElementById('bag-modal');
         m.classList.add('hidden');
         m.classList.remove('flex');
+        if (!dialogOpen) {
+          const jr = document.getElementById('roblox-jump-ring');
+          if (jr) { jr.style.opacity = ''; jr.style.pointerEvents = ''; }
+        }
       }
 
       /* =====================================================================
@@ -1425,19 +1489,21 @@
         ctx.restore();
       }
 
-      // 款式 D 日系呆萌八字瀏海胖臉三花貓「可可」
-      function drawKokoRPG(x, y, phase, moving, facing) {
-        const bob = moving ? Math.abs(Math.sin(phase)) * 5 : Math.sin(Date.now() * 0.004) * 1.4;
-        const legSwing = moving ? Math.sin(phase) * 5.2 : 0;
+      // 款式 D 日系呆萌八字瀏海胖臉三花貓「可可」（支援 Roblox 2.5D 跳躍高度與影子縮放）
+      function drawKokoRPG(x, y, phase, moving, facing, z = 0) {
+        const airborne = z > 1;
+        const bob = airborne ? 0 : (moving ? Math.abs(Math.sin(phase)) * 5 : Math.sin(Date.now() * 0.004) * 1.4);
+        const legSwing = airborne ? 5.5 : (moving ? Math.sin(phase) * 5.2 : 0);
+        const shadowScale = Math.max(0.52, 1 - z / 95);
 
         ctx.save();
         ctx.translate(x, y);
 
-        ctx.fillStyle = 'rgba(107, 52, 16, 0.26)';
-        ctx.beginPath(); ctx.ellipse(0, 16, 23, 8.8, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = `rgba(107, 52, 16, ${0.26 * shadowScale})`;
+        ctx.beginPath(); ctx.ellipse(0, 16, 23 * shadowScale, 8.8 * shadowScale, 0, 0, Math.PI * 2); ctx.fill();
 
         ctx.save();
-        ctx.translate(0, -bob);
+        ctx.translate(0, -bob - z);
         ctx.scale(facing, 1);
 
         ctx.strokeStyle = '#6B3410'; ctx.lineWidth = 6.2; ctx.lineCap = 'round';
@@ -1488,12 +1554,12 @@
         ctx.stroke();
         ctx.restore();
 
-        roundRect(-24, -62, 48, 20, 10);
+        roundRect(-24, -62 - z, 48, 20, 10);
         ctx.fillStyle = 'rgba(54, 24, 5, 0.82)'; ctx.fill();
         ctx.fillStyle = '#FFFFFF';
         ctx.font = '800 12px "Noto Sans TC", sans-serif';
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText('可可', 0, -52);
+        ctx.fillText('可可', 0, -52 - z);
 
         ctx.restore();
       }
@@ -1667,17 +1733,33 @@
           ctx.restore();
         }
 
-        // 6. 2.5D 深度排序繪製動物 NPC 與可可
+        // 5.6 奔跑與起跳腳步可愛小煙塵
+        for (let i = dustPuffs.length - 1; i >= 0; i--) {
+          const d = dustPuffs[i];
+          const age = (now - d.createdAt) / 380;
+          if (age >= 1) { dustPuffs.splice(i, 1); continue; }
+          d.x += d.vx;
+          d.y += d.vy;
+          ctx.save();
+          ctx.globalAlpha = (1 - age) * 0.62;
+          ctx.fillStyle = '#FFFDF7';
+          ctx.beginPath();
+          ctx.arc(d.x, d.y, d.r * (1 + age * 0.6), 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 6. 2.5D 深度排序繪製動物 NPC 與可可（含跳躍高度 z）
         const npcWorried = sc.kind === 'room' ? !isRoomDone(sc.unitId, sc.total) : false;
         const npcHighlighted = activeInteract && (activeInteract.kind === 'room_npc' || activeInteract.kind === 'lobby_npc');
         const npcFaceDir = player.x < sc.npcX ? -1 : 1;
 
         if (player.y < sc.npcY) {
-          drawKokoRPG(player.x, player.y, player.walkPhase, player.moving, player.facing);
+          drawKokoRPG(player.x, player.y, player.walkPhase, player.moving, player.facing, player.z);
           drawAnimalNPC(sc.npcType, sc.npcX, sc.npcY, t, npcWorried, npcHighlighted, npcFaceDir, sc.npcName);
         } else {
           drawAnimalNPC(sc.npcType, sc.npcX, sc.npcY, t, npcWorried, npcHighlighted, npcFaceDir, sc.npcName);
-          drawKokoRPG(player.x, player.y, player.walkPhase, player.moving, player.facing);
+          drawKokoRPG(player.x, player.y, player.walkPhase, player.moving, player.facing, player.z);
         }
 
         // 7. NPC 不定時自言自語困擾氣泡（開啟大對話框時先隱藏，避免視覺重複）
@@ -1687,9 +1769,10 @@
 
         ctx.restore();
 
-        // 8. 無按鍵浮動跟隨光環（僅在手指按住拖曳瞬間出現，放開立刻隱形還原 100% 純淨畫面！）
+        // 8. Roblox 風格動態搖桿（手機閒置時左下淡玻璃圓環提示，拖曳時緊跟拇指 360° 無段變速！）
+        const bagClosed = document.getElementById('bag-modal').classList.contains('hidden');
         if (touchStick.active && touchStick.isDragging) {
-          const maxR = 38;
+          const maxR = 44;
           const vx = touchStick.curX - touchStick.startX;
           const vy = touchStick.curY - touchStick.startY;
           const dist = Math.hypot(vx, vy) || 1;
@@ -1698,35 +1781,64 @@
           const ky = touchStick.startY + (vy / dist) * clamped;
 
           ctx.save();
-          // 外圈柔霧光環
+          // 外圈 Roblox 玻璃光環
           ctx.beginPath();
-          ctx.arc(touchStick.startX, touchStick.startY, 44, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(255, 252, 240, 0.28)';
+          ctx.arc(touchStick.startX, touchStick.startY, 48, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(255, 253, 245, 0.26)';
           ctx.fill();
-          ctx.strokeStyle = 'rgba(107, 52, 16, 0.42)';
-          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = 'rgba(255, 253, 245, 0.78)';
+          ctx.lineWidth = 2.6;
           ctx.stroke();
 
-          // 內圈蜂蜜圓點
+          // 內圈可拖曳類比圓球
           ctx.beginPath();
-          ctx.arc(kx, ky, 18, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(251, 191, 36, 0.82)';
+          ctx.arc(kx, ky, 20, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(255, 253, 245, 0.86)';
           ctx.fill();
-          ctx.strokeStyle = '#6B3410';
-          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = 'rgba(107, 52, 16, 0.55)';
+          ctx.lineWidth = 2.4;
           ctx.stroke();
+          ctx.restore();
+        } else if (view.cssW < 768 && !dialogOpen && bagClosed) {
+          // 手機閒置時在左下顯示極淡 Roblox 動態搖桿半透明圓環輪廓（無箭頭、無按鍵框）
+          const rx = 76;
+          const ry = view.cssH - 76;
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(rx, ry, 44, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(255, 253, 245, 0.16)';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(255, 253, 245, 0.48)';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(rx, ry, 18, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(255, 253, 245, 0.34)';
+          ctx.fill();
           ctx.restore();
         }
       }
 
       /* =====================================================================
-         7. 60fps 主迴圈
+         7. 60fps 主迴圈（含 Roblox 類比速度、奔跑煙塵與 2.5D 跳躍物理）
          ===================================================================== */
       function tick() {
         const floor = getFloor();
+        const now = Date.now();
         updateNpcMurmur();
 
-        let dx = 0, dy = 0;
+        // 跳躍垂直拋物線物理
+        if (player.z > 0 || player.vz > 0) {
+          player.z += player.vz;
+          player.vz -= 0.62;
+          if (player.z <= 0) {
+            player.z = 0;
+            player.vz = 0;
+            spawnDust(player.x, player.y, 2);
+          }
+        }
+
+        let dx = 0, dy = 0, moveSpeedRatio = 0;
         if (!player.transitioning) {
           if (keys.a) dx -= 1;
           if (keys.d) dx += 1;
@@ -1738,10 +1850,12 @@
             const len = Math.hypot(dx, dy);
             dx = (dx / len) * player.speedX;
             dy = (dy / len) * player.speedY;
+            moveSpeedRatio = 1;
           } else if (touchStick.active && touchStick.isDragging && (touchStick.dx !== 0 || touchStick.dy !== 0)) {
             player.tapTarget = null;
             dx = touchStick.dx * player.speedX;
             dy = touchStick.dy * player.speedY;
+            moveSpeedRatio = Math.min(1, Math.hypot(touchStick.dx, touchStick.dy));
           } else if (player.tapTarget) {
             const tx = player.tapTarget.x - player.x;
             const ty = player.tapTarget.y - player.y;
@@ -1754,6 +1868,7 @@
             } else {
               dx = (tx / dist) * player.speedX;
               dy = (ty / dist) * player.speedY;
+              moveSpeedRatio = 1;
             }
           }
 
@@ -1762,10 +1877,16 @@
           if (moving) {
             player.x += dx;
             player.y = Math.max(FLOOR_MIN_Y, Math.min(FLOOR_MAX_Y, player.y + dy));
-            if (dx > 0.2) player.facing = 1;
-            else if (dx < -0.2) player.facing = -1;
-            player.walkPhase += 0.26;
+            if (dx > 0.15) player.facing = 1;
+            else if (dx < -0.15) player.facing = -1;
+            player.walkPhase += 0.14 + moveSpeedRatio * 0.16;
             markWalkedOnce();
+
+            // 高速奔跑時在腳底冒出可愛小煙塵
+            if (player.z <= 0.5 && moveSpeedRatio > 0.72 && now - player.lastDustAt > 140) {
+              player.lastDustAt = now;
+              spawnDust(player.x - player.facing * 10, player.y, 1);
+            }
 
             // 穿過左右木門自動切換教室場景！
             if (player.x >= WORLD_W - 36) {
@@ -1795,7 +1916,7 @@
       }
 
       /* =====================================================================
-         8. 鍵盤 ASDW / 方向鍵 + 手機／觸控無按鍵操控（輕點即走＋隨處拖曳浮動搖桿）
+         8. Roblox 風格操控：動態類比搖桿（跟隨底座）＋多指跳躍＋輕點互動＋鍵盤 WASD/空白跳躍
          ===================================================================== */
       function setKey(k, isDown) {
         keys[k] = isDown;
@@ -1816,7 +1937,17 @@
         if (k === 's' || e.key === 'ArrowDown')  { setKey('s', true); e.preventDefault(); }
         if (k === 'a' || e.key === 'ArrowLeft')  { setKey('a', true); e.preventDefault(); }
         if (k === 'd' || e.key === 'ArrowRight') { setKey('d', true); e.preventDefault(); }
-        if (e.key === 'Enter' || e.key === ' ' || k === 'e' || k === 'x') {
+        if (e.key === ' ') {
+          e.preventDefault();
+          if (dialogOpen) {
+            if (typeTimer) finishTypewriter();
+            else executeInteract();
+          } else {
+            triggerJump();
+          }
+          return;
+        }
+        if (e.key === 'Enter' || k === 'e' || k === 'x') {
           if (dialogOpen) {
             e.preventDefault();
             if (typeTimer) finishTypewriter();
@@ -1850,6 +1981,12 @@
         const wy = sy / view.scale - view.offsetY;
         const floor = getFloor();
         const sc = getScene();
+
+        // 0. 輕點可可本人 → 開心跳一下！
+        if (Math.hypot(wx - player.x, wy - (player.y - 16 - player.z)) < 38) {
+          triggerJump();
+          return;
+        }
 
         // 1. 直接點左側木門 → 自動走穿左門回上一間
         if (player.sceneIdx > 0 && wx <= 68 && wy >= 268 && wy <= 440) {
@@ -1914,6 +2051,7 @@
         if (player.transitioning) return;
         if (!document.getElementById('bag-modal').classList.contains('hidden')) return;
         if (e.button !== undefined && e.button !== 0) return;
+        if (touchStick.active) return; // 保留第一根左手搖桿手指，支援多指同時跳躍！
 
         const rect = canvas.getBoundingClientRect();
         touchStick.active = true;
@@ -1940,19 +2078,28 @@
         const vy = cy - touchStick.startY;
         const dist = Math.hypot(vx, vy);
 
-        if (dist >= 12) {
+        if (dist >= 10) {
           if (!touchStick.isDragging) {
             touchStick.isDragging = true;
             player.tapTarget = null;
-            // 拖曳時若對話框開著，自動順暢收起不卡走路
             if (dialogOpen && activeInteract) {
               dismissedTargetKey = activeInteract.key;
               closeRpgDialog();
             }
           }
-          const mag = Math.min(1, (dist - 6) / 36);
-          touchStick.dx = (vx / dist) * mag;
-          touchStick.dy = (vy / dist) * mag;
+          // Roblox Dynamic Thumbstick 精髓：手指拉超過 64px 時底座平順跟著手指移動，永遠不會拉出界！
+          const followLimit = 64;
+          if (dist > followLimit) {
+            const pull = dist - followLimit;
+            touchStick.startX += (vx / dist) * pull * 0.45;
+            touchStick.startY += (vy / dist) * pull * 0.45;
+          }
+          const nvx = cx - touchStick.startX;
+          const nvy = cy - touchStick.startY;
+          const ndist = Math.hypot(nvx, nvy) || 1;
+          const mag = Math.min(1, Math.max(0, (ndist - 6) / 38));
+          touchStick.dx = (nvx / ndist) * mag;
+          touchStick.dy = (nvy / ndist) * mag;
         } else if (touchStick.isDragging) {
           touchStick.dx = 0;
           touchStick.dy = 0;
@@ -1974,6 +2121,22 @@
       canvas.addEventListener('pointerup', (e) => finishPointer(e, false));
       canvas.addEventListener('pointercancel', (e) => finishPointer(e, true));
       canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+      // Roblox 右下極簡透明跳躍環（獨立 pointerdown，支援邊跑邊跳！）
+      const jumpRing = document.getElementById('roblox-jump-ring');
+      if (jumpRing) {
+        jumpRing.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          jumpRing.classList.add('pressed');
+          triggerJump();
+        });
+        const releaseJump = () => jumpRing.classList.remove('pressed');
+        jumpRing.addEventListener('pointerup', releaseJump);
+        jumpRing.addEventListener('pointerleave', releaseJump);
+        jumpRing.addEventListener('pointercancel', releaseJump);
+        jumpRing.addEventListener('contextmenu', (e) => e.preventDefault());
+      }
 
       // 對話框操作
       document.getElementById('dlg-text').addEventListener('click', finishTypewriter);
