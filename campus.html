@@ -527,15 +527,15 @@
          3. 玩家「可可」狀態、全螢幕 HiDPI 跟隨鏡頭與 NPC 困擾氣泡
          ===================================================================== */
       let saved = null;
-      try { saved = JSON.parse(sessionStorage.getItem('koko_rpg_pos_v5') || 'null'); } catch (_) {}
+      try { saved = JSON.parse(sessionStorage.getItem('koko_rpg_pos_v6') || 'null'); } catch (_) {}
 
-      const startFloor = (saved && FLOORS.find(f => f.id === saved.floorId)) || FLOORS[1];
-      const startSceneIdx = (saved && saved.sceneIdx >= 0 && saved.sceneIdx < startFloor.scenes.length) ? saved.sceneIdx : 1;
+      const startFloor = (saved && FLOORS.find(f => f.id === saved.floorId)) || FLOORS[0];
+      const startSceneIdx = (saved && saved.sceneIdx >= 0 && saved.sceneIdx < startFloor.scenes.length) ? saved.sceneIdx : 0;
 
       const player = {
         floorId: startFloor.id,
         sceneIdx: startSceneIdx,
-        x: saved && typeof saved.x === 'number' ? saved.x : 250,
+        x: saved && typeof saved.x === 'number' ? saved.x : (startSceneIdx === 0 ? 132 : 250),
         y: saved && typeof saved.y === 'number' ? saved.y : 372,
         z: 0,
         vz: 0,
@@ -624,8 +624,68 @@
 
       const murmurState = { text: '', visibleUntil: 0, nextAt: 0, idx: 0 };
 
-      function getFloor() { return FLOORS.find(f => f.id === player.floorId) || FLOORS[1]; }
+      function getFloorIndex() {
+        const idx = FLOORS.findIndex(f => f.id === player.floorId);
+        return idx >= 0 ? idx : 0;
+      }
+      function getFloor() { return FLOORS[getFloorIndex()]; }
       function getScene() { return getFloor().scenes[player.sceneIdx]; }
+
+      // 取得左側／右側可通行的門（同樓層相鄰教室木門，或跨樓層雙向樓梯出入口！）
+      function getAdjacentDoor(side) {
+        const fIdx = getFloorIndex();
+        const floor = FLOORS[fIdx];
+        if (side === 'left') {
+          if (player.sceneIdx > 0) {
+            return {
+              kind: 'scene',
+              floorId: floor.id,
+              sceneIdx: player.sceneIdx - 1,
+              enterFrom: 'right',
+              icon: floor.scenes[player.sceneIdx - 1].icon,
+              label: floor.scenes[player.sceneIdx - 1].name
+            };
+          }
+          if (fIdx > 0) {
+            const prevFloor = FLOORS[fIdx - 1];
+            return {
+              kind: 'stairs_portal',
+              dir: 'down',
+              floorId: prevFloor.id,
+              sceneIdx: prevFloor.scenes.length - 1,
+              enterFrom: 'right',
+              icon: '🪜',
+              badge: `回 ${prevFloor.id.toUpperCase()}`,
+              label: `下樓回 ${prevFloor.short}`
+            };
+          }
+          return null;
+        }
+        if (player.sceneIdx < floor.scenes.length - 1) {
+          return {
+            kind: 'scene',
+            floorId: floor.id,
+            sceneIdx: player.sceneIdx + 1,
+            enterFrom: 'left',
+            icon: floor.scenes[player.sceneIdx + 1].icon,
+            label: floor.scenes[player.sceneIdx + 1].name
+          };
+        }
+        if (fIdx < FLOORS.length - 1) {
+          const nextFloor = FLOORS[fIdx + 1];
+          return {
+            kind: 'stairs_portal',
+            dir: 'up',
+            floorId: nextFloor.id,
+            sceneIdx: 0,
+            enterFrom: 'left',
+            icon: '🪜',
+            badge: `上 ${nextFloor.id.toUpperCase()}`,
+            label: `上樓去 ${nextFloor.short}`
+          };
+        }
+        return null;
+      }
 
       function snapCamera() {
         if (view.viewW >= WORLD_W) {
@@ -722,7 +782,7 @@
 
       function savePos() {
         try {
-          sessionStorage.setItem('koko_rpg_pos_v5', JSON.stringify({
+          sessionStorage.setItem('koko_rpg_pos_v6', JSON.stringify({
             floorId: player.floorId, sceneIdx: player.sceneIdx,
             x: Math.round(player.x), y: Math.round(player.y)
           }));
@@ -741,23 +801,28 @@
         }
       }
 
-      function transitionToScene(nextIdx, enterFrom) {
-        const f = getFloor();
-        if (nextIdx < 0 || nextIdx >= f.scenes.length || player.transitioning) return;
+      function transitionToDoor(door) {
+        if (!door || player.transitioning) return;
+        const targetFloor = FLOORS.find(x => x.id === door.floorId);
+        if (!targetFloor || door.sceneIdx < 0 || door.sceneIdx >= targetFloor.scenes.length) return;
+        const changingFloor = door.floorId !== player.floorId;
         player.transitioning = true;
         player.tapTarget = null;
         resetTouchStick();
         dismissedTargetKey = '';
         closeRpgDialog();
-        MathKit.SoundFX.click();
+        if (changingFloor) MathKit.SoundFX.pop(door.dir === 'up' ? 6 : 3);
+        else MathKit.SoundFX.click();
 
         const fade = document.getElementById('scene-fade');
         fade.classList.add('active');
         setTimeout(() => {
-          player.sceneIdx = nextIdx;
-          if (enterFrom === 'left') { player.x = 112; player.facing = 1; }
-          else if (enterFrom === 'right') { player.x = WORLD_W - 112; player.facing = -1; }
-          else { player.x = 250; player.facing = 1; }
+          player.floorId = targetFloor.id;
+          player.sceneIdx = door.sceneIdx;
+          if (typeof bagFloorId !== 'undefined') bagFloorId = targetFloor.id;
+          if (door.enterFrom === 'left') { player.x = 112; player.facing = 1; }
+          else if (door.enterFrom === 'right') { player.x = WORLD_W - 112; player.facing = -1; }
+          else { player.x = door.sceneIdx === 0 ? 132 : 250; player.facing = 1; }
           player.y = Math.max(FLOOR_MIN_Y + 16, Math.min(FLOOR_MAX_Y - 16, player.y));
           snapCamera();
           savePos();
@@ -768,12 +833,20 @@
         }, 150);
       }
 
-      function switchFloor(floorId, targetSceneIdx = 1) {
+      function transitionToScene(nextIdx, enterFrom) {
+        const f = getFloor();
+        if (nextIdx < 0 || nextIdx >= f.scenes.length) return;
+        transitionToDoor({ floorId: f.id, sceneIdx: nextIdx, enterFrom: enterFrom || 'jump' });
+      }
+
+      function switchFloor(floorId, targetSceneIdx = 0) {
         const f = FLOORS.find(x => x.id === floorId);
         if (!f) return;
+        const idx = Math.max(0, Math.min(f.scenes.length - 1, targetSceneIdx));
         player.floorId = f.id;
-        player.sceneIdx = Math.max(0, Math.min(f.scenes.length - 1, targetSceneIdx));
-        player.x = 250;
+        player.sceneIdx = idx;
+        if (typeof bagFloorId !== 'undefined') bagFloorId = f.id;
+        player.x = idx === 0 ? 132 : 250;
         player.y = 372;
         player.facing = 1;
         player.tapTarget = null;
@@ -951,7 +1024,7 @@
           transitionToScene(1, 'left');
         } else if (activeInteract.kind === 'stairs') {
           MathKit.SoundFX.click();
-          switchFloor(activeInteract.nextFloor, 1);
+          switchFloor(activeInteract.nextFloor, 0);
         } else if (activeInteract.kind === 'trophy') {
           MathKit.SoundFX.click();
           closeRpgDialog();
@@ -1183,36 +1256,82 @@
         ctx.fillText('🪴', 706, 270);
       }
 
-      // 左右邊界真實木門拱門（取代生硬的網頁上一間／下一間按鈕）
-      function drawWoodenDoor(side, targetScene, t) {
+      // 左右邊界真實木門／跨樓層樓梯入口（走穿即無縫切換教室或上下樓！）
+      function drawWoodenDoor(side, door, t) {
         const isLeft = side === 'left';
+        const isStairs = door.kind === 'stairs_portal';
+        const isUp = door.dir === 'up';
         const dx = isLeft ? 0 : WORLD_W - 44;
         const glow = 0.45 + Math.sin(t * 3.8) * 0.25;
 
-        // 門下地板迎賓暖光墊
         ctx.save();
-        ctx.fillStyle = `rgba(251, 191, 36, ${0.22 + glow * 0.16})`;
+        // 門下地板迎賓光墊
+        ctx.fillStyle = isStairs
+          ? (isUp ? `rgba(16, 185, 129, ${0.26 + glow * 0.2})` : `rgba(245, 158, 11, ${0.26 + glow * 0.2})`)
+          : `rgba(251, 191, 36, ${0.22 + glow * 0.16})`;
         ctx.beginPath();
-        ctx.ellipse(isLeft ? 34 : WORLD_W - 34, 370, 34, 52, 0, 0, Math.PI * 2);
+        ctx.ellipse(isLeft ? 34 : WORLD_W - 34, 370, 36, 54, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // 木門門框
-        roundRect(dx + (isLeft ? -8 : 0), 282, 52, 142, 12);
-        ctx.fillStyle = '#9A5B25'; ctx.fill();
-        ctx.strokeStyle = '#5C2F0E'; ctx.lineWidth = 3.5; ctx.stroke();
+        if (isStairs) {
+          // 跨樓層樓梯拱門框（翡翠綠上樓／暖金棕下樓，一眼就能辨識！）
+          roundRect(dx + (isLeft ? -10 : -4), 274, 58, 152, 13);
+          ctx.fillStyle = isUp ? '#047857' : '#B45309'; ctx.fill();
+          ctx.strokeStyle = isUp ? '#064E3B' : '#5C2F0E'; ctx.lineWidth = 3.5; ctx.stroke();
 
-        // 暖光門板內側
-        roundRect(dx + (isLeft ? 2 : 8), 294, 34, 118, 8);
-        ctx.fillStyle = `rgba(254, 240, 138, ${0.55 + glow * 0.3})`; ctx.fill();
+          // 拱門內階梯背景
+          const ix = dx + (isLeft ? 2 : 6);
+          roundRect(ix, 286, 38, 128, 8);
+          ctx.fillStyle = isUp ? `rgba(209, 250, 229, ${0.72 + glow * 0.22})` : `rgba(254, 243, 199, ${0.72 + glow * 0.22})`;
+          ctx.fill();
 
-        // 溫柔方向箭頭＋目標圖示
-        const bob = Math.sin(t * 4.2) * 2.5 * (isLeft ? -1 : 1);
-        ctx.fillStyle = '#5C2F0E';
-        ctx.font = '900 15px "Noto Sans TC", sans-serif';
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText(isLeft ? '◀' : '▶', dx + 22 + bob, 342);
-        ctx.font = '18px sans-serif';
-        ctx.fillText(targetScene.icon, dx + 22, 372);
+          // 繪製 4 階真實立體木階梯
+          for (let s = 0; s < 4; s++) {
+            ctx.fillStyle = s % 2 === 0 ? '#D6A469' : '#B87E45';
+            const sy = 398 - s * 14;
+            const sw = 32 - s * 4;
+            const sx = isLeft ? ix + 3 : ix + 3 + s * 4;
+            ctx.fillRect(sx, sy, sw, 11);
+          }
+
+          // 跳動箭頭＋樓梯圖示
+          const bob = Math.sin(t * 4.5) * 3 * (isLeft ? -1 : 1);
+          ctx.fillStyle = isUp ? '#064E3B' : '#5C2F0E';
+          ctx.font = '900 15px "Noto Sans TC", sans-serif';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(isLeft ? '◀' : '▶', ix + 19 + bob, 310);
+          ctx.font = '19px sans-serif';
+          ctx.fillText('🪜', ix + 19, 338);
+
+          // 拱門上方醒目樓層標示牌（例如「▲ 上 2F」「▼ 回 1F」）
+          const signText = `${isUp ? '▲' : '▼'} ${door.badge}`;
+          ctx.font = '900 13px "Noto Sans TC", sans-serif';
+          const sw = Math.max(66, ctx.measureText(signText).width + 18);
+          const sx = isLeft ? 8 : WORLD_W - sw - 8;
+          roundRect(sx, 244, sw, 26, 13);
+          ctx.fillStyle = isUp ? '#059669' : '#D97706'; ctx.fill();
+          ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 2.4; ctx.stroke();
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillText(signText, sx + sw / 2, 257.5);
+        } else {
+          // 一般教室木門門框
+          roundRect(dx + (isLeft ? -8 : 0), 282, 52, 142, 12);
+          ctx.fillStyle = '#9A5B25'; ctx.fill();
+          ctx.strokeStyle = '#5C2F0E'; ctx.lineWidth = 3.5; ctx.stroke();
+
+          // 暖光門板內側
+          roundRect(dx + (isLeft ? 2 : 8), 294, 34, 118, 8);
+          ctx.fillStyle = `rgba(254, 240, 138, ${0.55 + glow * 0.3})`; ctx.fill();
+
+          // 溫柔方向箭頭＋目標圖示
+          const bob = Math.sin(t * 4.2) * 2.5 * (isLeft ? -1 : 1);
+          ctx.fillStyle = '#5C2F0E';
+          ctx.font = '900 15px "Noto Sans TC", sans-serif';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(isLeft ? '◀' : '▶', dx + 22 + bob, 342);
+          ctx.font = '18px sans-serif';
+          ctx.fillText(door.icon, dx + 22, 372);
+        }
         ctx.restore();
       }
 
@@ -1625,8 +1744,13 @@
           ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
           ctx.fillText(`🏫 ${sc.name}`, 420, 114);
           ctx.fillStyle = '#D1FAE5';
-          ctx.font = '700 13.5px "Noto Sans TC", sans-serif';
-          ctx.fillText('穿過右側木門幫助動物夥伴，或走上樓梯換樓層', 420, 150);
+          ctx.font = '800 14px "Noto Sans TC", sans-serif';
+          const lobbyTip = floor.id === '1f'
+            ? '往右逛教室幫夥伴，走到底就能上 2F！'
+            : floor.id === '2f'
+              ? '往右走到底可上 3F，往左可回 1F！'
+              : '往右挑戰高年級教室，往左可回 2F！';
+          ctx.fillText(lobbyTip, 420, 150);
 
           // 獎盃櫃 x=455
           const nearT = activeInteract && activeInteract.kind === 'trophy';
@@ -1698,13 +1822,11 @@
           drawRoomProps(sc);
         }
 
-        // 5. 左右真實木門（走穿門框即無縫切換教室！）
-        if (player.sceneIdx > 0) {
-          drawWoodenDoor('left', floor.scenes[player.sceneIdx - 1], t);
-        }
-        if (player.sceneIdx < floor.scenes.length - 1) {
-          drawWoodenDoor('right', floor.scenes[player.sceneIdx + 1], t);
-        }
+        // 5. 左右真實木門／跨樓層雙向樓梯出入口（走穿即無縫切換教室或上下樓！）
+        const leftDoor = getAdjacentDoor('left');
+        const rightDoor = getAdjacentDoor('right');
+        if (leftDoor) drawWoodenDoor('left', leftDoor, t);
+        if (rightDoor) drawWoodenDoor('right', rightDoor, t);
 
         // 5.5 輕點地板的溫柔腳印光波回饋
         for (let i = tapRipples.length - 1; i >= 0; i--) {
@@ -1881,17 +2003,19 @@
               spawnDust(player.x - player.facing * 10, player.y, 1);
             }
 
-            // 穿過左右木門自動切換教室場景！
+            // 穿過左右木門或樓梯入口自動切換教室／雙向跨樓層！
             if (player.x >= WORLD_W - 36) {
-              if (player.sceneIdx < floor.scenes.length - 1) {
-                transitionToScene(player.sceneIdx + 1, 'left');
+              const rDoor = getAdjacentDoor('right');
+              if (rDoor) {
+                transitionToDoor(rDoor);
               } else {
                 player.x = WORLD_W - 36;
                 player.tapTarget = null;
               }
             } else if (player.x <= 36) {
-              if (player.sceneIdx > 0) {
-                transitionToScene(player.sceneIdx - 1, 'right');
+              const lDoor = getAdjacentDoor('left');
+              if (lDoor) {
+                transitionToDoor(lDoor);
               } else {
                 player.x = 36;
                 player.tapTarget = null;
@@ -1981,19 +2105,21 @@
           return;
         }
 
-        // 1. 直接點左側木門 → 自動走穿左門回上一間
-        if (player.sceneIdx > 0 && wx <= 68 && wy >= 268 && wy <= 440) {
+        // 1. 直接點左側木門／下樓梯 → 自動走穿左門往回走
+        const lDoor = getAdjacentDoor('left');
+        if (lDoor && wx <= 74 && wy >= 240 && wy <= 440) {
           if (dialogOpen && activeInteract) { dismissedTargetKey = activeInteract.key; closeRpgDialog(); }
           MathKit.SoundFX.click();
-          spawnRipple(34, 368, '#F59E0B');
+          spawnRipple(34, 368, lDoor.kind === 'stairs_portal' ? '#D97706' : '#F59E0B');
           player.tapTarget = { x: 20, y: 368 };
           return;
         }
-        // 2. 直接點右側木門 → 自動走穿右門進下一間
-        if (player.sceneIdx < floor.scenes.length - 1 && wx >= WORLD_W - 68 && wy >= 268 && wy <= 440) {
+        // 2. 直接點右側木門／上樓梯 → 自動走穿右門進下一間或上樓
+        const rDoor = getAdjacentDoor('right');
+        if (rDoor && wx >= WORLD_W - 74 && wy >= 240 && wy <= 440) {
           if (dialogOpen && activeInteract) { dismissedTargetKey = activeInteract.key; closeRpgDialog(); }
           MathKit.SoundFX.click();
-          spawnRipple(WORLD_W - 34, 368, '#F59E0B');
+          spawnRipple(WORLD_W - 34, 368, rDoor.kind === 'stairs_portal' ? '#10B981' : '#F59E0B');
           player.tapTarget = { x: WORLD_W - 20, y: 368 };
           return;
         }
