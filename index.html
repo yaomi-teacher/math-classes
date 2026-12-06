@@ -486,7 +486,7 @@
       { id: 'arrows',     num: 4, name: '箭頭大轉彎', badgeName: '方向領航員', badgeIcon: '🧭', badgeDesc: '用 4 個一組的餘數規律精準找出第 17 個方向！', missions: ['arrow_17'] },
       { id: 'sequence',   num: 5, name: '數字跳跳樂', badgeName: '數列跳跳王', badgeIcon: '🌟', badgeDesc: '看穿 +3、+4、+5、+6、+7 的階梯秘密！', missions: ['seq_next'] },
       { id: 'ages',       num: 6, name: '兄弟時光機', badgeName: '時光旅行家', badgeIcon: '⏰', badgeDesc: '掌握「年齡差永遠不變」的時光法則！', missions: ['age_sum30', 'age_3x', 'age_bro20'] },
-      { id: 'three_nums', num: 7, name: '三數密碼鎖', badgeName: '密碼解鎖王', badgeIcon: '👑', badgeDesc: '成功推理出三個不同正整數，還發現無限多組解！', missions: ['three_lock'] }
+      { id: 'three_nums', num: 7, name: '三數密碼鎖', badgeName: '密碼解鎖王', badgeIcon: '👑', badgeDesc: '成功推理出總和為 22 的三個神秘數字（4、6、12）！', missions: ['three_lock'] }
     ];
 
     const MISSIONS = [
@@ -502,7 +502,7 @@
       { id: 'age_sum30',  chapter: 'ages',       type: 'ages',       sub: 'sum30', answer: 6,  unit: '年後', prompt: '哥哥今年 12 歲、弟弟今年 6 歲。幾年後，兩人年齡總和會是 30 歲？', hint: '今年總和是 12+6=18 歲，還差 12 歲。每過 1 年兩人各長大 1 歲（總和多 2 歲），12 ÷ 2 = ？' },
       { id: 'age_3x',     chapter: 'ages',       type: 'ages',       sub: 'x3',    answer: 3,  unit: '年前', prompt: '哥哥今年 12 歲、弟弟今年 6 歲。幾年前，哥哥的年齡是弟弟的 3 倍？', hint: '兩人永遠相差 6 歲！拉動時光機往回調，看看哥哥 9 歲、弟弟 3 歲是幾年前吧！' },
       { id: 'age_bro20',  chapter: 'ages',       type: 'ages',       sub: 'bro20', answer: 14, unit: '歲',   prompt: '哥哥今年 12 歲、弟弟今年 6 歲。當哥哥 20 歲時，弟弟幾歲？', hint: '兄弟倆永遠相差 12 − 6 = 6 歲喔！所以哥哥 20 歲時，弟弟是 20 − 6 = ？' },
-      { id: 'three_lock', chapter: 'three_nums', type: 'three_nums', prompt: '有三個不同的正整數：最大數字是最小的 3 倍，中間數字比最小的多 2，請問三個數字分別是多少？', hint: '試著從「最小數字」開始猜！最小是 1 時會變成 (1, 3, 3) 重複了不行；如果最小是 2 呢？' }
+      { id: 'three_lock', chapter: 'three_nums', type: 'three_nums', prompt: '有三個不同的正整數，總和是 22：最大數字是最小的 3 倍，中間數字比最小的多 2，請問三個數字分別是多少？', hint: '把最小數字看成 1 份：最小是 1 份、中間是 1 份＋2、最大是 3 份。合起來 5 份＋2 ＝ 22，所以 5 份 ＝ 20，最小數字就是 20 ÷ 5 ＝ 4 喔！' }
     ];
 
     const state = {
@@ -606,7 +606,7 @@
       state.bearMood = 'cheer';
       state.feedbackType = 'ok';
       state.feedbackMsg = mission.type === 'three_nums'
-        ? `解鎖成功！你找到的有效密碼：${state.lockSolvedSets.join('、')}`
+        ? '🔓 解鎖成功！三個數字就是 4、6、12（4 + 6 + 12 = 22）🎉'
         : `答對囉！小熊給你大大的讚！答案就是 ${answerDisplay} ${mission.unit || ''} 🎉`;
 
       // Reveal visual celebration state
@@ -858,8 +858,8 @@
 
           ${isSolved && m.type === 'three_nums' ? `
             <div class="bg-[#FFF8E6] border-2 border-amber-300 rounded-2xl px-4 py-3 text-xs sm:text-sm text-[#6E4720] space-y-1 anim-pop">
-              <div class="font-extrabold text-amber-700">✨ 小熊的數學大發現！</div>
-              <p>這題其實有<strong>無限多組答案</strong>喔！只要最小數字 ≥ 2，例如 <strong>(2, 4, 6)</strong>、<strong>(3, 5, 9)</strong>、<strong>(4, 6, 12)</strong>… 全部都符合條件！你也可以再試試輸入另一組密碼！</p>
+              <div class="font-extrabold text-amber-700">✨ 小熊驗算確認！</div>
+              <p>最小數字 <strong>4</strong>、中間數字 <strong>4 + 2 = 6</strong>、最大數字 <strong>4 × 3 = 12</strong>，三個都是不同的正整數，而且總和 <strong>4 + 6 + 12 = 22</strong>，完全命中！</p>
             </div>
           ` : ''}
 
@@ -1215,19 +1215,33 @@
     }
 
     function buildThreeNumsVisual() {
+      const nums = state.lockInputs.map(v => v.trim() === '' ? null : Number(v));
+      const allFilled = nums.every(n => n !== null && !Number.isNaN(n));
+      const curSum = allFilled ? nums[0] + nums[1] + nums[2] : null;
       return `
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-center">
-          <div class="bg-white border-2 border-[#EEDAB6] rounded-2xl p-2.5">
-            <div class="text-xs font-bold text-[#8A5A32]">線索 1</div>
-            <div class="text-sm font-black text-[#7A3B08]">三個<span class="text-amber-600">不同</span>的正整數</div>
+        <div class="space-y-2.5">
+          <div class="grid grid-cols-2 gap-2 text-center">
+            <div class="bg-white border-2 border-[#EEDAB6] rounded-2xl p-2.5">
+              <div class="text-xs font-bold text-[#8A5A32]">線索 1</div>
+              <div class="text-sm font-black text-[#7A3B08]">三個<span class="text-amber-600">不同</span>的正整數</div>
+            </div>
+            <div class="bg-white border-2 border-[#EEDAB6] rounded-2xl p-2.5">
+              <div class="text-xs font-bold text-[#8A5A32]">線索 2</div>
+              <div class="text-sm font-black text-[#7A3B08]">三數總和 ＝ <span class="text-rose-600">22</span></div>
+            </div>
+            <div class="bg-white border-2 border-[#EEDAB6] rounded-2xl p-2.5">
+              <div class="text-xs font-bold text-[#8A5A32]">線索 3</div>
+              <div class="text-sm font-black text-[#7A3B08]">最大 ＝ 最小 × <span class="text-emerald-600">3</span></div>
+            </div>
+            <div class="bg-white border-2 border-[#EEDAB6] rounded-2xl p-2.5">
+              <div class="text-xs font-bold text-[#8A5A32]">線索 4</div>
+              <div class="text-sm font-black text-[#7A3B08]">中間 ＝ 最小 ＋ <span class="text-cyan-600">2</span></div>
+            </div>
           </div>
-          <div class="bg-white border-2 border-[#EEDAB6] rounded-2xl p-2.5">
-            <div class="text-xs font-bold text-[#8A5A32]">線索 2</div>
-            <div class="text-sm font-black text-[#7A3B08]">最大 ＝ 最小 × <span class="text-emerald-600">3</span></div>
-          </div>
-          <div class="bg-white border-2 border-[#EEDAB6] rounded-2xl p-2.5">
-            <div class="text-xs font-bold text-[#8A5A32]">線索 3</div>
-            <div class="text-sm font-black text-[#7A3B08]">中間 ＝ 最小 ＋ <span class="text-cyan-600">2</span></div>
+          <div id="lock-sum-pill" class="text-center text-xs font-extrabold">
+            ${allFilled
+              ? `<span class="inline-block px-3 py-1 rounded-full border ${curSum === 22 ? 'bg-emerald-100 text-emerald-700 border-emerald-300' : 'bg-white text-[#7A3B08] border-[#EEDAB6]'} tabular-nums">目前三數總和：${nums[0]} + ${nums[1]} + ${nums[2]} = ${curSum} ${curSum === 22 ? '✨ 正好 22！' : '（目標 22）'}</span>`
+              : `<span class="inline-block px-3 py-1 rounded-full bg-white text-[#8A5A32] border border-[#EEDAB6]">填入三個數字，就會即時幫你算總和喔！</span>`}
           </div>
         </div>
       `;
@@ -1444,10 +1458,21 @@
       }
 
       if (m.type === 'three_nums') {
+        const updateLiveSum = () => {
+          const pill = document.getElementById('lock-sum-pill');
+          if (!pill) return;
+          const ns = state.lockInputs.map(v => v.trim() === '' ? null : Number(v));
+          if (ns.every(n => n !== null && !Number.isNaN(n))) {
+            const s = ns[0] + ns[1] + ns[2];
+            pill.innerHTML = `<span class="inline-block px-3 py-1 rounded-full border ${s === 22 ? 'bg-emerald-100 text-emerald-700 border-emerald-300' : 'bg-white text-[#7A3B08] border-[#EEDAB6]'} tabular-nums">目前三數總和：${ns[0]} + ${ns[1]} + ${ns[2]} = ${s} ${s === 22 ? '✨ 正好 22！' : '（目標 22）'}</span>`;
+          } else {
+            pill.innerHTML = `<span class="inline-block px-3 py-1 rounded-full bg-white text-[#8A5A32] border border-[#EEDAB6]">填入三個數字，就會即時幫你算總和喔！</span>`;
+          }
+        };
         [0, 1, 2].forEach(i => {
           const el = document.getElementById(`lock-${i}`);
           el.addEventListener('focus', () => { state.activeInputId = `lock-${i}`; });
-          el.addEventListener('input', () => { state.lockInputs[i] = el.value; });
+          el.addEventListener('input', () => { state.lockInputs[i] = el.value; updateLiveSum(); });
           el.addEventListener('keydown', e => { if (e.key === 'Enter') checkThreeLock(m); });
         });
         document.querySelectorAll('[data-dial]').forEach(btn => {
@@ -1458,6 +1483,7 @@
             const next = Math.max(1, (Number(state.lockInputs[i]) || 0) + d);
             state.lockInputs[i] = String(next);
             document.getElementById(`lock-${i}`).value = String(next);
+            updateLiveSum();
           });
         });
         document.getElementById('btn-lock-submit').addEventListener('click', () => checkThreeLock(m));
@@ -1515,7 +1541,7 @@
       const [a, b, c] = [...nums].sort((x, y) => x - y);
       if (a === b || b === c) {
         if (a === 1 && b === 3 && c === 3) {
-          handleWrong('哇！好接近！當最小是 1 時，中間(1+2=3)和最大(1×3=3)重複了！把最小數字調大成 2 或 3 試試看！');
+          handleWrong('最小是 1 時，中間(1+2=3)和最大(1×3=3)重複了，而且總和也不到 22！把最小數字調大試試看！');
         } else {
           handleWrong('這三個數字有重複喔！題目要求三個「不同」的正整數。');
         }
@@ -1529,10 +1555,18 @@
         handleWrong(`最大數字 (${c}) 要是最小數字 (${a}) 的 3 倍，也就是 ${a * 3} 喔！`);
         return;
       }
-      const sig = `(${a}, ${b}, ${c})`;
-      const isNew = !state.lockSolvedSets.includes(sig);
-      if (isNew) state.lockSolvedSets.push(sig);
-      handleCorrect(m, sig, document.getElementById('btn-lock-submit'), isNew && state.lockSolvedSets.length > 1 ? '新解鎖一組！✨' : undefined);
+      const total = a + b + c;
+      if (total !== 22) {
+        if (total < 22) {
+          handleWrong(`這組數字 (${a}、${b}、${c}) 符合倍數與差值條件，但總和是 ${total}，還不到 22 喔！把最小數字調大一點試試看！`);
+        } else {
+          handleWrong(`這組數字 (${a}、${b}、${c}) 符合倍數與差值條件，但總和是 ${total}，超過 22 囉！把最小數字調小一點試試看！`);
+        }
+        return;
+      }
+      const sig = `${a}、${b}、${c}`;
+      state.lockSolvedSets = [sig];
+      handleCorrect(m, sig, document.getElementById('btn-lock-submit'));
     }
 
     /* =====================================================================
