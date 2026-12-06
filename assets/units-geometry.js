@@ -65,7 +65,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'gm1_5',
         chapter: '已知周長反推邊長',
-        prompt: '小熊用 24 公分長的繩子圍成一個「正方形」，請問這個正方形的面積是多少平方公分？',
+        prompt: '可可用 24 公分長的繩子圍成一個「正方形」，請問這個正方形的面積是多少平方公分？',
         hint: '先算邊長：24 ÷ 4 ＝ 6 公分！再算面積：6 × 6 ＝ 36 平方公分！',
         visual: { kind: 'grid_geo', w: 6, h: 6, defaultView: 'both', bottomLabel: '邊長 = ？', leftLabel: '？' },
         inputType: 'number',

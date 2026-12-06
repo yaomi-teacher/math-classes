@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="小熊數學探險屋！適合國小學生的互動式數學規律與邏輯推理闖關網頁，含動態教具、音效與徽章獎勵。" />
-  <title>小熊數學探險屋！｜國小數學互動闖關教材</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐻</text></svg>" />
+  <meta name="description" content="可可數學探險屋！適合國小學生的互動式數學規律與邏輯推理闖關網頁，含動態教具、音效與徽章獎勵。" />
+  <title>可可數學探險屋！｜國小數學互動闖關教材</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐱</text></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
@@ -124,68 +124,75 @@
 
   <script>
     /* =====================================================================
-       1. CUTE VECTOR LITTLE BEAR MASCOT (Matches reference bear style!)
+       1. CUTE VECTOR CALICO CAT MASCOT (Style D)
        ===================================================================== */
+    let _catSvgSeq = 0;
     function bearSVG(mood = 'happy', size = 96) {
-      // mood: 'happy' | 'cheer' | 'think' | 'crown'
+      const uid = `catDG_${++_catSvgSeq}`;
       const crown = mood === 'crown' ? `
-        <path d="M36 22 L43 8 L50 18 L57 8 L64 22 Z" fill="#FBBF24" stroke="#B45309" stroke-width="2.5" stroke-linejoin="round"/>
-        <circle cx="43" cy="7" r="2.5" fill="#F43F5E"/>
-        <circle cx="57" cy="7" r="2.5" fill="#38BDF8"/>
+        <g transform="translate(0, -1)">
+          <path d="M36 22 L43 8 L50 18 L57 8 L64 22 Z" fill="#FBBF24" stroke="#B45309" stroke-width="2.4" stroke-linejoin="round"/>
+          <circle cx="43" cy="7" r="2.4" fill="#F43F5E"/>
+          <circle cx="57" cy="7" r="2.4" fill="#38BDF8"/>
+        </g>
       ` : '';
 
       const eyes = mood === 'cheer' || mood === 'crown' ? `
-        <path d="M33 48 Q38 42 43 48" fill="none" stroke="#2D1B12" stroke-width="3.8" stroke-linecap="round"/>
-        <path d="M57 48 Q62 42 67 48" fill="none" stroke="#2D1B12" stroke-width="3.8" stroke-linecap="round"/>
+        <path d="M30 57 Q35 50 40 57" fill="none" stroke="#2D1B12" stroke-width="3.6" stroke-linecap="round"/>
+        <path d="M60 57 Q65 50 70 57" fill="none" stroke="#2D1B12" stroke-width="3.6" stroke-linecap="round"/>
       ` : `
-        <circle cx="38" cy="47" r="4.3" fill="#2D1B12"/>
-        <circle cx="62" cy="47" r="4.3" fill="#2D1B12"/>
-        <circle cx="36.6" cy="45.5" r="1.4" fill="#FFFFFF"/>
-        <circle cx="60.6" cy="45.5" r="1.4" fill="#FFFFFF"/>
+        <circle cx="35" cy="56" r="3.8" fill="#2D1B12"/>
+        <circle cx="65" cy="56" r="3.8" fill="#2D1B12"/>
+        <circle cx="33.7" cy="54.6" r="1.4" fill="#FFFFFF"/>
+        <circle cx="63.7" cy="54.6" r="1.4" fill="#FFFFFF"/>
       `;
 
       const mouth = mood === 'think' ? `
-        <circle cx="50" cy="64" r="3.4" fill="none" stroke="#2D1B12" stroke-width="3"/>
+        <circle cx="50" cy="65" r="3.2" fill="none" stroke="#3B2314" stroke-width="2.6"/>
       ` : mood === 'cheer' || mood === 'crown' ? `
-        <path d="M43 60 Q50 70 57 60 Z" fill="#E11D48" stroke="#2D1B12" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M43 63 Q46.5 67 50 63 Q53.5 67 57 63" fill="none" stroke="#3B2314" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M46 65 Q50 73 54 65 Z" fill="#FB7185" stroke="#3B2314" stroke-width="2" stroke-linejoin="round"/>
       ` : `
-        <path d="M43 61 Q50 68 57 61" fill="none" stroke="#2D1B12" stroke-width="3.2" stroke-linecap="round"/>
-      `;
-
-      const blush = mood === 'cheer' || mood === 'crown' ? `
-        <ellipse cx="29" cy="56" rx="5.5" ry="3.2" fill="#FDA4AF" opacity="0.75"/>
-        <ellipse cx="71" cy="56" rx="5.5" ry="3.2" fill="#FDA4AF" opacity="0.75"/>
-      ` : `
-        <ellipse cx="30" cy="56" rx="4.5" ry="2.6" fill="#FDBA74" opacity="0.45"/>
-        <ellipse cx="70" cy="56" rx="4.5" ry="2.6" fill="#FDBA74" opacity="0.45"/>
+        <path d="M43 63 Q46.5 68 50 63.5 Q53.5 68 57 63" fill="none" stroke="#3B2314" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
       `;
 
       const thinkBubble = mood === 'think' ? `
-        <circle cx="85" cy="24" r="9" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
-        <text x="85" y="28" text-anchor="middle" font-size="12" font-weight="900" fill="#B45309">?</text>
+        <circle cx="88" cy="22" r="9" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+        <text x="88" y="26.5" text-anchor="middle" font-size="12" font-weight="900" fill="#B45309">?</text>
       ` : '';
 
       const sparkles = mood === 'cheer' || mood === 'crown' ? `
-        <text x="10" y="24" font-size="14">✨</text>
-        <text x="80" y="24" font-size="14">✨</text>
+        <text x="4" y="22" font-size="13">✨</text>
+        <text x="82" y="22" font-size="13">✨</text>
       ` : '';
 
       return `
         <svg viewBox="0 0 100 94" width="${size}" height="${Math.round(size * 0.94)}" class="mx-auto overflow-visible select-none">
+          <defs>
+            <clipPath id="${uid}">
+              <rect x="13" y="27" width="74" height="58" rx="31"/>
+            </clipPath>
+          </defs>
           ${crown}
-          <!-- Ears -->
-          <circle cx="25" cy="29" r="13.5" fill="#7D5A4F"/>
-          <circle cx="25" cy="29" r="7" fill="#D4A373"/>
-          <circle cx="75" cy="29" r="13.5" fill="#7D5A4F"/>
-          <circle cx="75" cy="29" r="7" fill="#D4A373"/>
-          <!-- Head -->
-          <ellipse cx="50" cy="52" rx="35" ry="31" fill="#8C6253"/>
-          <!-- Muzzle -->
-          <ellipse cx="50" cy="59" rx="15.5" ry="12" fill="#F4C77B"/>
-          <!-- Nose -->
-          <ellipse cx="50" cy="54.5" rx="6" ry="4.4" fill="#2D1B12"/>
+          <path d="M22 42 L24 20 Q26 16 31 19 L43 31 Z" fill="#EE8B28" stroke="#6B3A14" stroke-width="2.8" stroke-linejoin="round"/>
+          <path d="M78 42 L76 20 Q74 16 69 19 L57 31 Z" fill="#462C20" stroke="#6B3A14" stroke-width="2.8" stroke-linejoin="round"/>
+          <rect x="13" y="27" width="74" height="58" rx="31" fill="#FFFDF8"/>
+          <g clip-path="url(#${uid})">
+            <path d="M10 24 L50 24 Q46 43 10 47 Z" fill="#EE8B28"/>
+            <path d="M90 24 L50 24 Q54 43 90 47 Z" fill="#462C20"/>
+            <ellipse cx="18" cy="74" rx="10" ry="8" fill="#EE8B28" opacity="0.85"/>
+          </g>
+          <rect x="13" y="27" width="74" height="58" rx="31" fill="none" stroke="#6B3A14" stroke-width="2.8"/>
+          <ellipse cx="26" cy="62" rx="5.8" ry="3.4" fill="#FDA4AF" opacity="0.72"/>
+          <ellipse cx="74" cy="62" rx="5.8" ry="3.4" fill="#FDA4AF" opacity="0.72"/>
           ${eyes}
-          ${blush}
+          <g stroke="#6B3A14" stroke-width="2" stroke-linecap="round">
+            <line x1="9" y1="57" x2="17" y2="58"/>
+            <line x1="9" y1="63" x2="17" y2="62.5"/>
+            <line x1="91" y1="57" x2="83" y2="58"/>
+            <line x1="91" y1="63" x2="83" y2="62.5"/>
+          </g>
+          <ellipse cx="50" cy="59.5" rx="2.8" ry="2" fill="#F472B6"/>
           ${mouth}
           ${thinkBubble}
           ${sparkles}
@@ -378,7 +385,7 @@
       { id: 'sq_2x2',     chapter: 'squares',    type: 'squares',    gridSize: 2,  answer: 5,  unit: '個', prompt: '數數看！這張 2×2 方格裡，大大小小的正方形共有幾個？', hint: '1×1 的小正方形有 4 個，再加上最外框 2×2 的大正方形 1 個：4 + 1 = ？' },
       { id: 'sq_3x3',     chapter: 'squares',    type: 'squares',    gridSize: 3,  answer: 14, unit: '個', prompt: '再增加一行一列（變成 3×3 方格），現在共有幾個正方形？', hint: '點點下方掃描按鈕幫忙數！1×1 有 9 個、2×2 有 4 個、3×3 有 1 個：9 + 4 + 1 = ？' },
       { id: 'match_5',    chapter: 'matches',    type: 'matches',    goalTri: 5,   answer: 11, unit: '根', prompt: '用火柴棒排相連的三角形！5 個三角形需要幾根火柴棒？', hint: '第 1 個三角形要 3 根，後面每多接 1 個只要加 2 根！試著按「＋ 排 1 個」排到 5 個看看！' },
-      { id: 'match_10',   chapter: 'matches',    type: 'matches',    goalTri: 10,  answer: 21, unit: '根', prompt: '進階挑戰！10 個相連的三角形需要幾根火柴棒？', hint: '用小熊魔法公式：先放第 1 根，每個三角形加 2 根 → 1 + 2 × 10 = ？' },
+      { id: 'match_10',   chapter: 'matches',    type: 'matches',    goalTri: 10,  answer: 21, unit: '根', prompt: '進階挑戰！10 個相連的三角形需要幾根火柴棒？', hint: '用可可魔法公式：先放第 1 根，每個三角形加 2 根 → 1 + 2 × 10 = ？' },
       { id: 'match_51',   chapter: 'matches',    type: 'matches',    goalTri: 25,  answer: 25, unit: '個', prompt: '反推大考驗！51 根火柴棒最多可以排出幾個相連的三角形？', hint: '先把最開頭那 1 根扣掉：51 − 1 = 50 根，再每 2 根拼成 1 個三角形：50 ÷ 2 = ？' },
       { id: 'arrow_17',   chapter: 'arrows',     type: 'arrows',     answer: 'up', prompt: '紅色箭頭正照順序旋轉！第 17 個箭頭朝哪個方向呢？', hint: '每 4 個箭頭（↑ → ↓ ←）重複一組！17 ÷ 4 = 4 組餘 1，所以會跟每一組的「第 1 個」一樣喔！' },
       { id: 'seq_next',   chapter: 'sequence',   type: 'sequence',   answer: 27, unit: '',   prompt: '小青蛙正在數字荷葉上往前跳！最後一個框框 □ 應該填多少？', hint: '看看相鄰兩數的差：2→5(+3)、5→9(+4)、9→14(+5)、14→20(+6)，下一次要 +7 喔！' },
@@ -495,7 +502,7 @@
       state.feedbackType = 'ok';
       state.feedbackMsg = mission.type === 'three_nums'
         ? '🔓 解鎖成功！三個數字就是 4、6、12（4 + 6 + 12 = 22）🎉'
-        : `答對囉！小熊給你大大的讚！答案就是 ${answerDisplay} ${mission.unit || ''} 🎉`;
+        : `答對囉！可可給你大大的讚！答案就是 ${answerDisplay} ${mission.unit || ''} 🎉`;
 
       // Reveal visual celebration state
       if (mission.type === 'dots') state.dotsVisible = mission.targetFig;
@@ -579,7 +586,7 @@
       }
     }
 
-    /* ---------- COVER SCREEN (Faithful to 小熊烘焙屋開張！) ---------- */
+    /* ---------- COVER SCREEN (Faithful to 可可烘焙屋開張！) ---------- */
     function renderCover(card) {
       const started = solvedCount() > 0;
       card.innerHTML = `
@@ -588,7 +595,7 @@
             ${bearSVG('happy', 112)}
           </div>
           <div class="space-y-2.5">
-            <h1 class="text-3xl sm:text-4xl font-black tracking-tight text-[#7A3B08]">小熊數學探險屋！</h1>
+            <h1 class="text-3xl sm:text-4xl font-black tracking-tight text-[#7A3B08]">可可數學探險屋！</h1>
             <p class="text-base sm:text-lg text-[#6E533B] leading-relaxed max-w-md mx-auto font-medium">
               這是一個好玩的規律與推理冒險。<br/>
               幫我完成 13 道任務，就能獲得數學探險大師勳章喔！
@@ -743,7 +750,7 @@
 
           <!-- Hint Bubble (toggled in place without re-rendering) -->
           <div id="hint-slot" class="${state.showHint ? '' : 'hidden'} bg-amber-50 border-2 border-amber-300 rounded-2xl px-4 py-3 text-sm font-bold text-amber-900 anim-fade">
-            💡 小熊提示：${m.hint}
+            💡 可可提示：${m.hint}
           </div>
 
           <!-- Feedback & Next CTA -->
@@ -759,7 +766,7 @@
 
           ${isSolved && m.type === 'three_nums' ? `
             <div class="bg-[#FFF8E6] border-2 border-amber-300 rounded-2xl px-4 py-3 text-xs sm:text-sm text-[#6E4720] space-y-1 anim-fade">
-              <div class="font-extrabold text-amber-700">✨ 小熊驗算確認！</div>
+              <div class="font-extrabold text-amber-700">✨ 可可驗算確認！</div>
               <p>最小數字 <strong>4</strong>、中間數字 <strong>4 + 2 = 6</strong>、最大數字 <strong>4 × 3 = 12</strong>，三個都是不同的正整數，而且總和 <strong>4 + 6 + 12 = 22</strong>，完全命中！</p>
             </div>
           ` : ''}
@@ -1249,7 +1256,7 @@
         </div>
         ${!isSolved ? `
           <div class="text-center">
-            <button id="btn-hint" type="button" class="btn-cream min-h-[40px] px-5 py-2 rounded-full text-xs sm:text-sm font-extrabold cursor-pointer">💡 看小熊提示</button>
+            <button id="btn-hint" type="button" class="btn-cream min-h-[40px] px-5 py-2 rounded-full text-xs sm:text-sm font-extrabold cursor-pointer">💡 看可可提示</button>
           </div>
         ` : ''}
       `;

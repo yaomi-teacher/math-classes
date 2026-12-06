@@ -1,63 +1,75 @@
-/* 小熊數學探險學院｜共用工具套件（小熊吉祥物、音效、彩帶、全站進度紀錄） */
+/* 可可數學探險學院｜共用工具套件（三花貓吉祥物、音效、彩帶、全站進度紀錄） */
 (function (global) {
   'use strict';
 
-  /* 1. 可愛向量小熊角色 */
+  /* 1. 可愛向量三花貓角色（款式 D｜日系呆萌八字瀏海胖臉三花貓） */
+  let _catSvgSeq = 0;
   function bearSVG(mood = 'happy', size = 96) {
+    const uid = `catD_${++_catSvgSeq}`;
     const crown = mood === 'crown' ? `
-      <path d="M36 22 L43 8 L50 18 L57 8 L64 22 Z" fill="#FBBF24" stroke="#B45309" stroke-width="2.5" stroke-linejoin="round"/>
-      <circle cx="43" cy="7" r="2.5" fill="#F43F5E"/>
-      <circle cx="57" cy="7" r="2.5" fill="#38BDF8"/>
+      <g transform="translate(0, -1)">
+        <path d="M36 22 L43 8 L50 18 L57 8 L64 22 Z" fill="#FBBF24" stroke="#B45309" stroke-width="2.4" stroke-linejoin="round"/>
+        <circle cx="43" cy="7" r="2.4" fill="#F43F5E"/>
+        <circle cx="57" cy="7" r="2.4" fill="#38BDF8"/>
+      </g>
     ` : '';
 
     const eyes = mood === 'cheer' || mood === 'crown' ? `
-      <path d="M33 48 Q38 42 43 48" fill="none" stroke="#2D1B12" stroke-width="3.8" stroke-linecap="round"/>
-      <path d="M57 48 Q62 42 67 48" fill="none" stroke="#2D1B12" stroke-width="3.8" stroke-linecap="round"/>
+      <path d="M30 57 Q35 50 40 57" fill="none" stroke="#2D1B12" stroke-width="3.6" stroke-linecap="round"/>
+      <path d="M60 57 Q65 50 70 57" fill="none" stroke="#2D1B12" stroke-width="3.6" stroke-linecap="round"/>
     ` : `
-      <circle cx="38" cy="47" r="4.3" fill="#2D1B12"/>
-      <circle cx="62" cy="47" r="4.3" fill="#2D1B12"/>
-      <circle cx="36.6" cy="45.5" r="1.4" fill="#FFFFFF"/>
-      <circle cx="60.6" cy="45.5" r="1.4" fill="#FFFFFF"/>
+      <circle cx="35" cy="56" r="3.8" fill="#2D1B12"/>
+      <circle cx="65" cy="56" r="3.8" fill="#2D1B12"/>
+      <circle cx="33.7" cy="54.6" r="1.4" fill="#FFFFFF"/>
+      <circle cx="63.7" cy="54.6" r="1.4" fill="#FFFFFF"/>
     `;
 
     const mouth = mood === 'think' ? `
-      <circle cx="50" cy="64" r="3.4" fill="none" stroke="#2D1B12" stroke-width="3"/>
+      <circle cx="50" cy="65" r="3.2" fill="none" stroke="#3B2314" stroke-width="2.6"/>
     ` : mood === 'cheer' || mood === 'crown' ? `
-      <path d="M43 60 Q50 70 57 60 Z" fill="#E11D48" stroke="#2D1B12" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M43 63 Q46.5 67 50 63 Q53.5 67 57 63" fill="none" stroke="#3B2314" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M46 65 Q50 73 54 65 Z" fill="#FB7185" stroke="#3B2314" stroke-width="2" stroke-linejoin="round"/>
     ` : `
-      <path d="M43 61 Q50 68 57 61" fill="none" stroke="#2D1B12" stroke-width="3.2" stroke-linecap="round"/>
-    `;
-
-    const blush = mood === 'cheer' || mood === 'crown' ? `
-      <ellipse cx="29" cy="56" rx="5.5" ry="3.2" fill="#FDA4AF" opacity="0.75"/>
-      <ellipse cx="71" cy="56" rx="5.5" ry="3.2" fill="#FDA4AF" opacity="0.75"/>
-    ` : `
-      <ellipse cx="30" cy="56" rx="4.5" ry="2.6" fill="#FDBA74" opacity="0.45"/>
-      <ellipse cx="70" cy="56" rx="4.5" ry="2.6" fill="#FDBA74" opacity="0.45"/>
+      <path d="M43 63 Q46.5 68 50 63.5 Q53.5 68 57 63" fill="none" stroke="#3B2314" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
     `;
 
     const thinkBubble = mood === 'think' ? `
-      <circle cx="85" cy="24" r="9" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
-      <text x="85" y="28" text-anchor="middle" font-size="12" font-weight="900" fill="#B45309">?</text>
+      <circle cx="88" cy="22" r="9" fill="#FEF3C7" stroke="#D97706" stroke-width="2"/>
+      <text x="88" y="26.5" text-anchor="middle" font-size="12" font-weight="900" fill="#B45309">?</text>
     ` : '';
 
     const sparkles = mood === 'cheer' || mood === 'crown' ? `
-      <text x="10" y="24" font-size="14">✨</text>
-      <text x="80" y="24" font-size="14">✨</text>
+      <text x="4" y="22" font-size="13">✨</text>
+      <text x="82" y="22" font-size="13">✨</text>
     ` : '';
 
     return `
       <svg viewBox="0 0 100 94" width="${size}" height="${Math.round(size * 0.94)}" class="mx-auto overflow-visible select-none">
+        <defs>
+          <clipPath id="${uid}">
+            <rect x="13" y="27" width="74" height="58" rx="31"/>
+          </clipPath>
+        </defs>
         ${crown}
-        <circle cx="25" cy="29" r="13.5" fill="#7D5A4F"/>
-        <circle cx="25" cy="29" r="7" fill="#D4A373"/>
-        <circle cx="75" cy="29" r="13.5" fill="#7D5A4F"/>
-        <circle cx="75" cy="29" r="7" fill="#D4A373"/>
-        <ellipse cx="50" cy="52" rx="35" ry="31" fill="#8C6253"/>
-        <ellipse cx="50" cy="59" rx="15.5" ry="12" fill="#F4C77B"/>
-        <ellipse cx="50" cy="54.5" rx="6" ry="4.4" fill="#2D1B12"/>
+        <path d="M22 42 L24 20 Q26 16 31 19 L43 31 Z" fill="#EE8B28" stroke="#6B3A14" stroke-width="2.8" stroke-linejoin="round"/>
+        <path d="M78 42 L76 20 Q74 16 69 19 L57 31 Z" fill="#462C20" stroke="#6B3A14" stroke-width="2.8" stroke-linejoin="round"/>
+        <rect x="13" y="27" width="74" height="58" rx="31" fill="#FFFDF8"/>
+        <g clip-path="url(#${uid})">
+          <path d="M10 24 L50 24 Q46 43 10 47 Z" fill="#EE8B28"/>
+          <path d="M90 24 L50 24 Q54 43 90 47 Z" fill="#462C20"/>
+          <ellipse cx="18" cy="74" rx="10" ry="8" fill="#EE8B28" opacity="0.85"/>
+        </g>
+        <rect x="13" y="27" width="74" height="58" rx="31" fill="none" stroke="#6B3A14" stroke-width="2.8"/>
+        <ellipse cx="26" cy="62" rx="5.8" ry="3.4" fill="#FDA4AF" opacity="0.72"/>
+        <ellipse cx="74" cy="62" rx="5.8" ry="3.4" fill="#FDA4AF" opacity="0.72"/>
         ${eyes}
-        ${blush}
+        <g stroke="#6B3A14" stroke-width="2" stroke-linecap="round">
+          <line x1="9" y1="57" x2="17" y2="58"/>
+          <line x1="9" y1="63" x2="17" y2="62.5"/>
+          <line x1="91" y1="57" x2="83" y2="58"/>
+          <line x1="91" y1="63" x2="83" y2="62.5"/>
+        </g>
+        <ellipse cx="50" cy="59.5" rx="2.8" ry="2" fill="#F472B6"/>
         ${mouth}
         ${thinkBubble}
         ${sparkles}

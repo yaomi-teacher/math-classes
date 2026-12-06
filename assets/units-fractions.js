@@ -74,7 +74,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'fl1_5',
         chapter: '班級應用',
-        prompt: '一盒彩色筆有 8 枝，小熊用了其中的 5 枝。請問還「剩下」幾分之幾盒沒有用？',
+        prompt: '一盒彩色筆有 8 枝，可可用了其中的 5 枝。請問還「剩下」幾分之幾盒沒有用？',
         hint: '先用點亮看看：總共 8 枝，用了 5 枝，還剩下 8 − 5 = 3 枝，也就是 3/8 盒！',
         visual: { kind: 'eggbox', total: 8, cols: 4, shaded: 5, itemIcon: '🖍️', clickable: true, hideReadout: true },
         inputType: 'fraction',
@@ -84,29 +84,29 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'fl1_6',
         chapter: '比大小挑戰',
-        prompt: '同樣大的兩條巧克力，小熊吃了 1/2 條，小兔吃了 1/4 條。誰吃得比較多？',
+        prompt: '同樣大的兩條巧克力，可可吃了 1/2 條，小兔吃了 1/4 條。誰吃得比較多？',
         hint: '看看兩條分數條！同樣 1 條巧克力，平分成 2 份的 1 份，會比平分成 4 份的 1 份更大塊喔！',
         visual: {
           kind: 'bar_compare',
           bars: [
-            { label: '🐻 小熊（1/2 條）', num: 1, den: 2, color: '#F59E0B' },
+            { label: '🐱 可可（1/2 條）', num: 1, den: 2, color: '#F59E0B' },
             { label: '🐰 小兔（1/4 條）', num: 1, den: 4, color: '#0EA5E9' }
           ]
         },
         inputType: 'choice',
         choices: [
-          { label: '🐻 小熊（1/2 條比較多）', value: 'bear' },
+          { label: '🐱 可可（1/2 條比較多）', value: 'bear' },
           { label: '🐰 小兔（1/4 條比較多）', value: 'rabbit' },
           { label: '一樣多', value: 'same' }
         ],
         answer: 'bear',
-        answerText: '小熊（1/2 > 1/4）'
+        answerText: '可可（1/2 > 1/4）'
       }
     ]
   },
 
   /* =====================================================================
-     分數＿低年級 2(音效版)：小熊烘焙屋開張！（點單接案互動版）
+     分數＿低年級 2(音效版)：可可烘焙屋開張！（點單接案互動版）
      ===================================================================== */
   'frac-low-2': {
     id: 'frac-low-2',
@@ -115,9 +115,9 @@ Object.assign(window.MATH_UNITS, {
     topic: '分數',
     order: 2,
     icon: '🧁',
-    title: '分數＿低年級 2｜小熊烘焙屋開張！',
-    coverTitle: '小熊烘焙屋開張！',
-    coverDesc: '這是一個適合低年級的分數冒險。\n幫小熊店長完成烘焙訂單，就能獲得分數大師勳章喔！',
+    title: '分數＿低年級 2｜可可烘焙屋開張！',
+    coverTitle: '可可烘焙屋開張！',
+    coverDesc: '這是一個適合低年級的分數冒險。\n幫可可店長完成烘焙訂單，就能獲得分數大師勳章喔！',
     badgeIcon: '🧁',
     badgeName: '烘焙分數大師勳章',
     summary: '互動點擊烘焙訂單、認識 1/3・3/4・5/8 與湊滿 1 個蛋糕',
@@ -244,7 +244,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'fm1_3',
         chapter: '假分數變整數',
-        prompt: '每盒鳳梨酥有 4 塊，小熊買了 12/4 盒，也就是剛好幾個完整的盒子？',
+        prompt: '每盒鳳梨酥有 4 塊，可可買了 12/4 盒，也就是剛好幾個完整的盒子？',
         hint: '12 塊每 4 塊裝成 1 盒：12 ÷ 4 = ？',
         visual: { kind: 'mixed_pie', num: 12, den: 4, hideAnswer: true },
         inputType: 'number',
@@ -302,7 +302,7 @@ Object.assign(window.MATH_UNITS, {
     icon: '🧩',
     title: '分數＿中年級 2｜同分母加減與等值分數',
     coverTitle: '等值分數探險隊！',
-    coverDesc: '練習同分母分數加減與神奇的等值分數，\n幫小熊解開所有拼圖，帶走等值達人勳章！',
+    coverDesc: '練習同分母分數加減與神奇的等值分數，\n幫可可解開所有拼圖，帶走等值達人勳章！',
     badgeIcon: '🧩',
     badgeName: '等值分數達人勳章',
     summary: '同分母加減、整數減分數、分數條觀察等值分數',
@@ -326,7 +326,7 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'fm2_2',
         chapter: '同分母進位加法',
-        prompt: '小熊早上喝了 3/5 瓶牛奶，下午又喝了 4/5 瓶，一共喝了幾瓶？（可用假分數作答）',
+        prompt: '可可早上喝了 3/5 瓶牛奶，下午又喝了 4/5 瓶，一共喝了幾瓶？（可用假分數作答）',
         hint: '分母 5 不變，分子 3 + 4 = 7，所以是 7/5 瓶（也就是 1 又 2/5 瓶）！',
         visual: { kind: 'mixed_pie', num: 7, den: 5, hideAnswer: true },
         inputType: 'fraction',

@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="小熊數學探險學院互動單元闖關頁面" />
-  <title>小熊數學探險學院｜互動單元闖關</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐻</text></svg>" />
+  <meta name="description" content="可可數學探險學院互動單元闖關頁面" />
+  <title>可可數學探險學院｜互動單元闖關</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐱</text></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
@@ -29,7 +29,7 @@
           <button id="btn-home" type="button" title="回到單元封面"
             class="bear-pill flex items-center gap-1.5 h-9 px-2.5 sm:px-3.5 rounded-full text-xs sm:text-sm font-extrabold shadow-sm cursor-pointer hover:opacity-95 truncate">
             <span class="w-5 h-5 inline-flex items-center justify-center shrink-0" id="mini-bear-icon"></span>
-            <span id="top-unit-badge" class="truncate">小熊隊長</span>
+            <span id="top-unit-badge" class="truncate">可可隊長</span>
           </button>
         </div>
 
@@ -106,7 +106,7 @@
       const MISSIONS = UNIT.missions;
       const Confetti = MathKit.createConfetti('confetti-canvas');
 
-      document.title = `${UNIT.title}｜小熊數學探險學院`;
+      document.title = `${UNIT.title}｜可可數學探險學院`;
       document.getElementById('mini-bear-icon').innerHTML = MathKit.bearSVG('happy', 22);
       document.getElementById('top-unit-badge').textContent = `${UNIT.gradeLabel}・${UNIT.topic}`;
       document.getElementById('hud-total').textContent = MISSIONS.length;
@@ -369,7 +369,7 @@
                 `;
               }).join('')}
             </div>
-            ${!isSolved ? `<div class="text-center"><button id="btn-hint" type="button" class="btn-cream min-h-[40px] px-5 py-2 rounded-full text-xs sm:text-sm font-extrabold cursor-pointer">💡 看小熊提示</button></div>` : ''}
+            ${!isSolved ? `<div class="text-center"><button id="btn-hint" type="button" class="btn-cream min-h-[40px] px-5 py-2 rounded-full text-xs sm:text-sm font-extrabold cursor-pointer">💡 看可可提示</button></div>` : ''}
           `;
         }
 
@@ -443,7 +443,7 @@
 
         card.innerHTML = `
           <div class="space-y-4 sm:space-y-5 ${enterCls}">
-            <!-- 小熊題目導引（手機直式精巧清晰） -->
+            <!-- 可可題目導引（手機直式精巧清晰） -->
             <div class="flex items-center gap-3 bg-[#FFF9E8] border-2 border-[#F2D9AA] rounded-2xl p-3 sm:p-4">
               <div id="bear-avatar-box" class="shrink-0 w-12 sm:w-16 ${cheerCls}">
                 ${MathKit.bearSVG(state.bearMood, 60)}
@@ -469,7 +469,7 @@
 
             <!-- 提示區（原地開關） -->
             <div id="hint-slot" class="${state.showHint ? '' : 'hidden'} bg-amber-50 border-2 border-amber-300 rounded-2xl px-4 py-3 text-sm font-bold text-amber-900 anim-fade">
-              💡 小熊提示：${m.hint}
+              💡 可可提示：${m.hint}
             </div>
 
             <!-- 回饋訊息區 -->
