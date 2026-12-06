@@ -3,84 +3,105 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="可可數學探險學院｜跟可可玩遊戲，輕鬆學數學！" />
+  <meta name="description" content="可可數學探險學院｜跟可可玩遊戲，輕鬆學數學。" />
   <title>可可數學探險學院</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐱</text></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="./assets/shared.css" />
+  <style>
+    body {
+      font-family: 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+    }
+    .hero-bg {
+      background-image: url('./assets/home-bg.jpg');
+      background-size: cover;
+      background-position: center;
+    }
+    .hero-scrim {
+      background: linear-gradient(
+        180deg,
+        rgba(24, 30, 40, 0.58) 0%,
+        rgba(22, 28, 38, 0.44) 45%,
+        rgba(20, 26, 36, 0.72) 100%
+      );
+    }
+    .title-glow {
+      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.35), 0 0 28px rgba(255, 255, 255, 0.25);
+    }
+    .soft-shadow {
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+    }
+    .mode-btn {
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    .mode-btn:active {
+      transform: scale(0.985);
+    }
+  </style>
 </head>
-<body class="min-h-[100dvh] m-0 p-0 antialiased selection:bg-amber-200 selection:text-amber-950">
-  <div class="max-w-md sm:max-w-lg mx-auto min-h-[100dvh] px-5 py-8 sm:py-12 flex flex-col justify-between gap-10">
+<body class="min-h-[100dvh] m-0 p-0 bg-[#1B222C] text-white antialiased selection:bg-amber-300 selection:text-stone-900">
+  <!-- 滿版手繪校園世界背景與溫潤深色遮罩 -->
+  <div class="fixed inset-0 hero-bg" aria-hidden="true"></div>
+  <div class="fixed inset-0 hero-scrim" aria-hidden="true"></div>
 
-    <!-- 上半：標題、簡介與兩種遊戲按鈕（極簡清爽、無多餘區塊） -->
+  <!-- 主內容（單屏居中、極簡清爽、無頭像與多餘外框） -->
+  <div class="relative z-10 max-w-md sm:max-w-lg mx-auto min-h-[100dvh] px-6 py-8 sm:py-12 flex flex-col justify-between gap-8">
+
     <div class="my-auto space-y-7 sm:space-y-8">
+      <!-- 標題與一句簡介 -->
       <header class="text-center space-y-3">
-        <div id="hero-koko" class="w-24 h-24 sm:w-28 sm:h-28 mx-auto anim-bear-float"></div>
-        <div class="space-y-1.5">
-          <h1 class="text-3xl sm:text-4xl font-black tracking-tight text-[#7A3B08] leading-tight">
-            可可數學探險學院
-          </h1>
-          <p class="text-base sm:text-lg text-[#6E533B] font-bold">
-            跟可可玩遊戲，輕鬆學數學！
-          </p>
-        </div>
+        <h1 class="text-[38px] sm:text-[52px] font-black tracking-wide text-white leading-tight title-glow">
+          可可數學探險學院
+        </h1>
+        <p class="text-[17px] sm:text-xl font-bold text-white/95 tracking-wide soft-shadow">
+          跟可可玩遊戲，輕鬆學數學。
+        </p>
       </header>
 
+      <!-- 兩個遊戲模式大按鈕（主按鈕暖金實心、副按鈕半透明毛玻璃） -->
       <main aria-label="選擇遊戲方式" class="space-y-4">
         <a href="./campus.html"
-          class="btn-green-3d block w-full text-center py-4 px-5 rounded-2xl space-y-0.5">
-          <div class="text-xl sm:text-2xl font-black tracking-wide">🏫 可可校園 RPG</div>
-          <div class="text-sm font-bold opacity-95">跑跳逛教室・幫動物解題</div>
+          class="mode-btn block w-full text-center rounded-[24px] py-5 px-5 bg-[#FFD25A] hover:bg-[#FFC93C] text-[#2B1808] shadow-[0_12px_30px_rgba(0,0,0,0.28)] space-y-1">
+          <div class="text-2xl sm:text-[26px] font-black tracking-wide">可可校園 RPG</div>
+          <div class="text-[15px] sm:text-base font-bold text-[#3D240E]">在校園跑跳逛教室・幫動物夥伴解題</div>
         </a>
 
         <a href="./list.html"
-          class="btn-amber-3d block w-full text-center py-4 px-5 rounded-2xl space-y-0.5">
-          <div class="text-xl sm:text-2xl font-black tracking-wide">📚 分年級闖關清單</div>
-          <div class="text-sm font-bold opacity-95">挑年級單元・專心練題</div>
+          class="mode-btn block w-full text-center rounded-[24px] py-5 px-5 bg-slate-900/45 hover:bg-slate-900/55 backdrop-blur-md border-2 border-white/55 text-white shadow-[0_12px_30px_rgba(0,0,0,0.24)] space-y-1">
+          <div class="text-2xl sm:text-[26px] font-black tracking-wide soft-shadow">分年級闖關清單</div>
+          <div class="text-[15px] sm:text-base font-bold text-white/95 soft-shadow">依年級挑單元・專心練題闖關</div>
         </a>
       </main>
     </div>
 
-    <!-- 下半：老師簡介與聯絡資訊（直接自然排版，不用卡片外框包覆） -->
-    <footer aria-label="關於姚老師與聯絡資訊" class="pt-5 border-t border-[#E6C99E]">
-      <div class="flex items-start gap-3.5">
-        <div id="teacher-avatar"
-          class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[#FFF4D6] border-2 border-[#7A3B08]/35 flex items-center justify-center text-2xl sm:text-3xl shrink-0">
-          👩‍🏫
-        </div>
-        <div class="min-w-0 flex-1 space-y-1">
-          <div class="text-base font-black text-[#7A3B08]">關於姚老師</div>
-          <p class="text-[15px] text-[#5C3310] font-medium leading-relaxed">
-            我是<strong>姚老師</strong>！用遊戲與教學，陪國小孩子快樂思考、輕鬆愛上數學。
-          </p>
-          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 pt-0.5">
-            <a href="mailto:yaomi7301@gmail.com"
-              class="text-[15px] font-bold text-[#7A3B08] underline decoration-[#D4A76A] underline-offset-4 hover:text-amber-700 break-all">
-              ✉️ yaomi7301@gmail.com
-            </a>
-            <button id="btn-copy-email" type="button"
-              class="text-sm font-extrabold text-[#8A5A32] hover:text-[#7A3B08] cursor-pointer">
-              📋 複製信箱
-            </button>
-          </div>
-        </div>
+    <!-- 頁尾：極簡無外框、無頭像的姚老師簡介與聯絡方式 -->
+    <footer aria-label="關於姚老師與聯絡資訊" class="text-center space-y-1.5 pt-2 soft-shadow">
+      <p class="text-[15px] text-white/90 font-medium leading-relaxed">
+        我是姚老師！用遊戲與教學，陪國小孩子快樂思考、輕鬆愛上數學。
+      </p>
+      <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[15px]">
+        <a href="mailto:yaomi7301@gmail.com"
+          class="font-bold text-[#FFE082] underline decoration-[#FFE082]/70 underline-offset-4 hover:text-white break-all">
+          聯絡姚老師：yaomi7301@gmail.com
+        </a>
+        <button id="btn-copy-email" type="button"
+          class="text-sm font-extrabold text-white/85 hover:text-white cursor-pointer">
+          📋 複製
+        </button>
       </div>
     </footer>
   </div>
 
-  <script src="./assets/shared-kit.js"></script>
   <script>
     (function () {
       'use strict';
 
-      document.getElementById('hero-koko').innerHTML = MathKit.bearSVG('happy', 104);
-
       const copyBtn = document.getElementById('btn-copy-email');
       copyBtn.addEventListener('click', async () => {
-        MathKit.SoundFX.click();
         const email = 'yaomi7301@gmail.com';
         try {
           if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -94,10 +115,10 @@
             ta.remove();
           }
           copyBtn.textContent = '✓ 已複製';
-          setTimeout(() => { copyBtn.textContent = '📋 複製信箱'; }, 2200);
+          setTimeout(() => { copyBtn.textContent = '📋 複製'; }, 2200);
         } catch (_) {
           copyBtn.textContent = '請點信箱寄信';
-          setTimeout(() => { copyBtn.textContent = '📋 複製信箱'; }, 2200);
+          setTimeout(() => { copyBtn.textContent = '📋 複製'; }, 2200);
         }
       });
     })();
