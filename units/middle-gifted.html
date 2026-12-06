@@ -10,192 +10,69 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    body {
-      background-color: #FFF9E4;
-      color: #5C3310;
-      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", "Rounded Mplus 1c", system-ui, -apple-system, sans-serif;
-    }
-    .story-card {
-      background-color: #FFFFFF;
-      border: 3.5px solid #7A3B08;
-      border-radius: 28px;
-      box-shadow: 0 12px 32px rgba(122, 59, 8, 0.13);
-    }
-    .btn-amber-3d {
-      background: linear-gradient(180deg, #F59E0B 0%, #DF7800 100%);
-      color: #FFFFFF;
-      box-shadow: 0 5px 0 #A85500, 0 8px 18px rgba(168, 85, 0, 0.25);
-      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
-    }
-    .btn-amber-3d:hover { filter: brightness(1.05); }
-    .btn-amber-3d:active {
-      transform: translateY(4px);
-      box-shadow: 0 1px 0 #A85500, 0 3px 8px rgba(168, 85, 0, 0.2);
-    }
-    .btn-green-3d {
-      background: linear-gradient(180deg, #34D399 0%, #059669 100%);
-      color: #FFFFFF;
-      box-shadow: 0 5px 0 #047857, 0 8px 18px rgba(4, 120, 87, 0.22);
-      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
-    }
-    .btn-green-3d:hover { filter: brightness(1.05); }
-    .btn-green-3d:active {
-      transform: translateY(4px);
-      box-shadow: 0 1px 0 #047857;
-    }
-    .btn-cream {
-      background-color: #FFF8E6;
-      color: #7A3B08;
-      border: 2px solid #D9B382;
-      transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease;
-    }
-    .btn-cream:hover {
-      background-color: #FEF0C7;
-      border-color: #B7791F;
-    }
-    .btn-cream:active { transform: translateY(2px) scale(0.98); }
-    .key-tile {
-      background-color: #FFFFFF;
-      color: #7A3B08;
-      border: 2px solid #E6C99E;
-      box-shadow: 0 3px 0 #DEC095;
-      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.12s ease;
-    }
-    .key-tile:hover { background-color: #FFFBEB; }
-    .key-tile:active {
-      transform: translateY(2px);
-      box-shadow: 0 1px 0 #DEC095;
-    }
-    .bear-pill {
-      background-color: #7A3B08;
-      color: #FFFFFF;
-    }
-    .progress-track {
-      background-color: #FFFFFF;
-      border: 2.5px solid #7A3B08;
-    }
-    .progress-fill {
-      background: linear-gradient(90deg, #F59E0B 0%, #EA7B00 100%);
-      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    @keyframes popIn {
-      0% { transform: scale(0.45); opacity: 0; }
-      72% { transform: scale(1.08); opacity: 1; }
-      100% { transform: scale(1); opacity: 1; }
-    }
-    @keyframes fadeSlide {
-      0% { transform: translateY(14px); opacity: 0; }
-      100% { transform: translateY(0); opacity: 1; }
-    }
-    @keyframes shake {
-      0%, 100% { transform: translateX(0); }
-      20% { transform: translateX(-8px); }
-      40% { transform: translateX(8px); }
-      60% { transform: translateX(-5px); }
-      80% { transform: translateX(5px); }
-    }
-    @keyframes bearFloat {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-6px); }
-    }
-    @keyframes bearCheer {
-      0%, 100% { transform: scale(1) rotate(0deg); }
-      25% { transform: scale(1.1) rotate(-6deg); }
-      50% { transform: scale(1.12) rotate(6deg); }
-      75% { transform: scale(1.06) rotate(-3deg); }
-    }
-    @keyframes floatScore {
-      0% { transform: translateY(0) scale(0.8); opacity: 1; }
-      100% { transform: translateY(-64px) scale(1.18); opacity: 0; }
-    }
-    @keyframes fadeSoft {
-      0% { opacity: 0; }
-      100% { opacity: 1; }
-    }
-    .anim-pop { animation: popIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-    .anim-slide { animation: fadeSlide 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-    .anim-fade { animation: fadeSoft 0.18s ease-out forwards; }
-    .anim-shake { animation: shake 0.38s ease-in-out; }
-    .anim-bear-float { animation: bearFloat 2.4s ease-in-out infinite; }
-    .anim-bear-cheer { animation: bearCheer 0.65s ease-in-out 1; }
-    .floating-score {
-      position: fixed;
-      pointer-events: none;
-      z-index: 70;
-      font-weight: 900;
-      animation: floatScore 1.05s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-    input[type="number"]::-webkit-inner-spin-button,
-    input[type="number"]::-webkit-outer-spin-button {
-      -webkit-appearance: none;
-      margin: 0;
-    }
-    input[type="number"] { -moz-appearance: textfield; }
-  </style>
+  <link rel="stylesheet" href="../assets/shared.css" />
 </head>
 <body class="min-h-screen m-0 p-0 antialiased selection:bg-amber-200 selection:text-amber-950">
   <!-- Confetti Canvas -->
   <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50 w-full h-full"></canvas>
 
-  <div class="max-w-2xl mx-auto px-3 sm:px-5 py-5 sm:py-8 space-y-4">
-    <!-- Top Progress Header (Matches 小熊烘焙屋開張！ layout) -->
-    <header class="space-y-2.5">
-      <div class="flex items-center justify-between gap-2 flex-wrap">
-        <div class="flex items-center gap-2 flex-wrap">
+  <div class="max-w-2xl mx-auto px-3 sm:px-5 py-3.5 sm:py-8 space-y-3 sm:space-y-4">
+    <!-- 頂部進度列（手機直式精準兩列不換行、桌機寬敞） -->
+    <header class="space-y-2">
+      <div class="flex items-center justify-between gap-1.5">
+        <div class="flex items-center gap-1.5 min-w-0">
           <a href="../index.html"
-            class="btn-cream inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs sm:text-sm font-extrabold">
+            class="btn-cream inline-flex items-center gap-1 h-9 px-2.5 sm:px-3 rounded-full text-xs sm:text-sm font-extrabold shrink-0">
             <span>🏠</span>
-            <span>回總站</span>
+            <span class="hidden sm:inline">回總站</span>
           </a>
 
           <!-- Chocolate-brown Bear Pill -->
           <button id="btn-home" type="button" title="回到單元封面"
-            class="bear-pill flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-extrabold shadow-sm cursor-pointer hover:opacity-95 transition-opacity">
-            <span class="w-5 h-5 inline-flex items-center justify-center" id="mini-bear-icon"></span>
-            <span>中年級・資優動腦</span>
+            class="bear-pill flex items-center gap-1.5 h-9 px-2.5 sm:px-3.5 rounded-full text-xs sm:text-sm font-extrabold shadow-sm cursor-pointer hover:opacity-95 truncate">
+            <span class="w-5 h-5 inline-flex items-center justify-center shrink-0" id="mini-bear-icon"></span>
+            <span class="truncate">中年級・資優動腦</span>
           </button>
+        </div>
 
+        <div class="flex items-center gap-1.5 shrink-0">
           <!-- Compact Stage Map Button -->
-          <button id="btn-map" type="button"
-            class="btn-cream flex items-center gap-1 px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold cursor-pointer">
+          <button id="btn-map" type="button" title="關卡地圖"
+            class="btn-cream h-9 px-2.5 sm:px-3 rounded-full text-xs sm:text-sm font-bold cursor-pointer flex items-center gap-1">
             <span>🗺️</span>
-            <span>關卡地圖</span>
+            <span class="hidden sm:inline">地圖</span>
           </button>
 
           <!-- Sound Toggle -->
           <button id="btn-sound" type="button" title="切換音效"
-            class="btn-cream w-8 h-8 rounded-full flex items-center justify-center text-sm cursor-pointer" aria-label="切換音效">
+            class="btn-cream w-9 h-9 rounded-full flex items-center justify-center text-sm cursor-pointer" aria-label="切換音效">
             🔊
           </button>
-        </div>
 
-        <!-- Right Progress & Stars -->
-        <div class="flex items-center gap-3 text-sm font-extrabold text-[#7A3B08]">
-          <span class="hidden sm:inline-flex items-center gap-1 bg-white/80 border border-[#E6C99E] px-2.5 py-1 rounded-full text-xs tabular-nums">
+          <!-- Right Progress & Stars -->
+          <span class="hidden sm:inline-flex items-center gap-1 bg-white/80 border border-[#E6C99E] px-2.5 py-1 rounded-full text-xs font-extrabold text-[#7A3B08] tabular-nums">
             ⭐ <span id="hud-stars">0</span>/13
           </span>
-          <span class="tabular-nums">進度: <span id="hud-percent">0%</span></span>
+          <span class="text-xs sm:text-sm font-extrabold text-[#7A3B08] tabular-nums pl-0.5"><span id="hud-percent">0%</span></span>
         </div>
       </div>
 
       <!-- Capsule Progress Bar -->
-      <div class="progress-track w-full h-4 rounded-full overflow-hidden p-0.5">
+      <div class="progress-track w-full h-3.5 sm:h-4 rounded-full overflow-hidden p-0.5">
         <div id="hud-progress-bar" class="progress-fill h-full rounded-full" style="width: 0%"></div>
       </div>
     </header>
 
     <!-- Main Storybook Card -->
-    <main id="main-card" class="story-card px-5 py-7 sm:px-9 sm:py-9 min-h-[430px] flex flex-col justify-center">
+    <main id="main-card" class="story-card px-4 py-5 sm:px-8 sm:py-8 min-h-[380px] sm:min-h-[430px] flex flex-col justify-center">
       <!-- Dynamic screen rendered here -->
     </main>
 
     <!-- Bottom Subtle Helper Controls (only visible during gameplay) -->
-    <div id="bottom-nav" class="hidden items-center justify-between text-xs sm:text-sm font-bold text-[#8A5A32] px-1">
-      <button id="btn-prev" type="button" class="btn-cream px-3.5 py-1.5 rounded-full cursor-pointer">← 上一題</button>
-      <div id="bottom-chapter-tag" class="text-center"></div>
-      <button id="btn-next" type="button" class="btn-cream px-3.5 py-1.5 rounded-full cursor-pointer">下一題 →</button>
+    <div id="bottom-nav" class="hidden items-center justify-between gap-2 text-xs sm:text-sm font-bold text-[#8A5A32] px-0.5 pb-2">
+      <button id="btn-prev" type="button" class="btn-cream min-h-[42px] px-3.5 py-2 rounded-full cursor-pointer shrink-0">← 上一題</button>
+      <div id="bottom-chapter-tag" class="text-center text-xs sm:text-sm truncate"></div>
+      <button id="btn-next" type="button" class="btn-cream min-h-[42px] px-3.5 py-2 rounded-full cursor-pointer shrink-0">下一題 →</button>
     </div>
   </div>
 
@@ -837,25 +714,25 @@
       }
 
       card.innerHTML = `
-        <div class="space-y-5 ${enterCls}">
+        <div class="space-y-4 sm:space-y-5 ${enterCls}">
           <!-- Little Bear Speech Prompt Header -->
-          <div class="flex items-center gap-3.5 bg-[#FFF9E8] border-2 border-[#F2D9AA] rounded-2xl p-3 sm:p-4">
-            <div class="shrink-0 ${cheerCls}">
-              ${bearSVG(state.bearMood, 62)}
+          <div class="flex items-center gap-3 bg-[#FFF9E8] border-2 border-[#F2D9AA] rounded-2xl p-3 sm:p-4">
+            <div class="shrink-0 w-12 sm:w-16 ${cheerCls}">
+              ${bearSVG(state.bearMood, 60)}
             </div>
             <div class="min-w-0 flex-1 space-y-0.5">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="px-2.5 py-0.5 rounded-full bg-[#7A3B08] text-white text-xs font-extrabold">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="px-2 py-0.5 rounded-full bg-[#7A3B08] text-white text-[11px] sm:text-xs font-extrabold">
                   任務 ${state.missionIdx + 1} / ${MISSIONS.length}
                 </span>
                 <span class="text-xs font-extrabold text-amber-700">${ch.badgeIcon} ${ch.name}</span>
               </div>
-              <p class="text-base sm:text-lg font-extrabold text-[#5C3310] leading-snug pt-0.5">${m.prompt}</p>
+              <p class="text-sm sm:text-lg font-extrabold text-[#5C3310] leading-snug pt-0.5">${m.prompt}</p>
             </div>
           </div>
 
           <!-- Interactive Manipulative Stage -->
-          <div id="visual-stage" class="bg-[#FFFDF7] border-2 border-[#EEDAB6] rounded-2xl p-4">
+          <div id="visual-stage" class="bg-[#FFFDF7] border-2 border-[#EEDAB6] rounded-2xl p-3 sm:p-4">
             ${visualHTML}
           </div>
 
@@ -1136,13 +1013,13 @@
       const solved = !!state.solved[m.id];
 
       return `
-        <div class="space-y-3 overflow-x-auto">
-          <div class="min-w-[340px] max-w-lg mx-auto">
-            <div class="grid grid-cols-6 gap-1.5 h-10 items-end px-2">
+        <div class="space-y-3">
+          <div class="w-full max-w-lg mx-auto">
+            <div class="grid grid-cols-6 gap-1 sm:gap-1.5 h-9 sm:h-10 items-end px-0.5 sm:px-2">
               ${diffs.map((d, i) => `
                 <div class="flex flex-col items-center translate-x-1/2">
                   ${state.seqDiffs || solved ? `
-                    <span class="text-xs font-black px-2 py-0.5 rounded-full ${
+                    <span class="text-[11px] sm:text-xs font-black px-1.5 sm:px-2 py-0.5 rounded-full ${
                       i === 4 ? (solved ? 'bg-emerald-500 text-white' : 'bg-amber-500 text-white') : 'bg-emerald-100 text-emerald-700'
                     }">${i === 4 && solved ? '+7' : d}</span>
                     <span class="text-emerald-600 text-xs leading-none">↷</span>
@@ -1151,13 +1028,13 @@
               `).join('')}
               <div></div>
             </div>
-            <div class="grid grid-cols-6 gap-2 pt-1">
+            <div class="grid grid-cols-6 gap-1 sm:gap-2 pt-1">
               ${nums.map(v => `
-                <div class="h-14 sm:h-16 rounded-2xl bg-white border-2 border-[#7A3B08] flex items-center justify-center text-xl sm:text-2xl font-black text-[#5C3310] tabular-nums shadow-sm">
+                <div class="h-12 sm:h-16 rounded-xl sm:rounded-2xl bg-white border-2 border-[#7A3B08] flex items-center justify-center text-lg sm:text-2xl font-black text-[#5C3310] tabular-nums shadow-sm">
                   ${v}
                 </div>
               `).join('')}
-              <div class="h-14 sm:h-16 rounded-2xl border-2 flex items-center justify-center text-xl sm:text-2xl font-black tabular-nums ${
+              <div class="h-12 sm:h-16 rounded-xl sm:rounded-2xl border-2 flex items-center justify-center text-lg sm:text-2xl font-black tabular-nums ${
                 solved ? 'bg-emerald-50 border-emerald-500 text-emerald-600' : 'bg-amber-50 border-amber-500 text-amber-600'
               }">
                 ${solved ? '27' : '□'}
@@ -1165,7 +1042,7 @@
             </div>
           </div>
           <div class="text-center">
-            <button id="btn-seq-toggle" type="button" class="btn-cream px-4 py-1.5 rounded-full text-xs font-extrabold cursor-pointer">
+            <button id="btn-seq-toggle" type="button" class="btn-cream min-h-[38px] px-4 py-1.5 rounded-full text-xs font-extrabold cursor-pointer">
               ${state.seqDiffs ? '🙈 隱藏小青蛙跳幾格' : '🐸 點我看每次多跳了幾格'}
             </button>
           </div>
@@ -1185,23 +1062,23 @@
       if (!state.ageMachineOpen) {
         return `
           <div class="space-y-3 text-center">
-            <div class="flex flex-wrap items-center justify-center gap-4 sm:gap-8">
-              <div class="bg-white border-2 border-[#EEDAB6] rounded-2xl px-5 py-3 flex items-center gap-3">
-                <span class="text-3xl">🧑</span>
+            <div class="grid grid-cols-2 gap-2.5 max-w-md mx-auto">
+              <div class="bg-white border-2 border-[#EEDAB6] rounded-2xl px-3 py-3 flex items-center justify-center gap-2.5">
+                <span class="text-2xl sm:text-3xl">🧑</span>
                 <div class="text-left">
                   <div class="text-xs font-bold text-[#8A5A32]">哥哥今年</div>
-                  <div class="text-2xl font-black text-blue-600 tabular-nums">12 歲</div>
+                  <div class="text-xl sm:text-2xl font-black text-blue-600 tabular-nums">12 歲</div>
                 </div>
               </div>
-              <div class="bg-white border-2 border-[#EEDAB6] rounded-2xl px-5 py-3 flex items-center gap-3">
-                <span class="text-3xl">👦</span>
+              <div class="bg-white border-2 border-[#EEDAB6] rounded-2xl px-3 py-3 flex items-center justify-center gap-2.5">
+                <span class="text-2xl sm:text-3xl">👦</span>
                 <div class="text-left">
                   <div class="text-xs font-bold text-[#8A5A32]">弟弟今年</div>
-                  <div class="text-2xl font-black text-teal-600 tabular-nums">6 歲</div>
+                  <div class="text-xl sm:text-2xl font-black text-teal-600 tabular-nums">6 歲</div>
                 </div>
               </div>
             </div>
-            <button id="btn-open-tm" type="button" class="btn-cream px-4 py-1.5 rounded-full text-xs sm:text-sm font-extrabold cursor-pointer">
+            <button id="btn-open-tm" type="button" class="btn-cream min-h-[42px] px-5 py-2 rounded-full text-xs sm:text-sm font-extrabold cursor-pointer">
               ⏳ 開啟「互動時光機」拉拉看
             </button>
           </div>
@@ -1210,12 +1087,12 @@
 
       return `
         <div class="space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm font-extrabold">
-            <span>🚀 時光機：<strong id="tm-label" class="text-amber-600">${label}</strong></span>
-            <div class="flex items-center gap-1.5">
-              <button id="btn-tm-minus" type="button" class="btn-cream px-2.5 py-1 rounded-full text-xs cursor-pointer">◀ −1年</button>
-              <button id="btn-tm-zero" type="button" class="btn-cream px-2.5 py-1 rounded-full text-xs cursor-pointer">今年</button>
-              <button id="btn-tm-plus" type="button" class="btn-cream px-2.5 py-1 rounded-full text-xs cursor-pointer">+1年 ▶</button>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm font-extrabold">
+            <span class="text-center sm:text-left">🚀 時光機：<strong id="tm-label" class="text-amber-600 text-sm sm:text-base">${label}</strong></span>
+            <div class="grid grid-cols-3 gap-1.5 sm:flex sm:items-center">
+              <button id="btn-tm-minus" type="button" class="btn-cream min-h-[38px] px-2.5 py-1.5 rounded-full text-xs cursor-pointer">◀ −1年</button>
+              <button id="btn-tm-zero" type="button" class="btn-cream min-h-[38px] px-2.5 py-1.5 rounded-full text-xs cursor-pointer">今年</button>
+              <button id="btn-tm-plus" type="button" class="btn-cream min-h-[38px] px-2.5 py-1.5 rounded-full text-xs cursor-pointer">+1年 ▶</button>
             </div>
           </div>
           <input id="tm-slider" type="range" min="-5" max="10" value="${off}" class="w-full accent-amber-500 cursor-pointer" />
@@ -1229,7 +1106,7 @@
               <div class="h-2.5 rounded-full bg-teal-100 overflow-hidden"><div id="tm-lil-bar" class="h-full bg-teal-500 rounded-full transition-all duration-150" style="width:${Math.min(100, (lil / 24) * 100)}%"></div></div>
             </div>
           </div>
-          <div class="flex flex-wrap items-center justify-center gap-2 text-xs font-extrabold">
+          <div class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 text-xs font-extrabold">
             <span id="tm-pill-sum" class="px-2.5 py-1 rounded-full border ${hitSum ? 'bg-emerald-500 text-white border-emerald-600' : 'bg-white border-[#EEDAB6]'}">總和：${sum} 歲 ${hitSum ? '✨' : ''}</span>
             <span id="tm-pill-ratio" class="px-2.5 py-1 rounded-full border ${hit3x ? 'bg-emerald-500 text-white border-emerald-600' : 'bg-white border-[#EEDAB6]'}">倍數：${Number.isInteger(ratio) ? ratio : ratio.toFixed(1)} 倍 ${hit3x ? '✨' : ''}</span>
             <span id="tm-pill-gap" class="px-2.5 py-1 rounded-full border ${hit20 ? 'bg-emerald-500 text-white border-emerald-600' : 'bg-white border-[#EEDAB6]'}">永遠相差 6 歲 ${hit20 ? '✨' : ''}</span>
@@ -1284,21 +1161,21 @@
       return `
         <div class="space-y-2.5">
           <div class="grid grid-cols-2 gap-2 text-center">
-            <div class="bg-white border-2 border-[#EEDAB6] rounded-2xl p-2.5">
-              <div class="text-xs font-bold text-[#8A5A32]">線索 1</div>
-              <div class="text-sm font-black text-[#7A3B08]">三個<span class="text-amber-600">不同</span>的正整數</div>
+            <div class="bg-white border-2 border-[#EEDAB6] rounded-2xl p-2 sm:p-2.5">
+              <div class="text-[11px] sm:text-xs font-bold text-[#8A5A32]">線索 1</div>
+              <div class="text-xs sm:text-sm font-black text-[#7A3B08]">三個<span class="text-amber-600">不同</span>的正整數</div>
             </div>
-            <div class="bg-white border-2 border-[#EEDAB6] rounded-2xl p-2.5">
-              <div class="text-xs font-bold text-[#8A5A32]">線索 2</div>
-              <div class="text-sm font-black text-[#7A3B08]">三數總和 ＝ <span class="text-rose-600">22</span></div>
+            <div class="bg-white border-2 border-[#EEDAB6] rounded-2xl p-2 sm:p-2.5">
+              <div class="text-[11px] sm:text-xs font-bold text-[#8A5A32]">線索 2</div>
+              <div class="text-xs sm:text-sm font-black text-[#7A3B08]">三數總和 ＝ <span class="text-rose-600">22</span></div>
             </div>
-            <div class="bg-white border-2 border-[#EEDAB6] rounded-2xl p-2.5">
-              <div class="text-xs font-bold text-[#8A5A32]">線索 3</div>
-              <div class="text-sm font-black text-[#7A3B08]">最大 ＝ 最小 × <span class="text-emerald-600">3</span></div>
+            <div class="bg-white border-2 border-[#EEDAB6] rounded-2xl p-2 sm:p-2.5">
+              <div class="text-[11px] sm:text-xs font-bold text-[#8A5A32]">線索 3</div>
+              <div class="text-xs sm:text-sm font-black text-[#7A3B08]">最大 ＝ 最小 × <span class="text-emerald-600">3</span></div>
             </div>
-            <div class="bg-white border-2 border-[#EEDAB6] rounded-2xl p-2.5">
-              <div class="text-xs font-bold text-[#8A5A32]">線索 4</div>
-              <div class="text-sm font-black text-[#7A3B08]">中間 ＝ 最小 ＋ <span class="text-cyan-600">2</span></div>
+            <div class="bg-white border-2 border-[#EEDAB6] rounded-2xl p-2 sm:p-2.5">
+              <div class="text-[11px] sm:text-xs font-bold text-[#8A5A32]">線索 4</div>
+              <div class="text-xs sm:text-sm font-black text-[#7A3B08]">中間 ＝ 最小 ＋ <span class="text-cyan-600">2</span></div>
             </div>
           </div>
           <div id="lock-sum-pill" class="text-center text-xs font-extrabold">
@@ -1311,14 +1188,24 @@
     }
 
     /* =====================================================================
-       9. ANSWER INPUT BUILDERS (Number Input + Keypad / Arrows / 3-Dial Lock)
+       9. ANSWER INPUT BUILDERS (Mobile-First 6x2 Keypad / Arrows / 3-Dial Lock)
        ===================================================================== */
-    function buildNumericAnswerHTML(m, isSolved) {
-      const val = isSolved ? state.solved[m.id] : '';
+    function buildGiftedKeypadGrid() {
       const keys = ['1','2','3','4','5','6','7','8','9','0','⌫'];
       return `
-        <div class="flex flex-wrap items-center justify-center gap-3">
-          <div class="flex items-center gap-2">
+        <div class="grid grid-cols-6 gap-1.5 sm:gap-2 max-w-md mx-auto pt-1">
+          ${keys.map(k => `
+            <button type="button" data-kpad="${k}" class="key-tile ${k === '⌫' ? 'col-span-2' : ''} h-12 sm:h-11 rounded-xl text-base sm:text-lg font-black tabular-nums cursor-pointer flex items-center justify-center">${k === '⌫' ? '⌫ 清除' : k}</button>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function buildNumericAnswerHTML(m, isSolved) {
+      const val = isSolved ? state.solved[m.id] : '';
+      return `
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-2.5 sm:gap-3 max-w-md mx-auto">
+          <div class="flex items-center justify-center gap-2">
             <input id="mission-num-input" type="number" inputmode="numeric" placeholder="?" value="${val}" ${isSolved ? 'readonly' : ''}
               class="w-28 text-center text-2xl font-black tabular-nums py-2.5 px-3 rounded-2xl bg-white border-[3px] ${
                 isSolved ? 'border-emerald-500 text-emerald-600' : 'border-[#7A3B08] focus:border-amber-500 text-[#5C3310]'
@@ -1326,21 +1213,17 @@
             ${m.unit ? `<span class="text-base font-extrabold text-[#7A3B08]">${m.unit}</span>` : ''}
           </div>
           ${!isSolved ? `
-            <button id="btn-submit-num" type="button" class="btn-amber-3d px-7 py-2.5 rounded-full text-base font-black cursor-pointer">
-              送出答案！
-            </button>
-            <button id="btn-hint" type="button" class="btn-cream px-3.5 py-2.5 rounded-full text-sm font-extrabold cursor-pointer">
-              💡 提示
-            </button>
+            <div class="flex items-center gap-2 w-full sm:w-auto">
+              <button id="btn-submit-num" type="button" class="btn-amber-3d flex-1 sm:flex-none sm:px-7 min-h-[46px] py-2.5 rounded-full text-base font-black cursor-pointer">
+                送出答案！
+              </button>
+              <button id="btn-hint" type="button" class="btn-cream min-h-[46px] px-4 py-2.5 rounded-full text-sm font-extrabold cursor-pointer shrink-0">
+                💡 提示
+              </button>
+            </div>
           ` : ''}
         </div>
-        ${!isSolved ? `
-          <div class="flex flex-wrap items-center justify-center gap-1.5 pt-1">
-            ${keys.map(k => `
-              <button type="button" data-kpad="${k}" class="key-tile w-10 h-10 rounded-xl text-base font-black tabular-nums cursor-pointer">${k}</button>
-            `).join('')}
-          </div>
-        ` : ''}
+        ${!isSolved ? buildGiftedKeypadGrid() : ''}
       `;
     }
 
@@ -1352,7 +1235,7 @@
         { k: 'left', s: '←', l: '向左' }
       ];
       return `
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
           ${opts.map(o => {
             const win = isSolved && o.k === 'up';
             return `
@@ -1366,7 +1249,7 @@
         </div>
         ${!isSolved ? `
           <div class="text-center">
-            <button id="btn-hint" type="button" class="btn-cream px-4 py-1.5 rounded-full text-xs sm:text-sm font-extrabold cursor-pointer">💡 看小熊提示</button>
+            <button id="btn-hint" type="button" class="btn-cream min-h-[40px] px-5 py-2 rounded-full text-xs sm:text-sm font-extrabold cursor-pointer">💡 看小熊提示</button>
           </div>
         ` : ''}
       `;
@@ -1378,32 +1261,27 @@
         { i: 1, label: '中間數字', col: 'text-cyan-600' },
         { i: 2, label: '最大數字', col: 'text-emerald-600' }
       ];
-      const keys = ['1','2','3','4','5','6','7','8','9','0','⌫'];
       return `
-        <div class="flex flex-wrap items-center justify-center gap-3">
+        <div class="grid grid-cols-3 gap-2 sm:gap-3.5 max-w-md mx-auto">
           ${slots.map(s => `
-            <div class="bg-[#FFFDF7] border-2 border-[#7A3B08] rounded-2xl p-2.5 w-24 sm:w-28 flex flex-col items-center gap-1.5 shadow-sm">
-              <span class="text-xs font-extrabold ${s.col}">${s.label}</span>
-              <button type="button" data-dial="${s.i}" data-d="1" class="btn-cream w-full py-0.5 rounded-lg text-xs font-black cursor-pointer">▲</button>
+            <div class="bg-[#FFFDF7] border-2 border-[#7A3B08] rounded-2xl p-2 sm:p-2.5 flex flex-col items-center gap-1.5 shadow-sm">
+              <span class="text-[11px] sm:text-xs font-extrabold ${s.col} whitespace-nowrap">${s.label}</span>
+              <button type="button" data-dial="${s.i}" data-d="1" class="btn-cream w-full min-h-[34px] py-1 rounded-lg text-xs font-black cursor-pointer">▲</button>
               <input id="lock-${s.i}" type="number" inputmode="numeric" placeholder="?" value="${state.lockInputs[s.i]}"
-                class="w-full text-center text-2xl font-black tabular-nums py-1 rounded-xl bg-white border-2 border-[#E6C99E] focus:border-amber-500 outline-none" />
-              <button type="button" data-dial="${s.i}" data-d="-1" class="btn-cream w-full py-0.5 rounded-lg text-xs font-black cursor-pointer">▼</button>
+                class="w-full text-center text-xl sm:text-2xl font-black tabular-nums py-1.5 rounded-xl bg-white border-2 border-[#E6C99E] focus:border-amber-500 outline-none" />
+              <button type="button" data-dial="${s.i}" data-d="-1" class="btn-cream w-full min-h-[34px] py-1 rounded-lg text-xs font-black cursor-pointer">▼</button>
             </div>
           `).join('')}
         </div>
-        <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
-          <button id="btn-lock-submit" type="button" class="btn-amber-3d px-7 py-2.5 rounded-full text-base font-black cursor-pointer">
+        <div class="flex items-center justify-center gap-2 max-w-md mx-auto pt-1">
+          <button id="btn-lock-submit" type="button" class="btn-amber-3d flex-1 sm:flex-none sm:px-7 min-h-[46px] py-2.5 rounded-full text-base font-black cursor-pointer">
             🔓 解開密碼鎖！
           </button>
-          <button id="btn-hint" type="button" class="btn-cream px-3.5 py-2.5 rounded-full text-sm font-extrabold cursor-pointer">
+          <button id="btn-hint" type="button" class="btn-cream min-h-[46px] px-4 py-2.5 rounded-full text-sm font-extrabold cursor-pointer shrink-0">
             💡 提示
           </button>
         </div>
-        <div class="flex flex-wrap items-center justify-center gap-1.5">
-          ${keys.map(k => `
-            <button type="button" data-kpad="${k}" class="key-tile w-9 h-9 rounded-xl text-sm font-black tabular-nums cursor-pointer">${k}</button>
-          `).join('')}
-        </div>
+        ${buildGiftedKeypadGrid()}
       `;
     }
 

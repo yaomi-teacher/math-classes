@@ -275,7 +275,7 @@
     if (mode === 'tenths') {
       const bars = cfg.barsCount || 1;
       gridHTML = Array.from({ length: bars }, (_, bi) => `
-        <div class="flex w-full max-w-md mx-auto h-11 rounded-xl overflow-hidden border-2 border-[#7A3B08] bg-white">
+        <div class="flex w-full max-w-md mx-auto h-12 rounded-xl overflow-hidden border-2 border-[#7A3B08] bg-white">
           ${Array.from({ length: 10 }, (_, ci) => {
             const idx = bi * 10 + ci;
             const on = idx < vState.count;
@@ -286,7 +286,7 @@
       `).join('');
     } else {
       gridHTML = `
-        <div class="grid grid-cols-10 gap-0.5 w-48 h-48 mx-auto p-1.5 rounded-2xl bg-[#FFF4D6] border-2 border-[#7A3B08]">
+        <div class="grid grid-cols-10 gap-0.5 w-52 h-52 sm:w-56 sm:h-56 mx-auto p-1.5 rounded-2xl bg-[#FFF4D6] border-2 border-[#7A3B08]">
           ${Array.from({ length: 100 }, (_, i) => {
             const on = i < vState.count;
             return `<button type="button" data-dg="${i}" ${clickable ? '' : 'disabled'}
@@ -300,14 +300,16 @@
       <div class="space-y-3 text-center">
         ${gridHTML}
         ${clickable ? `
-          <div class="flex flex-wrap items-center justify-center gap-2 text-xs font-extrabold">
-            ${mode === 'hundredths' ? `<button type="button" data-dstep="-10" class="btn-cream px-2.5 py-1 rounded-full cursor-pointer">−0.1</button>` : ''}
-            <button type="button" data-dstep="-1" class="btn-cream px-2.5 py-1 rounded-full cursor-pointer">−${stepVal}</button>
-            <span class="px-3 py-1 rounded-full bg-white border-2 border-[#EEDAB6] tabular-nums text-sm">
+          <div class="space-y-2">
+            <div class="inline-block px-3.5 py-1 rounded-full bg-white border-2 border-[#EEDAB6] tabular-nums text-xs sm:text-sm font-extrabold">
               ${cfg.hideReadout ? `已塗色 <strong class="text-amber-600">${vState.count}</strong> 格` : `目前小數：<strong class="text-amber-600">${valStr}</strong>`}
-            </span>
-            <button type="button" data-dstep="1" class="btn-cream px-2.5 py-1 rounded-full cursor-pointer">+${stepVal}</button>
-            ${mode === 'hundredths' ? `<button type="button" data-dstep="10" class="btn-cream px-2.5 py-1 rounded-full cursor-pointer">+0.1</button>` : ''}
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-1.5 text-xs font-extrabold">
+              ${mode === 'hundredths' ? `<button type="button" data-dstep="-10" class="btn-cream min-h-[38px] px-3 py-1.5 rounded-full cursor-pointer">−0.1</button>` : ''}
+              <button type="button" data-dstep="-1" class="btn-cream min-h-[38px] px-3.5 py-1.5 rounded-full cursor-pointer">−${stepVal}</button>
+              <button type="button" data-dstep="1" class="btn-cream min-h-[38px] px-3.5 py-1.5 rounded-full cursor-pointer">+${stepVal}</button>
+              ${mode === 'hundredths' ? `<button type="button" data-dstep="10" class="btn-cream min-h-[38px] px-3 py-1.5 rounded-full cursor-pointer">+0.1</button>` : ''}
+            </div>
           </div>
         ` : `
           <div class="text-xs sm:text-sm font-extrabold text-[#7A3B08]">
@@ -340,40 +342,48 @@
   }
 
   /* =====================================================================
-     6. 位值表與小數點搬家機 (place_value)
+     6. 位值表與小數點搬家機 (place_value — 手機直式獨立小數點欄不重疊)
      ===================================================================== */
   function renderPlaceValue(container, cfg, vState) {
     const base = cfg.baseValue !== undefined ? cfg.baseValue : 3.45;
-    if (vState.shift === undefined) vState.shift = 0; // -2..+2 (power of 10)
+    if (vState.shift === undefined) vState.shift = 0;
     const val = Number((base * Math.pow(10, vState.shift)).toPrecision(10));
     const fixed = val.toFixed(3);
     const [intPart, decPart] = fixed.split('.');
     const padded = intPart.padStart(3, ' ');
-    const cols = [
-      { label: '百位', d: padded[padded.length - 3].trim() || '' },
-      { label: '十位', d: padded[padded.length - 2].trim() || '' },
-      { label: '個位', d: padded[padded.length - 1], dot: true },
-      { label: '十分位', d: decPart[0] },
-      { label: '百分位', d: decPart[1] },
-      { label: '千分位', d: decPart[2] }
+    const leftCols = [
+      { label: '百', full: '百位', d: padded[padded.length - 3].trim() || '' },
+      { label: '十', full: '十位', d: padded[padded.length - 2].trim() || '' },
+      { label: '個', full: '個位', d: padded[padded.length - 1] }
     ];
+    const rightCols = [
+      { label: '十分', full: '十分位', d: decPart[0] },
+      { label: '百分', full: '百分位', d: decPart[1] },
+      { label: '千分', full: '千分位', d: decPart[2] }
+    ];
+
+    const colCard = (c) => `
+      <div class="flex-1 min-w-0 bg-white border-2 border-[#EEDAB6] rounded-xl py-2 px-0.5 sm:px-1.5">
+        <div class="text-[11px] sm:text-xs font-bold text-[#8A5A32] whitespace-nowrap">
+          <span class="sm:hidden">${c.label}</span>
+          <span class="hidden sm:inline">${c.full}</span>
+        </div>
+        <div class="text-xl sm:text-2xl font-black tabular-nums text-[#5C3310] mt-0.5">${c.d === '' ? '·' : c.d}</div>
+      </div>
+    `;
 
     container.innerHTML = `
       <div class="space-y-3 text-center">
-        <div class="grid grid-cols-6 gap-1.5 max-w-lg mx-auto">
-          ${cols.map(c => `
-            <div class="bg-white border-2 border-[#EEDAB6] rounded-xl p-2 relative">
-              <div class="text-[11px] font-bold text-[#8A5A32]">${c.label}</div>
-              <div class="text-xl sm:text-2xl font-black tabular-nums text-[#5C3310] mt-0.5">${c.d === '' ? '·' : c.d}</div>
-              ${c.dot ? '<span class="absolute -right-2 bottom-1.5 text-2xl font-black text-rose-500">.</span>' : ''}
-            </div>
-          `).join('')}
+        <div class="flex items-stretch gap-1 sm:gap-1.5 max-w-lg mx-auto">
+          ${leftCols.map(colCard).join('')}
+          <div class="flex items-end justify-center pb-1.5 w-3 sm:w-4 shrink-0 text-2xl sm:text-3xl font-black text-rose-500 leading-none">.</div>
+          ${rightCols.map(colCard).join('')}
         </div>
         ${cfg.interactive !== false ? `
-          <div class="flex flex-wrap items-center justify-center gap-1.5 text-xs font-extrabold">
-            <button type="button" data-pv="-1" class="btn-cream px-3 py-1 rounded-full cursor-pointer">÷ 10（往右退一位）</button>
-            <button type="button" data-pv="0" class="btn-cream px-3 py-1 rounded-full cursor-pointer">還原 ${base}</button>
-            <button type="button" data-pv="1" class="btn-cream px-3 py-1 rounded-full cursor-pointer">× 10（往左進一位）</button>
+          <div class="grid grid-cols-3 gap-1.5 max-w-md mx-auto text-xs font-extrabold">
+            <button type="button" data-pv="-1" class="btn-cream min-h-[38px] px-2 py-1.5 rounded-full cursor-pointer">÷ 10</button>
+            <button type="button" data-pv="0" class="btn-cream min-h-[38px] px-2 py-1.5 rounded-full cursor-pointer">還原 ${base}</button>
+            <button type="button" data-pv="1" class="btn-cream min-h-[38px] px-2 py-1.5 rounded-full cursor-pointer">× 10</button>
           </div>
           <div class="text-xs font-extrabold text-[#7A3B08] tabular-nums">
             目前數值：<strong class="text-amber-600 text-base">${val}</strong>

@@ -13,34 +13,48 @@
   <link rel="stylesheet" href="./assets/shared.css" />
 </head>
 <body class="min-h-screen m-0 p-0 antialiased selection:bg-amber-200 selection:text-amber-950">
-  <div class="max-w-5xl mx-auto px-3 sm:px-6 py-5 sm:py-8 space-y-6">
-    <!-- 頂部學院招牌卡片 -->
-    <header class="story-card px-5 py-5 sm:px-8 sm:py-6">
-      <div class="flex flex-col md:flex-row items-center justify-between gap-5">
-        <div class="flex flex-col sm:flex-row items-center gap-4 text-center sm:text-left">
-          <div id="hero-bear" class="shrink-0 anim-bear-float"></div>
-          <div class="space-y-1.5">
-            <div class="inline-flex items-center gap-1.5 bear-pill px-3 py-1 rounded-full text-xs font-extrabold">
-              <span>🏫</span>
-              <span>國小線上互動數學教材</span>
+  <div class="max-w-4xl mx-auto px-3 sm:px-6 py-3.5 sm:py-8 space-y-4 sm:space-y-6">
+    <!-- 頂部學院招牌卡片（手機直式精巧緊湊，桌機寬敞大器） -->
+    <header class="story-card px-4 py-4 sm:px-7 sm:py-6 space-y-3.5 sm:space-y-0">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3.5 sm:gap-5">
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div id="hero-bear" class="shrink-0 w-14 sm:w-20 anim-bear-float"></div>
+            <div class="min-w-0 space-y-0.5 sm:space-y-1">
+              <div class="inline-flex items-center gap-1 bear-pill px-2.5 py-0.5 rounded-full text-[11px] sm:text-xs font-extrabold">
+                <span>🏫</span>
+                <span>國小互動數學教材</span>
+              </div>
+              <h1 class="text-xl sm:text-3xl font-black tracking-tight text-[#7A3B08] truncate">小熊數學探險學院</h1>
+              <p class="hidden sm:block text-sm text-[#6E533B] font-medium">
+                依年級挑選單元，動手操作教具、闖關集勳章！
+              </p>
             </div>
-            <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-[#7A3B08]">小熊數學探險學院</h1>
-            <p class="text-sm sm:text-base text-[#6E533B] font-medium">
-              挑選你的年級與單元，透過動手操作教具、闖關解謎與音效獎勵，把分數、小數、幾何與資優推理一次學透！
-            </p>
+          </div>
+
+          <!-- 手機右上角快捷按鈕 -->
+          <div class="flex md:hidden items-center gap-1.5 shrink-0">
+            <button id="btn-badges-m" type="button" class="btn-cream h-9 px-2.5 rounded-full text-xs font-extrabold cursor-pointer flex items-center gap-1">
+              <span>🏆</span>
+              <span id="badge-total-m" class="tabular-nums">0</span>
+            </button>
+            <button id="btn-sound-m" type="button" title="切換音效"
+              class="btn-cream w-9 h-9 rounded-full flex items-center justify-center text-sm cursor-pointer" aria-label="切換音效">
+              🔊
+            </button>
           </div>
         </div>
 
-        <!-- 總學習進度與工具 -->
-        <div class="w-full md:w-64 shrink-0 bg-[#FFF9E8] border-2 border-[#EEDAB6] rounded-2xl p-3.5 space-y-2.5">
+        <!-- 總學習進度條（手機直式精簡橫條；桌機卡片式） -->
+        <div class="w-full md:w-64 shrink-0 bg-[#FFF9E8] border-2 border-[#EEDAB6] rounded-2xl px-3.5 py-2.5 sm:p-3.5 space-y-2">
           <div class="flex items-center justify-between text-xs sm:text-sm font-extrabold text-[#7A3B08]">
             <span>🏅 已通關單元</span>
             <span id="overall-count" class="tabular-nums text-amber-600">0 / 15</span>
           </div>
-          <div class="progress-track w-full h-3.5 rounded-full overflow-hidden p-0.5">
+          <div class="progress-track w-full h-3 sm:h-3.5 rounded-full overflow-hidden p-0.5">
             <div id="overall-bar" class="progress-fill h-full rounded-full" style="width: 0%"></div>
           </div>
-          <div class="flex items-center justify-between gap-2 pt-0.5">
+          <div class="hidden md:flex items-center justify-between gap-2 pt-0.5">
             <button id="btn-badges" type="button" class="btn-cream flex-1 py-1.5 px-2.5 rounded-full text-xs font-extrabold cursor-pointer">
               🏆 勳章牆 (<span id="badge-total">0</span>)
             </button>
@@ -53,35 +67,35 @@
       </div>
     </header>
 
-    <!-- 年級主分頁（低／中／高／全部） -->
-    <section aria-label="年級切換" class="space-y-3">
-      <div id="grade-tabs" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+    <!-- 年級主分頁（手機 4 格一列直覺切換、桌機寬敞） -->
+    <section aria-label="年級切換" class="space-y-2.5">
+      <div id="grade-tabs" class="grid grid-cols-4 gap-1.5 sm:gap-2.5"></div>
 
-      <!-- 主題快速篩選列 -->
-      <div class="flex flex-wrap items-center justify-between gap-2 px-1">
-        <div id="topic-chips" class="flex flex-wrap items-center gap-1.5"></div>
-        <div id="grade-desc" class="text-xs sm:text-sm font-bold text-[#8A5A32]"></div>
+      <!-- 主題單列橫向滑動篩選 + 年級說明 -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 px-0.5">
+        <div id="topic-chips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"></div>
+        <div id="grade-desc" class="text-xs font-bold text-[#8A5A32]"></div>
       </div>
     </section>
 
-    <!-- 單元卡片列表 -->
-    <main id="unit-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5"></main>
+    <!-- 單元卡片列表（手機直式單欄大卡片、桌機雙欄舒適排版） -->
+    <main id="unit-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-5"></main>
 
     <!-- 頁尾 -->
-    <footer class="text-center text-xs text-[#8A5A32] pt-2 pb-4 space-y-1">
-      <p class="font-bold">🐻 小熊數學探險學院・全站純靜態互動教材（自動記錄學習進度於目前瀏覽器）</p>
+    <footer class="text-center text-xs text-[#8A5A32] pt-2 pb-6 space-y-1">
+      <p class="font-bold">🐻 小熊數學探險學院・全站純靜態互動教材（進度自動儲存於目前裝置）</p>
     </footer>
   </div>
 
   <!-- 勳章收藏牆彈窗 -->
-  <div id="badge-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-[#3E1E04]/50 backdrop-blur-sm">
-    <div class="story-card max-w-2xl w-full max-h-[86vh] overflow-y-auto p-5 sm:p-6 space-y-4 anim-pop">
+  <div id="badge-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-3 sm:p-4 bg-[#3E1E04]/50 backdrop-blur-sm">
+    <div class="story-card max-w-2xl w-full max-h-[86vh] overflow-y-auto p-4 sm:p-6 space-y-4 anim-pop">
       <div class="flex items-center justify-between gap-2 border-b-2 border-[#F3E1C0] pb-3">
         <div class="flex items-center gap-2">
           <span class="text-2xl">🏆</span>
           <div>
-            <h2 class="text-lg font-extrabold text-[#7A3B08]">小熊數學勳章牆</h2>
-            <p class="text-xs text-[#8A5A32]">完成每個單元的全部題目，即可點亮對應的專屬榮耀勳章！</p>
+            <h2 class="text-base sm:text-lg font-extrabold text-[#7A3B08]">小熊數學勳章牆</h2>
+            <p class="text-xs text-[#8A5A32]">完成每個單元的全部題目，即可點亮專屬榮耀勳章！</p>
           </div>
         </div>
         <button id="btn-close-badges" type="button" class="btn-cream w-9 h-9 rounded-full font-extrabold cursor-pointer">✕</button>
@@ -104,8 +118,15 @@
     (function () {
       'use strict';
 
-      document.getElementById('hero-bear').innerHTML = MathKit.bearSVG('happy', 86);
-      document.getElementById('btn-sound').textContent = MathKit.SoundFX.isEnabled() ? '🔊' : '🔇';
+      document.getElementById('hero-bear').innerHTML = MathKit.bearSVG('happy', 84);
+      const syncSoundIcons = () => {
+        const icon = MathKit.SoundFX.isEnabled() ? '🔊' : '🔇';
+        const d = document.getElementById('btn-sound');
+        const m = document.getElementById('btn-sound-m');
+        if (d) d.textContent = icon;
+        if (m) m.textContent = icon;
+      };
+      syncSoundIcons();
 
       // 彙整全部 15 個單元（含獨立頁面「中年級｜資優動腦題型」）
       const GIFTED_UNIT = {
@@ -146,10 +167,10 @@
       });
 
       const GRADES = [
-        { key: 'low',  label: '🌱 低年級', desc: '一～二年級｜平分、認識分數與一位小數起步' },
-        { key: 'mid',  label: '🌿 中年級', desc: '三～四年級｜資優動腦、帶分數與等值分數、二位小數、周長與面積' },
-        { key: 'high', label: '🌳 高年級', desc: '五～六年級｜異分母與分數乘除、多位小數乘除、三角形平行四邊形梯形面積' },
-        { key: 'all',  label: '📚 全部單元', desc: '一次瀏覽全站低、中、高年級共 15 個互動單元' }
+        { key: 'low',  icon: '🌱', short: '低年級', desc: '一～二年級｜平分、認識分數與一位小數起步' },
+        { key: 'mid',  icon: '🌿', short: '中年級', desc: '三～四年級｜資優動腦、帶分數與等值分數、二位小數、周長與面積' },
+        { key: 'high', icon: '🌳', short: '高年級', desc: '五～六年級｜異分母與分數乘除、多位小數乘除、三角形平行四邊形梯形面積' },
+        { key: 'all',  icon: '📚', short: '全部',   desc: '一次瀏覽低、中、高年級全部 15 個互動單元' }
       ];
 
       const TOPIC_STYLES = {
@@ -182,6 +203,7 @@
         document.getElementById('overall-count').textContent = `${completedCount} / ${ALL_UNITS.length}`;
         document.getElementById('overall-bar').style.width = `${pct}%`;
         document.getElementById('badge-total').textContent = completedCount;
+        document.getElementById('badge-total-m').textContent = completedCount;
       }
 
       function renderGradeTabs() {
@@ -191,9 +213,10 @@
           const isActive = activeGrade === g.key;
           return `
             <button type="button" data-grade="${g.key}"
-              class="grade-tab ${isActive ? 'active' : ''} px-3.5 py-3 rounded-2xl text-sm sm:text-base font-black cursor-pointer flex items-center justify-center gap-1.5">
-              <span>${g.label}</span>
-              <span class="text-xs px-2 py-0.5 rounded-full ${isActive ? 'bg-white/20 text-white' : 'bg-[#FFF4D6] text-[#7A3B08]'} tabular-nums">${count}</span>
+              class="grade-tab ${isActive ? 'active' : ''} py-2.5 px-1.5 sm:px-3 sm:py-3 rounded-2xl font-black cursor-pointer flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5">
+              <span class="text-base sm:text-lg leading-none">${g.icon}</span>
+              <span class="text-xs sm:text-base whitespace-nowrap">${g.short}</span>
+              <span class="hidden sm:inline text-xs px-2 py-0.5 rounded-full ${isActive ? 'bg-white/20 text-white' : 'bg-[#FFF4D6] text-[#7A3B08]'} tabular-nums">${count}</span>
             </button>
           `;
         }).join('');
@@ -219,7 +242,7 @@
         const chipsEl = document.getElementById('topic-chips');
         chipsEl.innerHTML = topics.map(t => `
           <button type="button" data-topic="${t}"
-            class="px-3 py-1 rounded-full text-xs font-extrabold border-2 cursor-pointer transition-colors ${
+            class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-extrabold border-2 cursor-pointer transition-colors ${
               activeTopic === t
                 ? 'bg-amber-500 text-white border-amber-600'
                 : 'bg-white text-[#7A3B08] border-[#E6C99E] hover:bg-amber-50'
@@ -241,7 +264,7 @@
           const prog = getUnitProgress(u);
           const topicCls = TOPIC_STYLES[u.topic] || 'bg-amber-100 text-amber-800 border-amber-300';
           return `
-            <article class="unit-card p-5 flex flex-col justify-between gap-4">
+            <article class="unit-card p-4 sm:p-5 flex flex-col justify-between gap-3.5 sm:gap-4">
               <div class="space-y-2.5">
                 <div class="flex items-center justify-between gap-2 flex-wrap">
                   <div class="flex items-center gap-1.5 flex-wrap">
@@ -254,7 +277,7 @@
                 </div>
 
                 <div class="flex items-start gap-3">
-                  <div class="w-12 h-12 rounded-2xl bg-[#FFF6DC] border-2 border-[#EEDAB6] flex items-center justify-center text-2xl shrink-0">
+                  <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-[#FFF6DC] border-2 border-[#EEDAB6] flex items-center justify-center text-2xl shrink-0">
                     ${u.icon}
                   </div>
                   <div class="min-w-0">
@@ -264,7 +287,7 @@
                 </div>
               </div>
 
-              <div class="space-y-3 pt-1">
+              <div class="space-y-2.5 sm:space-y-3 pt-0.5">
                 <div class="space-y-1">
                   <div class="flex items-center justify-between text-xs font-extrabold text-[#8A5A32] tabular-nums">
                     <span>學習進度</span>
@@ -276,7 +299,7 @@
                 </div>
 
                 <a href="${u.href}"
-                  class="${prog.completed ? 'btn-green-3d' : 'btn-amber-3d'} block w-full text-center py-2.5 rounded-full text-sm sm:text-base font-black">
+                  class="${prog.completed ? 'btn-green-3d' : 'btn-amber-3d'} block w-full text-center py-3 rounded-full text-sm sm:text-base font-black">
                   ${prog.completed ? '✓ 再挑戰一次' : prog.solved > 0 ? '繼續闖關 →' : '馬上開工 →'}
                 </a>
               </div>
@@ -320,6 +343,7 @@
       }
 
       document.getElementById('btn-badges').addEventListener('click', () => { MathKit.SoundFX.click(); openBadgeModal(); });
+      document.getElementById('btn-badges-m').addEventListener('click', () => { MathKit.SoundFX.click(); openBadgeModal(); });
       document.getElementById('btn-close-badges').addEventListener('click', () => { MathKit.SoundFX.click(); closeBadgeModal(); });
       document.getElementById('badge-modal').addEventListener('click', e => { if (e.target.id === 'badge-modal') closeBadgeModal(); });
       document.getElementById('btn-clear-progress').addEventListener('click', () => {
@@ -328,9 +352,9 @@
         closeBadgeModal();
         renderPage();
       });
-      document.getElementById('btn-sound').addEventListener('click', (e) => {
-        e.currentTarget.textContent = MathKit.SoundFX.toggle() ? '🔊' : '🔇';
-      });
+      const onToggleSound = () => { MathKit.SoundFX.toggle(); syncSoundIcons(); };
+      document.getElementById('btn-sound').addEventListener('click', onToggleSound);
+      document.getElementById('btn-sound-m').addEventListener('click', onToggleSound);
 
       renderPage();
     })();
