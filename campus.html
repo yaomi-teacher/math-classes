@@ -26,8 +26,8 @@
       .app-shell {
         height: auto;
         min-height: 100vh;
-        padding-top: 1.25rem;
-        padding-bottom: 1.5rem;
+        padding-top: 0.75rem;
+        padding-bottom: 0.75rem;
       }
     }
     .rpg-stage-wrap {
@@ -139,12 +139,12 @@
     </header>
 
     <!-- 桌機版教室路線條（手機收納進 🗺️ 教室抽屜，讓出最大遊戲視野！） -->
-    <nav aria-label="樓層教室路線" class="hidden md:block shrink-0 bg-white/90 border-2 border-[#EEDAB6] rounded-2xl px-2.5 py-2">
-      <div id="scene-strip" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
+    <nav aria-label="樓層教室路線" class="hidden md:block shrink-0 bg-white/90 border-2 border-[#EEDAB6] rounded-2xl px-2 py-1.5">
+      <div id="scene-strip" class="flex items-center justify-between gap-1 overflow-x-auto no-scrollbar"></div>
     </nav>
 
     <!-- 2. 主遊戲舞台（手機直式自適應佔滿中段大畫面 + 特寫跟隨鏡頭；電腦版寬景全覽） -->
-    <div id="stage-wrap" class="rpg-stage-wrap flex-1 min-h-[210px] md:flex-none md:h-[400px]">
+    <div id="stage-wrap" class="rpg-stage-wrap flex-1 min-h-[210px] md:flex-none md:h-[354px]">
       <canvas id="rpg-canvas" aria-label="可可橫向走動 RPG 校園場景"></canvas>
       <div id="scene-fade" class="scene-fade"></div>
 
@@ -163,13 +163,13 @@
 
     <!-- 3. 專屬固定高度 RPG 委託對話區（絕不遮蓋舞台角色，也絕不上下推擠下方按鍵！） -->
     <section id="npc-dialog-panel" aria-live="polite"
-      class="rpg-dialog-panel shrink-0 h-[94px] sm:h-[96px] rounded-2xl px-3 py-2 sm:px-4 sm:py-2.5 flex items-center justify-between gap-2.5">
+      class="rpg-dialog-panel shrink-0 h-[100px] sm:h-[88px] rounded-2xl px-3 py-2 sm:px-4 sm:py-2 flex items-center justify-between gap-2.5">
       <div class="min-w-0 flex-1 flex flex-col justify-center gap-0.5">
         <div class="flex items-center gap-1.5 flex-wrap">
-          <span id="dlg-badge" class="px-2 py-0.5 rounded-full bg-amber-100 text-[#7A3B08] text-[11px] font-black shrink-0">💬 探索中</span>
+          <span id="dlg-badge" class="px-2 py-0.5 rounded-full bg-amber-100 text-[#7A3B08] text-[10.5px] sm:text-[11px] font-black shrink-0">💬 探索中</span>
           <span id="dlg-speaker" class="text-xs sm:text-sm font-black text-[#7A3B08] truncate"></span>
         </div>
-        <p id="dlg-text" class="text-xs sm:text-sm font-bold text-[#5C3310] leading-snug line-clamp-2"></p>
+        <p id="dlg-text" class="text-[11.5px] sm:text-sm font-bold text-[#5C3310] leading-snug"></p>
       </div>
       <div class="shrink-0">
         <button id="btn-dlg-accept" type="button"
@@ -582,8 +582,8 @@
         if (view.viewW >= WORLD_W) {
           view.camX = 0;
         } else {
-          // 讓鏡頭優先把可可放在左側 ~40%，剛進教室就能一眼看見右側的動物 NPC！
-          const desired = player.x - view.viewW * 0.38;
+          // 讓鏡頭把可可放在左側 ~28%，剛進教室就能讓可可與右側動物夥伴＋名牌完整同框！
+          const desired = player.x - view.viewW * 0.28;
           view.camX = Math.max(0, Math.min(WORLD_W - view.viewW, desired));
         }
       }
@@ -593,7 +593,7 @@
           view.camX = 0;
           return;
         }
-        const bias = player.facing >= 0 ? 0.38 : 0.62;
+        const bias = player.facing >= 0 ? 0.28 : 0.72;
         const target = Math.max(0, Math.min(WORLD_W - view.viewW, player.x - view.viewW * bias));
         view.camX += (target - view.camX) * 0.14;
       }
@@ -937,7 +937,7 @@
           const done = sc.kind === 'room' && isRoomDone(sc.unitId, sc.total);
           return `
             <button type="button" data-jump="${idx}"
-              class="shrink-0 px-2.5 py-1.5 rounded-xl border-2 text-xs font-extrabold cursor-pointer flex items-center gap-1 transition-colors ${
+              class="shrink-0 px-2 py-1 rounded-xl border-2 text-[11px] font-extrabold cursor-pointer flex items-center gap-0.5 transition-colors ${
                 isCur
                   ? 'bg-amber-400 text-[#4A2002] border-[#7A3B08] shadow-sm'
                   : done
@@ -949,7 +949,7 @@
               ${sc.kind === 'room' ? (done ? '<span class="text-emerald-600">★</span>' : '<span class="text-amber-600 font-black">!</span>') : ''}
             </button>
           `;
-        }).join('<span class="text-[#C89F68] text-xs font-black shrink-0">›</span>');
+        }).join('<span class="text-[#C89F68] text-[10px] font-black shrink-0">›</span>');
 
         strip.querySelectorAll('[data-jump]').forEach(btn => {
           btn.addEventListener('click', () => {

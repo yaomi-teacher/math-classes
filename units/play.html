@@ -111,7 +111,7 @@
       const topBackLink = document.querySelector('header a[href="../index.html"]');
       if (topBackLink && fromCampus) {
         topBackLink.setAttribute('href', returnHref);
-        topBackLink.innerHTML = `<span>${returnIcon}</span><span class="hidden sm:inline">${returnShort}</span>`;
+        topBackLink.innerHTML = `<span>${returnIcon}</span><span>${returnShort}</span>`;
       }
       const modalBackLink = document.querySelector('#map-modal a[href="../index.html"]');
       if (modalBackLink && fromCampus) {
