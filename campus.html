@@ -295,7 +295,16 @@
     </div>
   </div>
 
-  <script src="./assets/shared-kit.js"></script>
+  <!-- 🧠 區域通關動腦小遊戲彈窗（正中央置中、不遮擋虛擬搖桿且操作順手） -->
+  <div id="gate-puzzle-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-[#141E28]/65 backdrop-blur-sm">
+    <div id="gate-puzzle-card"
+      class="bg-[#FFFDF7] border-[3px] border-[#6B3A18] rounded-3xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-4 sm:p-5 shadow-2xl anim-pop">
+    </div>
+  </div>
+
+  <script src="./assets/shared-kit.js?v=20261207f"></script>
+  <script src="./assets/gate-puzzles.js?v=20261207f"></script>
   <script>
     (async function () {
       'use strict';
@@ -379,7 +388,7 @@
         },
         {
           unitId: 'frac-mid-1', zone: 'mid', name: '分數變身屋', icon: '🧪', topic: '分數', total: 6,
-          x: 845, y: 345, sprite: 'cottage_terracotta', scale: 0.66, badgeColor: '#D16A47',
+          x: 965, y: 345, sprite: 'cottage_terracotta', scale: 0.66, badgeColor: '#D16A47',
           npcType: 'fox', npcName: '煉金小狐',
           murmurs: ['7/3 怎麼變帶分數？', '藥水算錯分數了啦！', '假分數怎麼互換？'],
           thanks: ['魔法藥水調配成功！', '謝謝可可教我互換 🧪'],
@@ -480,7 +489,9 @@
         }
       ];
 
-      // 荷花池、溪流與橋樑座標
+      // 低↔中木籬花圃界線與通關拱門、荷花池、溪流與橋樑座標
+      const LOW_MID_X = 875;
+      const LOW_MID_GATE = { x: 875, y: 845, halfH: 56 };
       const POND = { x: 1200, y: 765, rx: 175, ry: 105 };
       const BRIDGE_POND = { x1: 1146, x2: 1254, y1: 652, y2: 882 };
       const RIVER_PTS = [
@@ -557,6 +568,13 @@
       function saveMeta(m) {
         try { localStorage.setItem(META_KEY, JSON.stringify(m)); } catch (_) {}
       }
+      function isMidUnlocked() { return !!loadMeta().unlockedMid; }
+      function isHighUnlocked() { return !!loadMeta().unlockedHigh; }
+      function isZoneUnlocked(zoneId) {
+        if (zoneId === 'mid') return isMidUnlocked();
+        if (zoneId === 'high') return isHighUnlocked();
+        return true;
+      }
 
       const progress = MathKit.ProgressStore.loadAll();
       function roomSolved(unitId) {
@@ -580,14 +598,16 @@
         const totalSolved = COTTAGES.reduce((s, c) => s + roomSolved(c.unitId), 0);
         const z1 = zoneStats('low'), z2 = zoneStats('mid'), z3 = zoneStats('high');
         return [
-          { id: 'walker',  icon: '🐾', name: '村莊探險新手', desc: '在可可數學村莊踏出第一步', unlocked: !!meta.hasWalked },
-          { id: 'first',   icon: '⭐', name: '熱心小幫手',   desc: '成功幫助任意 1 位村莊夥伴', unlocked: doneRooms.length >= 1 },
-          { id: 'gifted',  icon: '🌟', name: '鐘樓解謎大師', desc: '幫博士貓頭鷹破完 13 道資優題', unlocked: isRoomDone('middle-gifted', 13) },
-          { id: 'low',     icon: '🌱', name: '陽光果園救星', desc: '幫助低年級區全部 3 位夥伴', unlocked: z1.done === z1.total },
-          { id: 'mid',     icon: '🌿', name: '鐘樓學院救星', desc: '幫助中年級區全部 6 位夥伴', unlocked: z2.done === z2.total },
-          { id: 'high',    icon: '🌳', name: '溪畔星空救星', desc: '幫助高年級區全部 6 位夥伴', unlocked: z3.done === z3.total },
-          { id: 'scholar', icon: '🏅', name: '解題小達人',   desc: '全村累計幫夥伴解開 30 題以上', unlocked: totalSolved >= 30 },
-          { id: 'legend',  icon: '👑', name: '可可村莊英雄', desc: '全村 15 位動物夥伴全數過關', unlocked: doneRooms.length === COTTAGES.length }
+          { id: 'walker',    icon: '🐾', name: '村莊探險新手',   desc: '在可可數學村莊踏出第一步', unlocked: !!meta.hasWalked },
+          { id: 'gate_mid',  icon: '🔑', name: '果園數獨通關',   desc: '解開 4×4 數獨打開中年級大門', unlocked: !!meta.unlockedMid },
+          { id: 'gate_high', icon: '✨', name: '星空魔方陣大師', desc: '解開 3×3 魔方陣開放高年級石橋', unlocked: !!meta.unlockedHigh },
+          { id: 'first',     icon: '⭐', name: '熱心小幫手',     desc: '成功幫助任意 1 位村莊夥伴', unlocked: doneRooms.length >= 1 },
+          { id: 'gifted',    icon: '🌟', name: '鐘樓解謎大師',   desc: '幫博士貓頭鷹破完 13 道資優題', unlocked: isRoomDone('middle-gifted', 13) },
+          { id: 'low',       icon: '🌱', name: '陽光果園救星',   desc: '幫助低年級區全部 3 位夥伴', unlocked: z1.done === z1.total },
+          { id: 'mid',       icon: '🌿', name: '鐘樓學院救星',   desc: '幫助中年級區全部 6 位夥伴', unlocked: z2.done === z2.total },
+          { id: 'high',      icon: '🌳', name: '溪畔星空救星',   desc: '幫助高年級區全部 6 位夥伴', unlocked: z3.done === z3.total },
+          { id: 'scholar',   icon: '🏅', name: '解題小達人',     desc: '全村累計幫夥伴解開 30 題以上', unlocked: totalSolved >= 30 },
+          { id: 'legend',    icon: '👑', name: '可可村莊英雄',   desc: '全村 15 位動物夥伴全數過關', unlocked: doneRooms.length === COTTAGES.length }
         ];
       }
 
@@ -622,9 +642,14 @@
       let saved = null;
       try { saved = JSON.parse(sessionStorage.getItem(POS_KEY) || 'null'); } catch (_) {}
 
+      let initX = saved && typeof saved.x === 'number' ? Math.max(90, Math.min(WORLD_W - 90, saved.x)) : 615;
+      let initY = saved && typeof saved.y === 'number' ? Math.max(120, Math.min(WORLD_H - 100, saved.y)) : 845;
+      if (!isMidUnlocked() && initX >= LOW_MID_X - 24) { initX = 615; initY = 845; }
+      else if (!isHighUnlocked() && initX >= 1750) { initX = 1200; initY = 965; }
+
       const player = {
-        x: saved && typeof saved.x === 'number' ? Math.max(90, Math.min(WORLD_W - 90, saved.x)) : 1200,
-        y: saved && typeof saved.y === 'number' ? Math.max(120, Math.min(WORLD_H - 100, saved.y)) : 965,
+        x: initX,
+        y: initY,
         z: 0, vz: 0,
         speed: 5.5,
         facing: 1,
@@ -637,6 +662,7 @@
       const keys = { w: false, a: false, s: false, d: false };
       let activeInteract = null;
       let dialogOpen = false;
+      let puzzleModalOpen = false;
       let dismissedTargetKey = '';
       let walkHintDismissed = false;
 
@@ -679,6 +705,18 @@
         player.x = Math.max(64, Math.min(WORLD_W - 64, player.x));
         player.y = Math.max(130, Math.min(WORLD_H - 64, player.y));
 
+        // 1. 低年級 ↔ 中年級木籬花圃界線與通關拱門碰撞
+        const inLowMidGateY = Math.abs(player.y - LOW_MID_GATE.y) <= LOW_MID_GATE.halfH - 8;
+        if (!inLowMidGateY || !isMidUnlocked()) {
+          const distFence = player.x - LOW_MID_X;
+          if (!isMidUnlocked() && player.x > LOW_MID_X - 24) {
+            player.x = LOW_MID_X - 24;
+          } else if (Math.abs(distFence) < 22) {
+            player.x = LOW_MID_X + (distFence >= 0 ? 22 : -22);
+          }
+        }
+
+        // 2. 荷花池碰撞
         const onPondBridge = player.x >= BRIDGE_POND.x1 + 10 && player.x <= BRIDGE_POND.x2 - 10;
         if (!onPondBridge) {
           const dx = (player.x - POND.x) / (POND.rx + 12);
@@ -691,9 +729,14 @@
           }
         }
 
+        // 3. 中年級 ↔ 高年級東側小溪與石拱橋通關門碰撞
+        const rx = getRiverCenterX(player.y);
         const onRiverBridge = RIVER_BRIDGES.some(b => Math.abs(player.y - b.y) <= b.halfH - 4);
-        if (!onRiverBridge) {
-          const rx = getRiverCenterX(player.y);
+        if (!isHighUnlocked()) {
+          if (player.x > rx - RIVER_HALF_W - 14) {
+            player.x = rx - RIVER_HALF_W - 14;
+          }
+        } else if (!onRiverBridge) {
           const distX = player.x - rx;
           if (Math.abs(distX) < RIVER_HALF_W + 12) {
             player.x = rx + (distX >= 0 ? RIVER_HALF_W + 13 : -(RIVER_HALF_W + 13));
@@ -715,9 +758,9 @@
       }
 
       function getCurrentZoneInfo() {
-        if (Math.hypot(player.x - 1200, player.y - 875) < 265) return { icon: '🌊', name: '荷花池廣場' };
+        if (player.x < LOW_MID_X) return { icon: '🌱', name: '低年級・陽光果園村' };
         if (player.x >= getRiverCenterX(player.y) - 20) return { icon: '🌳', name: '高年級・溪畔星空村' };
-        if (player.x < 880 && player.y > 460) return { icon: '🌱', name: '低年級・陽光果園村' };
+        if (Math.hypot(player.x - 1200, player.y - 875) < 250) return { icon: '🌊', name: '中年級・荷花池廣場' };
         return { icon: '🌿', name: '中年級・鐘樓學院區' };
       }
 
@@ -741,14 +784,20 @@
         gc.height = WORLD_H;
         const g = gc.getContext('2d');
 
-        // 1. 層次溫潤水彩草地底色（還原 home-bg.jpg 陽光斜照層次）
+        // 1. 層次溫潤水彩草地底色（三區微妙色調區分：低年級暖金陽光、中年級翠綠學院、高年級溪畔薄荷）
         const bgGrad = g.createLinearGradient(0, 0, WORLD_W, WORLD_H);
-        bgGrad.addColorStop(0, '#B9D776');
-        bgGrad.addColorStop(0.45, '#A6C863');
-        bgGrad.addColorStop(0.85, '#96B954');
-        bgGrad.addColorStop(1, '#84A847');
+        bgGrad.addColorStop(0, '#C7DF7C');
+        bgGrad.addColorStop(0.34, '#B9D66E');
+        bgGrad.addColorStop(0.35, '#9DC662');
+        bgGrad.addColorStop(0.70, '#92BA57');
+        bgGrad.addColorStop(0.73, '#7EB46E');
+        bgGrad.addColorStop(1, '#6FA265');
         g.fillStyle = bgGrad;
         g.fillRect(0, 0, WORLD_W, WORLD_H);
+
+        // 低年級西側溫暖果園陽光色塊（精準貼齊 LOW_MID_X 界線）
+        g.fillStyle = 'rgba(255, 241, 178, 0.24)';
+        g.fillRect(0, 0, LOW_MID_X, WORLD_H);
 
         // 柔和陽光草坡斑塊與手繪草皮紋理
         const hillPatches = [
@@ -839,12 +888,55 @@
           g.restore();
         }
 
-        drawCobbleRoad([[400, 855], [735, 730], [990, 835], [1045, 975], [1200, 975], [1425, 975], [1665, 1045], [2025, 1045], [2345, 1145]], 48);
-        drawCobbleRoad([[400, 855], [475, 1185], [685, 1235], [1035, 1390], [1445, 1390], [1665, 1045]], 42);
-        drawCobbleRoad([[735, 730], [845, 455], [1200, 455], [1555, 455], [1802, 535], [2050, 410], [2325, 650], [2065, 910], [2025, 1045]], 44);
+        // 低年級果園內道路（全部匯流到 LOW_MID_GATE [875, 845]）
+        drawCobbleRoad([[400, 855], [615, 845], [875, 845], [1045, 975], [1200, 975], [1425, 975], [1665, 1045], [2025, 1045], [2345, 1145]], 48);
+        drawCobbleRoad([[400, 855], [475, 1185], [685, 1235], [615, 845], [735, 730]], 42);
+        // 中年級與高年級道路（全位於 LOW_MID_X 東側）
+        drawCobbleRoad([[1045, 975], [1035, 1390], [1445, 1390], [1665, 1045]], 42);
+        drawCobbleRoad([[965, 455], [1200, 455], [1555, 455], [1802, 535], [2050, 410], [2325, 650], [2065, 910], [2025, 1045]], 44);
+        drawCobbleRoad([[965, 455], [990, 845], [1045, 975]], 42);
         drawCobbleRoad([[1200, 455], [1200, 975], [1240, 1390]], 46);
         drawCobbleRoad([[1555, 455], [1585, 795], [1425, 975]], 40);
         drawCobbleRoad([[2025, 1045], [2030, 1390], [2345, 1465], [2345, 1145]], 40);
+
+        // 2b. 低年級 ↔ 中年級貫穿南北的木頭花圃圍籬界線（在 LOW_MID_GATE 留出通關大門！）
+        g.save();
+        const gateTop = LOW_MID_GATE.y - LOW_MID_GATE.halfH;
+        const gateBot = LOW_MID_GATE.y + LOW_MID_GATE.halfH;
+        function drawFenceSegment(yStart, yEnd) {
+          // 柔和石子花圃底座
+          g.fillStyle = '#D8C79B';
+          g.strokeStyle = '#8F7146';
+          g.lineWidth = 2.2;
+          roundRect2D(g, LOW_MID_X - 18, yStart, 36, yEnd - yStart, 14);
+          g.fill(); g.stroke();
+          // 茂密綠籬花叢
+          const flowerCols = ['#FF9BB0', '#FFE066', '#FFFFFF', '#FFB366', '#C8A8FF'];
+          for (let fy = yStart + 18; fy < yEnd - 12; fy += 34) {
+            g.fillStyle = '#4E8B3B';
+            g.beginPath(); g.arc(LOW_MID_X - 6, fy, 13, 0, Math.PI * 2); g.fill();
+            g.fillStyle = '#68A84C';
+            g.beginPath(); g.arc(LOW_MID_X + 5, fy - 4, 11, 0, Math.PI * 2); g.fill();
+            g.fillStyle = flowerCols[Math.floor(fy / 34) % flowerCols.length];
+            g.beginPath(); g.arc(LOW_MID_X + ((fy % 68 === 18) ? -4 : 5), fy - 5, 3.6, 0, Math.PI * 2); g.fill();
+          }
+          // 縱向木柵欄橫桿與木樁
+          g.fillStyle = '#B87B40';
+          g.strokeStyle = '#543012';
+          g.lineWidth = 2;
+          roundRect2D(g, LOW_MID_X - 4, yStart + 4, 8, yEnd - yStart - 8, 3);
+          g.fill(); g.stroke();
+          for (let py = yStart + 10; py <= yEnd - 16; py += 44) {
+            g.fillStyle = '#8F5624';
+            roundRect2D(g, LOW_MID_X - 8, py, 16, 14, 4);
+            g.fill(); g.stroke();
+            g.fillStyle = '#E6B97A';
+            g.beginPath(); g.arc(LOW_MID_X, py + 4, 3, 0, Math.PI * 2); g.fill();
+          }
+        }
+        drawFenceSegment(24, gateTop);
+        drawFenceSegment(gateBot, WORLD_H - 24);
+        g.restore();
 
         // 3. 中央荷花池南側圓形石階迎賓廣場（還原首頁底部的半圓木階小劇場！）
         g.save();
@@ -1334,6 +1426,96 @@
         pondBridgeG.circle(BRIDGE_POND.x2 - 1, py, 6.5).fill({ color: 0xD69A58 }).stroke({ width: 2, color: 0x4E290D });
       });
 
+      // 2b. 低↔中通關木拱門 與 中↔高溪橋魔法通關門（動態切換上鎖／開放！）
+      function createGateSignSprite(title, sub, unlocked) {
+        const c = document.createElement('canvas');
+        c.width = 270; c.height = 72;
+        const g = c.getContext('2d');
+        g.fillStyle = unlocked ? '#ECFDF5' : '#FFF7E0';
+        g.strokeStyle = unlocked ? '#059669' : '#B45309';
+        g.lineWidth = 4;
+        roundRect2D(g, 4, 4, 262, 64, 18);
+        g.fill(); g.stroke();
+        g.fillStyle = unlocked ? '#065F46' : '#5C2A05';
+        g.font = '900 20px "Noto Sans TC", sans-serif';
+        g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText(title, 135, 25);
+        g.fillStyle = unlocked ? '#059669' : '#D97706';
+        g.font = '800 16px "Noto Sans TC", sans-serif';
+        g.fillText(sub, 135, 50);
+        return PIXI.Texture.from(c);
+      }
+
+      const gateOverlayLayer = new PIXI.Container();
+      bridgeLayer.addChild(gateOverlayLayer);
+
+      // 低→中木拱門柱體（永遠存在）
+      const lowMidPostsG = new PIXI.Graphics();
+      lowMidPostsG.roundRect(LOW_MID_GATE.x - 14, LOW_MID_GATE.y - LOW_MID_GATE.halfH - 18, 28, 22, 6)
+        .fill({ color: 0x8F5624 }).stroke({ width: 3, color: 0x4E290D });
+      lowMidPostsG.roundRect(LOW_MID_GATE.x - 14, LOW_MID_GATE.y + LOW_MID_GATE.halfH - 4, 28, 22, 6)
+        .fill({ color: 0x8F5624 }).stroke({ width: 3, color: 0x4E290D });
+      lowMidPostsG.circle(LOW_MID_GATE.x, LOW_MID_GATE.y - LOW_MID_GATE.halfH - 12, 9)
+        .fill({ color: 0xFFD25A }).stroke({ width: 2.2, color: 0x5A3416 });
+      lowMidPostsG.circle(LOW_MID_GATE.x, LOW_MID_GATE.y + LOW_MID_GATE.halfH + 10, 9)
+        .fill({ color: 0xFFD25A }).stroke({ width: 2.2, color: 0x5A3416 });
+      gateOverlayLayer.addChild(lowMidPostsG);
+
+      // 低→中關閉柵欄橫門（解鎖後隱藏）
+      const lowMidBarG = new PIXI.Graphics();
+      lowMidBarG.roundRect(LOW_MID_GATE.x - 10, LOW_MID_GATE.y - LOW_MID_GATE.halfH + 4, 20, LOW_MID_GATE.halfH * 2 - 8, 8)
+        .fill({ color: 0xF59E0B, alpha: 0.92 }).stroke({ width: 3, color: 0x7A3B08 });
+      for (let gy = LOW_MID_GATE.y - 36; gy <= LOW_MID_GATE.y + 36; gy += 18) {
+        lowMidBarG.moveTo(LOW_MID_GATE.x - 8, gy).lineTo(LOW_MID_GATE.x + 8, gy).stroke({ width: 2.5, color: 0x7A3B08 });
+      }
+      gateOverlayLayer.addChild(lowMidBarG);
+
+      const lowMidSign = new PIXI.Sprite();
+      lowMidSign.anchor.set(0.5, 1);
+      lowMidSign.position.set(LOW_MID_GATE.x, LOW_MID_GATE.y - LOW_MID_GATE.halfH - 22);
+      lowMidSign.scale.set(0.68);
+      lowMidSign.zIndex = LOW_MID_GATE.y + 10;
+      depthLayer.addChild(lowMidSign);
+
+      // 中→高兩座溪橋的魔法光柵與告示牌
+      const highGateBars = [];
+      const highGateSigns = [];
+      RIVER_BRIDGES.forEach(b => {
+        const bg = new PIXI.Graphics();
+        bg.roundRect(b.x - 54, b.y - b.halfH + 4, 16, b.halfH * 2 - 8, 7)
+          .fill({ color: 0x38BDF8, alpha: 0.88 }).stroke({ width: 3, color: 0x0369A1 });
+        bg.circle(b.x - 46, b.y, 12).fill({ color: 0xFDE047 }).stroke({ width: 2.2, color: 0x7A3B08 });
+        gateOverlayLayer.addChild(bg);
+        highGateBars.push(bg);
+
+        const sg = new PIXI.Sprite();
+        sg.anchor.set(0.5, 1);
+        sg.position.set(b.x - 42, b.y - b.halfH - 12);
+        sg.scale.set(0.64);
+        sg.zIndex = b.y + 10;
+        depthLayer.addChild(sg);
+        highGateSigns.push(sg);
+      });
+
+      function refreshGateVisuals() {
+        const midOk = isMidUnlocked();
+        const highOk = isHighUnlocked();
+        lowMidBarG.visible = !midOk;
+        lowMidSign.texture = createGateSignSprite(
+          '🌿 中年級・鐘樓大門',
+          midOk ? '✅ 已破關開放通行' : '🔒 解開 4×4 數獨即可進入',
+          midOk
+        );
+        highGateBars.forEach(bg => { bg.visible = !highOk; });
+        const highTex = createGateSignSprite(
+          '🌳 高年級・星空石橋',
+          highOk ? '✅ 已破關開放通行' : '🔒 解開 3×3 魔方陣即可過橋',
+          highOk
+        );
+        highGateSigns.forEach(sg => { sg.texture = highTex; });
+      }
+      refreshGateVisuals();
+
       // 3. 加入 15 棟手繪木屋教室、招牌與門口動物 NPC（全部原生 PixiJS Y-Sort！）
       const shadowTex = createGlowTexture('rgba(34, 52, 16, 0.36)', 'rgba(34, 52, 16, 0)', 128);
       const warmGlowTex = createGlowTexture('rgba(255, 224, 120, 0.55)', 'rgba(255, 224, 120, 0)', 128);
@@ -1634,6 +1816,24 @@
           acceptBtn.textContent = '▶ 看村莊成就';
           acceptBtn.className = btnCls;
           startTypewriter(textEl, '看看可可已經在村莊裡解鎖多少榮譽成就囉！');
+        } else if (hit.kind === 'gate_mid') {
+          portrait.textContent = '🦉';
+          speaker.textContent = '中年級・鐘樓通關門';
+          pill.textContent = '🔒 動腦通關';
+          pill.className = 'px-2 py-0.5 rounded-full bg-amber-500 text-white text-xs font-black';
+          prog.textContent = '4×4 果園小數獨';
+          acceptBtn.textContent = '🧠 開始挑戰破關！';
+          acceptBtn.className = btnCls;
+          startTypewriter(textEl, '「想從低年級進入中年級・鐘樓學院區，先幫我解開 4×4 果園小數獨，大門就會立刻打開喔！」');
+        } else if (hit.kind === 'gate_high') {
+          portrait.textContent = '🦉';
+          speaker.textContent = '高年級・星空石橋關卡';
+          pill.textContent = '🔒 動腦通關';
+          pill.className = 'px-2 py-0.5 rounded-full bg-sky-600 text-white text-xs font-black';
+          prog.textContent = '3×3 星空魔方陣';
+          acceptBtn.textContent = '🧠 開始挑戰破關！';
+          acceptBtn.className = btnCls;
+          startTypewriter(textEl, '「前方是高年級・溪畔星空村！解開 3×3 星空魔方陣（每排和都是 15），就能開放石橋通行喔！」');
         }
 
         dialogOpen = true;
@@ -1651,9 +1851,66 @@
         dlg.classList.remove('flex');
       }
 
+      function openGatePuzzle(puzzleId) {
+        if (!window.GatePuzzles) return;
+        closeRpgDialog();
+        closeBagModal();
+        player.tapTarget = null;
+        resetTouchStick();
+        puzzleModalOpen = true;
+        const modal = document.getElementById('gate-puzzle-modal');
+        const card = document.getElementById('gate-puzzle-card');
+        const jr = document.getElementById('roblox-jump-ring');
+        if (jr) { jr.style.opacity = '0'; jr.style.pointerEvents = 'none'; }
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+
+        window.GatePuzzles.mountGatePuzzle(card, puzzleId, {
+          onSolved: (pid) => {
+            const meta = loadMeta();
+            let newlyUnlocked = false;
+            if (pid === 'low_to_mid' && !meta.unlockedMid) {
+              meta.unlockedMid = true;
+              newlyUnlocked = true;
+            } else if (pid === 'mid_to_high' && !meta.unlockedHigh) {
+              meta.unlockedHigh = true;
+              newlyUnlocked = true;
+            }
+            if (newlyUnlocked) {
+              saveMeta(meta);
+              refreshGateVisuals();
+              checkNewAchievements();
+            }
+            Confetti.launch(80);
+            updateHudAndProximity(true);
+          },
+          onClose: () => {
+            closeGatePuzzle();
+          }
+        });
+      }
+
+      function closeGatePuzzle() {
+        puzzleModalOpen = false;
+        const modal = document.getElementById('gate-puzzle-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        const jr = document.getElementById('roblox-jump-ring');
+        if (jr) { jr.style.opacity = ''; jr.style.pointerEvents = ''; }
+        if (activeInteract && (activeInteract.kind === 'gate_mid' || activeInteract.kind === 'gate_high')) {
+          dismissedTargetKey = activeInteract.key;
+        }
+        updateHudAndProximity(true);
+      }
+
+      document.getElementById('gate-puzzle-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'gate-puzzle-modal') closeGatePuzzle();
+      });
+
       function getNearestUnsolvedCottage() {
         let best = null, bestD = Infinity;
         for (const c of COTTAGES) {
+          if (!isZoneUnlocked(c.zone)) continue;
           if (isRoomDone(c.unitId, c.total)) continue;
           const d = Math.hypot((c.x + 24) - player.x, (c.y + 92) - player.y);
           if (d < bestD) { bestD = d; best = c; }
@@ -1678,19 +1935,39 @@
           const dirIdx = ((Math.round(angle / (Math.PI / 4)) % 8) + 8) % 8;
           document.getElementById('compass-arrow').textContent = dirs[dirIdx];
           document.getElementById('compass-text').textContent = `${nearest.icon} ${nearest.name}`;
+        } else if (!isMidUnlocked()) {
+          document.getElementById('compass-arrow').textContent = '🔑';
+          document.getElementById('compass-text').textContent = '挑戰中年級通關門';
+        } else if (!isHighUnlocked()) {
+          document.getElementById('compass-arrow').textContent = '✨';
+          document.getElementById('compass-text').textContent = '挑戰高年級石橋門';
         } else {
           document.getElementById('compass-arrow').textContent = '👑';
           document.getElementById('compass-text').textContent = '全村 15 屋全通關！';
         }
 
         let hit = null, minDist = Infinity;
-        for (const c of COTTAGES) {
-          const dNpc = Math.hypot(player.x - (c.x - 48), player.y - (c.y + 78));
-          const dDoor = Math.hypot(player.x - c.x, player.y - (c.y + 74));
-          const d = Math.min(dNpc, dDoor);
-          if (d < 86 && d < minDist) {
-            minDist = d;
-            hit = { kind: 'cottage', key: `cottage|${c.unitId}`, data: c };
+        // 優先偵測尚未解鎖的區域通關大門
+        if (!isMidUnlocked() && Math.hypot(player.x - (LOW_MID_GATE.x - 24), player.y - LOW_MID_GATE.y) < 76) {
+          hit = { kind: 'gate_mid', key: 'gate|mid' };
+        }
+        if (!hit && isMidUnlocked() && !isHighUnlocked()) {
+          for (const b of RIVER_BRIDGES) {
+            if (Math.hypot(player.x - (b.x - 62), player.y - b.y) < 78) {
+              hit = { kind: 'gate_high', key: `gate|high|${b.y}` };
+              break;
+            }
+          }
+        }
+        if (!hit) {
+          for (const c of COTTAGES) {
+            const dNpc = Math.hypot(player.x - (c.x - 48), player.y - (c.y + 78));
+            const dDoor = Math.hypot(player.x - c.x, player.y - (c.y + 74));
+            const d = Math.min(dNpc, dDoor);
+            if (d < 86 && d < minDist) {
+              minDist = d;
+              hit = { kind: 'cottage', key: `cottage|${c.unitId}`, data: c };
+            }
           }
         }
         if (!hit && Math.hypot(player.x - PLAZA_OWL.x, player.y - PLAZA_OWL.y) < 82) {
@@ -1705,7 +1982,7 @@
         activeInteract = hit;
         if (dismissedTargetKey && dismissedTargetKey !== newKey) dismissedTargetKey = '';
 
-        if (hit && newKey !== prevKey && newKey !== dismissedTargetKey && !force) {
+        if (hit && newKey !== prevKey && newKey !== dismissedTargetKey && !force && !puzzleModalOpen) {
           player.tapTarget = null;
           resetTouchStick();
           MathKit.SoundFX.pop(3);
@@ -1721,6 +1998,12 @@
           MathKit.SoundFX.start();
           savePos();
           window.location.href = activeInteract.data.href;
+        } else if (activeInteract.kind === 'gate_mid') {
+          MathKit.SoundFX.click();
+          openGatePuzzle('low_to_mid');
+        } else if (activeInteract.kind === 'gate_high') {
+          MathKit.SoundFX.click();
+          openGatePuzzle('mid_to_high');
         } else if (activeInteract.kind === 'plaza_owl') {
           MathKit.SoundFX.click();
           closeRpgDialog();
@@ -1808,12 +2091,13 @@
           document.getElementById('bag-zone-tabs').innerHTML = ZONES.map(z => {
             const st = zoneStats(z.id);
             const active = z.id === bagZoneId;
+            const unlocked = isZoneUnlocked(z.id);
             return `
               <button type="button" data-bag-zone="${z.id}"
                 class="py-2.5 px-2 rounded-xl border-2 text-sm font-extrabold cursor-pointer flex items-center justify-center gap-1 ${
                   active ? 'bg-[#FFD25A] text-[#2B1808] border-[#6B3A18]' : 'bg-white text-[#7A3B08] border-[#E8CAA0]'
                 }">
-                <span>${z.short}</span>
+                <span>${unlocked ? '' : '🔒'}${z.short}</span>
                 <span class="px-1.5 py-0.5 rounded-full text-xs font-black tabular-nums ${
                   active ? 'bg-[#6B3A18] text-white' : 'bg-amber-100 text-amber-800'
                 }">${st.done}/${st.total}</span>
@@ -1829,15 +2113,53 @@
             });
           });
 
+          const zoneUnlocked = isZoneUnlocked(bagZoneId);
+          const needPuzzleId = bagZoneId === 'mid' ? 'low_to_mid' : (bagZoneId === 'high' ? (isMidUnlocked() ? 'mid_to_high' : 'low_to_mid') : '');
+          const lockBanner = !zoneUnlocked ? `
+            <div class="rounded-2xl border-2 border-amber-400 bg-amber-50 p-3.5 space-y-2 text-center">
+              <div class="text-sm font-black text-[#5C2A05]">
+                ${bagZoneId === 'mid'
+                  ? '🔒 先破關「4×4 果園小數獨」，即可打開中年級大門！'
+                  : (isMidUnlocked()
+                      ? '🔒 先破關「3×3 星空魔方陣」，即可開放高年級石橋！'
+                      : '🔒 請先解鎖中年級大門，再挑戰高年級星空石橋喔！')}
+              </div>
+              <button type="button" data-open-puzzle="${needPuzzleId}"
+                class="btn-honey px-5 py-2 rounded-full text-sm font-black cursor-pointer">
+                🧠 立即挑戰破關！
+              </button>
+            </div>
+          ` : '';
+
+          const brainRow = `
+            <div class="rounded-2xl border-2 border-[#E8CAA0] bg-[#FFF8E6] p-3 space-y-2">
+              <div class="text-xs font-black text-[#7A3B08]">🧠 動腦益智小遊戲（隨時可挑戰）</div>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button type="button" data-open-puzzle="low_to_mid"
+                  class="btn-cream py-2 px-1.5 rounded-xl text-xs font-extrabold cursor-pointer text-center">
+                  🌱 4×4 數獨
+                </button>
+                <button type="button" data-open-puzzle="mid_to_high"
+                  class="btn-cream py-2 px-1.5 rounded-xl text-xs font-extrabold cursor-pointer text-center">
+                  🌿 3×3 魔方陣
+                </button>
+                <button type="button" data-open-puzzle="high_bonus"
+                  class="btn-cream py-2 px-1.5 rounded-xl text-xs font-extrabold cursor-pointer text-center">
+                  🌳 進階數獨
+                </button>
+              </div>
+            </div>
+          `;
+
           const list = COTTAGES.filter(c => c.zone === bagZoneId);
-          document.getElementById('bag-room-list').innerHTML = `
+          document.getElementById('bag-room-list').innerHTML = lockBanner + `
             <button type="button" data-jump-plaza="1"
               class="w-full text-left rounded-2xl border-2 p-3 flex items-center justify-between gap-2.5 cursor-pointer bg-[#EFF8FF] border-[#93C5FD]">
               <div class="flex items-center gap-2.5">
-                <div class="w-11 h-11 rounded-xl bg-white border-2 border-[#93C5FD] flex items-center justify-center text-2xl shrink-0">🌊</div>
+                <div class="w-11 h-11 rounded-xl bg-white border-2 border-[#93C5FD] flex items-center justify-center text-2xl shrink-0">${isMidUnlocked() ? '🌊' : '🌱'}</div>
                 <div>
-                  <div class="text-base font-black text-[#1E3A5F]">荷花池中央廣場</div>
-                  <div class="text-sm font-bold text-[#4B6B8A]">🦉 貓頭鷹校長・回村莊起點</div>
+                  <div class="text-base font-black text-[#1E3A5F]">${isMidUnlocked() ? '荷花池中央廣場' : '陽光果園村起點'}</div>
+                  <div class="text-sm font-bold text-[#4B6B8A]">${isMidUnlocked() ? '🦉 貓頭鷹校長・中年級廣場' : '🔑 往東走就是中年級通關門'}</div>
                 </div>
               </div>
               <span class="px-2.5 py-1 rounded-full bg-white text-[#1E3A5F] text-xs font-black border border-[#93C5FD]">回起點</span>
@@ -1848,31 +2170,51 @@
             return `
               <button type="button" data-jump-unit="${c.unitId}"
                 class="w-full text-left rounded-2xl border-2 p-3 flex items-center justify-between gap-2.5 cursor-pointer transition-colors ${
-                  done ? 'bg-emerald-50/85 border-emerald-300' : 'bg-white border-[#E8CAA0] hover:bg-amber-50/60'
+                  !zoneUnlocked
+                    ? 'bg-stone-50 border-stone-200 opacity-75'
+                    : (done ? 'bg-emerald-50/85 border-emerald-300' : 'bg-white border-[#E8CAA0] hover:bg-amber-50/60')
                 }">
                 <div class="flex items-center gap-2.5 min-w-0">
-                  <div class="w-11 h-11 rounded-xl border-2 border-[#6B3A18]/40 flex items-center justify-center text-2xl shrink-0" style="background:${c.badgeColor}24;">${c.icon}</div>
+                  <div class="w-11 h-11 rounded-xl border-2 border-[#6B3A18]/40 flex items-center justify-center text-2xl shrink-0" style="background:${c.badgeColor}24;">${zoneUnlocked ? c.icon : '🔒'}</div>
                   <div class="min-w-0">
                     <div class="text-base font-black text-[#3E1E04] truncate">${c.name}</div>
                     <div class="text-sm text-[#7A5534] font-bold truncate">${NPC_PORTRAIT[c.npcType]} ${c.npcName}・${c.topic}</div>
                   </div>
                 </div>
                 <div class="shrink-0">
-                  ${done
-                    ? '<span class="px-2.5 py-1 rounded-full bg-emerald-500 text-white text-xs font-black">★ 完成</span>'
-                    : `<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-black tabular-nums">! ${solved}/${c.total}</span>`}
+                  ${!zoneUnlocked
+                    ? '<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-black">🔒 需破關</span>'
+                    : (done
+                        ? '<span class="px-2.5 py-1 rounded-full bg-emerald-500 text-white text-xs font-black">★ 完成</span>'
+                        : `<span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-black tabular-nums">! ${solved}/${c.total}</span>`)}
                 </div>
               </button>
             `;
-          }).join('');
+          }).join('') + brainRow;
 
           const pBtn = document.querySelector('[data-jump-plaza]');
-          if (pBtn) pBtn.addEventListener('click', () => { closeBagModal(); teleportTo(1200, 965, 1); });
+          if (pBtn) pBtn.addEventListener('click', () => {
+            closeBagModal();
+            if (isMidUnlocked()) teleportTo(1200, 965, 1);
+            else teleportTo(615, 845, 1);
+          });
+
+          document.querySelectorAll('[data-open-puzzle]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              MathKit.SoundFX.click();
+              openGatePuzzle(btn.dataset.openPuzzle);
+            });
+          });
 
           document.querySelectorAll('[data-jump-unit]').forEach(btn => {
             btn.addEventListener('click', () => {
               const c = COTTAGES.find(x => x.unitId === btn.dataset.jumpUnit);
               if (!c) return;
+              if (!isZoneUnlocked(c.zone)) {
+                MathKit.SoundFX.click();
+                openGatePuzzle(c.zone === 'mid' ? 'low_to_mid' : (isMidUnlocked() ? 'mid_to_high' : 'low_to_mid'));
+                return;
+              }
               closeBagModal();
               teleportTo(c.x + 28, c.y + 92, -1);
             });
@@ -1901,6 +2243,8 @@
         bagTab = tab;
         const nearest = getNearestUnsolvedCottage();
         if (nearest) bagZoneId = nearest.zone;
+        else if (!isMidUnlocked()) bagZoneId = 'mid';
+        else if (!isHighUnlocked()) bagZoneId = 'high';
         syncSoundLabel();
         renderBag();
         const modal = document.getElementById('bag-modal');
@@ -1928,7 +2272,22 @@
 
       document.getElementById('btn-compass').addEventListener('click', () => {
         const target = getNearestUnsolvedCottage();
-        if (!target) { openBagModal('ach'); return; }
+        if (!target) {
+          if (!isMidUnlocked()) {
+            MathKit.SoundFX.click();
+            player.tapTarget = { x: LOW_MID_GATE.x - 42, y: LOW_MID_GATE.y };
+            spawnRipple(LOW_MID_GATE.x - 42, LOW_MID_GATE.y, 0xFFD25A);
+            return;
+          }
+          if (!isHighUnlocked()) {
+            MathKit.SoundFX.click();
+            const b = RIVER_BRIDGES[1];
+            if (Math.hypot(b.x - 80 - player.x, b.y - player.y) > 780) teleportTo(b.x - 80, b.y, 1);
+            else { player.tapTarget = { x: b.x - 80, y: b.y }; spawnRipple(b.x - 80, b.y, 0x38BDF8); }
+            return;
+          }
+          openBagModal('ach'); return;
+        }
         MathKit.SoundFX.click();
         dismissedTargetKey = '';
         closeRpgDialog();
@@ -1987,8 +2346,24 @@
         const sx = mw / WORLD_W, sy = mh / WORLD_H;
 
         mctx.clearRect(0, 0, mw, mh);
+        // 低年級暖陽草地
+        mctx.fillStyle = '#B7D46F';
+        mctx.fillRect(0, 0, LOW_MID_X * sx, mh);
+        // 中年級與高年級草地
         mctx.fillStyle = '#8DB955';
-        mctx.fillRect(0, 0, mw, mh);
+        mctx.fillRect(LOW_MID_X * sx, 0, mw - LOW_MID_X * sx, mh);
+
+        // 低↔中木籬界線與通關大門標記
+        mctx.strokeStyle = '#6B3A18';
+        mctx.lineWidth = 2;
+        mctx.beginPath();
+        mctx.moveTo(LOW_MID_X * sx, 0);
+        mctx.lineTo(LOW_MID_X * sx, mh);
+        mctx.stroke();
+        mctx.fillStyle = isMidUnlocked() ? '#10B981' : '#F59E0B';
+        mctx.beginPath();
+        mctx.arc(LOW_MID_GATE.x * sx, LOW_MID_GATE.y * sy, 3.6, 0, Math.PI * 2);
+        mctx.fill();
 
         mctx.fillStyle = '#74C2DC';
         mctx.beginPath(); mctx.ellipse(POND.x * sx, POND.y * sy, POND.rx * sx, POND.ry * sy, 0, 0, Math.PI * 2); mctx.fill();
@@ -1998,9 +2373,17 @@
         RIVER_PTS.forEach(([x, y], i) => i === 0 ? mctx.moveTo(x * sx, y * sy) : mctx.lineTo(x * sx, y * sy));
         mctx.stroke();
 
+        // 中↔高石橋通關門標記
+        RIVER_BRIDGES.forEach(b => {
+          mctx.fillStyle = isHighUnlocked() ? '#10B981' : '#38BDF8';
+          mctx.beginPath();
+          mctx.arc((b.x - 16) * sx, b.y * sy, 3.2, 0, Math.PI * 2);
+          mctx.fill();
+        });
+
         for (const c of COTTAGES) {
           const done = isRoomDone(c.unitId, c.total);
-          mctx.fillStyle = done ? '#10B981' : '#FFD25A';
+          mctx.fillStyle = done ? '#10B981' : (isZoneUnlocked(c.zone) ? '#FFD25A' : '#CBD5E1');
           mctx.strokeStyle = '#3E1E04'; mctx.lineWidth = 1;
           mctx.beginPath(); mctx.arc(c.x * sx, c.y * sy, 3.2, 0, Math.PI * 2); mctx.fill(); mctx.stroke();
         }
@@ -2022,10 +2405,12 @@
       window.addEventListener('keydown', (e) => {
         const k = e.key.toLowerCase();
         if (k === 'escape') {
-          if (!document.getElementById('bag-modal').classList.contains('hidden')) closeBagModal();
+          if (puzzleModalOpen) closeGatePuzzle();
+          else if (!document.getElementById('bag-modal').classList.contains('hidden')) closeBagModal();
           else if (dialogOpen && activeInteract) { dismissedTargetKey = activeInteract.key; closeRpgDialog(); }
           return;
         }
+        if (puzzleModalOpen) return;
         if (k === 'w' || e.key === 'ArrowUp')    { keys.w = true; e.preventDefault(); }
         if (k === 's' || e.key === 'ArrowDown')  { keys.s = true; e.preventDefault(); }
         if (k === 'a' || e.key === 'ArrowLeft')  { keys.a = true; e.preventDefault(); }
@@ -2056,12 +2441,41 @@
       });
 
       function handleWorldTap(clientX, clientY) {
+        if (puzzleModalOpen) return;
         const rect = app.canvas.getBoundingClientRect();
         const wx = (clientX - rect.left) / view.scale + view.camX;
         const wy = (clientY - rect.top) / view.scale + view.camY;
 
         if (Math.hypot(wx - player.x, wy - (player.y - 16 - player.z)) < 38) {
           triggerJump(); return;
+        }
+
+        // 點擊尚未解鎖的通關門可直接走過去或開啟挑戰
+        if (!isMidUnlocked() && Math.abs(wx - LOW_MID_GATE.x) < 95 && Math.abs(wy - LOW_MID_GATE.y) < 110) {
+          dismissedTargetKey = '';
+          MathKit.SoundFX.click();
+          spawnRipple(LOW_MID_GATE.x - 36, LOW_MID_GATE.y, 0xFFD25A);
+          if (Math.hypot(player.x - (LOW_MID_GATE.x - 24), player.y - LOW_MID_GATE.y) < 120) {
+            openGatePuzzle('low_to_mid');
+          } else {
+            player.tapTarget = { x: LOW_MID_GATE.x - 36, y: LOW_MID_GATE.y };
+          }
+          return;
+        }
+        if (isMidUnlocked() && !isHighUnlocked()) {
+          for (const b of RIVER_BRIDGES) {
+            if (Math.abs(wx - (b.x - 42)) < 95 && Math.abs(wy - b.y) < 105) {
+              dismissedTargetKey = '';
+              MathKit.SoundFX.click();
+              spawnRipple(b.x - 74, b.y, 0x38BDF8);
+              if (Math.hypot(player.x - (b.x - 62), player.y - b.y) < 130) {
+                openGatePuzzle('mid_to_high');
+              } else {
+                player.tapTarget = { x: b.x - 74, y: b.y };
+              }
+              return;
+            }
+          }
         }
 
         for (const c of COTTAGES) {
@@ -2102,6 +2516,7 @@
       }
 
       app.canvas.addEventListener('pointerdown', (e) => {
+        if (puzzleModalOpen) return;
         if (!document.getElementById('bag-modal').classList.contains('hidden')) return;
         if (e.button !== undefined && e.button !== 0) return;
         if (touchStick.active) return;
