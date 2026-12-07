@@ -311,7 +311,7 @@
     </div>
   </div>
 
-  <script src="./assets/shared-kit.js?v=20261207l"></script>
+  <script src="./assets/shared-kit.js?v=20261207m"></script>
   <script src="./assets/gate-puzzles.js?v=20261207f"></script>
   <script>
     (async function () {
@@ -320,23 +320,30 @@
       document.getElementById('bag-koko').innerHTML = MathKit.bearSVG('happy', 30);
       const Confetti = MathKit.createConfetti('confetti-canvas');
 
-      // 啟動輕快可愛村莊背景音樂（首次點擊／觸控／按鍵即自動播放，跨頁與返回地圖自動續播）
+      // 啟動輕快可愛村莊背景音樂（嘗試自動開播；若瀏覽器需手勢授權，任意點擊或移動立即開播）
       function syncBgmBtn() {
         const on = MathKit.VillageBGM && MathKit.VillageBGM.isEnabled();
+        const running = MathKit.VillageBGM && MathKit.VillageBGM.isRunning && MathKit.VillageBGM.isRunning();
         const iconEl = document.getElementById('bgm-icon');
         const lblEl = document.getElementById('bgm-label');
+        const btnEl = document.getElementById('btn-bgm');
         if (iconEl) iconEl.textContent = on ? '🎵' : '🔇';
-        if (lblEl) lblEl.textContent = on ? '音樂' : '靜音';
+        if (lblEl) lblEl.textContent = !on ? '靜音' : (running ? '音樂' : '點我開音樂');
+        if (btnEl) btnEl.classList.toggle('animate-pulse', !!(on && !running));
       }
       if (MathKit.VillageBGM) {
         MathKit.VillageBGM.setVolume(0.24);
-        syncBgmBtn();
         MathKit.VillageBGM.armAutoStart(syncBgmBtn);
+        syncBgmBtn();
         const bgmBtn = document.getElementById('btn-bgm');
         if (bgmBtn) {
           bgmBtn.addEventListener('click', (e) => {
             e.stopPropagation();
-            MathKit.VillageBGM.toggle();
+            if (MathKit.VillageBGM.isEnabled() && !MathKit.VillageBGM.isRunning()) {
+              MathKit.VillageBGM.start();
+            } else {
+              MathKit.VillageBGM.toggle();
+            }
             syncBgmBtn();
           });
         }

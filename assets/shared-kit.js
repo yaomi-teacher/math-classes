@@ -381,7 +381,7 @@
     ];
     const BASS = ['C3', 'A3', 'F3', 'G3', 'C3', 'A3', 'F3', 'C3'];
 
-    function ensureCtx() {
+    function ensureCtx(onRunning) {
       const AC = global.AudioContext || global.webkitAudioContext;
       if (!AC) return null;
       if (!ctx) {
@@ -391,7 +391,16 @@
         master.connect(ctx.destination);
       }
       if (ctx.state === 'suspended') {
-        try { ctx.resume(); } catch (_) {}
+        try {
+          const p = ctx.resume();
+          if (p && typeof p.then === 'function') {
+            p.then(() => {
+              if (onRunning && ctx && ctx.state === 'running') onRunning();
+            }).catch(() => {});
+          }
+        } catch (_) {}
+      } else if (ctx.state === 'running' && onRunning) {
+        onRunning();
       }
       return ctx;
     }
@@ -411,10 +420,15 @@
       osc.stop(startTime + dur + 0.02);
     }
 
+    let lastTickAt = 0;
     function tick() {
       if (!playing || !enabled) return;
       const c = ensureCtx();
       if (!c || c.state !== 'running') return;
+      const nowMs = Date.now();
+      if (nowMs - lastTickAt < 180) return;
+      lastTickAt = nowMs;
+
       const now = c.currentTime + 0.02;
       const bar = Math.floor(step / 8);
       const sub = step % 8;
@@ -437,21 +451,28 @@
       try { sessionStorage.setItem(STEP_KEY, String(step)); } catch (_) {}
     }
 
+    let stateCb = null;
+    function notifyState() {
+      if (stateCb) stateCb(!!(ctx && ctx.state === 'running' && playing && enabled));
+    }
+
     function start() {
       if (!enabled) return;
-      const c = ensureCtx();
-      if (!c) return;
       if (!playing) {
         playing = true;
         if (timer) clearInterval(timer);
         timer = setInterval(tick, 245);
       }
-      if (c.state === 'running') tick();
+      ensureCtx(() => {
+        tick();
+        notifyState();
+      });
     }
 
     function stop() {
       playing = false;
       if (timer) { clearInterval(timer); timer = null; }
+      notifyState();
     }
 
     function setVolume(v) {
@@ -474,19 +495,19 @@
     }
 
     function armAutoStart(onStateChange) {
-      if (armed) return;
+      if (onStateChange) stateCb = onStateChange;
+      if (armed) { notifyState(); return; }
       armed = true;
       const wake = () => {
         if (!enabled) return;
-        if (!playing) start();
-        else ensureCtx(); // 即使 playing=true，若 AudioContext 被瀏覽器暫停也能立刻喚醒！
-        if (onStateChange) onStateChange(playing);
+        start();
       };
-      // 嘗試立即啟動（同站跳轉或已授權互動時可無縫銜接）
+      // 嘗試立即啟動（若瀏覽器允許自動播放會直接開播；若被擋則在首次任意互動立刻喚醒）
       if (enabled) start();
 
-      ['pointerdown', 'click', 'keydown', 'touchstart'].forEach(ev => {
-        global.addEventListener(ev, wake, { passive: true });
+      // 使用 capture: true，確保任何元件的 stopPropagation 都不會攔截音訊解鎖！
+      ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'click', 'keydown'].forEach(ev => {
+        global.addEventListener(ev, wake, { capture: true, passive: true });
       });
       global.addEventListener('pageshow', () => {
         if (enabled) wake();
@@ -494,7 +515,6 @@
       document.addEventListener('visibilitychange', () => {
         if (document.hidden) stop();
         else if (enabled) wake();
-        if (onStateChange) onStateChange(playing);
       });
     }
 
@@ -506,7 +526,8 @@
       setVolume,
       armAutoStart,
       isEnabled: () => enabled,
-      isPlaying: () => playing
+      isPlaying: () => playing,
+      isRunning: () => !!(ctx && ctx.state === 'running' && playing && enabled)
     };
   })();
 
