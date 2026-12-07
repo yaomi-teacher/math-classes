@@ -7,12 +7,12 @@ Object.assign(window.MATH_UNITS, {
      ===================================================================== */
   'dec-low-1': {
     id: 'dec-low-1',
-    grade: 'low',
-    gradeLabel: '低年級',
+    grade: 'mid',
+    gradeLabel: '中年級',
     topic: '小數',
     order: 3,
     icon: '📏',
-    title: '小數＿低年級｜可可量尺與一位小數',
+    title: '小數＿中年級｜可可量尺與一位小數',
     coverTitle: '可可量尺大冒險！',
     coverDesc: '把 1 條積木平分成 10 格，每一小格就是 0.1！\n完成 6 道任務，贏得小數起步勳章喔！',
     badgeIcon: '📏',
