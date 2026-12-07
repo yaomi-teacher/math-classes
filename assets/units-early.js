@@ -1,0 +1,369 @@
+/* 可可數學探險學院｜低年級啟蒙數學單元（順序與多少、比長短、10 以內的加減） */
+(function (global) {
+  'use strict';
+  global.MATH_UNITS = global.MATH_UNITS || {};
+
+  /* =====================================================================
+     低年級啟蒙 1：順序與多少（數數看、數量配對、排隊序數、比多少、排順序）
+     ===================================================================== */
+  global.MATH_UNITS['early-low-1'] = {
+    id: 'early-low-1',
+    grade: 'low',
+    gradeLabel: '低年級',
+    topic: '數與量',
+    order: 1,
+    icon: '🔢',
+    title: '低年級啟蒙 1｜順序與多少',
+    coverTitle: '果園數數與排隊！',
+    coverDesc: '一起數蘋果、排隊找小動物、比比誰比較多，\n完成 6 道啟蒙任務就能拿到數數小達人勳章！',
+    badgeIcon: '🔢',
+    badgeName: '數數順序小達人勳章',
+    summary: '數數看、數字與數量配對、左右排順序、一對一比多少',
+    missions: [
+      {
+        id: 'el1_1',
+        chapter: '數數看',
+        prompt: '果園裡有幾顆紅蘋果？點一點蘋果幫忙數數看！',
+        hint: '點每一顆蘋果就會出現 1、2、3… 的小編號，數完總共是 7 顆喔！',
+        visual: { kind: 'count_scene', itemIcon: '🍎', count: 7, itemName: '紅蘋果' },
+        inputType: 'number',
+        unit: '顆',
+        answer: 7,
+        answerText: '7 顆紅蘋果'
+      },
+      {
+        id: 'el1_2',
+        chapter: '數字與數量配對',
+        prompt: '小兔要買「6 顆」草莓！請點擊格子，幫牠放進剛剛好 6 顆草莓！',
+        hint: '一邊點一邊數：1、2、3、4、5、6，點亮 6 顆草莓再按確認！',
+        visual: { kind: 'eggbox', total: 10, cols: 5, shaded: 0, itemIcon: '🍓', clickable: true, hideReadout: true },
+        inputType: 'egg_select',
+        targetCount: 6,
+        answerText: '6 顆草莓'
+      },
+      {
+        id: 'el1_3',
+        chapter: '排順序（從左數）',
+        prompt: '小動物從「左邊」開始排隊買冰淇淋！請問「🐼 熊貓」排在第幾個？',
+        hint: '從最左邊的小兔開始點點看：第 1 是小兔、第 2 是小狗、第 3 是小貓、第 4 是熊貓！',
+        visual: {
+          kind: 'order_line',
+          direction: 'left',
+          items: [
+            { icon: '🐰', name: '小兔' },
+            { icon: '🐶', name: '小狗' },
+            { icon: '🐱', name: '小貓' },
+            { icon: '🐼', name: '熊貓' },
+            { icon: '🦊', name: '狐狸' },
+            { icon: '🐥', name: '小雞' }
+          ]
+        },
+        inputType: 'choice',
+        choices: [
+          { label: '第 2 個', value: '2' },
+          { label: '第 3 個', value: '3' },
+          { label: '第 4 個', value: '4' },
+          { label: '第 5 個', value: '5' }
+        ],
+        answer: '4',
+        answerText: '第 4 個'
+      },
+      {
+        id: 'el1_4',
+        chapter: '排順序（從右數）',
+        prompt: '換從「右邊」開始數！排在「第 2 個」的小動物是誰？',
+        hint: '最右邊第 1 個是小雞 🐥，往左數第 2 個就是狐狸 🦊 喔！',
+        visual: {
+          kind: 'order_line',
+          direction: 'right',
+          items: [
+            { icon: '🐰', name: '小兔' },
+            { icon: '🐶', name: '小狗' },
+            { icon: '🐱', name: '小貓' },
+            { icon: '🐼', name: '熊貓' },
+            { icon: '🦊', name: '狐狸' },
+            { icon: '🐥', name: '小雞' }
+          ]
+        },
+        inputType: 'choice',
+        choices: [
+          { label: '🐥 小雞', value: 'chick' },
+          { label: '🦊 狐狸', value: 'fox' },
+          { label: '🐼 熊貓', value: 'panda' },
+          { label: '🐶 小狗', value: 'dog' }
+        ],
+        answer: 'fox',
+        answerText: '🦊 狐狸'
+      },
+      {
+        id: 'el1_5',
+        chapter: '比多少',
+        prompt: '紅蘋果和綠梨子，哪一種水果比較多？（可以點「一對一對齊」看看喔！）',
+        hint: '按一下「✨ 一對一對齊」，每 1 顆蘋果配 1 顆梨子，會發現綠梨子還多出 2 顆！',
+        visual: {
+          kind: 'compare_count',
+          top: { icon: '🍎', name: '紅蘋果', count: 6 },
+          bottom: { icon: '🍐', name: '綠梨子', count: 8 }
+        },
+        inputType: 'choice',
+        choices: [
+          { label: '🍎 紅蘋果比較多', value: 'apple' },
+          { label: '🍐 綠梨子比較多', value: 'pear' },
+          { label: '一樣多', value: 'same' }
+        ],
+        answer: 'pear',
+        answerText: '🍐 綠梨子比較多（8 > 6）'
+      },
+      {
+        id: 'el1_6',
+        chapter: '數字排順序',
+        prompt: '點點氣球，把「5、2、8、4」從小排到大！排好後哪一個順序才對？',
+        hint: '最小的數字是 2，接著是 4、5，最大的是 8，所以是 2 → 4 → 5 → 8！',
+        visual: {
+          kind: 'order_sort',
+          numbers: [5, 2, 8, 4],
+          caption: '點氣球照「從小到大」放進排隊格子試試看！'
+        },
+        inputType: 'choice',
+        choices: [
+          { label: '2 → 4 → 5 → 8', value: '2458' },
+          { label: '2 → 5 → 4 → 8', value: '2548' },
+          { label: '4 → 2 → 5 → 8', value: '4258' },
+          { label: '8 → 5 → 4 → 2', value: '8542' }
+        ],
+        answer: '2458',
+        answerText: '2 → 4 → 5 → 8'
+      }
+    ]
+  };
+
+  /* =====================================================================
+     低年級啟蒙 2：比長短（不量尺純觀察：起點對齊、捲線圈、彎路、繞圈、對折）
+     ===================================================================== */
+  global.MATH_UNITS['early-low-2'] = {
+    id: 'early-low-2',
+    grade: 'low',
+    gradeLabel: '低年級',
+    topic: '量與觀察',
+    order: 2,
+    icon: '📐',
+    title: '低年級啟蒙 2｜比長短觀察課',
+    coverTitle: '眼力大挑戰：比長短！',
+    coverDesc: '不用尺也能一眼看出誰比較長！\n觀察捲起來的線圈、彎彎小路和對折紙條，拿走觀察力勳章！',
+    badgeIcon: '🔍',
+    badgeName: '長短觀察眼力勳章',
+    summary: '純觀察比長短：起點對齊、捲線圈與直線、彎路與直路、繞圈與對折',
+    missions: [
+      {
+        id: 'el2_1',
+        chapter: '沒對齊起點',
+        prompt: '兩支鉛筆沒有對齊左邊喔！仔細看（或點「對齊起點」），哪一支鉛筆比較長？',
+        hint: '橘鉛筆只是放得比較右邊！把兩支鉛筆左邊對齊後，會發現藍鉛筆比較長喔！',
+        visual: { kind: 'length_compare', scene: 'staggered' },
+        inputType: 'choice',
+        choices: [
+          { label: '🟠 橘色鉛筆比較長', value: 'orange' },
+          { label: '🔵 藍色鉛筆比較長', value: 'blue' },
+          { label: '兩支一樣長', value: 'same' }
+        ],
+        answer: 'blue',
+        answerText: '🔵 藍色鉛筆比較長'
+      },
+      {
+        id: 'el2_2',
+        chapter: '捲線圈 vs 直線',
+        prompt: '上面是筆直的紅線，下面是捲成一圈一圈的藍線，兩條左右寬度看起來一樣。拉直後誰比較長？',
+        hint: '藍線在同樣的寬度裡捲了好幾個圈圈，一旦拉直就會變得長很多喔！',
+        visual: { kind: 'length_compare', scene: 'coil_vs_straight' },
+        inputType: 'choice',
+        choices: [
+          { label: '🔴 筆直的紅線比較長', value: 'straight' },
+          { label: '🔵 捲起來的藍線比較長', value: 'coil' },
+          { label: '兩條一樣長', value: 'same' }
+        ],
+        answer: 'coil',
+        answerText: '🔵 捲起來的藍線比較長'
+      },
+      {
+        id: 'el2_3',
+        chapter: '彎彎小路 vs 直路',
+        prompt: '小狗走上面的直路、小貓走下面的彎彎小路，起點和終點都一樣，誰走的路比較長？',
+        hint: '起點和終點一樣時，彎來彎去繞遠路一定比走直線更長喔！',
+        visual: { kind: 'length_compare', scene: 'zigzag_vs_straight' },
+        inputType: 'choice',
+        choices: [
+          { label: '🐶 小狗的直路比較長', value: 'straight' },
+          { label: '🐱 小貓的彎路比較長', value: 'curvy' },
+          { label: '兩條路一樣長', value: 'same' }
+        ],
+        answer: 'curvy',
+        answerText: '🐱 小貓的彎路比較長'
+      },
+      {
+        id: 'el2_4',
+        chapter: '繞在木棒上的毛線',
+        prompt: '兩根一樣粗的木棒上繞了毛線：黃毛線繞 3 圈、綠毛線繞 5 圈。拆開拉直後誰比較長？',
+        hint: '木棒一樣粗，繞的圈數越多，毛線拉直後就越長！5 圈比 3 圈長！',
+        visual: { kind: 'length_compare', scene: 'wrapped_sticks' },
+        inputType: 'choice',
+        choices: [
+          { label: '🟡 黃毛線（3 圈）比較長', value: 'yellow' },
+          { label: '🟢 綠毛線（5 圈）比較長', value: 'green' },
+          { label: '兩條一樣長', value: 'same' }
+        ],
+        answer: 'green',
+        answerText: '🟢 綠毛線（5 圈）比較長'
+      },
+      {
+        id: 'el2_5',
+        chapter: '對折紙條大觀察',
+        prompt: '粉紅紙條攤平放著，紫紙條「對折成兩層」後看起來跟粉紅紙條一樣寬！打開後誰比較長？',
+        hint: '紫紙條折成兩層才跟粉紅紙條一樣長，打開攤平會變成原本的 2 倍長喔！',
+        visual: { kind: 'length_compare', scene: 'folded_strip' },
+        inputType: 'choice',
+        choices: [
+          { label: '🩷 粉紅紙條比較長', value: 'pink' },
+          { label: '💜 紫紙條比較長', value: 'purple' },
+          { label: '兩條一樣長', value: 'same' }
+        ],
+        answer: 'purple',
+        answerText: '💜 紫紙條比較長'
+      },
+      {
+        id: 'el2_6',
+        chapter: '方格路徑眼力王',
+        prompt: '三條彩帶沿著一樣大的方格邊排開，數數看哪一條彩帶「最長」？',
+        hint: '紅彩帶佔 4 格邊、黃彩帶佔 5 格邊（橫 3 ＋ 直 2）、藍彩帶佔 3 格邊，所以黃彩帶最長！',
+        visual: { kind: 'length_compare', scene: 'grid_paths' },
+        inputType: 'choice',
+        choices: [
+          { label: '🔴 紅彩帶最長', value: 'red' },
+          { label: '🟡 黃彩帶最長', value: 'yellow' },
+          { label: '🔵 藍彩帶最長', value: 'blue' }
+        ],
+        answer: 'yellow',
+        answerText: '🟡 黃彩帶最長'
+      }
+    ]
+  };
+
+  /* =====================================================================
+     低年級啟蒙 3：10 以內的加減（數字分合、湊 10、雙色加法、拿走減法）
+     ===================================================================== */
+  global.MATH_UNITS['early-low-3'] = {
+    id: 'early-low-3',
+    grade: 'low',
+    gradeLabel: '低年級',
+    topic: '數與計算',
+    order: 3,
+    icon: '🍒',
+    title: '低年級啟蒙 3｜10 以內的加減',
+    coverTitle: '10 以內分合與加減！',
+    coverDesc: '玩玩看數字分合樹、十格盤合起來與拿走，\n輕鬆學會 10 以內加減法，帶走加減小勇士勳章！',
+    badgeIcon: '🍒',
+    badgeName: '10 以內加減勇士勳章',
+    summary: '數字分合樹、10 的好朋友、雙色十格盤加法與互動劃掉減法',
+    missions: [
+      {
+        id: 'el3_1',
+        chapter: '數字分合樹',
+        prompt: '6 顆櫻桃可以分成左邊 2 顆，和右邊「幾顆」？',
+        hint: '共有 6 顆櫻桃，扣掉左邊的 2 顆，右邊還有 4 顆（2 和 4 合起來是 6）！',
+        visual: { kind: 'number_bond', total: 6, left: 2, itemIcon: '🍒' },
+        inputType: 'number',
+        unit: '顆',
+        answer: 4,
+        answerText: '4 顆（6 分成 2 和 4）'
+      },
+      {
+        id: 'el3_2',
+        chapter: '10 的好朋友',
+        prompt: '10 顆星星可以分成 7 顆和「幾顆」？',
+        hint: '看看十格盤：已經有 7 顆黃星星，還空著 3 格，所以 7 和 3 合起來是 10！',
+        visual: { kind: 'number_bond', total: 10, left: 7, itemIcon: '⭐' },
+        inputType: 'number',
+        unit: '顆',
+        answer: 3,
+        answerText: '3 顆（7 和 3 合起來是 10）'
+      },
+      {
+        id: 'el3_3',
+        chapter: '合起來是多少',
+        prompt: '草地上原本有 4 隻小橘雞，又跑來 3 隻小藍鳥，現在一共有幾隻？',
+        hint: '從 4 接著往上數 3 個：5、6、7，所以 4 ＋ 3 ＝ 7 隻！',
+        visual: {
+          kind: 'ten_frame_op',
+          op: 'add',
+          baseCount: 4,
+          addCount: 3,
+          baseLabel: '原本 4 隻',
+          addLabel: '又來 3 隻',
+          interactive: false
+        },
+        inputType: 'number',
+        unit: '隻',
+        answer: 7,
+        answerText: '7 隻（4 ＋ 3 ＝ 7）'
+      },
+      {
+        id: 'el3_4',
+        chapter: '動手放放看加法',
+        prompt: '盤子裡已經有 5 顆橘子，再放進 4 顆，一共有幾顆？（可以點空格放放看！）',
+        hint: '上面一排剛好 5 顆，下面再放 4 顆，合起來一共是 9 顆（5 ＋ 4 ＝ 9）！',
+        visual: {
+          kind: 'ten_frame_op',
+          op: 'add',
+          baseCount: 5,
+          addCount: 0,
+          targetAdd: 4,
+          baseLabel: '原本 5 顆',
+          addLabel: '再放進',
+          interactive: true
+        },
+        inputType: 'number',
+        unit: '顆',
+        answer: 9,
+        answerText: '9 顆（5 ＋ 4 ＝ 9）'
+      },
+      {
+        id: 'el3_5',
+        chapter: '拿走剩下幾個',
+        prompt: '樹上有 8 顆蘋果，掉下來 3 顆，樹上還剩下幾顆蘋果？',
+        hint: '8 顆蘋果去掉紅框劃掉的 3 顆，數數看綠色的還剩下 5 顆（8 − 3 ＝ 5）！',
+        visual: {
+          kind: 'ten_frame_op',
+          op: 'sub',
+          totalCount: 8,
+          removeCount: 3,
+          remainLabel: '樹上剩下的',
+          removeLabel: '掉下來 3 顆',
+          interactive: false
+        },
+        inputType: 'number',
+        unit: '顆',
+        answer: 5,
+        answerText: '5 顆（8 − 3 ＝ 5）'
+      },
+      {
+        id: 'el3_6',
+        chapter: '互動劃掉減法',
+        prompt: '可可有 9 塊餅乾，分給好朋友 4 塊，可可還剩下幾塊？（點餅乾劃掉 4 塊試試看！）',
+        hint: '從 9 塊餅乾點掉 4 塊，剩下的數數看剛好是 5 塊（9 − 4 ＝ 5）！',
+        visual: {
+          kind: 'ten_frame_op',
+          op: 'sub',
+          totalCount: 9,
+          removeCount: 0,
+          targetRemove: 4,
+          remainLabel: '剩下的餅乾',
+          removeLabel: '分給朋友',
+          interactive: true
+        },
+        inputType: 'number',
+        unit: '塊',
+        answer: 5,
+        answerText: '5 塊（9 − 4 ＝ 5）'
+      }
+    ]
+  };
+})(window);

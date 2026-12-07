@@ -964,6 +964,513 @@
     });
   }
 
+  /* =====================================================================
+     9. 低年級點數場景教具 (count_scene) — 點擊物件依序標出 1, 2, 3...
+     ===================================================================== */
+  function renderCountScene(container, cfg, vState) {
+    const total = cfg.count || 7;
+    const icon = cfg.itemIcon || '🍎';
+    if (!Array.isArray(vState.tappedOrder)) vState.tappedOrder = [];
+
+    const posPreset = [
+      [18, 22], [46, 16], [76, 24],
+      [30, 52], [62, 50],
+      [20, 78], [52, 80], [82, 74], [38, 32], [70, 38]
+    ];
+
+    container.innerHTML = `
+      <div class="space-y-2.5 text-center">
+        <div class="relative mx-auto w-full max-w-xs h-44 rounded-2xl border-2 border-[#EEDAB6] bg-gradient-to-b from-[#F4FCE3] to-[#E6F4C7] overflow-hidden select-none">
+          ${Array.from({ length: total }, (_, i) => {
+            const [px, py] = posPreset[i % posPreset.length];
+            const orderIdx = vState.tappedOrder.indexOf(i);
+            const counted = orderIdx >= 0;
+            return `
+              <button type="button" data-cs-idx="${i}"
+                style="left:${px}%;top:${py}%;transform:translate(-50%,-50%);"
+                class="absolute w-12 h-12 rounded-full flex items-center justify-center text-3xl cursor-pointer transition-transform active:scale-90 ${
+                  counted ? 'bg-amber-100/90 ring-2 ring-amber-500 scale-105' : 'hover:scale-110'
+                }">
+                <span>${icon}</span>
+                ${counted ? `<span class="absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-amber-500 text-white text-xs font-black flex items-center justify-center shadow">${orderIdx + 1}</span>` : ''}
+              </button>
+            `;
+          }).join('')}
+        </div>
+        <div class="flex items-center justify-center gap-2 text-xs sm:text-sm font-extrabold text-[#7A3B08]">
+          <span>點擊${cfg.itemName || '圖案'}可以幫忙標記 1、2、3 喔！</span>
+          ${vState.tappedOrder.length > 0 ? `<button type="button" data-cs-reset="1" class="btn-cream px-2.5 py-0.5 rounded-full text-xs cursor-pointer">重新數</button>` : ''}
+        </div>
+      </div>
+    `;
+
+    container.querySelectorAll('[data-cs-idx]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const i = Number(btn.dataset.csIdx);
+        const pos = vState.tappedOrder.indexOf(i);
+        if (pos >= 0) vState.tappedOrder.splice(pos, 1);
+        else vState.tappedOrder.push(i);
+        MathKit.SoundFX.pop(vState.tappedOrder.length % 6);
+        renderCountScene(container, cfg, vState);
+      });
+    });
+    const rst = container.querySelector('[data-cs-reset]');
+    if (rst) rst.addEventListener('click', () => {
+      MathKit.SoundFX.click();
+      vState.tappedOrder = [];
+      renderCountScene(container, cfg, vState);
+    });
+  }
+
+  /* =====================================================================
+     10. 排隊序數教具 (order_line) — 從左數／從右數，點擊可顯示第幾個
+     ===================================================================== */
+  function renderOrderLine(container, cfg, vState) {
+    const items = cfg.items || [];
+    const dir = cfg.direction || 'left';
+    if (!vState.checkedIdx) vState.checkedIdx = {};
+
+    container.innerHTML = `
+      <div class="space-y-2.5 text-center">
+        <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs sm:text-sm font-black ${
+          dir === 'left' ? 'bg-amber-100 text-amber-800' : 'bg-sky-100 text-sky-800'
+        }">
+          ${dir === 'left' ? '👉 從左邊開始數 ➔' : '⬅ 從右邊開始數 👈'}
+        </div>
+        <div class="grid grid-cols-6 gap-1.5 max-w-md mx-auto">
+          ${items.map((it, i) => {
+            const ord = dir === 'left' ? (i + 1) : (items.length - i);
+            const shown = !!vState.checkedIdx[i];
+            return `
+              <button type="button" data-ol-idx="${i}"
+                class="flex flex-col items-center gap-0.5 py-2 px-1 rounded-2xl border-2 cursor-pointer transition-all ${
+                  shown ? 'bg-amber-50 border-amber-400 scale-105' : 'bg-white border-[#EEDAB6] hover:bg-amber-50/50'
+                }">
+                <span class="text-2xl sm:text-3xl leading-none">${it.icon}</span>
+                <span class="text-[11px] font-extrabold text-[#6E533B]">${it.name}</span>
+                <span class="text-[11px] font-black px-1.5 py-0.5 rounded-full ${
+                  shown ? 'bg-amber-500 text-white' : 'bg-stone-100 text-stone-400'
+                }">${shown ? `第${ord}` : '？'}</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+        <div class="text-xs font-bold text-[#8A5A32]">點一點小動物，可以幫忙標出排在第幾個喔！</div>
+      </div>
+    `;
+
+    container.querySelectorAll('[data-ol-idx]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const i = Number(btn.dataset.olIdx);
+        MathKit.SoundFX.pop(i % 6);
+        vState.checkedIdx[i] = !vState.checkedIdx[i];
+        renderOrderLine(container, cfg, vState);
+      });
+    });
+  }
+
+  /* =====================================================================
+     11. 一對一比多少教具 (compare_count) — 可切換「一對一對齊比較」
+     ===================================================================== */
+  function renderCompareCount(container, cfg, vState) {
+    if (vState.aligned === undefined) vState.aligned = false;
+    const top = cfg.top || { icon: '🍎', name: '蘋果', count: 6 };
+    const bot = cfg.bottom || { icon: '🍐', name: '梨子', count: 8 };
+    const maxN = Math.max(top.count, bot.count);
+    const minN = Math.min(top.count, bot.count);
+
+    container.innerHTML = `
+      <div class="space-y-3 text-center">
+        ${vState.aligned ? `
+          <div class="bg-white border-2 border-[#EEDAB6] rounded-2xl p-3 max-w-md mx-auto space-y-1.5">
+            <div class="grid gap-1" style="grid-template-columns:repeat(${maxN}, minmax(0, 1fr));">
+              ${Array.from({ length: maxN }, (_, i) => `
+                <div class="flex flex-col items-center gap-0.5">
+                  <span class="text-2xl sm:text-3xl leading-none">${i < top.count ? top.icon : '&nbsp;'}</span>
+                  <span class="text-xs font-black ${i < minN ? 'text-amber-500' : 'text-transparent'}">┆</span>
+                  <span class="text-2xl sm:text-3xl leading-none">${i < bot.count ? bot.icon : '&nbsp;'}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        ` : `
+          <div class="bg-white border-2 border-[#EEDAB6] rounded-2xl p-3 max-w-md mx-auto space-y-2.5">
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              ${Array.from({ length: top.count }, () => `<span class="text-2xl sm:text-3xl">${top.icon}</span>`).join('')}
+            </div>
+            <div class="border-t-2 border-dashed border-[#F1DFC0]"></div>
+            <div class="flex flex-wrap items-center justify-center gap-1.5">
+              ${Array.from({ length: bot.count }, () => `<span class="text-2xl sm:text-3xl">${bot.icon}</span>`).join('')}
+            </div>
+          </div>
+        `}
+        <button type="button" data-cc-toggle="1"
+          class="${vState.aligned ? 'bg-amber-500 text-white border-amber-600' : 'btn-cream'} px-4 py-1.5 rounded-full text-xs sm:text-sm font-extrabold border-2 cursor-pointer">
+          ${vState.aligned ? '🔀 恢復原本排列' : '✨ 一對一排整齊比較'}
+        </button>
+      </div>
+    `;
+
+    const tBtn = container.querySelector('[data-cc-toggle]');
+    if (tBtn) tBtn.addEventListener('click', () => {
+      MathKit.SoundFX.click();
+      vState.aligned = !vState.aligned;
+      renderCompareCount(container, cfg, vState);
+    });
+  }
+
+  /* =====================================================================
+     12. 數字氣球排順序教具 (order_sort) — 點擊氣球練習由小排到大
+     ===================================================================== */
+  function renderOrderSort(container, cfg, vState) {
+    const nums = cfg.numbers || [5, 2, 8, 4];
+    if (!Array.isArray(vState.picked)) vState.picked = [];
+
+    container.innerHTML = `
+      <div class="space-y-3 text-center">
+        ${cfg.caption ? `<div class="text-xs sm:text-sm font-bold text-[#8A5A32]">${cfg.caption}</div>` : ''}
+        <div class="flex items-center justify-center gap-2.5">
+          ${nums.map((n, i) => {
+            const used = vState.picked.includes(i);
+            return `
+              <button type="button" data-os-pick="${i}" ${used ? 'disabled' : ''}
+                class="w-14 h-14 rounded-full border-2 text-2xl font-black tabular-nums flex items-center justify-center transition-all ${
+                  used ? 'bg-stone-100 text-stone-300 border-stone-200 scale-90' : 'bg-[#FFF3C4] text-[#7A3B08] border-[#E0A94B] shadow cursor-pointer hover:scale-105'
+                }">${n}</button>
+            `;
+          }).join('')}
+        </div>
+        <div class="flex items-center justify-center gap-1.5">
+          ${nums.map((_, slot) => {
+            const val = vState.picked[slot] !== undefined ? nums[vState.picked[slot]] : '';
+            return `
+              <div class="w-12 h-12 rounded-xl border-2 border-dashed ${
+                val !== '' ? 'bg-emerald-50 border-emerald-400 text-emerald-700' : 'bg-white border-[#DFC398] text-stone-300'
+              } text-xl font-black tabular-nums flex items-center justify-center">${val !== '' ? val : (slot + 1)}</div>
+              ${slot < nums.length - 1 ? '<span class="text-amber-600 font-black">→</span>' : ''}
+            `;
+          }).join('')}
+        </div>
+        ${vState.picked.length > 0 ? `
+          <button type="button" data-os-clear="1" class="btn-cream px-3.5 py-1 rounded-full text-xs font-extrabold cursor-pointer">🔄 重新排排看</button>
+        ` : ''}
+      </div>
+    `;
+
+    container.querySelectorAll('[data-os-pick]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const i = Number(btn.dataset.osPick);
+        if (!vState.picked.includes(i)) {
+          MathKit.SoundFX.pop(vState.picked.length);
+          vState.picked.push(i);
+          renderOrderSort(container, cfg, vState);
+        }
+      });
+    });
+    const clr = container.querySelector('[data-os-clear]');
+    if (clr) clr.addEventListener('click', () => {
+      MathKit.SoundFX.click();
+      vState.picked = [];
+      renderOrderSort(container, cfg, vState);
+    });
+  }
+
+  /* =====================================================================
+     13. 純觀察比長短教具 (length_compare) — 不使用尺與測量單位，專注視覺觀察！
+     ===================================================================== */
+  function renderLengthCompare(container, cfg, vState) {
+    const scene = cfg.scene || 'coil_vs_straight';
+    if (vState.aligned === undefined) vState.aligned = false;
+
+    let svgBody = '';
+    let extraBtn = '';
+
+    if (scene === 'staggered') {
+      const ox = vState.aligned ? 34 : 96;
+      const bx = 34;
+      svgBody = `
+        <svg viewBox="0 0 300 132" class="w-full max-w-sm mx-auto select-none">
+          ${vState.aligned ? '<line x1="34" y1="14" x2="34" y2="120" stroke="#EF4444" stroke-width="2" stroke-dasharray="5 4"/>' : ''}
+          <!-- 橘色鉛筆（長度 145） -->
+          <g transform="translate(${ox}, 28)">
+            <rect x="0" y="0" width="124" height="24" rx="5" fill="#F59E0B" stroke="#7A3B08" stroke-width="2.2"/>
+            <rect x="0" y="0" width="16" height="24" rx="4" fill="#FDA4AF" stroke="#7A3B08" stroke-width="2.2"/>
+            <polygon points="124,0 146,12 124,24" fill="#FDE68A" stroke="#7A3B08" stroke-width="2.2"/>
+            <polygon points="139,8.5 146,12 139,15.5" fill="#4A2002"/>
+          </g>
+          <!-- 藍色鉛筆（長度 180） -->
+          <g transform="translate(${bx}, 80)">
+            <rect x="0" y="0" width="158" height="24" rx="5" fill="#0EA5E9" stroke="#7A3B08" stroke-width="2.2"/>
+            <rect x="0" y="0" width="16" height="24" rx="4" fill="#FDA4AF" stroke="#7A3B08" stroke-width="2.2"/>
+            <polygon points="158,0 180,12 158,24" fill="#FDE68A" stroke="#7A3B08" stroke-width="2.2"/>
+            <polygon points="173,8.5 180,12 173,15.5" fill="#4A2002"/>
+          </g>
+        </svg>
+      `;
+      extraBtn = `
+        <button type="button" data-lc-align="1"
+          class="${vState.aligned ? 'bg-amber-500 text-white border-amber-600' : 'btn-cream'} px-4 py-1.5 rounded-full text-xs sm:text-sm font-extrabold border-2 cursor-pointer">
+          ${vState.aligned ? '↩️ 放回原本位置' : '✨ 移到左邊對齊起點'}
+        </button>
+      `;
+    } else if (scene === 'coil_vs_straight') {
+      // 捲起來的線圈 vs 同左右寬度的筆直紅線（經典非測量觀察題）
+      svgBody = `
+        <svg viewBox="0 0 300 148" class="w-full max-w-sm mx-auto select-none">
+          <!-- 左右同寬參考虛線 -->
+          <line x1="44" y1="14" x2="44" y2="134" stroke="#B45309" stroke-width="1.6" stroke-dasharray="4 4" opacity="0.55"/>
+          <line x1="256" y1="14" x2="256" y2="134" stroke="#B45309" stroke-width="1.6" stroke-dasharray="4 4" opacity="0.55"/>
+          <!-- 上：筆直的紅線 -->
+          <line x1="44" y1="42" x2="256" y2="42" stroke="#EF4444" stroke-width="7" stroke-linecap="round"/>
+          <circle cx="44" cy="42" r="5" fill="#B91C1C"/>
+          <circle cx="256" cy="42" r="5" fill="#B91C1C"/>
+          <!-- 下：捲起來一圈一圈的藍線（4 個飽滿螺旋圈，左右寬度同樣在 44..256） -->
+          <path d="M 44 104
+                   C 56 64, 96 64, 96 104
+                   C 96 126, 74 126, 74 104
+                   C 74 64, 136 64, 136 104
+                   C 136 126, 114 126, 114 104
+                   C 114 64, 176 64, 176 104
+                   C 176 126, 154 126, 154 104
+                   C 154 64, 216 64, 216 104
+                   C 216 126, 194 126, 194 104
+                   C 194 68, 240 68, 256 104"
+            fill="none" stroke="#0284C7" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="44" cy="104" r="5" fill="#0369A1"/>
+          <circle cx="256" cy="104" r="5" fill="#0369A1"/>
+        </svg>
+      `;
+    } else if (scene === 'zigzag_vs_straight') {
+      svgBody = `
+        <svg viewBox="0 0 300 144" class="w-full max-w-sm mx-auto select-none">
+          <!-- 上：小狗的直路 -->
+          <line x1="48" y1="40" x2="252" y2="40" stroke="#F59E0B" stroke-width="7" stroke-linecap="round"/>
+          <text x="150" y="28" text-anchor="middle" font-size="18">🐶</text>
+          <!-- 下：小貓的彎彎曲曲小路 -->
+          <path d="M 48 106 Q 74 66, 98 106 T 148 106 T 198 106 T 252 106"
+            fill="none" stroke="#10B981" stroke-width="7" stroke-linecap="round"/>
+          <text x="150" y="92" text-anchor="middle" font-size="18">🐱</text>
+          <!-- 起點與終點 -->
+          <text x="26" y="47" text-anchor="middle" font-size="24">🏠</text>
+          <text x="26" y="113" text-anchor="middle" font-size="24">🏠</text>
+          <text x="274" y="47" text-anchor="middle" font-size="24">🌳</text>
+          <text x="274" y="113" text-anchor="middle" font-size="24">🌳</text>
+        </svg>
+      `;
+    } else if (scene === 'wrapped_sticks') {
+      const drawLoops = (y, count, col) => {
+        let out = `<rect x="44" y="${y}" width="212" height="22" rx="10" fill="#D6A46E" stroke="#7A3B08" stroke-width="2.2"/>`;
+        const gap = 30;
+        const startX = 150 - ((count - 1) * gap) / 2;
+        for (let i = 0; i < count; i++) {
+          const lx = startX + i * gap;
+          out += `<path d="M ${lx - 7} ${y - 2} C ${lx - 2} ${y + 8}, ${lx + 6} ${y + 14}, ${lx + 8} ${y + 24}" fill="none" stroke="${col}" stroke-width="6.5" stroke-linecap="round"/>`;
+        }
+        return out;
+      };
+      svgBody = `
+        <svg viewBox="0 0 300 132" class="w-full max-w-sm mx-auto select-none">
+          ${drawLoops(26, 3, '#F59E0B')}
+          <text x="150" y="18" text-anchor="middle" font-size="13" font-weight="900" fill="#92400E">黃毛線（繞 3 圈）</text>
+          ${drawLoops(84, 5, '#10B981')}
+          <text x="150" y="76" text-anchor="middle" font-size="13" font-weight="900" fill="#065F46">綠毛線（繞 5 圈）</text>
+        </svg>
+      `;
+    } else if (scene === 'folded_strip') {
+      svgBody = `
+        <svg viewBox="0 0 300 138" class="w-full max-w-sm mx-auto select-none">
+          <line x1="52" y1="14" x2="52" y2="124" stroke="#B45309" stroke-width="1.6" stroke-dasharray="4 4" opacity="0.5"/>
+          <line x1="238" y1="14" x2="238" y2="124" stroke="#B45309" stroke-width="1.6" stroke-dasharray="4 4" opacity="0.5"/>
+          <!-- 上：攤平的粉紅紙條 -->
+          <rect x="52" y="30" width="186" height="20" rx="4" fill="#F472B6" stroke="#831843" stroke-width="2.2"/>
+          <text x="145" y="22" text-anchor="middle" font-size="12" font-weight="900" fill="#9D174D">粉紅紙條（攤平）</text>
+          <!-- 下：對折兩層的紫紙條 -->
+          <path d="M 52 84 H 232 A 11 11 0 0 1 232 106 H 52" fill="none" stroke="#8B5CF6" stroke-width="10" stroke-linecap="round"/>
+          <path d="M 52 84 H 232 A 11 11 0 0 1 232 106 H 52" fill="none" stroke="#4C1D95" stroke-width="2" stroke-linecap="round"/>
+          <text x="145" y="74" text-anchor="middle" font-size="12" font-weight="900" fill="#5B21B6">紫紙條（對折成兩層）</text>
+        </svg>
+      `;
+    } else if (scene === 'grid_paths') {
+      // 純方格點觀察（不寫公分與尺，只用格子邊數！）
+      let dots = '';
+      for (let r = 0; r <= 3; r++) {
+        for (let c = 0; c <= 6; c++) {
+          const x = 36 + c * 38, y = 22 + r * 36;
+          if (c < 6) dots += `<line x1="${x}" y1="${y}" x2="${x + 38}" y2="${y}" stroke="#E5D5B8" stroke-width="1.4"/>`;
+          if (r < 3) dots += `<line x1="${x}" y1="${y}" x2="${x}" y2="${y + 36}" stroke="#E5D5B8" stroke-width="1.4"/>`;
+          dots += `<circle cx="${x}" cy="${y}" r="2.2" fill="#B89B72"/>`;
+        }
+      }
+      svgBody = `
+        <svg viewBox="0 0 300 152" class="w-full max-w-sm mx-auto select-none">
+          ${dots}
+          <!-- 🔴 紅彩帶：橫 4 格 -->
+          <polyline points="36,22 188,22" fill="none" stroke="#EF4444" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- 🟡 黃彩帶：橫 3 格 + 直 2 格 = 5 格 -->
+          <polyline points="36,58 150,58 150,130" fill="none" stroke="#F59E0B" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- 🔵 藍彩帶：橫 2 格 + 直 1 格 = 3 格 -->
+          <polyline points="188,94 264,94 264,130" fill="none" stroke="#0EA5E9" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      `;
+    }
+
+    container.innerHTML = `
+      <div class="space-y-2.5 text-center">
+        <div class="bg-white border-2 border-[#EEDAB6] rounded-2xl p-2.5">${svgBody}</div>
+        ${extraBtn}
+      </div>
+    `;
+
+    const aBtn = container.querySelector('[data-lc-align]');
+    if (aBtn) aBtn.addEventListener('click', () => {
+      MathKit.SoundFX.click();
+      vState.aligned = !vState.aligned;
+      renderLengthCompare(container, cfg, vState);
+    });
+  }
+
+  /* =====================================================================
+     14. 數字分合樹教具 (number_bond) — 低年級 10 以內分與合
+     ===================================================================== */
+  function renderNumberBond(container, cfg, vState) {
+    const total = cfg.total || 6;
+    const left = cfg.left || 2;
+    const icon = cfg.itemIcon || '🍒';
+    if (vState.filledRight === undefined) vState.filledRight = 0;
+
+    container.innerHTML = `
+      <div class="space-y-3 text-center">
+        <svg viewBox="0 0 220 112" width="210" height="108" class="mx-auto select-none">
+          <line x1="110" y1="30" x2="54" y2="82" stroke="#7A3B08" stroke-width="3.5" stroke-linecap="round"/>
+          <line x1="110" y1="30" x2="166" y2="82" stroke="#7A3B08" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="110" cy="28" r="22" fill="#FEF3C7" stroke="#7A3B08" stroke-width="3"/>
+          <text x="110" y="36" text-anchor="middle" font-size="22" font-weight="900" fill="#7A3B08">${total}</text>
+          <circle cx="54" cy="84" r="22" fill="#FDE68A" stroke="#D97706" stroke-width="3"/>
+          <text x="54" y="92" text-anchor="middle" font-size="22" font-weight="900" fill="#92400E">${left}</text>
+          <circle cx="166" cy="84" r="22" fill="#E0F2FE" stroke="#0284C7" stroke-width="3" stroke-dasharray="5 3"/>
+          <text x="166" y="92" text-anchor="middle" font-size="22" font-weight="900" fill="#0369A1">？</text>
+        </svg>
+        <div class="grid grid-cols-5 gap-1.5 max-w-xs mx-auto p-2 bg-white border-2 border-[#EEDAB6] rounded-2xl">
+          ${Array.from({ length: total }, (_, i) => {
+            const isLeft = i < left;
+            const isRightOn = !isLeft && (i - left) < vState.filledRight;
+            return `
+              <button type="button" ${!isLeft ? `data-nb-idx="${i - left}"` : 'disabled'}
+                class="h-11 rounded-xl border-2 text-2xl flex items-center justify-center transition-all ${
+                  isLeft
+                    ? 'bg-amber-100 border-amber-400 cursor-default'
+                    : isRightOn
+                      ? 'bg-sky-100 border-sky-400 cursor-pointer scale-105'
+                      : 'bg-[#FFFDF7] border-dashed border-[#DFC398] cursor-pointer hover:bg-sky-50'
+                }">${isLeft || isRightOn ? icon : ''}</button>
+            `;
+          }).join('')}
+        </div>
+        <div class="text-xs font-bold text-[#8A5A32]">點點右邊的空格補滿，數數看需要幾顆！</div>
+      </div>
+    `;
+
+    container.querySelectorAll('[data-nb-idx]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const k = Number(btn.dataset.nbIdx);
+        MathKit.SoundFX.pop(k % 6);
+        vState.filledRight = (vState.filledRight === k + 1) ? k : (k + 1);
+        renderNumberBond(container, cfg, vState);
+      });
+    });
+  }
+
+  /* =====================================================================
+     15. 十格盤雙色加減教具 (ten_frame_op) — 原本＋再增加（雙色）／拿走劃掉
+     ===================================================================== */
+  function renderTenFrameOp(container, cfg, vState) {
+    const op = cfg.op || 'add';
+    const interactive = !!cfg.interactive;
+
+    if (op === 'add') {
+      const base = cfg.baseCount || 4;
+      if (vState.added === undefined) vState.added = cfg.addCount || 0;
+      const added = vState.added;
+      container.innerHTML = `
+        <div class="space-y-2.5 text-center">
+          <div class="grid grid-cols-5 gap-1.5 max-w-xs mx-auto p-2.5 bg-white border-2 border-[#7A3B08] rounded-2xl">
+            ${Array.from({ length: 10 }, (_, i) => {
+              const isBase = i < base;
+              const isAdd = !isBase && i < base + added;
+              return `
+                <button type="button" ${interactive && !isBase ? `data-tf-add="${i - base}"` : 'disabled'}
+                  class="h-11 rounded-xl border-2 flex items-center justify-center transition-all ${
+                    isBase
+                      ? 'bg-amber-400 border-amber-600 cursor-default'
+                      : isAdd
+                        ? 'bg-sky-400 border-sky-600 cursor-pointer'
+                        : `bg-[#FFFDF7] border-[#EEDAB6] ${interactive ? 'cursor-pointer hover:bg-sky-50' : ''}`
+                  }">
+                  ${isBase || isAdd ? '<span class="w-5 h-5 rounded-full bg-white/40"></span>' : ''}
+                </button>
+              `;
+            }).join('')}
+          </div>
+          <div class="flex flex-wrap items-center justify-center gap-3 text-xs sm:text-sm font-extrabold text-[#7A3B08]">
+            <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-sm bg-amber-400 border border-[#7A3B08]"></span>${cfg.baseLabel || `原本 ${base}`}</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-sm bg-sky-400 border border-[#7A3B08]"></span>${cfg.addLabel || '再增加'}${interactive ? ` ${added} 顆` : ''}</span>
+          </div>
+        </div>
+      `;
+      if (interactive) {
+        container.querySelectorAll('[data-tf-add]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const k = Number(btn.dataset.tfAdd);
+            MathKit.SoundFX.pop(k % 6);
+            vState.added = (vState.added === k + 1) ? k : (k + 1);
+            renderTenFrameOp(container, cfg, vState);
+          });
+        });
+      }
+    } else {
+      const total = cfg.totalCount || 8;
+      if (vState.removed === undefined) vState.removed = cfg.removeCount || 0;
+      const removed = vState.removed;
+      container.innerHTML = `
+        <div class="space-y-2.5 text-center">
+          <div class="grid grid-cols-5 gap-1.5 max-w-xs mx-auto p-2.5 bg-white border-2 border-[#7A3B08] rounded-2xl">
+            ${Array.from({ length: 10 }, (_, i) => {
+              const exists = i < total;
+              const isRemoved = exists && i >= (total - removed);
+              return `
+                <button type="button" ${interactive && exists ? `data-tf-sub="${i}"` : 'disabled'}
+                  class="h-11 rounded-xl border-2 text-lg font-black flex items-center justify-center transition-all ${
+                    !exists
+                      ? 'bg-stone-50 border-stone-200 cursor-default'
+                      : isRemoved
+                        ? 'bg-rose-100 border-rose-400 text-rose-500 cursor-pointer'
+                        : `bg-emerald-400 border-emerald-600 text-white ${interactive ? 'cursor-pointer hover:opacity-90' : ''}`
+                  }">
+                  ${isRemoved ? '✕' : (exists ? '●' : '')}
+                </button>
+              `;
+            }).join('')}
+          </div>
+          <div class="flex flex-wrap items-center justify-center gap-3 text-xs sm:text-sm font-extrabold text-[#7A3B08]">
+            <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-sm bg-emerald-400 border border-[#7A3B08]"></span>${cfg.remainLabel || '剩下的'}</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-sm bg-rose-200 border border-rose-500"></span>${cfg.removeLabel || '拿走'}${interactive ? ` ${removed} 塊` : ''}</span>
+          </div>
+        </div>
+      `;
+      if (interactive) {
+        container.querySelectorAll('[data-tf-sub]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.tfSub);
+            const nextRem = total - idx;
+            MathKit.SoundFX.click();
+            vState.removed = (vState.removed === nextRem) ? (nextRem - 1) : nextRem;
+            renderTenFrameOp(container, cfg, vState);
+          });
+        });
+      }
+    }
+  }
+
   /* 分派入口 */
   function renderVisual(container, visualCfg, vState, onChange) {
     if (!visualCfg) { container.innerHTML = ''; return; }
@@ -978,6 +1485,13 @@
       case 'place_value': return renderPlaceValue(container, visualCfg, vState);
       case 'grid_geo': return renderGridGeo(container, visualCfg, vState);
       case 'shape_area': return renderShapeArea(container, visualCfg, vState);
+      case 'count_scene': return renderCountScene(container, visualCfg, vState);
+      case 'order_line': return renderOrderLine(container, visualCfg, vState);
+      case 'compare_count': return renderCompareCount(container, visualCfg, vState);
+      case 'order_sort': return renderOrderSort(container, visualCfg, vState);
+      case 'length_compare': return renderLengthCompare(container, visualCfg, vState);
+      case 'number_bond': return renderNumberBond(container, visualCfg, vState);
+      case 'ten_frame_op': return renderTenFrameOp(container, visualCfg, vState);
       default: container.innerHTML = '';
     }
   }

@@ -112,9 +112,10 @@
   </div>
 
   <script src="./assets/shared-kit.js"></script>
-  <script src="./assets/units-fractions.js"></script>
-  <script src="./assets/units-decimals.js"></script>
-  <script src="./assets/units-geometry.js"></script>
+  <script src="./assets/units-early.js?v=20261207g"></script>
+  <script src="./assets/units-fractions.js?v=20261207g"></script>
+  <script src="./assets/units-decimals.js?v=20261207g"></script>
+  <script src="./assets/units-geometry.js?v=20261207g"></script>
   <script>
     (function () {
       'use strict';
@@ -128,6 +129,9 @@
       // 精簡兒童友善短標題與短說明（避免小朋友被長串文字嚇退）
       const KID_SHORT_DESC = {
         'middle-gifted': '7 大關動腦機關與密碼鎖挑戰',
+        'early-low-1':   '數數看、數量配對、左右排隊與比多少',
+        'early-low-2':   '不用尺純觀察：捲線圈、彎路與對折比長短',
+        'early-low-3':   '數字分合樹、10 的好朋友與十格盤加減',
         'frac-low-1':    '切蛋糕平分、雞蛋農場與比大小',
         'frac-low-2':    '接蛋糕訂單，動手湊滿 1 個蛋糕',
         'dec-low-1':     '認識 0.1、滿十進一與一位小數',
@@ -190,10 +194,13 @@
         { key: 'low',  icon: '🌱', short: '低年級', desc: '一～二年級・基礎起步' },
         { key: 'mid',  icon: '🌿', short: '中年級', desc: '三～四年級・觀念進階' },
         { key: 'high', icon: '🌳', short: '高年級', desc: '五～六年級・高手挑戰' },
-        { key: 'all',  icon: '📚', short: '全部',   desc: '全部 15 個單元' }
+        { key: 'all',  icon: '📚', short: '全部',   desc: `全部 ${ALL_UNITS.length} 個單元` }
       ];
 
       const TOPIC_STYLES = {
+        '數與量':     'bg-rose-100 text-rose-800 border-rose-300',
+        '量與觀察':   'bg-violet-100 text-violet-800 border-violet-300',
+        '數與計算':   'bg-lime-100 text-lime-800 border-lime-300',
         '分數':       'bg-orange-100 text-orange-800 border-orange-300',
         '小數':       'bg-cyan-100 text-cyan-800 border-cyan-300',
         '周長與面積': 'bg-emerald-100 text-emerald-800 border-emerald-300',

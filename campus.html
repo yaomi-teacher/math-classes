@@ -347,7 +347,34 @@
 
       // 15 棟手繪木屋教室（直接對應 4 款精細手繪建築精靈！）
       const COTTAGES = [
-        // --- 低年級（西側：陽光果園村）---
+        // --- 低年級（西側：陽光果園村，共 6 棟）---
+        {
+          unitId: 'early-low-1', zone: 'low', name: '順序與多少屋', icon: '🔢', topic: '數與量', total: 6,
+          x: 345, y: 405, sprite: 'cottage_bakery', scale: 0.66, badgeColor: '#E89D3C',
+          npcType: 'chick', npcName: '數數小雞',
+          murmurs: ['果園有幾顆蘋果呢？', '從右邊數第 2 個是誰？', '紅蘋果還是綠梨子多？'],
+          thanks: ['數數跟排隊都學會了！', '可可是數數小達人 🔢'],
+          questAsk: '嗶嗶！動物排隊順序和數蘋果卡住了，快進屋幫幫我！',
+          href: './units/play.html?unit=early-low-1&from=campus'
+        },
+        {
+          unitId: 'early-low-2', zone: 'low', name: '比長短觀察屋', icon: '📐', topic: '觀察', total: 6,
+          x: 645, y: 340, sprite: 'cottage_slate', scale: 0.65, badgeColor: '#5C85A6',
+          npcType: 'fox', npcName: '眼力小狐',
+          murmurs: ['捲起來的線和直線誰長？', '對折紙條打開會變多長？', '不用尺也能看出長短！'],
+          thanks: ['哇！不用尺也全看對了！', '眼力 100 分 🔍'],
+          questAsk: '可可！捲起來的線圈和筆直紅線誰比較長？進屋比比看！',
+          href: './units/play.html?unit=early-low-2&from=campus'
+        },
+        {
+          unitId: 'early-low-3', zone: 'low', name: '加減分合果園屋', icon: '🍒', topic: '加減', total: 6,
+          x: 365, y: 1410, sprite: 'cottage_terracotta', scale: 0.66, badgeColor: '#D16A47',
+          npcType: 'bunny', npcName: '櫻桃小兔',
+          murmurs: ['6 可以分成 2 和幾？', '7 和幾合起來是 10？', '9 塊餅乾分掉 4 塊剩幾塊？'],
+          thanks: ['10 以內加減變超簡單！', '謝謝可可陪我練分合 🍒'],
+          questAsk: '可可救命！櫻桃分合樹和十格盤加減需要你幫忙喔！',
+          href: './units/play.html?unit=early-low-3&from=campus'
+        },
         {
           unitId: 'frac-low-1', zone: 'low', name: '分數探險屋', icon: '🍕', topic: '分數', total: 6,
           x: 735, y: 615, sprite: 'cottage_terracotta', scale: 0.66, badgeColor: '#D16A47',
@@ -603,11 +630,11 @@
           { id: 'gate_high', icon: '✨', name: '星空魔方陣大師', desc: '解開 3×3 魔方陣開放高年級石橋', unlocked: !!meta.unlockedHigh },
           { id: 'first',     icon: '⭐', name: '熱心小幫手',     desc: '成功幫助任意 1 位村莊夥伴', unlocked: doneRooms.length >= 1 },
           { id: 'gifted',    icon: '🌟', name: '鐘樓解謎大師',   desc: '幫博士貓頭鷹破完 13 道資優題', unlocked: isRoomDone('middle-gifted', 13) },
-          { id: 'low',       icon: '🌱', name: '陽光果園救星',   desc: '幫助低年級區全部 3 位夥伴', unlocked: z1.done === z1.total },
+          { id: 'low',       icon: '🌱', name: '陽光果園救星',   desc: '幫助低年級區全部 6 位夥伴', unlocked: z1.done === z1.total },
           { id: 'mid',       icon: '🌿', name: '鐘樓學院救星',   desc: '幫助中年級區全部 6 位夥伴', unlocked: z2.done === z2.total },
           { id: 'high',      icon: '🌳', name: '溪畔星空救星',   desc: '幫助高年級區全部 6 位夥伴', unlocked: z3.done === z3.total },
           { id: 'scholar',   icon: '🏅', name: '解題小達人',     desc: '全村累計幫夥伴解開 30 題以上', unlocked: totalSolved >= 30 },
-          { id: 'legend',    icon: '👑', name: '可可村莊英雄',   desc: '全村 15 位動物夥伴全數過關', unlocked: doneRooms.length === COTTAGES.length }
+          { id: 'legend',    icon: '👑', name: '可可村莊英雄',   desc: '全村 18 位動物夥伴全數過關', unlocked: doneRooms.length === COTTAGES.length }
         ];
       }
 
@@ -891,6 +918,9 @@
         // 低年級果園內道路（全部匯流到 LOW_MID_GATE [875, 845]）
         drawCobbleRoad([[400, 855], [615, 845], [875, 845], [1045, 975], [1200, 975], [1425, 975], [1665, 1045], [2025, 1045], [2345, 1145]], 48);
         drawCobbleRoad([[400, 855], [475, 1185], [685, 1235], [615, 845], [735, 730]], 42);
+        drawCobbleRoad([[345, 495], [645, 445], [735, 730]], 38);
+        drawCobbleRoad([[345, 495], [400, 855]], 38);
+        drawCobbleRoad([[475, 1185], [365, 1485], [685, 1235]], 38);
         // 中年級與高年級道路（全位於 LOW_MID_X 東側）
         drawCobbleRoad([[1045, 975], [1035, 1390], [1445, 1390], [1665, 1045]], 42);
         drawCobbleRoad([[965, 455], [1200, 455], [1555, 455], [1802, 535], [2050, 410], [2325, 650], [2065, 910], [2025, 1045]], 44);
