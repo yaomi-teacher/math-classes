@@ -1176,123 +1176,170 @@
   }
 
   /* =====================================================================
-     13. 純觀察比長短教具 (length_compare) — 不使用尺與測量單位，專注視覺觀察！
+     13. 純觀察比長短教具 (length_compare) — 不使用尺與測量單位，附平滑拉直／展開真實長度動畫！
      ===================================================================== */
   function renderLengthCompare(container, cfg, vState) {
     const scene = cfg.scene || 'coil_vs_straight';
-    if (vState.aligned === undefined) vState.aligned = false;
+    if (vState.expanded === undefined) vState.expanded = false;
+    if (vState.animT === undefined) vState.animT = vState.expanded ? 1 : 0;
+    if (vState.rafId) { cancelAnimationFrame(vState.rafId); vState.rafId = null; }
 
-    let svgBody = '';
-    let extraBtn = '';
+    const btnLabels = {
+      staggered:          ['✨ 移到左邊對齊起點', '↩️ 放回原本位置'],
+      coil_vs_straight:   ['✨ 拉直看看真實長度', '↩️ 捲回原本樣子'],
+      zigzag_vs_straight: ['✨ 把彎路拉直比比看', '↩️ 恢復原本路線'],
+      wrapped_sticks:     ['✨ 拆開拉直比比看', '↩️ 繞回木棒上'],
+      folded_strip:       ['✨ 打開紙條看真實長度', '↩️ 折回對折樣子'],
+      grid_paths:         ['✨ 三條拉直對齊比比看', '↩️ 放回方格點上']
+    };
+    const [openLbl, closeLbl] = btnLabels[scene] || ['✨ 展開看真實長度', '↩️ 恢復原狀'];
 
-    if (scene === 'staggered') {
-      const ox = vState.aligned ? 34 : 96;
-      const bx = 34;
-      svgBody = `
-        <svg viewBox="0 0 300 132" class="w-full max-w-sm mx-auto select-none">
-          ${vState.aligned ? '<line x1="34" y1="14" x2="34" y2="120" stroke="#EF4444" stroke-width="2" stroke-dasharray="5 4"/>' : ''}
-          <!-- 橘色鉛筆（長度 145） -->
-          <g transform="translate(${ox}, 28)">
-            <rect x="0" y="0" width="124" height="24" rx="5" fill="#F59E0B" stroke="#7A3B08" stroke-width="2.2"/>
-            <rect x="0" y="0" width="16" height="24" rx="4" fill="#FDA4AF" stroke="#7A3B08" stroke-width="2.2"/>
-            <polygon points="124,0 146,12 124,24" fill="#FDE68A" stroke="#7A3B08" stroke-width="2.2"/>
-            <polygon points="139,8.5 146,12 139,15.5" fill="#4A2002"/>
-          </g>
-          <!-- 藍色鉛筆（長度 180） -->
-          <g transform="translate(${bx}, 80)">
-            <rect x="0" y="0" width="158" height="24" rx="5" fill="#0EA5E9" stroke="#7A3B08" stroke-width="2.2"/>
-            <rect x="0" y="0" width="16" height="24" rx="4" fill="#FDA4AF" stroke="#7A3B08" stroke-width="2.2"/>
-            <polygon points="158,0 180,12 158,24" fill="#FDE68A" stroke="#7A3B08" stroke-width="2.2"/>
-            <polygon points="173,8.5 180,12 173,15.5" fill="#4A2002"/>
-          </g>
-        </svg>
-      `;
-      extraBtn = `
-        <button type="button" data-lc-align="1"
-          class="${vState.aligned ? 'bg-amber-500 text-white border-amber-600' : 'btn-cream'} px-4 py-1.5 rounded-full text-xs sm:text-sm font-extrabold border-2 cursor-pointer">
-          ${vState.aligned ? '↩️ 放回原本位置' : '✨ 移到左邊對齊起點'}
-        </button>
-      `;
-    } else if (scene === 'coil_vs_straight') {
-      // 捲起來的線圈 vs 同左右寬度的筆直紅線（經典非測量觀察題）
-      svgBody = `
-        <svg viewBox="0 0 300 148" class="w-full max-w-sm mx-auto select-none">
-          <!-- 左右同寬參考虛線 -->
-          <line x1="44" y1="14" x2="44" y2="134" stroke="#B45309" stroke-width="1.6" stroke-dasharray="4 4" opacity="0.55"/>
-          <line x1="256" y1="14" x2="256" y2="134" stroke="#B45309" stroke-width="1.6" stroke-dasharray="4 4" opacity="0.55"/>
-          <!-- 上：筆直的紅線 -->
-          <line x1="44" y1="42" x2="256" y2="42" stroke="#EF4444" stroke-width="7" stroke-linecap="round"/>
-          <circle cx="44" cy="42" r="5" fill="#B91C1C"/>
-          <circle cx="256" cy="42" r="5" fill="#B91C1C"/>
-          <!-- 下：捲起來一圈一圈的藍線（4 個飽滿螺旋圈，左右寬度同樣在 44..256） -->
-          <path d="M 44 104
-                   C 56 64, 96 64, 96 104
-                   C 96 126, 74 126, 74 104
-                   C 74 64, 136 64, 136 104
-                   C 136 126, 114 126, 114 104
-                   C 114 64, 176 64, 176 104
-                   C 176 126, 154 126, 154 104
-                   C 154 64, 216 64, 216 104
-                   C 216 126, 194 126, 194 104
-                   C 194 68, 240 68, 256 104"
-            fill="none" stroke="#0284C7" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle cx="44" cy="104" r="5" fill="#0369A1"/>
-          <circle cx="256" cy="104" r="5" fill="#0369A1"/>
-        </svg>
-      `;
-    } else if (scene === 'zigzag_vs_straight') {
-      svgBody = `
-        <svg viewBox="0 0 300 144" class="w-full max-w-sm mx-auto select-none">
-          <!-- 上：小狗的直路 -->
-          <line x1="48" y1="40" x2="252" y2="40" stroke="#F59E0B" stroke-width="7" stroke-linecap="round"/>
-          <text x="150" y="28" text-anchor="middle" font-size="18">🐶</text>
-          <!-- 下：小貓的彎彎曲曲小路 -->
-          <path d="M 48 106 Q 74 66, 98 106 T 148 106 T 198 106 T 252 106"
-            fill="none" stroke="#10B981" stroke-width="7" stroke-linecap="round"/>
-          <text x="150" y="92" text-anchor="middle" font-size="18">🐱</text>
-          <!-- 起點與終點 -->
-          <text x="26" y="47" text-anchor="middle" font-size="24">🏠</text>
-          <text x="26" y="113" text-anchor="middle" font-size="24">🏠</text>
-          <text x="274" y="47" text-anchor="middle" font-size="24">🌳</text>
-          <text x="274" y="113" text-anchor="middle" font-size="24">🌳</text>
-        </svg>
-      `;
-    } else if (scene === 'wrapped_sticks') {
-      const drawLoops = (y, count, col) => {
-        let out = `<rect x="44" y="${y}" width="212" height="22" rx="10" fill="#D6A46E" stroke="#7A3B08" stroke-width="2.2"/>`;
-        const gap = 30;
-        const startX = 150 - ((count - 1) * gap) / 2;
-        for (let i = 0; i < count; i++) {
-          const lx = startX + i * gap;
-          out += `<path d="M ${lx - 7} ${y - 2} C ${lx - 2} ${y + 8}, ${lx + 6} ${y + 14}, ${lx + 8} ${y + 24}" fill="none" stroke="${col}" stroke-width="6.5" stroke-linecap="round"/>`;
+    function lerp(a, b, t) { return a + (b - a) * t; }
+
+    function buildSvg(t) {
+      if (scene === 'staggered') {
+        const ox = lerp(96, 34, t);
+        const bx = 34;
+        return `
+          <svg viewBox="0 0 300 132" class="w-full max-w-sm mx-auto select-none">
+            <line x1="34" y1="14" x2="34" y2="120" stroke="#EF4444" stroke-width="2" stroke-dasharray="5 4" opacity="${(t * 0.85).toFixed(2)}"/>
+            <g transform="translate(${ox.toFixed(1)}, 28)">
+              <rect x="0" y="0" width="124" height="24" rx="5" fill="#F59E0B" stroke="#7A3B08" stroke-width="2.2"/>
+              <rect x="0" y="0" width="16" height="24" rx="4" fill="#FDA4AF" stroke="#7A3B08" stroke-width="2.2"/>
+              <polygon points="124,0 146,12 124,24" fill="#FDE68A" stroke="#7A3B08" stroke-width="2.2"/>
+              <polygon points="139,8.5 146,12 139,15.5" fill="#4A2002"/>
+            </g>
+            <g transform="translate(${bx}, 80)">
+              <rect x="0" y="0" width="158" height="24" rx="5" fill="#0EA5E9" stroke="#7A3B08" stroke-width="2.2"/>
+              <rect x="0" y="0" width="16" height="24" rx="4" fill="#FDA4AF" stroke="#7A3B08" stroke-width="2.2"/>
+              <polygon points="158,0 180,12 158,24" fill="#FDE68A" stroke="#7A3B08" stroke-width="2.2"/>
+              <polygon points="173,8.5 180,12 173,15.5" fill="#4A2002"/>
+            </g>
+          </svg>
+        `;
+      }
+
+      if (scene === 'coil_vs_straight') {
+        // 參數化螺旋線圈：t=0 時捲成 4 圈（寬度 24..160 與紅線完全相同），t=1 時拉成筆直長藍線（24..276）！
+        const x0 = 24, redEnd = 160;
+        const curEnd = lerp(redEnd, 276, t);
+        const loopR = 16 * (1 - t);
+        const ampY = 20 * (1 - t);
+        const pts = [];
+        const steps = 96;
+        for (let i = 0; i <= steps; i++) {
+          const u = i / steps;
+          const theta = u * 4 * Math.PI * 2; // 4 圈完整螺旋
+          const env = Math.sin(u * Math.PI); // 兩端平順收斂至起終點
+          const px = x0 + u * (curEnd - x0) - Math.sin(theta) * loopR * env;
+          const py = 102 - Math.sin(theta) * ampY * env * 0.25 - (1 - Math.cos(theta)) * ampY * 0.55 * env + (1 - t) * 6 * env;
+          pts.push(`${px.toFixed(1)},${py.toFixed(1)}`);
         }
-        return out;
-      };
-      svgBody = `
-        <svg viewBox="0 0 300 132" class="w-full max-w-sm mx-auto select-none">
-          ${drawLoops(26, 3, '#F59E0B')}
-          <text x="150" y="18" text-anchor="middle" font-size="13" font-weight="900" fill="#92400E">黃毛線（繞 3 圈）</text>
-          ${drawLoops(84, 5, '#10B981')}
-          <text x="150" y="76" text-anchor="middle" font-size="13" font-weight="900" fill="#065F46">綠毛線（繞 5 圈）</text>
-        </svg>
-      `;
-    } else if (scene === 'folded_strip') {
-      svgBody = `
-        <svg viewBox="0 0 300 138" class="w-full max-w-sm mx-auto select-none">
-          <line x1="52" y1="14" x2="52" y2="124" stroke="#B45309" stroke-width="1.6" stroke-dasharray="4 4" opacity="0.5"/>
-          <line x1="238" y1="14" x2="238" y2="124" stroke="#B45309" stroke-width="1.6" stroke-dasharray="4 4" opacity="0.5"/>
-          <!-- 上：攤平的粉紅紙條 -->
-          <rect x="52" y="30" width="186" height="20" rx="4" fill="#F472B6" stroke="#831843" stroke-width="2.2"/>
-          <text x="145" y="22" text-anchor="middle" font-size="12" font-weight="900" fill="#9D174D">粉紅紙條（攤平）</text>
-          <!-- 下：對折兩層的紫紙條 -->
-          <path d="M 52 84 H 232 A 11 11 0 0 1 232 106 H 52" fill="none" stroke="#8B5CF6" stroke-width="10" stroke-linecap="round"/>
-          <path d="M 52 84 H 232 A 11 11 0 0 1 232 106 H 52" fill="none" stroke="#4C1D95" stroke-width="2" stroke-linecap="round"/>
-          <text x="145" y="74" text-anchor="middle" font-size="12" font-weight="900" fill="#5B21B6">紫紙條（對折成兩層）</text>
-        </svg>
-      `;
-    } else if (scene === 'grid_paths') {
-      // 純方格點觀察（不寫公分與尺，只用格子邊數！）
-      let dots = '';
+        return `
+          <svg viewBox="0 0 300 148" class="w-full max-w-sm mx-auto select-none">
+            <line x1="${x0}" y1="14" x2="${x0}" y2="134" stroke="#B45309" stroke-width="1.6" stroke-dasharray="4 4" opacity="0.55"/>
+            <line x1="${redEnd}" y1="14" x2="${redEnd}" y2="134" stroke="#B45309" stroke-width="1.6" stroke-dasharray="4 4" opacity="0.55"/>
+            <line x1="${x0}" y1="42" x2="${redEnd}" y2="42" stroke="#EF4444" stroke-width="7" stroke-linecap="round"/>
+            <circle cx="${x0}" cy="42" r="5" fill="#B91C1C"/>
+            <circle cx="${redEnd}" cy="42" r="5" fill="#B91C1C"/>
+            <polyline points="${pts.join(' ')}" fill="none" stroke="#0284C7" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="${x0}" cy="102" r="5" fill="#0369A1"/>
+            <circle cx="${curEnd.toFixed(1)}" cy="102" r="5" fill="#0369A1"/>
+          </svg>
+        `;
+      }
+
+      if (scene === 'zigzag_vs_straight') {
+        // 參數化波浪彎路：t=0 與直路同樣 44..196，t=1 拉直延伸至 268！
+        const x0 = 44, straightEnd = 196;
+        const curEnd = lerp(straightEnd, 268, t);
+        const amp = 24 * (1 - t);
+        const pts = [];
+        for (let i = 0; i <= 64; i++) {
+          const u = i / 64;
+          const px = x0 + u * (curEnd - x0);
+          const py = 104 - Math.sin(u * Math.PI * 5) * amp;
+          pts.push(`${px.toFixed(1)},${py.toFixed(1)}`);
+        }
+        const treeX = lerp(214, 282, t);
+        return `
+          <svg viewBox="0 0 300 144" class="w-full max-w-sm mx-auto select-none">
+            <line x1="${straightEnd}" y1="18" x2="${straightEnd}" y2="128" stroke="#B45309" stroke-width="1.5" stroke-dasharray="4 4" opacity="${(0.15 + t * 0.5).toFixed(2)}"/>
+            <line x1="${x0}" y1="40" x2="${straightEnd}" y2="40" stroke="#F59E0B" stroke-width="7" stroke-linecap="round"/>
+            <text x="120" y="28" text-anchor="middle" font-size="18">🐶</text>
+            <polyline points="${pts.join(' ')}" fill="none" stroke="#10B981" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+            <text x="${lerp(120, 156, t).toFixed(1)}" y="${lerp(82, 92, t).toFixed(1)}" text-anchor="middle" font-size="18">🐱</text>
+            <text x="22" y="47" text-anchor="middle" font-size="22">🏠</text>
+            <text x="22" y="111" text-anchor="middle" font-size="22">🏠</text>
+            <text x="214" y="47" text-anchor="middle" font-size="22">🌳</text>
+            <text x="${treeX.toFixed(1)}" y="111" text-anchor="middle" font-size="22">🌳</text>
+          </svg>
+        `;
+      }
+
+      if (scene === 'wrapped_sticks') {
+        // t=0 繞在木棒上（3 圈 vs 5 圈），t=1 木棒淡出、兩條毛線拆開拉直對齊（3:5 真實比例！）
+        const stickAlpha = Math.max(0, 1 - t * 1.4);
+        const lineAlpha = Math.min(1, t * 1.3);
+        const drawLoops = (y, count, col) => {
+          let out = `<g opacity="${stickAlpha.toFixed(2)}"><rect x="44" y="${y}" width="212" height="22" rx="10" fill="#D6A46E" stroke="#7A3B08" stroke-width="2.2"/>`;
+          const gap = 30;
+          const startX = 150 - ((count - 1) * gap) / 2;
+          for (let i = 0; i < count; i++) {
+            const lx = startX + i * gap;
+            out += `<path d="M ${lx - 7} ${y - 2} C ${lx - 2} ${y + 8}, ${lx + 6} ${y + 14}, ${lx + 8} ${y + 24}" fill="none" stroke="${col}" stroke-width="6.5" stroke-linecap="round"/>`;
+          }
+          out += `</g>`;
+          return out;
+        };
+        const yLen = lerp(40, 138, t);
+        const gLen = lerp(40, 230, t);
+        return `
+          <svg viewBox="0 0 300 132" class="w-full max-w-sm mx-auto select-none">
+            <line x1="34" y1="22" x2="34" y2="118" stroke="#B45309" stroke-width="1.6" stroke-dasharray="4 4" opacity="${(t * 0.65).toFixed(2)}"/>
+            ${drawLoops(26, 3, '#F59E0B')}
+            <g opacity="${lineAlpha.toFixed(2)}">
+              <line x1="34" y1="37" x2="${(34 + yLen).toFixed(1)}" y2="37" stroke="#F59E0B" stroke-width="8" stroke-linecap="round"/>
+              <circle cx="34" cy="37" r="4.5" fill="#B45309"/>
+              <circle cx="${(34 + yLen).toFixed(1)}" cy="37" r="4.5" fill="#B45309"/>
+            </g>
+            <text x="150" y="18" text-anchor="middle" font-size="13" font-weight="900" fill="#92400E">黃毛線（繞 3 圈）</text>
+            ${drawLoops(84, 5, '#10B981')}
+            <g opacity="${lineAlpha.toFixed(2)}">
+              <line x1="34" y1="95" x2="${(34 + gLen).toFixed(1)}" y2="95" stroke="#10B981" stroke-width="8" stroke-linecap="round"/>
+              <circle cx="34" cy="95" r="4.5" fill="#065F46"/>
+              <circle cx="${(34 + gLen).toFixed(1)}" cy="95" r="4.5" fill="#065F46"/>
+            </g>
+            <text x="150" y="76" text-anchor="middle" font-size="13" font-weight="900" fill="#065F46">綠毛線（繞 5 圈）</text>
+          </svg>
+        `;
+      }
+
+      if (scene === 'folded_strip') {
+        // t=0 粉紅紙條 26..146（寬 120）對比對折紫紙條 26..146；t=1 紫紙條展開成 26..266（2 倍長！）
+        const x0 = 26, halfEnd = 146;
+        const unfoldTipX = lerp(x0, 266, t);
+        const upperY = lerp(82, 98, t);
+        const foldArc = (1 - t) * 10;
+        const purplePath = t < 0.96
+          ? `M ${x0} 102 H ${halfEnd} Q ${halfEnd + foldArc} ${(102 + upperY) / 2}, ${halfEnd} ${upperY} H ${unfoldTipX.toFixed(1)}`
+          : `M ${x0} 102 H 266`;
+        return `
+          <svg viewBox="0 0 300 138" class="w-full max-w-sm mx-auto select-none">
+            <line x1="${x0}" y1="14" x2="${x0}" y2="124" stroke="#B45309" stroke-width="1.6" stroke-dasharray="4 4" opacity="0.5"/>
+            <line x1="${halfEnd}" y1="14" x2="${halfEnd}" y2="124" stroke="#B45309" stroke-width="1.6" stroke-dasharray="4 4" opacity="0.5"/>
+            <rect x="${x0}" y="30" width="120" height="18" rx="4" fill="#F472B6" stroke="#831843" stroke-width="2.2"/>
+            <text x="86" y="22" text-anchor="middle" font-size="12" font-weight="900" fill="#9D174D">粉紅紙條（攤平）</text>
+            <path d="${purplePath}" fill="none" stroke="#8B5CF6" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="${purplePath}" fill="none" stroke="#4C1D95" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <text x="${lerp(86, 146, t).toFixed(1)}" y="72" text-anchor="middle" font-size="12" font-weight="900" fill="#5B21B6">${t > 0.5 ? '紫紙條（展開後變 2 倍長！）' : '紫紙條（對折成兩層）'}</text>
+          </svg>
+        `;
+      }
+
+      // grid_paths: t=0 三條在方格點上，t=1 三條平滑拉直從左對齊（紅 4 格、黃 5 格、藍 3 格）
+      const gridAlpha = Math.max(0.15, 1 - t * 0.85);
+      let dots = `<g opacity="${gridAlpha.toFixed(2)}">`;
       for (let r = 0; r <= 3; r++) {
         for (let c = 0; c <= 6; c++) {
           const x = 36 + c * 38, y = 22 + r * 36;
@@ -1301,32 +1348,68 @@
           dots += `<circle cx="${x}" cy="${y}" r="2.2" fill="#B89B72"/>`;
         }
       }
-      svgBody = `
+      dots += '</g>';
+
+      // 紅：4 格（y=22 → y=32）
+      const rY = lerp(22, 34, t);
+      // 黃：橫 3 + 直 2 = 5 格（36,58 → 150,58 → 150,130 平滑展開至 36,78 → 150,78 → 226,78）
+      const yY = lerp(58, 78, t);
+      const yEndX = lerp(150, 226, t);
+      const yEndY = lerp(130, 78, t);
+      // 藍：橫 2 + 直 1 = 3 格（188,94 → 264,94 → 264,130 平滑移到左邊展開至 36,122 → 112,122 → 150,122）
+      const bX0 = lerp(188, 36, t);
+      const bX1 = lerp(264, 112, t);
+      const bY = lerp(94, 122, t);
+      const bEndX = lerp(264, 150, t);
+      const bEndY = lerp(130, 122, t);
+
+      return `
         <svg viewBox="0 0 300 152" class="w-full max-w-sm mx-auto select-none">
           ${dots}
-          <!-- 🔴 紅彩帶：橫 4 格 -->
-          <polyline points="36,22 188,22" fill="none" stroke="#EF4444" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-          <!-- 🟡 黃彩帶：橫 3 格 + 直 2 格 = 5 格 -->
-          <polyline points="36,58 150,58 150,130" fill="none" stroke="#F59E0B" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-          <!-- 🔵 藍彩帶：橫 2 格 + 直 1 格 = 3 格 -->
-          <polyline points="188,94 264,94 264,130" fill="none" stroke="#0EA5E9" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="36" y1="18" x2="36" y2="138" stroke="#B45309" stroke-width="1.6" stroke-dasharray="4 4" opacity="${(t * 0.65).toFixed(2)}"/>
+          <polyline points="36,${rY.toFixed(1)} 188,${rY.toFixed(1)}" fill="none" stroke="#EF4444" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+          <polyline points="36,${yY.toFixed(1)} 150,${yY.toFixed(1)} ${yEndX.toFixed(1)},${yEndY.toFixed(1)}" fill="none" stroke="#F59E0B" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+          <polyline points="${bX0.toFixed(1)},${bY.toFixed(1)} ${bX1.toFixed(1)},${bY.toFixed(1)} ${bEndX.toFixed(1)},${bEndY.toFixed(1)}" fill="none" stroke="#0EA5E9" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
       `;
     }
 
     container.innerHTML = `
       <div class="space-y-2.5 text-center">
-        <div class="bg-white border-2 border-[#EEDAB6] rounded-2xl p-2.5">${svgBody}</div>
-        ${extraBtn}
+        <div id="lc-svg-host" class="bg-white border-2 border-[#EEDAB6] rounded-2xl p-2.5">${buildSvg(vState.animT)}</div>
+        <button type="button" data-lc-anim="1"
+          class="${vState.expanded ? 'bg-amber-500 text-white border-amber-600' : 'btn-cream'} px-4 py-1.5 rounded-full text-xs sm:text-sm font-extrabold border-2 cursor-pointer">
+          ${vState.expanded ? closeLbl : openLbl}
+        </button>
       </div>
     `;
 
-    const aBtn = container.querySelector('[data-lc-align]');
-    if (aBtn) aBtn.addEventListener('click', () => {
-      MathKit.SoundFX.click();
-      vState.aligned = !vState.aligned;
-      renderLengthCompare(container, cfg, vState);
-    });
+    const aBtn = container.querySelector('[data-lc-anim]');
+    const host = container.querySelector('#lc-svg-host');
+    if (aBtn && host) {
+      aBtn.addEventListener('click', () => {
+        MathKit.SoundFX.click();
+        vState.expanded = !vState.expanded;
+        aBtn.className = `${vState.expanded ? 'bg-amber-500 text-white border-amber-600' : 'btn-cream'} px-4 py-1.5 rounded-full text-xs sm:text-sm font-extrabold border-2 cursor-pointer`;
+        aBtn.textContent = vState.expanded ? closeLbl : openLbl;
+
+        const fromT = vState.animT;
+        const toT = vState.expanded ? 1 : 0;
+        const dur = 760;
+        const t0 = performance.now();
+        if (vState.rafId) cancelAnimationFrame(vState.rafId);
+
+        function tick(now) {
+          const p = Math.min(1, (now - t0) / dur);
+          const ease = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+          vState.animT = fromT + (toT - fromT) * ease;
+          host.innerHTML = buildSvg(vState.animT);
+          if (p < 1) vState.rafId = requestAnimationFrame(tick);
+          else vState.rafId = null;
+        }
+        vState.rafId = requestAnimationFrame(tick);
+      });
+    }
   }
 
   /* =====================================================================
