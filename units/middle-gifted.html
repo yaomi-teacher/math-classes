@@ -49,7 +49,7 @@
           <button id="btn-home" type="button" title="回到單元封面"
             class="bear-pill flex items-center gap-1.5 h-10 px-3 sm:px-3.5 rounded-full text-sm font-extrabold shadow-sm cursor-pointer hover:opacity-95 truncate">
             <span class="w-5 h-5 inline-flex items-center justify-center shrink-0" id="mini-bear-icon"></span>
-            <span class="truncate">中年級・資優動腦</span>
+            <span id="gifted-grade-pill" class="truncate">中年級・資優動腦</span>
           </button>
         </div>
 
@@ -69,7 +69,7 @@
 
           <!-- Right Progress & Stars -->
           <span class="hidden sm:inline-flex items-center gap-1 bg-white/80 border border-[#E6C99E] px-2.5 py-1 rounded-full text-xs font-extrabold text-[#7A3B08] tabular-nums">
-            ⭐ <span id="hud-stars">0</span>/13
+            ⭐ <span id="hud-stars">0</span>/<span id="hud-total">5</span>
           </span>
           <span class="text-sm font-extrabold text-[#7A3B08] tabular-nums pl-0.5"><span id="hud-percent">0%</span></span>
         </div>
@@ -391,9 +391,9 @@
     }
 
     /* =====================================================================
-       4. 7 CHAPTERS & 13 BITE-SIZED STORYBOOK MISSIONS
+       4. 分年級資優專區（低年級 4 題／中年級 5 題／高年級 4 題，未來新資優題直接加入對應分級）
        ===================================================================== */
-    const CHAPTERS = [
+    const ALL_CHAPTERS = [
       { id: 'dots',       num: 1, name: '點點金字塔', badgeName: '點點建築師', badgeIcon: '🔷', badgeDesc: '發現三角形圓點每層遞增的規律！', missions: ['dots_4', 'dots_5'] },
       { id: 'squares',    num: 2, name: '正方形大搜查', badgeName: '正方形偵探', badgeIcon: '🔎', badgeDesc: '大大小小的正方形全部都被你找出來啦！', missions: ['sq_2x2', 'sq_3x3'] },
       { id: 'matches',    num: 3, name: '火柴棒三角形', badgeName: '火柴魔術師', badgeIcon: '🔥', badgeDesc: '學會「每多 1 個三角形就多 2 根火柴棒」的魔法！', missions: ['match_5', 'match_10', 'match_51'] },
@@ -403,7 +403,7 @@
       { id: 'three_nums', num: 7, name: '三數密碼鎖', badgeName: '密碼解鎖王', badgeIcon: '👑', badgeDesc: '成功推理出總和為 22 的三個神秘數字（4、6、12）！', missions: ['three_lock'] }
     ];
 
-    const MISSIONS = [
+    const ALL_MISSIONS = [
       { id: 'dots_4',     chapter: 'dots',       type: 'dots',       targetFig: 4, answer: 10, unit: '個', prompt: '觀察藍色圓點的排法！第 4 個圖形共有幾個圓點？', hint: '圖 1 有 1 個、圖 2 有 1+2=3 個、圖 3 有 1+2+3=6 個。圖 4 會在最下面多排 4 個點：6 + 4 = ？' },
       { id: 'dots_5',     chapter: 'dots',       type: 'dots',       targetFig: 5, answer: 15, unit: '個', prompt: '太厲害了！再往下排一層，第 5 個圖形共有幾個圓點？', hint: '第 4 圖有 10 個點，第 5 圖會在最底層再增加 5 個點：10 + 5 = ？' },
       { id: 'sq_2x2',     chapter: 'squares',    type: 'squares',    gridSize: 2,  answer: 5,  unit: '個', prompt: '數數看！這張 2×2 方格裡，大大小小的正方形共有幾個？', hint: '1×1 的小正方形有 4 個，再加上最外框 2×2 的大正方形 1 個：4 + 1 = ？' },
@@ -418,6 +418,53 @@
       { id: 'age_bro20',  chapter: 'ages',       type: 'ages',       sub: 'bro20', answer: 14, unit: '歲',   prompt: '哥哥今年 12 歲、弟弟今年 6 歲。當哥哥 20 歲時，弟弟幾歲？', hint: '兄弟倆永遠相差 12 − 6 = 6 歲喔！所以哥哥 20 歲時，弟弟是 20 − 6 = ？' },
       { id: 'three_lock', chapter: 'three_nums', type: 'three_nums', prompt: '有三個不同的正整數，總和是 22：最大數字是最小的 3 倍，中間數字比最小的多 2，請問三個數字分別是多少？', hint: '把最小數字看成 1 份：最小是 1 份、中間是 1 份＋2、最大是 3 份。合起來 5 份＋2 ＝ 22，所以 5 份 ＝ 20，最小數字就是 20 ÷ 5 ＝ 4 喔！' }
     ];
+
+    const GIFTED_PACKS = {
+      low: {
+        unitId: 'low-gifted',
+        pill: '低年級・資優動腦',
+        title: '低年級資優探險屋！',
+        desc: '觀察圓點排法、2×2 數正方形與年齡差！',
+        badgeName: '低年級資優動腦勳章',
+        missionIds: ['dots_4', 'dots_5', 'sq_2x2', 'age_bro20']
+      },
+      mid: {
+        unitId: 'middle-gifted',
+        pill: '中年級・資優動腦',
+        title: '中年級資優探險屋！',
+        desc: '3×3 正方形計數、火柴棒規律、旋轉箭頭與跳躍數列！',
+        badgeName: '中年級資優動腦勳章',
+        missionIds: ['sq_3x3', 'match_5', 'match_10', 'arrow_17', 'seq_next']
+      },
+      high: {
+        unitId: 'high-gifted',
+        pill: '高年級・資優動腦',
+        title: '高年級資優探險屋！',
+        desc: '火柴棒反推、倍數年齡推理與三數條件密碼鎖！',
+        badgeName: '高年級資優動腦勳章',
+        missionIds: ['match_51', 'age_sum30', 'age_3x', 'three_lock']
+      }
+    };
+
+    const RAW_GRADE = new URLSearchParams(window.location.search).get('grade');
+    const GIFTED_GRADE = GIFTED_PACKS[RAW_GRADE] ? RAW_GRADE : 'mid';
+    const PACK = GIFTED_PACKS[GIFTED_GRADE];
+    const GIFTED_UNIT_ID = PACK.unitId;
+
+    const MISSIONS = PACK.missionIds
+      .map(id => ALL_MISSIONS.find(m => m.id === id))
+      .filter(Boolean);
+
+    const CHAPTERS = ALL_CHAPTERS
+      .map(ch => ({ ...ch, missions: ch.missions.filter(id => PACK.missionIds.includes(id)) }))
+      .filter(ch => ch.missions.length > 0)
+      .map((ch, idx) => ({ ...ch, num: idx + 1 }));
+
+    document.title = `${PACK.title}｜可可數學探險學院`;
+    const pillEl = document.getElementById('gifted-grade-pill');
+    if (pillEl) pillEl.textContent = PACK.pill;
+    const totalEl = document.getElementById('hud-total');
+    if (totalEl) totalEl.textContent = String(MISSIONS.length);
 
     const state = {
       screen: 'cover', // 'cover' | 'mission' | 'victory'
@@ -605,16 +652,16 @@
             ${bearSVG(allDone ? 'crown' : 'happy', 112)}
           </div>
           <div class="space-y-2.5">
-            <h1 class="text-3xl sm:text-4xl font-black tracking-tight text-[#7A3B08]">可可數學探險屋！</h1>
+            <h1 class="text-3xl sm:text-4xl font-black tracking-tight text-[#7A3B08]">${PACK.title}</h1>
             <p class="text-base sm:text-lg text-[#6E533B] leading-relaxed max-w-md mx-auto font-bold">
-              動腦找規律、解推理！<br/>
-              完成 13 題就能拿到大師勳章！
+              ${PACK.desc}<br/>
+              完成 ${MISSIONS.length} 題就能拿到「${PACK.badgeName}」！
             </p>
           </div>
           ${allDone ? `
             <div class="rounded-2xl bg-emerald-50 border-2 border-emerald-300 px-4 py-3.5 max-w-md mx-auto space-y-3">
               <p class="text-base font-black text-emerald-800">
-                🏅 13 題全部通關囉！是否要重新挑戰一次？
+                🏅 ${MISSIONS.length} 題全部通關囉！是否要重新挑戰一次？
               </p>
               <div class="flex flex-col sm:flex-row items-center justify-center gap-2.5">
                 <button id="btn-cover-replay" type="button"
@@ -1640,7 +1687,7 @@
         const key = 'yaomi_math_classes_progress_v1';
         const all = JSON.parse(localStorage.getItem(key) || '{}');
         const ids = Object.keys(state.solved);
-        all['middle-gifted'] = {
+        all[GIFTED_UNIT_ID] = {
           solvedIds: ids,
           total: MISSIONS.length,
           completed: ids.length === MISSIONS.length,
@@ -1654,7 +1701,7 @@
     function loadGiftedProgress() {
       try {
         const all = JSON.parse(localStorage.getItem('yaomi_math_classes_progress_v1') || '{}');
-        const saved = all['middle-gifted'];
+        const saved = all[GIFTED_UNIT_ID];
         if (!saved) return;
         state.score = saved.score || 0;
         (saved.solvedIds || []).forEach(id => {

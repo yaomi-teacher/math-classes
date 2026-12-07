@@ -152,20 +152,50 @@
         'geo-high-1':    '割補拼圖：三角形、平行四邊形與梯形'
       };
 
-      const GIFTED_UNIT = {
-        id: 'middle-gifted',
-        grade: 'mid',
-        gradeLabel: '中年級',
-        topic: '資優動腦',
-        order: 1,
-        icon: '🧠',
-        title: '可可數學探險屋（資優）',
-        badgeIcon: '👑',
-        badgeName: '數學探險大師勳章',
-        summary: KID_SHORT_DESC['middle-gifted'],
-        totalMissions: 13,
-        href: './units/middle-gifted.html?from=list'
-      };
+      const GIFTED_UNITS = [
+        {
+          id: 'low-gifted',
+          grade: 'low',
+          gradeLabel: '低年級',
+          topic: '資優動腦',
+          order: 90,
+          icon: '🧠',
+          title: '低年級資優探險屋',
+          badgeIcon: '🌟',
+          badgeName: '低年級資優動腦勳章',
+          summary: '點點金字塔、2×2 數正方形與兄弟年齡差入門',
+          totalMissions: 4,
+          href: './units/middle-gifted.html?grade=low&from=list'
+        },
+        {
+          id: 'middle-gifted',
+          grade: 'mid',
+          gradeLabel: '中年級',
+          topic: '資優動腦',
+          order: 90,
+          icon: '🧠',
+          title: '中年級資優探險屋',
+          badgeIcon: '👑',
+          badgeName: '中年級資優動腦勳章',
+          summary: '3×3 正方形計數、火柴棒規律、旋轉箭頭與跳躍數列',
+          totalMissions: 5,
+          href: './units/middle-gifted.html?grade=mid&from=list'
+        },
+        {
+          id: 'high-gifted',
+          grade: 'high',
+          gradeLabel: '高年級',
+          topic: '資優動腦',
+          order: 90,
+          icon: '🧠',
+          title: '高年級資優探險屋',
+          badgeIcon: '🏆',
+          badgeName: '高年級資優動腦勳章',
+          summary: '火柴棒反推、倍數年齡問題與三數條件密碼鎖',
+          totalMissions: 4,
+          href: './units/middle-gifted.html?grade=high&from=list'
+        }
+      ];
 
       function simplifyTitle(raw) {
         const parts = String(raw || '').split('｜');
@@ -173,7 +203,7 @@
       }
 
       const ALL_UNITS = [
-        GIFTED_UNIT,
+        ...GIFTED_UNITS,
         ...Object.values(window.MATH_UNITS || {}).map(u => ({
           id: u.id,
           grade: u.grade,
