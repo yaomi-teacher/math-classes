@@ -332,6 +332,7 @@
   /* 7. 童話村莊輕快可愛背景音樂合成器（純 Web Audio API、零外部音檔、支援自動啟動與靜音切換） */
   const VillageBGM = (function () {
     const BGM_KEY = 'yaomi_village_bgm_v1';
+    const STEP_KEY = 'yaomi_village_bgm_step_v1';
     let enabled = true;
     try {
       const saved = localStorage.getItem(BGM_KEY);
@@ -340,8 +341,13 @@
 
     let ctx = null;
     let master = null;
+    let masterVol = 0.24;
     let timer = null;
     let step = 0;
+    try {
+      const savedStep = Number(sessionStorage.getItem(STEP_KEY));
+      if (!Number.isNaN(savedStep) && savedStep >= 0) step = savedStep % 64;
+    } catch (_) {}
     let playing = false;
     let armed = false;
 
@@ -353,34 +359,25 @@
 
     // 8 小節（32 拍、每步 8 分音符 = 64 步）輕快 C 大調五聲童話小鎮旋律
     const MELODY = [
-      // Bar 1 (C): 輕快跳躍開場
       'E5', null, 'G5', null, 'A5', null, 'G5', 'E5',
-      // Bar 2 (Am)
       'C5', null, 'D5', 'E5', 'G5', null, null, null,
-      // Bar 3 (F)
       'F5', null, 'A5', null, 'G5', null, 'E5', 'D5',
-      // Bar 4 (G)
       'C5', null, 'D5', null, 'E5', null, null, null,
-      // Bar 5 (C)
       'G5', null, 'E5', 'G5', 'A5', null, 'C6', null,
-      // Bar 6 (Am)
       'A5', null, 'G5', 'E5', 'D5', null, 'C5', null,
-      // Bar 7 (F -> G)
       'D5', 'E5', 'F5', null, 'G5', null, 'E5', 'D5',
-      // Bar 8 (C 圓滿收尾)
       'C5', null, 'E5', 'G5', 'C5', null, null, null
     ];
 
-    // 柔和撥弦分解和弦（每小節 8 步）
     const CHORDS = [
-      ['C4', 'E4', 'G4', 'E4'], // Bar 1: C
-      ['A3', 'C4', 'E4', 'C4'], // Bar 2: Am
-      ['F3', 'A3', 'C4', 'A3'], // Bar 3: F
-      ['G3', 'B4', 'D4', 'G4'], // Bar 4: G
-      ['C4', 'E4', 'G4', 'E4'], // Bar 5: C
-      ['A3', 'C4', 'E4', 'C4'], // Bar 6: Am
-      ['F3', 'A3', 'G3', 'D4'], // Bar 7: F -> G
-      ['C4', 'E4', 'G4', 'C4']  // Bar 8: C
+      ['C4', 'E4', 'G4', 'E4'],
+      ['A3', 'C4', 'E4', 'C4'],
+      ['F3', 'A3', 'C4', 'A3'],
+      ['G3', 'B4', 'D4', 'G4'],
+      ['C4', 'E4', 'G4', 'E4'],
+      ['A3', 'C4', 'E4', 'C4'],
+      ['F3', 'A3', 'G3', 'D4'],
+      ['C4', 'E4', 'G4', 'C4']
     ];
     const BASS = ['C3', 'A3', 'F3', 'G3', 'C3', 'A3', 'F3', 'C3'];
 
@@ -390,7 +387,7 @@
       if (!ctx) {
         ctx = new AC();
         master = ctx.createGain();
-        master.gain.value = 0.24;
+        master.gain.value = masterVol;
         master.connect(ctx.destination);
       }
       if (ctx.state === 'suspended') {
@@ -417,49 +414,51 @@
     function tick() {
       if (!playing || !enabled) return;
       const c = ensureCtx();
-      if (!c) return;
+      if (!c || c.state !== 'running') return;
       const now = c.currentTime + 0.02;
       const bar = Math.floor(step / 8);
       const sub = step % 8;
 
-      // 1. 主旋律（可愛八音盒＋木琴雙音色）
       const mNote = MELODY[step];
       if (mNote && NOTE[mNote]) {
         playTone(NOTE[mNote], 'triangle', now, 0.34, 0.24);
         playTone(NOTE[mNote] * 2, 'sine', now, 0.16, 0.055);
       }
-
-      // 2. 輕快烏克麗麗分解和弦（偶數步）
       if (sub % 2 === 0) {
         const arp = CHORDS[bar][sub / 2];
-        if (arp && NOTE[arp]) {
-          playTone(NOTE[arp], 'triangle', now, 0.22, 0.09);
-        }
+        if (arp && NOTE[arp]) playTone(NOTE[arp], 'triangle', now, 0.22, 0.09);
       }
-
-      // 3. 溫暖低音（每小節第 1、5 步）
       if (sub === 0 || sub === 4) {
         const bNote = BASS[bar];
-        if (bNote && NOTE[bNote]) {
-          playTone(NOTE[bNote], 'sine', now, 0.42, 0.14);
-        }
+        if (bNote && NOTE[bNote]) playTone(NOTE[bNote], 'sine', now, 0.42, 0.14);
       }
 
       step = (step + 1) % MELODY.length;
+      try { sessionStorage.setItem(STEP_KEY, String(step)); } catch (_) {}
     }
 
     function start() {
-      if (!enabled || playing) return;
+      if (!enabled) return;
       const c = ensureCtx();
       if (!c) return;
-      playing = true;
-      tick();
-      timer = setInterval(tick, 245); // ~122 BPM 輕快節奏
+      if (!playing) {
+        playing = true;
+        if (timer) clearInterval(timer);
+        timer = setInterval(tick, 245);
+      }
+      if (c.state === 'running') tick();
     }
 
     function stop() {
       playing = false;
       if (timer) { clearInterval(timer); timer = null; }
+    }
+
+    function setVolume(v) {
+      masterVol = Math.max(0.05, Math.min(0.45, Number(v) || 0.24));
+      if (master && ctx) {
+        try { master.gain.setValueAtTime(masterVol, ctx.currentTime); } catch (_) { master.gain.value = masterVol; }
+      }
     }
 
     function setEnabled(on) {
@@ -478,17 +477,23 @@
       if (armed) return;
       armed = true;
       const wake = () => {
-        if (enabled && !playing) {
-          start();
-          if (onStateChange) onStateChange(playing);
-        }
+        if (!enabled) return;
+        if (!playing) start();
+        else ensureCtx(); // 即使 playing=true，若 AudioContext 被瀏覽器暫停也能立刻喚醒！
+        if (onStateChange) onStateChange(playing);
       };
-      ['pointerdown', 'keydown', 'touchstart'].forEach(ev => {
+      // 嘗試立即啟動（同站跳轉或已授權互動時可無縫銜接）
+      if (enabled) start();
+
+      ['pointerdown', 'click', 'keydown', 'touchstart'].forEach(ev => {
         global.addEventListener(ev, wake, { passive: true });
+      });
+      global.addEventListener('pageshow', () => {
+        if (enabled) wake();
       });
       document.addEventListener('visibilitychange', () => {
         if (document.hidden) stop();
-        else if (enabled) start();
+        else if (enabled) wake();
         if (onStateChange) onStateChange(playing);
       });
     }
@@ -498,6 +503,7 @@
       stop,
       toggle,
       setEnabled,
+      setVolume,
       armAutoStart,
       isEnabled: () => enabled,
       isPlaying: () => playing

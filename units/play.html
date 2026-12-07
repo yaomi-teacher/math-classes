@@ -99,6 +99,11 @@
             <span class="hidden sm:inline">目錄</span>
           </button>
 
+          <button id="btn-bgm" type="button" title="切換背景音樂"
+            class="glass-pill w-10 h-10 rounded-full flex items-center justify-center text-base cursor-pointer" aria-label="切換背景音樂">
+            🎵
+          </button>
+
           <button id="btn-sound" type="button" title="切換音效"
             class="glass-pill w-10 h-10 rounded-full flex items-center justify-center text-base cursor-pointer" aria-label="切換音效">
             🔊
@@ -150,7 +155,7 @@
     </div>
   </div>
 
-  <script src="../assets/shared-kit.js?v=20261207k"></script>
+  <script src="../assets/shared-kit.js?v=20261207l"></script>
   <script src="../assets/zhuyin-low.js?v=20261207k"></script>
   <script src="../assets/visuals.js?v=20261207k"></script>
   <script src="../assets/units-early.js?v=20261207k"></script>
@@ -160,6 +165,23 @@
   <script>
     (function () {
       'use strict';
+
+      // 答題頁同步續播柔和版村莊背景音樂（與 RPG 村莊共享開關與旋律進度）
+      if (window.MathKit && MathKit.VillageBGM) {
+        const bgmBtn = document.getElementById('btn-bgm');
+        const syncBgm = () => {
+          if (bgmBtn) bgmBtn.textContent = MathKit.VillageBGM.isEnabled() ? '🎵' : '🔇';
+        };
+        MathKit.VillageBGM.setVolume(0.16);
+        syncBgm();
+        MathKit.VillageBGM.armAutoStart(syncBgm);
+        if (bgmBtn) {
+          bgmBtn.addEventListener('click', () => {
+            MathKit.VillageBGM.toggle();
+            syncBgm();
+          });
+        }
+      }
 
       const params = new URLSearchParams(window.location.search);
       const unitId = params.get('unit') || 'frac-low-2';

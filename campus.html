@@ -311,7 +311,7 @@
     </div>
   </div>
 
-  <script src="./assets/shared-kit.js?v=20261207k"></script>
+  <script src="./assets/shared-kit.js?v=20261207l"></script>
   <script src="./assets/gate-puzzles.js?v=20261207f"></script>
   <script>
     (async function () {
@@ -320,7 +320,7 @@
       document.getElementById('bag-koko').innerHTML = MathKit.bearSVG('happy', 30);
       const Confetti = MathKit.createConfetti('confetti-canvas');
 
-      // 啟動輕快可愛村莊背景音樂（首次點擊／觸控／按鍵即自動播放，隨時可一鍵開關）
+      // 啟動輕快可愛村莊背景音樂（首次點擊／觸控／按鍵即自動播放，跨頁與返回地圖自動續播）
       function syncBgmBtn() {
         const on = MathKit.VillageBGM && MathKit.VillageBGM.isEnabled();
         const iconEl = document.getElementById('bgm-icon');
@@ -329,6 +329,7 @@
         if (lblEl) lblEl.textContent = on ? '音樂' : '靜音';
       }
       if (MathKit.VillageBGM) {
+        MathKit.VillageBGM.setVolume(0.24);
         syncBgmBtn();
         MathKit.VillageBGM.armAutoStart(syncBgmBtn);
         const bgmBtn = document.getElementById('btn-bgm');
