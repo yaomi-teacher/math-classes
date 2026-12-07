@@ -12,6 +12,17 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="../assets/shared.css" />
   <style>
+    #main-card.story-card {
+      border: 7px solid #7C471E;
+      border-radius: 26px;
+      box-shadow:
+        0 14px 32px rgba(45, 22, 6, 0.24),
+        0 0 0 2px #4E290D,
+        inset 0 0 0 2px #E5BA7A;
+    }
+    @media (min-width: 640px) {
+      #main-card.story-card { border-width: 9px; border-radius: 30px; }
+    }
     .ans-box-active {
       border-color: #F59E0B !important;
       box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.35);
@@ -74,13 +85,6 @@
     <main id="main-card" class="story-card px-4 py-5 sm:px-8 sm:py-8 min-h-[380px] sm:min-h-[430px] flex flex-col justify-center">
       <!-- Dynamic screen rendered here -->
     </main>
-
-    <!-- Bottom Subtle Helper Controls (only visible during gameplay) -->
-    <div id="bottom-nav" class="hidden items-center justify-between gap-2 text-sm font-bold text-[#8A5A32] px-0.5 pb-2">
-      <button id="btn-prev" type="button" class="btn-cream min-h-[44px] px-4 py-2 rounded-full cursor-pointer shrink-0">← 上一題</button>
-      <div id="bottom-chapter-tag" class="text-center text-sm truncate"></div>
-      <button id="btn-next" type="button" class="btn-cream min-h-[44px] px-4 py-2 rounded-full cursor-pointer shrink-0">下一題 →</button>
-    </div>
   </div>
 
   <!-- Stage Map & Badge Showcase Modal -->
@@ -458,22 +462,6 @@
       document.getElementById('hud-stars').textContent = done;
       document.getElementById('hud-percent').textContent = `${pct}%`;
       document.getElementById('hud-progress-bar').style.width = `${pct}%`;
-
-      const bnav = document.getElementById('bottom-nav');
-      if (state.screen === 'mission') {
-        bnav.classList.remove('hidden');
-        bnav.classList.add('flex');
-        const m = MISSIONS[state.missionIdx];
-        const ch = getChapter(m.chapter);
-        document.getElementById('bottom-chapter-tag').textContent = `第 ${ch.num} 關・${ch.name}（${state.missionIdx + 1}/${MISSIONS.length}）`;
-        document.getElementById('btn-prev').disabled = state.missionIdx === 0;
-        document.getElementById('btn-prev').classList.toggle('opacity-40', state.missionIdx === 0);
-        document.getElementById('btn-next').textContent =
-          state.missionIdx === MISSIONS.length - 1 ? '查看結果 🏆' : '下一題 →';
-      } else {
-        bnav.classList.add('hidden');
-        bnav.classList.remove('flex');
-      }
     }
 
     function goToMission(idx) {
@@ -1711,14 +1699,6 @@
     document.getElementById('btn-sound').addEventListener('click', (e) => {
       const on = SoundFX.toggle();
       e.currentTarget.textContent = on ? '🔊' : '🔇';
-    });
-    document.getElementById('btn-prev').addEventListener('click', () => {
-      if (state.missionIdx > 0) { SoundFX.click(); goToMission(state.missionIdx - 1); }
-    });
-    document.getElementById('btn-next').addEventListener('click', () => {
-      SoundFX.click();
-      if (state.missionIdx < MISSIONS.length - 1) goToMission(state.missionIdx + 1);
-      else showVictoryScreen();
     });
 
     // 桌機實體鍵盤快捷輸入（不影響手機免跳鍵盤體驗）

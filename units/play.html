@@ -49,20 +49,24 @@
     .honey-pill:hover { background: #FFC93C; }
     .honey-pill:active { transform: scale(0.97); }
     .play-stage-card {
-      background: rgba(255, 253, 247, 0.96);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 3px solid #6B3A18;
-      border-radius: 28px;
-      box-shadow: 0 20px 46px rgba(15, 23, 42, 0.38), inset 0 0 0 2px rgba(255, 242, 208, 0.85);
+      background: linear-gradient(180deg, #FFFDF7 0%, #FFF9EB 100%);
+      border: 7px solid #7C471E;
+      border-radius: 26px;
+      box-shadow:
+        0 18px 40px rgba(24, 14, 6, 0.42),
+        0 0 0 2px #4E290D,
+        inset 0 0 0 2px #E5BA7A;
+    }
+    @media (min-width: 640px) {
+      .play-stage-card { border-width: 9px; border-radius: 30px; }
     }
     .village-diorama {
       background: linear-gradient(180deg, #E8F6FF 0%, #FFF7DC 62%, #B8DC74 62%, #97C256 100%);
       border: 2px solid #E8CAA0;
     }
     .village-roof-bar {
-      background: linear-gradient(90deg, #FFF3D1 0%, #FFE6A8 50%, #FFF3D1 100%);
-      border-bottom: 2px solid #E8CAA0;
+      background: linear-gradient(90deg, #FBE6B5 0%, #FFEFC4 50%, #FBE6B5 100%);
+      border-bottom: 2px solid #DFBA80;
     }
     .play-progress-track {
       background: rgba(15, 23, 42, 0.42);
@@ -92,62 +96,46 @@
 
   <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50 w-full h-full"></canvas>
 
-  <div class="relative z-10 max-w-2xl mx-auto px-3 sm:px-5 py-3.5 sm:py-7 space-y-3 sm:space-y-4">
-    <!-- 首頁風毛玻璃＋暖金頂部進度列 -->
-    <header class="space-y-2">
-      <div class="flex items-center justify-between gap-1.5">
-        <div class="flex items-center gap-1.5 min-w-0">
-          <a href="../index.html"
-            class="glass-pill inline-flex items-center gap-1 h-10 px-3 rounded-full text-sm font-extrabold shrink-0">
-            <span>🏠</span>
-            <span class="hidden sm:inline">回總站</span>
-          </a>
-
-          <button id="btn-home" type="button" title="回到單元封面"
-            class="honey-pill flex items-center gap-1.5 h-10 px-3 sm:px-3.5 rounded-full text-sm font-black cursor-pointer truncate">
-            <span class="w-5 h-5 inline-flex items-center justify-center shrink-0" id="mini-bear-icon"></span>
-            <span id="top-unit-badge" class="truncate">可可隊長</span>
-          </button>
-        </div>
+  <div class="relative z-10 max-w-2xl mx-auto px-2.5 sm:px-5 py-2.5 sm:py-6 space-y-2.5 sm:space-y-3.5">
+    <!-- 精簡村莊頂部列（去蕪存菁，零截斷） -->
+    <header class="space-y-1.5">
+      <div class="flex items-center justify-between gap-2">
+        <a href="../index.html"
+          class="glass-pill inline-flex items-center gap-1.5 h-9 sm:h-10 px-3.5 rounded-full text-sm font-extrabold shrink-0">
+          <span>🏠</span>
+          <span>回總站</span>
+        </a>
 
         <div class="flex items-center gap-1.5 shrink-0">
           <button id="btn-map" type="button" title="題目目錄"
-            class="glass-pill h-10 px-3 rounded-full text-sm font-extrabold cursor-pointer flex items-center gap-1">
+            class="honey-pill h-9 sm:h-10 px-3 rounded-full text-sm font-black cursor-pointer flex items-center gap-1">
             <span>🗺️</span>
-            <span class="hidden sm:inline">目錄</span>
+            <span>題目</span>
           </button>
 
           <button id="btn-bgm" type="button" title="切換背景音樂"
-            class="glass-pill w-10 h-10 rounded-full flex items-center justify-center text-base cursor-pointer" aria-label="切換背景音樂">
+            class="glass-pill w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-base cursor-pointer" aria-label="切換背景音樂">
             🎵
           </button>
 
           <button id="btn-sound" type="button" title="切換音效"
-            class="glass-pill w-10 h-10 rounded-full flex items-center justify-center text-base cursor-pointer" aria-label="切換音效">
+            class="glass-pill w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center text-base cursor-pointer" aria-label="切換音效">
             🔊
           </button>
 
-          <span class="hidden sm:inline-flex items-center gap-1 glass-pill px-2.5 py-1 rounded-full text-xs font-extrabold text-[#FFE082] tabular-nums">
+          <span class="inline-flex items-center gap-1 glass-pill h-9 sm:h-10 px-2.5 rounded-full text-xs sm:text-sm font-black text-[#FFE082] tabular-nums">
             ⭐ <span id="hud-stars">0</span>/<span id="hud-total">6</span>
           </span>
-          <span class="text-sm font-black text-white tabular-nums pl-0.5 drop-shadow"><span id="hud-percent">0%</span></span>
         </div>
       </div>
 
-      <div class="play-progress-track w-full h-3.5 sm:h-4 rounded-full overflow-hidden p-0.5">
+      <div class="play-progress-track w-full h-2.5 sm:h-3 rounded-full overflow-hidden p-0.5">
         <div id="hud-progress-bar" class="play-progress-fill h-full rounded-full" style="width: 0%"></div>
       </div>
     </header>
 
-    <!-- 懸浮村莊木屋答題主卡片（高對比奶油底確保閱讀專注清晰） -->
-    <main id="main-card" class="play-stage-card overflow-hidden px-4 py-4 sm:px-7 sm:py-6 min-h-[380px] sm:min-h-[430px] flex flex-col justify-center"></main>
-
-    <!-- 首頁風毛玻璃底部切題導覽 -->
-    <div id="bottom-nav" class="hidden items-center justify-between gap-2 text-sm font-extrabold text-white px-0.5 pb-2">
-      <button id="btn-prev" type="button" class="glass-pill min-h-[44px] px-4 py-2 rounded-full cursor-pointer shrink-0">← 上一題</button>
-      <div id="bottom-chapter-tag" class="glass-pill px-3.5 py-1.5 rounded-full text-center text-xs sm:text-sm truncate"></div>
-      <button id="btn-next" type="button" class="honey-pill min-h-[44px] px-4 py-2 rounded-full font-black cursor-pointer shrink-0">下一題 →</button>
-    </div>
+    <!-- 村莊原木邊框答題主卡片 -->
+    <main id="main-card" class="play-stage-card overflow-hidden px-3.5 py-4 sm:px-7 sm:py-6 min-h-[360px] sm:min-h-[420px] flex flex-col justify-center"></main>
   </div>
 
   <!-- 題目目錄彈窗 -->
@@ -235,8 +223,6 @@
       const Confetti = MathKit.createConfetti('confetti-canvas');
 
       document.title = `${UNIT.title}｜可可數學探險學院`;
-      document.getElementById('mini-bear-icon').innerHTML = MathKit.bearSVG('happy', 22);
-      document.getElementById('top-unit-badge').textContent = `${UNIT.gradeLabel}・${UNIT.topic}`;
       document.getElementById('hud-total').textContent = MISSIONS.length;
       document.getElementById('btn-sound').textContent = MathKit.SoundFX.isEnabled() ? '🔊' : '🔇';
 
@@ -279,24 +265,7 @@
         const done = solvedCount();
         const pct = Math.round((done / MISSIONS.length) * 100);
         document.getElementById('hud-stars').textContent = done;
-        document.getElementById('hud-percent').textContent = `${pct}%`;
         document.getElementById('hud-progress-bar').style.width = `${pct}%`;
-
-        const bnav = document.getElementById('bottom-nav');
-        if (state.screen === 'mission') {
-          bnav.classList.remove('hidden');
-          bnav.classList.add('flex');
-          const m = MISSIONS[state.missionIdx];
-          document.getElementById('bottom-chapter-tag').textContent =
-            `${m.chapter}（${state.missionIdx + 1} / ${MISSIONS.length}）`;
-          document.getElementById('btn-prev').disabled = state.missionIdx === 0;
-          document.getElementById('btn-prev').classList.toggle('opacity-40', state.missionIdx === 0);
-          document.getElementById('btn-next').textContent =
-            state.missionIdx === MISSIONS.length - 1 ? '查看勳章 🏆' : '下一題 →';
-        } else {
-          bnav.classList.add('hidden');
-          bnav.classList.remove('flex');
-        }
       }
 
       function goToMission(idx) {
@@ -613,23 +582,21 @@
 
         // Standard numeric / decimal input (readonly + inputmode="none" prevents mobile OS keyboard popup)
         return `
-          <div class="flex flex-col sm:flex-row items-center justify-center gap-2.5 sm:gap-3 max-w-md mx-auto">
-            <div class="flex items-center justify-center gap-2">
+          <div class="flex items-center justify-center gap-2 max-w-md mx-auto">
+            <div class="flex items-center gap-1.5 shrink-0">
               <input id="num-input" type="text" readonly inputmode="none" data-locked="${isSolved ? '1' : '0'}" placeholder="?" value="${isSolved ? m.answer : ''}"
-                class="w-32 text-center text-2xl font-black tabular-nums py-2.5 px-3 rounded-2xl bg-white border-[3px] ${
+                class="w-24 sm:w-28 text-center text-2xl font-black tabular-nums py-2 px-2.5 rounded-2xl bg-white border-[3px] ${
                   isSolved ? 'border-emerald-500 text-emerald-600' : 'border-[#7A3B08] text-[#5C3310] ans-box-active'
                 } outline-none shadow-sm select-none" />
               ${m.unit ? `<span class="text-base font-extrabold text-[#7A3B08]">${m.unit}</span>` : ''}
             </div>
             ${!isSolved ? `
-              <div class="flex items-center gap-2 w-full sm:w-auto">
-                <button id="btn-check-num" type="button" class="btn-amber-3d flex-1 sm:flex-none sm:px-7 min-h-[48px] py-2.5 rounded-full text-base font-black cursor-pointer">
-                  送出答案！
-                </button>
-                <button id="btn-hint" type="button" class="btn-cream min-h-[48px] px-4 py-2.5 rounded-full text-sm font-extrabold cursor-pointer shrink-0">
-                  💡 提示
-                </button>
-              </div>
+              <button id="btn-check-num" type="button" class="btn-amber-3d flex-1 sm:flex-none sm:px-7 min-h-[48px] py-2.5 px-3 rounded-full text-base font-black cursor-pointer whitespace-nowrap">
+                送出答案！
+              </button>
+              <button id="btn-hint" type="button" title="可可提示" class="btn-cream min-h-[48px] px-3.5 py-2.5 rounded-full text-sm font-extrabold cursor-pointer shrink-0">
+                💡
+              </button>
             ` : ''}
           </div>
           ${!isSolved ? buildKeypadGrid(!!m.allowDecimal) : ''}
@@ -641,23 +608,27 @@
         const enterCls = state.animateEnter ? 'anim-slide' : '';
         const cheerCls = state.animateCheer ? 'anim-bear-cheer' : '';
         const vs = getUnitVillageScene();
+        const isFirst = state.missionIdx === 0;
+        const isLast = state.missionIdx === MISSIONS.length - 1;
         state.animateEnter = false;
         state.animateCheer = false;
 
         card.innerHTML = `
-          <div class="space-y-3.5 sm:space-y-4 ${enterCls}">
-            <!-- 村莊木屋屋簷招牌列 -->
-            <div class="village-roof-bar -mx-4 -mt-5 sm:-mx-7 sm:-mt-7 px-4 sm:px-6 py-2 rounded-t-[24px] flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2 min-w-0">
+          <div class="space-y-3 sm:space-y-4 ${enterCls}">
+            <!-- 村莊木屋屋簷招牌列（整合切題箭頭，無多餘底部按鈕） -->
+            <div class="village-roof-bar -mx-3.5 -mt-4 sm:-mx-7 sm:-mt-6 px-3.5 sm:px-6 py-2 flex items-center justify-between gap-2">
+              <button id="btn-roof-cover" type="button" title="回到單元封面" class="flex items-center gap-2 min-w-0 text-left cursor-pointer hover:opacity-85">
                 <img src="${vs.cottage}" alt="" class="w-9 h-9 object-contain shrink-0 drop-shadow-sm select-none" />
                 <div class="min-w-0 leading-tight">
                   <div class="text-[11px] font-extrabold text-[#9A5B25] truncate">${vs.zone}</div>
                   <div class="text-sm font-black text-[#5C3310] truncate">${UNIT.icon} ${fmt(m.chapter)}</div>
                 </div>
+              </button>
+              <div class="inline-flex items-center rounded-full bg-[#6B3A18] text-[#FFE8A3] text-xs font-black shrink-0 tabular-nums shadow-sm overflow-hidden">
+                <button id="btn-roof-prev" type="button" aria-label="上一題" ${isFirst ? 'disabled' : ''} class="px-2 py-1.5 hover:bg-white/10 cursor-pointer ${isFirst ? 'opacity-35 cursor-default' : ''}">‹</button>
+                <span class="px-1.5 select-none">${state.missionIdx + 1} / ${MISSIONS.length}</span>
+                <button id="btn-roof-next" type="button" aria-label="下一題" class="px-2 py-1.5 hover:bg-white/10 cursor-pointer">${isLast ? '🏆' : '›'}</button>
               </div>
-              <span class="px-2.5 py-1 rounded-full bg-[#6B3A18] text-[#FFE8A3] text-xs font-black shrink-0 tabular-nums shadow-sm">
-                第 ${state.missionIdx + 1} / ${MISSIONS.length} 題
-              </span>
             </div>
 
             <!-- 可可題目導引（手機直式清晰大字） -->
@@ -708,6 +679,24 @@
         // 渲染互動教具
         const vContainer = document.getElementById('visual-stage');
         MathVisuals.renderVisual(vContainer, m.visual, state.vState);
+
+        // 屋簷招牌列按鈕（回封面 / 切題）
+        const roofCover = document.getElementById('btn-roof-cover');
+        if (roofCover) roofCover.addEventListener('click', () => {
+          MathKit.SoundFX.click();
+          state.screen = 'cover';
+          render();
+        });
+        const roofPrev = document.getElementById('btn-roof-prev');
+        if (roofPrev) roofPrev.addEventListener('click', () => {
+          if (state.missionIdx > 0) { MathKit.SoundFX.click(); goToMission(state.missionIdx - 1); }
+        });
+        const roofNext = document.getElementById('btn-roof-next');
+        if (roofNext) roofNext.addEventListener('click', () => {
+          MathKit.SoundFX.click();
+          if (state.missionIdx < MISSIONS.length - 1) goToMission(state.missionIdx + 1);
+          else showVictory();
+        });
 
         // 單題重新挑戰
         const retryOneBtn = document.getElementById('btn-retry-one');
@@ -883,25 +872,12 @@
         render();
       }
 
-      document.getElementById('btn-home').addEventListener('click', () => {
-        MathKit.SoundFX.click();
-        state.screen = 'cover';
-        render();
-      });
       document.getElementById('btn-map').addEventListener('click', () => { MathKit.SoundFX.click(); openMap(); });
       document.getElementById('btn-close-map').addEventListener('click', () => { MathKit.SoundFX.click(); closeMap(); });
       document.getElementById('map-modal').addEventListener('click', e => { if (e.target.id === 'map-modal') closeMap(); });
       document.getElementById('btn-reset').addEventListener('click', resetUnit);
       document.getElementById('btn-sound').addEventListener('click', (e) => {
         e.currentTarget.textContent = MathKit.SoundFX.toggle() ? '🔊' : '🔇';
-      });
-      document.getElementById('btn-prev').addEventListener('click', () => {
-        if (state.missionIdx > 0) { MathKit.SoundFX.click(); goToMission(state.missionIdx - 1); }
-      });
-      document.getElementById('btn-next').addEventListener('click', () => {
-        MathKit.SoundFX.click();
-        if (state.missionIdx < MISSIONS.length - 1) goToMission(state.missionIdx + 1);
-        else showVictory();
       });
 
       // 桌機實體鍵盤快捷輸入（不影響手機免跳鍵盤體驗）
