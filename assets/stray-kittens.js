@@ -1,0 +1,422 @@
+/* 可可數學探險學院｜RPG 村莊流浪小貓救援與跟隨系統（6 隻造型各異的小貓分佈於三大區域） */
+(function (global) {
+  'use strict';
+
+  const STORAGE_KEY = 'yaomi_campus_kittens_v1';
+
+  const STRAY_KITTENS = [
+    // --- 低年級：陽光果園村（2 隻）---
+    {
+      id: 'kitten_orange',
+      zone: 'low',
+      zoneLabel: '🌱 低年級・陽光果園村',
+      name: '小橘',
+      breed: '暖橘虎斑小貓',
+      x: 525,
+      y: 520,
+      coat: '#F59E0B',
+      earInner: '#FBCFE8',
+      pattern: 'tabby',
+      patternColor: '#B45309',
+      eyeColor: '#2B1808',
+      accent: '#FDE68A',
+      rewardIcon: '🐟',
+      rewardName: '暖心魚乾勳章',
+      cryText: '喵嗚…餓餓…',
+      intro: '喵嗚…我走丟了肚子好餓，想吃 10 顆小魚乾，可是碗裡只有 6 顆…',
+      question: '碗裡已經有 6 顆小魚乾，還要再找「幾顆」才會湊滿 10 顆呢？',
+      hint: '想想看 10 的好朋友！6 再往上數 4 個（7、8、9、10）就滿 10 顆囉！',
+      choices: [
+        { label: '3 顆', value: '3' },
+        { label: '4 顆', value: '4' },
+        { label: '5 顆', value: '5' },
+        { label: '6 顆', value: '6' }
+      ],
+      answer: '4',
+      thanks: '喵～太好吃了！謝謝可可，從今以後我要一直跟著你散步！'
+    },
+    {
+      id: 'kitten_milk',
+      zone: 'low',
+      zoneLabel: '🌱 低年級・陽光果園村',
+      name: '小斑',
+      breed: '乳牛黑白小貓',
+      x: 515,
+      y: 1275,
+      coat: '#FFFDF7',
+      earInner: '#FBCFE8',
+      pattern: 'cow',
+      patternColor: '#334155',
+      eyeColor: '#1E293B',
+      accent: '#E2E8F0',
+      rewardIcon: '🥛',
+      rewardName: '鮮奶小夥伴勳章',
+      cryText: '喵…迷路了…',
+      intro: '喵嗚～我想買一瓶熱牛奶，口袋裡有 1 個 10 元和 5 個 1 元，剛才又撿到 3 個 1 元！',
+      question: '原本有 15 元，再加上 3 個 1 元，小斑現在一共有幾元呢？',
+      hint: '1 個 10 元不變，5 個 1 元加 3 個 1 元是 8 個 1 元，合起來是 18 元！',
+      choices: [
+        { label: '16 元', value: '16' },
+        { label: '17 元', value: '17' },
+        { label: '18 元', value: '18' },
+        { label: '19 元', value: '19' }
+      ],
+      answer: '18',
+      thanks: '喵耶！剛好買到熱牛奶了，以後我也要跟在可可身後探險！'
+    },
+
+    // --- 中年級：鐘樓學院區（2 隻）---
+    {
+      id: 'kitten_tuxedo',
+      zone: 'mid',
+      zoneLabel: '🏛️ 中年級・鐘樓學院區',
+      name: '小黑',
+      breed: '賓士領結小貓',
+      x: 1255,
+      y: 545,
+      coat: '#27272A',
+      earInner: '#FDA4AF',
+      pattern: 'tuxedo',
+      patternColor: '#FFFFFF',
+      eyeColor: '#FBBF24',
+      accent: '#F43F5E',
+      rewardIcon: '🎀',
+      rewardName: '紳士小貓徽章',
+      cryText: '喵！好孤單…',
+      intro: '喵…我在鐘樓旁找到 1 條平分成 8 塊的起司蛋糕，已經先吃了 3/8 條。',
+      question: '1 整條起司蛋糕吃了 3/8 條，還剩下幾分之幾條可以分享給大家？',
+      hint: '1 整條就是 8/8，減掉吃掉的 3/8，剩下 5/8 條喔！',
+      choices: [
+        { label: '3/8 條', value: '3/8' },
+        { label: '4/8 條', value: '4/8' },
+        { label: '5/8 條', value: '5/8' },
+        { label: '6/8 條', value: '6/8' }
+      ],
+      answer: '5/8',
+      thanks: '喵嗚～你算得真準！我戴好蝴蝶結，準備跟著可可巡邏全村囉！'
+    },
+    {
+      id: 'kitten_silver',
+      zone: 'mid',
+      zoneLabel: '🏛️ 中年級・鐘樓學院區',
+      name: '小銀',
+      breed: '銀灰美短小貓',
+      x: 1250,
+      y: 1125,
+      coat: '#CBD5E1',
+      earInner: '#FBCFE8',
+      pattern: 'tabby',
+      patternColor: '#475569',
+      eyeColor: '#10B981',
+      accent: '#94A3B8',
+      rewardIcon: '✨',
+      rewardName: '銀星跳躍徽章',
+      cryText: '喵嗚…不敢跳…',
+      intro: '喵嗚～我要跳過荷花池畔的石階！第一跳跳了 0.7 公尺，第二跳又跳了 0.5 公尺。',
+      question: '0.7 公尺加上 0.5 公尺，小銀一共往前跳了幾公尺呢？',
+      hint: '7 個 0.1 加 5 個 0.1 是 12 個 0.1，滿 10 個進 1，就是 1.2 公尺！',
+      choices: [
+        { label: '0.12 公尺', value: '0.12' },
+        { label: '1.1 公尺', value: '1.1' },
+        { label: '1.2 公尺', value: '1.2' },
+        { label: '1.3 公尺', value: '1.3' }
+      ],
+      answer: '1.2',
+      thanks: '喵！原來我跳了 1.2 公尺這麼遠！可可帶我一起去冒險吧！'
+    },
+
+    // --- 高年級：溪畔星空村（2 隻）---
+    {
+      id: 'kitten_siamese',
+      zone: 'high',
+      zoneLabel: '🌌 高年級・溪畔星空村',
+      name: '小藍',
+      breed: '暹羅藍眼小貓',
+      x: 2150,
+      y: 455,
+      coat: '#F5E6CA',
+      earInner: '#92400E',
+      pattern: 'siamese',
+      patternColor: '#5C3A21',
+      eyeColor: '#38BDF8',
+      accent: '#BAE6FD',
+      rewardIcon: '💎',
+      rewardName: '星空藍眼徽章',
+      cryText: '喵…找不到家…',
+      intro: '喵～我沿著溪畔走了 1/2 公里，休息一下又繼續走了 1/3 公里，還是沒看到朋友…',
+      question: '1/2 公里加上 1/3 公里，小藍一共走了幾分之幾公里呢？',
+      hint: '先通分成分母 6：1/2 ＝ 3/6，1/3 ＝ 2/6，合起來是 5/6 公里！',
+      choices: [
+        { label: '2/5 公里', value: '2/5' },
+        { label: '4/6 公里', value: '4/6' },
+        { label: '5/6 公里', value: '5/6' },
+        { label: '7/6 公里', value: '7/6' }
+      ],
+      answer: '5/6',
+      thanks: '喵嗚！終於遇到會通分的可可了，以後我們一起看星空吧！'
+    },
+    {
+      id: 'kitten_snow',
+      zone: 'high',
+      zoneLabel: '🌌 高年級・溪畔星空村',
+      name: '小雪',
+      breed: '櫻花白蓬鬆小貓',
+      x: 2180,
+      y: 1185,
+      coat: '#FFFFFF',
+      earInner: '#FDA4AF',
+      pattern: 'sakura',
+      patternColor: '#F472B6',
+      eyeColor: '#F59E0B',
+      accent: '#FBCFE8',
+      rewardIcon: '🌸',
+      rewardName: '櫻花守護徽章',
+      cryText: '喵嗚…好冷…',
+      intro: '喵～我在河畔找到一塊底 6 公分、高 4 公分的三角形暖暖墊，想知道它有多大！',
+      question: '底 6 公分、高 4 公分的三角形暖暖墊，面積是多少平方公分呢？',
+      hint: '三角形面積 ＝ 底 × 高 ÷ 2 ＝ 6 × 4 ÷ 2 ＝ 12 平方公分！',
+      choices: [
+        { label: '10 平方公分', value: '10' },
+        { label: '12 平方公分', value: '12' },
+        { label: '20 平方公分', value: '20' },
+        { label: '24 平方公分', value: '24' }
+      ],
+      answer: '12',
+      thanks: '喵～可可的手好溫暖！我要當隊伍裡最蓬鬆的小跟班！'
+    }
+  ];
+
+  function loadRescued() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      return Array.isArray(arr) ? arr : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function saveRescued(ids) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...new Set(ids)]));
+    } catch (_) {}
+  }
+
+  function isRescued(id) {
+    return loadRescued().includes(id);
+  }
+
+  function markRescued(id) {
+    const list = loadRescued();
+    if (!list.includes(id)) {
+      list.push(id);
+      saveRescued(list);
+      return true;
+    }
+    return false;
+  }
+
+  // 每隻小貓專屬手繪風格 SVG 大頭像
+  function kittenPortraitSVG(kit, size) {
+    const s = size || 68;
+    let extra = '';
+    if (kit.pattern === 'tabby') {
+      extra = `
+        <path d="M44 26 L44 35 M50 24 L50 36 M56 26 L56 35" stroke="${kit.patternColor}" stroke-width="3.2" stroke-linecap="round"/>
+      `;
+    } else if (kit.pattern === 'cow') {
+      extra = `
+        <ellipse cx="34" cy="40" rx="11" ry="13" fill="${kit.patternColor}" opacity="0.9"/>
+        <circle cx="67" cy="56" r="7" fill="${kit.patternColor}" opacity="0.88"/>
+      `;
+    } else if (kit.pattern === 'tuxedo') {
+      extra = `
+        <ellipse cx="50" cy="64" rx="13" ry="8" fill="#FFFFFF"/>
+        <path d="M41 78 L50 73 L59 78 L59 86 L50 81 L41 86 Z" fill="${kit.accent}" stroke="#7A1D32" stroke-width="1.5"/>
+        <circle cx="50" cy="79.5" r="3" fill="#FFE4E6"/>
+      `;
+    } else if (kit.pattern === 'siamese') {
+      extra = `
+        <ellipse cx="50" cy="54" rx="19" ry="13" fill="${kit.patternColor}" opacity="0.88"/>
+      `;
+    } else if (kit.pattern === 'sakura') {
+      extra = `
+        <g transform="translate(68 28)">
+          <circle cx="0" cy="-5" r="4.2" fill="#F472B6"/>
+          <circle cx="4.8" cy="-1.5" r="4.2" fill="#F9A8D4"/>
+          <circle cx="3" cy="4" r="4.2" fill="#F472B6"/>
+          <circle cx="-3" cy="4" r="4.2" fill="#F9A8D4"/>
+          <circle cx="-4.8" cy="-1.5" r="4.2" fill="#F472B6"/>
+          <circle cx="0" cy="0" r="2.6" fill="#FDE047"/>
+        </g>
+      `;
+    }
+    const earFill = kit.pattern === 'siamese' ? kit.patternColor : kit.coat;
+    const eyeFill = kit.eyeColor || '#2B1808';
+    return `
+      <svg viewBox="0 0 100 100" width="${s}" height="${s}" class="select-none shrink-0" aria-hidden="true">
+        <circle cx="50" cy="52" r="42" fill="#FFF7E2" stroke="#D9B077" stroke-width="3"/>
+        <polygon points="24,42 29,18 46,32" fill="${earFill}" stroke="#4E290D" stroke-width="3" stroke-linejoin="round"/>
+        <polygon points="76,42 71,18 54,32" fill="${earFill}" stroke="#4E290D" stroke-width="3" stroke-linejoin="round"/>
+        <polygon points="28,37 31,24 41,32" fill="${kit.earInner}"/>
+        <polygon points="72,37 69,24 59,32" fill="${kit.earInner}"/>
+        <ellipse cx="50" cy="54" rx="28" ry="23" fill="${kit.coat}" stroke="#4E290D" stroke-width="3"/>
+        ${extra}
+        <circle cx="39" cy="52" r="4.3" fill="${eyeFill}"/>
+        <circle cx="61" cy="52" r="4.3" fill="${eyeFill}"/>
+        <circle cx="37.6" cy="50.5" r="1.5" fill="#FFFFFF"/>
+        <circle cx="59.6" cy="50.5" r="1.5" fill="#FFFFFF"/>
+        <ellipse cx="32" cy="59" rx="4.2" ry="2.5" fill="#FDA4AF" opacity="0.65"/>
+        <ellipse cx="68" cy="59" rx="4.2" ry="2.5" fill="#FDA4AF" opacity="0.65"/>
+        <polygon points="47,57 53,57 50,60.5" fill="#F472B6"/>
+        <path d="M44 62 Q47 65 50 61 Q53 65 56 62" fill="none" stroke="#4E290D" stroke-width="2.2" stroke-linecap="round"/>
+      </svg>
+    `;
+  }
+
+  function fmt(s) {
+    return (global.MathKit && global.MathKit.formatFractions)
+      ? global.MathKit.formatFractions(s)
+      : String(s || '');
+  }
+
+  function openRescueModal(kit, opts) {
+    const onClose = (opts && opts.onClose) || (() => {});
+    const onRescued = (opts && opts.onRescued) || (() => {});
+
+    let overlay = document.getElementById('kitten-rescue-modal');
+    if (overlay) overlay.remove();
+
+    overlay = document.createElement('div');
+    overlay.id = 'kitten-rescue-modal';
+    overlay.className = 'fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#141E28]/65 backdrop-blur-sm';
+
+    let solved = false;
+    let showHint = false;
+
+    const renderBody = (feedbackMsg, feedbackOk) => {
+      overlay.innerHTML = `
+        <div class="w-full max-w-md rounded-[26px] border-[7px] border-[#7C471E] bg-[#FFFDF7] shadow-2xl overflow-hidden"
+          style="box-shadow: 0 20px 44px rgba(24,14,6,0.48), 0 0 0 2px #4E290D, inset 0 0 0 2px #E5BA7A;">
+          <!-- 村莊原木頂欄 -->
+          <div class="px-4 py-2.5 flex items-center justify-between gap-2"
+            style="background:linear-gradient(90deg,#FBE6B5 0%,#FFEFC4 50%,#FBE6B5 100%);border-bottom:2px solid #DFBA80;">
+            <div class="text-xs sm:text-sm font-black text-[#5C3310] truncate">
+              🐾 發現走失小貓・${kit.zoneLabel}
+            </div>
+            <button type="button" id="kr-close" class="w-8 h-8 rounded-full bg-white/85 border border-[#D9B077] text-[#5C3310] font-black cursor-pointer shrink-0">✕</button>
+          </div>
+
+          <div class="p-4 sm:p-5 space-y-3.5">
+            <!-- 小貓頭像與呼救 -->
+            <div class="flex items-center gap-3 bg-[#FFF8E6] border-2 border-[#F0D5A3] rounded-2xl p-3">
+              ${kittenPortraitSVG(kit, 64)}
+              <div class="min-w-0 flex-1 space-y-0.5">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-base font-black text-[#4A2002]">${kit.name}</span>
+                  <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold">${kit.breed}</span>
+                </div>
+                <p class="text-sm font-bold text-[#6E4420] leading-relaxed">${fmt(solved ? kit.thanks : kit.intro)}</p>
+              </div>
+            </div>
+
+            ${solved ? `
+              <!-- 救援成功獎勵畫面 -->
+              <div class="rounded-2xl bg-emerald-50 border-2 border-emerald-300 p-4 text-center space-y-2">
+                <div class="text-4xl">${kit.rewardIcon}</div>
+                <div class="text-base sm:text-lg font-black text-emerald-800">救援成功！獲得「${kit.rewardName}」！</div>
+                <p class="text-sm font-bold text-emerald-700">💖 ${kit.name} 決定從現在起一直跟著可可在村莊裡散步囉！</p>
+              </div>
+              <button type="button" id="kr-done" class="btn-green-3d w-full py-3 rounded-full text-base font-black cursor-pointer">
+                🐾 帶著 ${kit.name} 繼續探險！
+              </button>
+            ` : `
+              <!-- 數學救援題目（零系統鍵盤：四選一大按鈕） -->
+              <div class="bg-white border-2 border-[#EEDAB6] rounded-2xl p-3.5 space-y-3">
+                <p class="text-[15px] sm:text-base font-black text-[#4A2002] leading-relaxed">
+                  🎯 ${fmt(kit.question)}
+                </p>
+                <div class="grid grid-cols-2 gap-2">
+                  ${kit.choices.map(c => `
+                    <button type="button" data-kr-choice="${c.value}"
+                      class="key-tile min-h-[52px] px-3 py-2.5 rounded-xl text-base font-black cursor-pointer flex items-center justify-center">
+                      ${fmt(c.label)}
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+
+              ${showHint ? `
+                <div class="rounded-xl bg-amber-50 border border-amber-300 px-3.5 py-2.5 text-sm font-bold text-amber-900 leading-relaxed">
+                  💡 提示：${fmt(kit.hint)}
+                </div>
+              ` : ''}
+
+              ${feedbackMsg ? `
+                <div class="rounded-xl px-3.5 py-2 text-center text-sm font-extrabold ${
+                  feedbackOk ? 'bg-emerald-50 text-emerald-700 border border-emerald-300' : 'bg-rose-50 text-rose-600 border border-rose-300'
+                }">${fmt(feedbackMsg)}</div>
+              ` : ''}
+
+              <div class="flex items-center justify-between gap-2 pt-0.5">
+                <button type="button" id="kr-later" class="btn-cream px-4 py-2.5 rounded-full text-sm font-extrabold cursor-pointer">
+                  先逛逛
+                </button>
+                <button type="button" id="kr-hint" class="btn-cream px-4 py-2.5 rounded-full text-sm font-extrabold cursor-pointer">
+                  💡 ${showHint ? '隱藏提示' : '看提示'}
+                </button>
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+
+      const closeFn = () => {
+        overlay.remove();
+        onClose(solved);
+      };
+
+      const closeBtn = overlay.querySelector('#kr-close');
+      if (closeBtn) closeBtn.addEventListener('click', () => { if (global.MathKit) MathKit.SoundFX.click(); closeFn(); });
+      const laterBtn = overlay.querySelector('#kr-later');
+      if (laterBtn) laterBtn.addEventListener('click', () => { if (global.MathKit) MathKit.SoundFX.click(); closeFn(); });
+      const doneBtn = overlay.querySelector('#kr-done');
+      if (doneBtn) doneBtn.addEventListener('click', () => { if (global.MathKit) MathKit.SoundFX.click(); closeFn(); });
+
+      const hintBtn = overlay.querySelector('#kr-hint');
+      if (hintBtn) {
+        hintBtn.addEventListener('click', () => {
+          if (global.MathKit) MathKit.SoundFX.hint();
+          showHint = !showHint;
+          renderBody('', false);
+        });
+      }
+
+      overlay.querySelectorAll('[data-kr-choice]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (btn.dataset.krChoice === kit.answer) {
+            solved = true;
+            markRescued(kit.id);
+            if (global.MathKit) MathKit.SoundFX.victory();
+            onRescued(kit);
+            renderBody('', true);
+          } else {
+            if (global.MathKit) MathKit.SoundFX.wrong();
+            renderBody('差一點點喔！可以按「💡 看提示」幫幫小貓！', false);
+          }
+        });
+      });
+    };
+
+    document.body.appendChild(overlay);
+    renderBody('', false);
+  }
+
+  global.StrayKittens = {
+    STRAY_KITTENS,
+    loadRescued,
+    isRescued,
+    markRescued,
+    kittenPortraitSVG,
+    openRescueModal
+  };
+})(window);

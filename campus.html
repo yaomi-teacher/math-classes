@@ -313,6 +313,7 @@
 
   <script src="./assets/shared-kit.js?v=20261207m"></script>
   <script src="./assets/gate-puzzles.js?v=20261207f"></script>
+  <script src="./assets/stray-kittens.js?v=20261207q"></script>
   <script>
     (async function () {
       'use strict';
@@ -1749,6 +1750,176 @@
       kokoGroup.zIndex = player.y;
       depthLayer.addChild(kokoGroup);
 
+      // 7.5 村莊走失小貓精靈（6 隻造型各異，救援後自動跟隨可可排隊散步！）
+      function createKittenTexture(kit) {
+        const cv = document.createElement('canvas');
+        cv.width = 96; cv.height = 96;
+        const c = cv.getContext('2d');
+        c.lineJoin = 'round';
+        c.lineCap = 'round';
+
+        // 翹起的小尾巴
+        c.strokeStyle = '#4E290D';
+        c.lineWidth = 10;
+        c.beginPath(); c.moveTo(28, 66); c.quadraticCurveTo(10, 56, 15, 38); c.stroke();
+        c.strokeStyle = kit.pattern === 'siamese' ? kit.patternColor : kit.coat;
+        c.lineWidth = 6;
+        c.beginPath(); c.moveTo(28, 66); c.quadraticCurveTo(10, 56, 15, 38); c.stroke();
+
+        // 圓滾滾身體與小腳
+        c.fillStyle = kit.coat;
+        c.strokeStyle = '#4E290D';
+        c.lineWidth = 3.2;
+        c.beginPath(); c.ellipse(48, 66, 20, 15, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+        // 小白腳或同色小腳
+        const pawCol = kit.pattern === 'tuxedo' ? '#FFFFFF' : (kit.pattern === 'siamese' ? kit.patternColor : kit.coat);
+        c.fillStyle = pawCol;
+        c.beginPath(); c.ellipse(38, 79, 6, 4.5, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+        c.beginPath(); c.ellipse(58, 79, 6, 4.5, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+
+        // 兩隻尖耳朵
+        const earCol = kit.pattern === 'siamese' ? kit.patternColor : kit.coat;
+        c.fillStyle = earCol;
+        c.beginPath(); c.moveTo(27, 40); c.lineTo(31, 18); c.lineTo(44, 30); c.closePath(); c.fill(); c.stroke();
+        c.beginPath(); c.moveTo(69, 40); c.lineTo(65, 18); c.lineTo(52, 30); c.closePath(); c.fill(); c.stroke();
+        c.fillStyle = kit.earInner;
+        c.beginPath(); c.moveTo(30, 36); c.lineTo(33, 24); c.lineTo(40, 31); c.closePath(); c.fill();
+        c.beginPath(); c.moveTo(66, 36); c.lineTo(63, 24); c.lineTo(56, 31); c.closePath(); c.fill();
+
+        // 胖臉蛋
+        c.fillStyle = kit.coat;
+        c.beginPath(); c.ellipse(48, 46, 24, 19, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+
+        // 專屬花色
+        if (kit.pattern === 'tabby') {
+          c.strokeStyle = kit.patternColor; c.lineWidth = 3;
+          c.beginPath(); c.moveTo(42, 29); c.lineTo(42, 36); c.moveTo(48, 28); c.lineTo(48, 37); c.moveTo(54, 29); c.lineTo(54, 36); c.stroke();
+        } else if (kit.pattern === 'cow') {
+          c.fillStyle = kit.patternColor;
+          c.beginPath(); c.ellipse(35, 38, 8, 9, -0.2, 0, Math.PI * 2); c.fill();
+          c.beginPath(); c.arc(57, 65, 6, 0, Math.PI * 2); c.fill();
+        } else if (kit.pattern === 'tuxedo') {
+          c.fillStyle = '#FFFFFF';
+          c.beginPath(); c.ellipse(48, 55, 10, 6, 0, 0, Math.PI * 2); c.fill();
+          c.fillStyle = kit.accent;
+          c.beginPath(); c.moveTo(41, 63); c.lineTo(48, 60); c.lineTo(55, 63); c.lineTo(55, 69); c.lineTo(48, 66); c.lineTo(41, 69); c.closePath(); c.fill();
+        } else if (kit.pattern === 'siamese') {
+          c.fillStyle = kit.patternColor;
+          c.beginPath(); c.ellipse(48, 47, 15, 10, 0, 0, Math.PI * 2); c.fill();
+        } else if (kit.pattern === 'sakura') {
+          c.fillStyle = '#F472B6';
+          for (let a = 0; a < 5; a++) {
+            const ang = (a * Math.PI * 2) / 5;
+            c.beginPath(); c.arc(62 + Math.cos(ang) * 4, 28 + Math.sin(ang) * 4, 3.2, 0, Math.PI * 2); c.fill();
+          }
+          c.fillStyle = '#FDE047';
+          c.beginPath(); c.arc(62, 28, 2.2, 0, Math.PI * 2); c.fill();
+        }
+
+        // 水汪汪大眼、腮紅與小嘴
+        c.fillStyle = kit.eyeColor || '#2B1808';
+        c.beginPath(); c.arc(39, 46, 3.8, 0, Math.PI * 2); c.arc(57, 46, 3.8, 0, Math.PI * 2); c.fill();
+        c.fillStyle = '#FFFFFF';
+        c.beginPath(); c.arc(37.8, 44.8, 1.4, 0, Math.PI * 2); c.arc(55.8, 44.8, 1.4, 0, Math.PI * 2); c.fill();
+        c.fillStyle = 'rgba(253, 164, 175, 0.72)';
+        c.beginPath(); c.ellipse(33, 52, 3.8, 2.2, 0, 0, Math.PI * 2); c.ellipse(63, 52, 3.8, 2.2, 0, 0, Math.PI * 2); c.fill();
+        c.fillStyle = '#F472B6';
+        c.beginPath(); c.moveTo(45.5, 50); c.lineTo(50.5, 50); c.lineTo(48, 53); c.closePath(); c.fill();
+
+        return PIXI.Texture.from(cv);
+      }
+
+      // 可可行走足跡緩衝（供所有獲救小貓排成一列平滑跟隨）
+      const cocoTrail = [];
+      for (let i = 0; i < 80; i++) {
+        cocoTrail.push({ x: player.x - (79 - i) * 0.6, y: player.y + 4, facing: player.facing, z: 0 });
+      }
+      let lastTrailX = player.x, lastTrailY = player.y;
+
+      const kittenNodes = [];
+      const SK_API = window.StrayKittens;
+      const rescuedIdsInit = SK_API ? SK_API.loadRescued() : [];
+
+      if (SK_API) {
+        SK_API.STRAY_KITTENS.forEach((kit, idx) => {
+          const isRes = rescuedIdsInit.includes(kit.id);
+          const group = new PIXI.Container();
+
+          // 未救援時的可愛小紙箱草窩
+          const nestG = new PIXI.Graphics();
+          nestG.roundRect(-24, -4, 48, 22, 6).fill({ color: 0xD6A166 }).stroke({ width: 2.2, color: 0x6B3A18 });
+          nestG.moveTo(-24, 2).lineTo(-30, -4).lineTo(-18, -4).closePath().fill({ color: 0xE6B980 }).stroke({ width: 1.8, color: 0x6B3A18 });
+          nestG.moveTo(24, 2).lineTo(30, -4).lineTo(18, -4).closePath().fill({ color: 0xE6B980 }).stroke({ width: 1.8, color: 0x6B3A18 });
+          nestG.visible = !isRes;
+
+          const sh = new PIXI.Sprite(shadowTex);
+          sh.anchor.set(0.5);
+          sh.position.set(0, 12);
+          sh.scale.set(0.32, 0.14);
+
+          const body = new PIXI.Sprite(createKittenTexture(kit));
+          body.anchor.set(0.5, 0.8);
+          body.scale.set(0.56);
+
+          const plate = new PIXI.Sprite(createSignTexture(isRes ? '💖' : '🐾', isRes ? kit.name : `${kit.name}・喵嗚`, isRes));
+          plate.anchor.set(0.5, 1);
+          plate.position.set(0, -34);
+          plate.scale.set(0.34);
+
+          group.addChild(sh, nestG, body, plate);
+
+          const startPos = isRes
+            ? { x: player.x - 28 * (rescuedIdsInit.indexOf(kit.id) + 1), y: player.y + 8 }
+            : { x: kit.x, y: kit.y };
+          group.position.set(startPos.x, startPos.y);
+          group.zIndex = startPos.y;
+          depthLayer.addChild(group);
+
+          kittenNodes.push({
+            kit,
+            group,
+            nestG,
+            body,
+            sh,
+            plate,
+            rescued: isRes,
+            x: startPos.x,
+            y: startPos.y,
+            facing: 1,
+            phase: idx * 1.15
+          });
+        });
+      }
+
+      function openKittenRescue(kit) {
+        if (!SK_API || puzzleModalOpen) return;
+        puzzleModalOpen = true;
+        player.tapTarget = null;
+        resetTouchStick();
+        closeRpgDialog();
+        const jr = document.getElementById('roblox-jump-ring');
+        if (jr) { jr.style.opacity = '0'; jr.style.pointerEvents = 'none'; }
+
+        SK_API.openRescueModal(kit, {
+          onRescued: (savedKit) => {
+            const node = kittenNodes.find(n => n.kit.id === savedKit.id);
+            if (node && !node.rescued) {
+              node.rescued = true;
+              node.nestG.visible = false;
+              node.plate.texture = createSignTexture('💖', savedKit.name, true);
+              spawnDust(node.x, node.y, 4);
+              spawnRipple(node.x, node.y, 0xF472B6);
+            }
+          },
+          onClose: (didSolve) => {
+            puzzleModalOpen = false;
+            if (!didSolve) dismissedTargetKey = `kitten|${kit.id}`;
+            if (jr) { jr.style.opacity = ''; jr.style.pointerEvents = ''; }
+            updateHudAndProximity(true);
+          }
+        });
+      }
+
       // 8. 大氣層：陽光斜射神光光束、飄落櫻花瓣與最近 NPC 對話氣泡
       const sunShafts = new PIXI.Graphics();
       for (let i = 0; i < 6; i++) {
@@ -2035,6 +2206,17 @@
             }
           }
         }
+        // 優先偵測走失小貓（靠近即觸發救援任務！）
+        if (!hit && kittenNodes.length) {
+          for (const kn of kittenNodes) {
+            if (kn.rescued || !isZoneUnlocked(kn.kit.zone)) continue;
+            const dk = Math.hypot(player.x - kn.x, player.y - kn.y);
+            if (dk < 78) {
+              hit = { kind: 'kitten', key: `kitten|${kn.kit.id}`, data: kn.kit };
+              break;
+            }
+          }
+        }
         if (!hit) {
           for (const c of COTTAGES) {
             const dNpc = Math.hypot(player.x - (c.x - 48), player.y - (c.y + 78));
@@ -2062,7 +2244,8 @@
           player.tapTarget = null;
           resetTouchStick();
           MathKit.SoundFX.pop(3);
-          openRpgDialog(hit);
+          if (hit.kind === 'kitten') openKittenRescue(hit.data);
+          else openRpgDialog(hit);
         } else if (!hit && dialogOpen) {
           closeRpgDialog();
         }
@@ -2298,8 +2481,25 @@
         } else {
           const list = computeAchievements();
           const unlocked = list.filter(a => a.unlocked).length;
-          document.getElementById('bag-ach-summary').textContent = `🏅 已解鎖 ${unlocked} / ${list.length} 項村莊成就`;
-          document.getElementById('bag-ach-grid').innerHTML = list.map(a => `
+          const rescuedKits = SK_API ? SK_API.loadRescued() : [];
+          const totalKits = SK_API ? SK_API.STRAY_KITTENS.length : 0;
+          document.getElementById('bag-ach-summary').textContent =
+            `🏅 成就 ${unlocked}/${list.length}・🐾 已救援小貓 ${rescuedKits.length}/${totalKits}`;
+          const kittenCards = SK_API ? SK_API.STRAY_KITTENS.map(k => {
+            const ok = rescuedKits.includes(k.id);
+            return `
+              <div class="rounded-2xl border-2 p-2.5 flex items-center gap-2.5 ${
+                ok ? 'bg-[#FFF0F6] border-pink-300' : 'bg-stone-50 border-stone-200 opacity-70'
+              }">
+                <div class="shrink-0">${ok ? SK_API.kittenPortraitSVG(k, 44) : '<div class="w-11 h-11 rounded-xl bg-white border border-stone-200 flex items-center justify-center text-xl">🐾</div>'}</div>
+                <div class="min-w-0">
+                  <div class="text-sm font-black text-[#4A2002] truncate">${ok ? `${k.rewardIcon} ${k.name}（${k.rewardName}）` : `走失小貓・${k.name}`}</div>
+                  <div class="text-xs text-[#7A5534] leading-snug truncate">${ok ? `${k.breed}・跟隨中 💖` : `出沒於 ${k.zoneLabel}`}</div>
+                </div>
+              </div>
+            `;
+          }).join('') : '';
+          document.getElementById('bag-ach-grid').innerHTML = kittenCards + list.map(a => `
             <div class="rounded-2xl border-2 p-3 flex items-center gap-3 ${
               a.unlocked ? 'bg-[#FFF8E6] border-amber-400' : 'bg-stone-50 border-stone-200 opacity-65'
             }">
@@ -2464,6 +2664,15 @@
           mctx.beginPath(); mctx.arc(c.x * sx, c.y * sy, 3.2, 0, Math.PI * 2); mctx.fill(); mctx.stroke();
         }
 
+        // 走失小貓粉紅閃爍雷達點
+        for (const kn of kittenNodes) {
+          if (kn.rescued || !isZoneUnlocked(kn.kit.zone)) continue;
+          const kr = 2.7 + Math.sin(t * 6 + kn.phase) * 0.7;
+          mctx.fillStyle = '#F472B6';
+          mctx.strokeStyle = '#FFFFFF'; mctx.lineWidth = 1;
+          mctx.beginPath(); mctx.arc(kn.x * sx, kn.y * sy, kr, 0, Math.PI * 2); mctx.fill(); mctx.stroke();
+        }
+
         mctx.strokeStyle = 'rgba(255, 255, 255, 0.58)';
         mctx.lineWidth = 1;
         mctx.strokeRect(view.camX * sx, view.camY * sy, view.viewW * sx, view.viewH * sy);
@@ -2551,6 +2760,22 @@
               }
               return;
             }
+          }
+        }
+
+        // 點擊走失小貓可直接走近或開啟救援任務
+        for (const kn of kittenNodes) {
+          if (kn.rescued || !isZoneUnlocked(kn.kit.zone)) continue;
+          if (Math.hypot(wx - kn.x, wy - (kn.y - 12)) < 46) {
+            dismissedTargetKey = '';
+            MathKit.SoundFX.click();
+            spawnRipple(kn.x, kn.y, 0xF472B6);
+            if (Math.hypot(player.x - kn.x, player.y - kn.y) < 115) {
+              openKittenRescue(kn.kit);
+            } else {
+              player.tapTarget = { x: kn.x, y: kn.y + 24 };
+            }
+            return;
           }
         }
 
@@ -2747,6 +2972,50 @@
         kokoBody.scale.x = player.facing * 0.5;
         kokoBody.texture = !moving ? kokoTexIdle : (Math.sin(player.walkPhase) >= 0 ? kokoTexStepA : kokoTexStepB);
         kokoNameplate.y = -50 + bob - player.z;
+
+        // 紀錄可可行走足跡，並更新 6 隻走失／跟隨小貓動畫
+        if (Math.hypot(player.x - lastTrailX, player.y - lastTrailY) >= 5.5) {
+          cocoTrail.push({ x: player.x, y: player.y, facing: player.facing, z: player.z });
+          if (cocoTrail.length > 130) cocoTrail.shift();
+          lastTrailX = player.x;
+          lastTrailY = player.y;
+        }
+        let followSlot = 0;
+        for (const kn of kittenNodes) {
+          if (kn.rescued) {
+            const idx = Math.max(0, cocoTrail.length - 1 - (followSlot * 8 + 7));
+            const target = cocoTrail[idx] || { x: player.x - 28 * (followSlot + 1), y: player.y + 6, facing: player.facing, z: 0 };
+            const dxk = target.x - kn.x;
+            const dyk = target.y - kn.y;
+            const distk = Math.hypot(dxk, dyk);
+            // 若玩家傳送太遠則直接瞬移到隊伍後方，否則平滑跟上
+            if (distk > 260) {
+              kn.x = target.x;
+              kn.y = target.y;
+            } else {
+              kn.x += dxk * 0.2;
+              kn.y += dyk * 0.2;
+            }
+            if (Math.abs(dxk) > 0.35) kn.facing = dxk > 0 ? 1 : -1;
+            const kMove = distk > 2.2;
+            const kBob = kMove ? Math.abs(Math.sin(t * 14 + kn.phase)) * -4.2 : Math.sin(t * 3.5 + kn.phase) * -1.2;
+            const kHop = (target.z || 0) * 0.72;
+            kn.group.position.set(kn.x, kn.y);
+            kn.group.zIndex = kn.y;
+            kn.body.y = kBob - kHop;
+            kn.body.scale.x = kn.facing * 0.56;
+            kn.plate.y = -34 + kBob - kHop;
+            followSlot++;
+          } else {
+            const shiver = Math.sin(t * 5.2 + kn.phase) * 1.4;
+            const breath = Math.sin(t * 3.2 + kn.phase) * -1.8;
+            kn.group.position.set(kn.x, kn.y);
+            kn.group.zIndex = kn.y;
+            kn.body.x = shiver * 0.5;
+            kn.body.y = -2 + breath;
+            kn.plate.y = -36 + Math.sin(t * 4 + kn.phase) * 2.5;
+          }
+        }
 
         // 微風輕輕搖曳樹木與溫暖路燈呼吸光暈
         for (const tr of treeSprites) {
