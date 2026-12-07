@@ -1577,7 +1577,7 @@
       : variant === 'paid'
         ? 'bg-rose-50 border-rose-300 text-rose-400 opacity-45 line-through'
         : 'bg-gradient-to-b from-[#FED7AA] to-[#D97706] border-[#92400E] text-[#451A03]';
-    return `<span class="inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full border-2 shadow-sm text-sm font-black tabular-nums select-none ${ring}">1</span>`;
+    return `<span class="inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-full border-2 shadow-sm text-xs sm:text-sm font-black tabular-nums select-none ${ring}">1</span>`;
   }
 
   function renderCoinCalc(container, cfg, vState) {

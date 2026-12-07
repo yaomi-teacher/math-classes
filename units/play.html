@@ -163,8 +163,8 @@
 
   <script src="../assets/shared-kit.js?v=20261207m"></script>
   <script src="../assets/zhuyin-low.js?v=20261207n"></script>
-  <script src="../assets/visuals.js?v=20261207n"></script>
-  <script src="../assets/units-early.js?v=20261207n"></script>
+  <script src="../assets/visuals.js?v=20261207o"></script>
+  <script src="../assets/units-early.js?v=20261207o"></script>
   <script src="../assets/units-fractions.js?v=20261207k"></script>
   <script src="../assets/units-decimals.js?v=20261207k"></script>
   <script src="../assets/units-geometry.js?v=20261207k"></script>
@@ -403,8 +403,8 @@
                 <span>${UNIT.icon}</span>
                 <span>${UNIT.gradeLabel}・${UNIT.topic}</span>
               </div>
-              <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-[#7A3B08]">${UNIT.coverTitle}</h1>
-              <p class="text-base sm:text-lg text-[#6E533B] leading-relaxed max-w-md mx-auto font-bold whitespace-pre-line">${fmt(UNIT.coverDesc)}</p>
+              <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-[#7A3B08]">${UNIT.coverTitle || UNIT.title}</h1>
+              <p class="text-base sm:text-lg text-[#6E533B] leading-relaxed max-w-md mx-auto font-bold whitespace-pre-line">${fmt(UNIT.coverDesc || UNIT.subtitle || UNIT.summary || '')}</p>
             </div>
             ${allDone ? `
               <div class="rounded-2xl bg-emerald-50 border-2 border-emerald-300 px-4 py-3.5 max-w-md mx-auto space-y-3">

@@ -378,6 +378,8 @@
     order: 4,
     icon: '🪙',
     title: '低年級｜30 以內的加減',
+    coverTitle: '30 以內的加減',
+    coverDesc: '用 10 元和 1 元錢幣，動手換錢玩出進位與借位！',
     subtitle: '用 10 元和 1 元錢幣玩出進位與借位！',
     badgeIcon: '💰',
     badgeName: '錢幣小管家勳章',
