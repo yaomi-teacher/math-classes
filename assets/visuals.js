@@ -342,35 +342,43 @@
   }
 
   /* =====================================================================
-     6. 位值表與小數點搬家機 (place_value — 手機直式獨立小數點欄不重疊)
+     6. 位值表與小數點搬家機 (place_value — 手機直式獨立小數點欄不重疊、空白格不放黑點)
      ===================================================================== */
   function renderPlaceValue(container, cfg, vState) {
+    const isBlank = !!cfg.blank;
+    const hideLabels = !!cfg.hideLabels;
     const base = cfg.baseValue !== undefined ? cfg.baseValue : 3.45;
     if (vState.shift === undefined) vState.shift = 0;
     const val = Number((base * Math.pow(10, vState.shift)).toPrecision(10));
     const fixed = val.toFixed(3);
-    const [intPart, decPart] = fixed.split('.');
+    const [intPart, rawDecPart] = fixed.split('.');
+    const decPart = rawDecPart.replace(/0+$/, '');
     const padded = intPart.padStart(3, ' ');
+
     const leftCols = [
-      { label: '百', full: '百位', d: padded[padded.length - 3].trim() || '' },
-      { label: '十', full: '十位', d: padded[padded.length - 2].trim() || '' },
-      { label: '個', full: '個位', d: padded[padded.length - 1] }
+      { label: '百', full: '百位', d: isBlank ? '' : (padded[padded.length - 3].trim() || '') },
+      { label: '十', full: '十位', d: isBlank ? '' : (padded[padded.length - 2].trim() || '') },
+      { label: '個', full: '個位', d: isBlank ? '' : padded[padded.length - 1] }
     ];
     const rightCols = [
-      { label: '十分', full: '十分位', d: decPart[0] },
-      { label: '百分', full: '百分位', d: decPart[1] },
-      { label: '千分', full: '千分位', d: decPart[2] }
+      { label: '十分', full: '十分位', d: isBlank ? '' : (decPart[0] || '') },
+      { label: '百分', full: '百分位', d: isBlank ? '' : (decPart[1] || '') },
+      { label: '千分', full: '千分位', d: isBlank ? '' : (decPart[2] || '') }
     ];
 
-    const colCard = (c) => `
-      <div class="flex-1 min-w-0 bg-white border-2 border-[#EEDAB6] rounded-xl py-2 px-0.5 sm:px-1.5">
-        <div class="text-[11px] sm:text-xs font-bold text-[#8A5A32] whitespace-nowrap">
-          <span class="sm:hidden">${c.label}</span>
-          <span class="hidden sm:inline">${c.full}</span>
+    const colCard = (c) => {
+      const isHighlight = !isBlank && cfg.highlightDigit !== undefined && c.d === String(cfg.highlightDigit);
+      return `
+        <div class="flex-1 min-w-0 ${isHighlight ? 'bg-amber-50 border-amber-400' : 'bg-white border-[#EEDAB6]'} border-2 rounded-xl py-2 px-0.5 sm:px-1.5">
+          <div class="text-[11px] sm:text-xs font-bold ${isHighlight ? 'text-amber-700' : 'text-[#8A5A32]'} whitespace-nowrap">
+            ${hideLabels
+              ? (isHighlight ? '？位' : '&nbsp;')
+              : `<span class="sm:hidden">${c.label}</span><span class="hidden sm:inline">${c.full}</span>`}
+          </div>
+          <div class="text-xl sm:text-2xl font-black tabular-nums ${isHighlight ? 'text-amber-700' : 'text-[#5C3310]'} mt-0.5 min-h-[1.75rem] sm:min-h-[2rem]">${c.d === '' ? '&nbsp;' : c.d}</div>
         </div>
-        <div class="text-xl sm:text-2xl font-black tabular-nums text-[#5C3310] mt-0.5">${c.d === '' ? '·' : c.d}</div>
-      </div>
-    `;
+      `;
+    };
 
     container.innerHTML = `
       <div class="space-y-3 text-center">
@@ -379,7 +387,8 @@
           <div class="flex items-end justify-center pb-1.5 w-3 sm:w-4 shrink-0 text-2xl sm:text-3xl font-black text-rose-500 leading-none">.</div>
           ${rightCols.map(colCard).join('')}
         </div>
-        ${cfg.interactive !== false ? `
+        ${cfg.caption ? `<p class="text-xs sm:text-sm font-bold text-[#8A5A32]">${cfg.caption}</p>` : ''}
+        ${!isBlank && cfg.interactive !== false ? `
           <div class="grid grid-cols-3 gap-1.5 max-w-md mx-auto text-xs font-extrabold">
             <button type="button" data-pv="-1" class="btn-cream min-h-[38px] px-2 py-1.5 rounded-full cursor-pointer">÷ 10</button>
             <button type="button" data-pv="0" class="btn-cream min-h-[38px] px-2 py-1.5 rounded-full cursor-pointer">還原 ${base}</button>
@@ -397,7 +406,7 @@
         MathKit.SoundFX.click();
         const op = Number(btn.dataset.pv);
         if (op === 0) vState.shift = 0;
-        else vState.shift = Math.max(-2, Math.min(2, vState.shift + op));
+        else vState.shift = Math.max(-3, Math.min(3, vState.shift + op));
         renderPlaceValue(container, cfg, vState);
       });
     });

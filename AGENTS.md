@@ -116,7 +116,7 @@ AI 自行判斷需要哪些設計原則、規格、視覺參考、原型與驗�
   - 模式二｜分年級闖關清單：https://yaomi-teacher.github.io/math-classes/list.html
 - **核心檔案結構**：
   - `index.html`、`assets/home-bg.jpg`：Mobile-First 滿版手繪校園背景極簡入口首頁（無頭像、超大白字標題與簡介、暖金實心與霧面玻璃雙模式大按鈕、頁尾無外框姚老師簡介與聯絡資訊）
-  - `campus.html`：與首頁 `home-bg.jpg` 視覺一脈相承的全螢幕 2.5D 童話數學村莊大地圖 RPG（中央荷花池塘與木拱橋廣場、三大年級聚落 15 棟手繪木屋教室、石拱橋小溪、即時小地圖雷達、任務羅盤與 Roblox 360° 動態搖桿）
+  - `campus.html`、`assets/village/*.webp`：以 **PixiJS v8 WebGL 引擎**驅動的 2.5D 手繪童話數學村莊大地圖 RPG（16 張與首頁 `home-bg.jpg` 同畫風手繪精靈、獨立鵝卵石步道、荷花池木橋廣場、三大聚落 15 棟木屋、陽光神光與風吹樹搖、即時小地圖雷達、正中央事件對話框與 Roblox 360° 動態搖桿）
   - `list.html`：Mobile-First 分年級闖關清單模式與 15 單元勳章牆
   - `assets/shared.css`、`assets/shared-kit.js`、`assets/visuals.js`：統一繪本風樣式、三花貓可可 SVG、Web Audio 音效、進度儲存與 8 種互動教具
   - `assets/units-fractions.js`、`assets/units-decimals.js`、`assets/units-geometry.js`：14 個分數／小數／幾何題庫單元
