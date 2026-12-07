@@ -86,7 +86,7 @@ Object.assign(window.MATH_UNITS, {
         chapter: '一位小數簡易加減',
         prompt: '杯子裡原本有 0.4 公升果汁，再倒入 0.5 公升，現在一共有幾公升？',
         hint: '4 個 0.1 加上 5 個 0.1，一共是 9 個 0.1 ＝ 0.9 公升！',
-        visual: { kind: 'decimal_grid', mode: 'tenths', barsCount: 1, shaded: 4, clickable: true },
+        visual: { kind: 'decimal_grid', mode: 'tenths', barsCount: 1, shaded: 4, baseShaded: 4, clickable: true },
         inputType: 'number',
         allowDecimal: true,
         unit: '公升',

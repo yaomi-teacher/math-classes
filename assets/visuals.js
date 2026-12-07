@@ -266,10 +266,16 @@
     const mode = cfg.mode || 'tenths'; // 'tenths' | 'hundredths'
     const maxCount = mode === 'tenths' ? (cfg.barsCount || 1) * 10 : 100;
     const stepVal = mode === 'tenths' ? 0.1 : 0.01;
+    const decimals = mode === 'tenths' ? 1 : 2;
     const clickable = cfg.clickable !== false;
-    if (vState.count === undefined) vState.count = cfg.shaded || 0;
+    const baseShaded = typeof cfg.baseShaded === 'number' ? cfg.baseShaded : null;
+    const minCount = baseShaded !== null ? baseShaded : 0;
+    if (vState.count === undefined) vState.count = cfg.shaded !== undefined ? cfg.shaded : minCount;
 
-    const valStr = (vState.count * stepVal).toFixed(mode === 'tenths' ? 1 : 2);
+    const valStr = (vState.count * stepVal).toFixed(decimals);
+    const baseStr = baseShaded !== null ? (baseShaded * stepVal).toFixed(decimals) : '';
+    const addedCount = baseShaded !== null ? Math.max(0, vState.count - baseShaded) : 0;
+    const addedStr = (addedCount * stepVal).toFixed(decimals);
 
     let gridHTML = '';
     if (mode === 'tenths') {
@@ -279,8 +285,11 @@
           ${Array.from({ length: 10 }, (_, ci) => {
             const idx = bi * 10 + ci;
             const on = idx < vState.count;
+            const isAdded = baseShaded !== null && idx >= baseShaded && on;
+            const fillCls = !on ? 'bg-[#FFFDF7]' : (isAdded ? 'bg-teal-500' : 'bg-amber-400');
+            const hoverCls = clickable ? (baseShaded !== null && idx < baseShaded ? 'cursor-default' : 'cursor-pointer hover:bg-teal-100') : '';
             return `<button type="button" data-dg="${idx}" ${clickable ? '' : 'disabled'}
-              class="flex-1 border-r last:border-r-0 border-[#7A3B08]/35 transition-colors ${on ? 'bg-amber-400' : 'bg-[#FFFDF7]'} ${clickable ? 'cursor-pointer hover:bg-amber-100' : ''}"></button>`;
+              class="flex-1 border-r last:border-r-0 border-[#7A3B08]/35 transition-colors ${fillCls} ${hoverCls}"></button>`;
           }).join('')}
         </div>
       `).join('');
@@ -289,21 +298,41 @@
         <div class="grid grid-cols-10 gap-0.5 w-52 h-52 sm:w-56 sm:h-56 mx-auto p-1.5 rounded-2xl bg-[#FFF4D6] border-2 border-[#7A3B08]">
           ${Array.from({ length: 100 }, (_, i) => {
             const on = i < vState.count;
+            const isAdded = baseShaded !== null && i >= baseShaded && on;
+            const fillCls = !on ? 'bg-white' : (isAdded ? 'bg-amber-500' : 'bg-teal-500');
             return `<button type="button" data-dg="${i}" ${clickable ? '' : 'disabled'}
-              class="rounded-[2px] border border-[#7A3B08]/20 ${on ? 'bg-teal-500' : 'bg-white'} ${clickable ? 'cursor-pointer' : ''}"></button>`;
+              class="rounded-[2px] border border-[#7A3B08]/20 ${fillCls} ${clickable ? 'cursor-pointer' : ''}"></button>`;
           }).join('')}
         </div>
       `;
     }
+
+    const readoutHTML = baseShaded !== null
+      ? `
+        <div class="inline-flex flex-wrap items-center justify-center gap-2 px-3.5 py-1.5 rounded-full bg-white border-2 border-[#EEDAB6] tabular-nums text-xs sm:text-sm font-extrabold">
+          <span class="inline-flex items-center gap-1 text-[#7A3B08]">
+            <span class="w-3 h-3 rounded-sm bg-amber-400 border border-[#7A3B08]/50 inline-block"></span>
+            原本 <strong class="text-amber-600">${baseStr}</strong>
+          </span>
+          <span class="text-[#8A5A32]">＋</span>
+          <span class="inline-flex items-center gap-1 text-[#7A3B08]">
+            <span class="w-3 h-3 rounded-sm bg-teal-500 border border-[#7A3B08]/50 inline-block"></span>
+            再倒入 <strong class="text-teal-600">${addedStr}</strong>
+          </span>
+        </div>
+      `
+      : `
+        <div class="inline-block px-3.5 py-1 rounded-full bg-white border-2 border-[#EEDAB6] tabular-nums text-xs sm:text-sm font-extrabold">
+          ${cfg.hideReadout ? `已塗色 <strong class="text-amber-600">${vState.count}</strong> 格` : `目前小數：<strong class="text-amber-600">${valStr}</strong>`}
+        </div>
+      `;
 
     container.innerHTML = `
       <div class="space-y-3 text-center">
         ${gridHTML}
         ${clickable ? `
           <div class="space-y-2">
-            <div class="inline-block px-3.5 py-1 rounded-full bg-white border-2 border-[#EEDAB6] tabular-nums text-xs sm:text-sm font-extrabold">
-              ${cfg.hideReadout ? `已塗色 <strong class="text-amber-600">${vState.count}</strong> 格` : `目前小數：<strong class="text-amber-600">${valStr}</strong>`}
-            </div>
+            ${readoutHTML}
             <div class="flex flex-wrap items-center justify-center gap-1.5 text-xs font-extrabold">
               ${mode === 'hundredths' ? `<button type="button" data-dstep="-10" class="btn-cream min-h-[38px] px-3 py-1.5 rounded-full cursor-pointer">−0.1</button>` : ''}
               <button type="button" data-dstep="-1" class="btn-cream min-h-[38px] px-3.5 py-1.5 rounded-full cursor-pointer">−${stepVal}</button>
@@ -323,8 +352,10 @@
       container.querySelectorAll('[data-dg]').forEach(btn => {
         btn.addEventListener('click', () => {
           const i = Number(btn.dataset.dg);
+          if (i < minCount) return;
           MathKit.SoundFX.click();
-          vState.count = (i + 1 === vState.count) ? i : i + 1;
+          const next = (i + 1 === vState.count) ? i : i + 1;
+          vState.count = Math.max(minCount, next);
           renderDecimalGrid(container, cfg, vState, onChange);
           if (onChange) onChange(vState);
         });
@@ -333,7 +364,7 @@
         btn.addEventListener('click', () => {
           const d = Number(btn.dataset.dstep);
           MathKit.SoundFX.click();
-          vState.count = Math.max(0, Math.min(maxCount, vState.count + d));
+          vState.count = Math.max(minCount, Math.min(maxCount, vState.count + d));
           renderDecimalGrid(container, cfg, vState, onChange);
           if (onChange) onChange(vState);
         });
