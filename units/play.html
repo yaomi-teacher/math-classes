@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="../assets/shared.css?v=20261207e" />
+  <link rel="stylesheet" href="../assets/shared.css?v=20261207j" />
 </head>
 <body class="min-h-screen m-0 p-0 antialiased selection:bg-amber-200 selection:text-amber-950">
   <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50 w-full h-full"></canvas>
@@ -91,16 +91,16 @@
     </div>
   </div>
 
-  <script src="../assets/shared-kit.js?v=20261207i"></script>
-  <script src="../assets/visuals.js?v=20261207i"></script>
-  <script src="../assets/units-early.js?v=20261207i"></script>
-  <script src="../assets/units-fractions.js?v=20261207i"></script>
-  <script src="../assets/units-decimals.js?v=20261207i"></script>
-  <script src="../assets/units-geometry.js?v=20261207i"></script>
+  <script src="../assets/shared-kit.js?v=20261207j"></script>
+  <script src="../assets/zhuyin-low.js?v=20261207j"></script>
+  <script src="../assets/visuals.js?v=20261207j"></script>
+  <script src="../assets/units-early.js?v=20261207j"></script>
+  <script src="../assets/units-fractions.js?v=20261207j"></script>
+  <script src="../assets/units-decimals.js?v=20261207j"></script>
+  <script src="../assets/units-geometry.js?v=20261207j"></script>
   <script>
     (function () {
       'use strict';
-      const fmt = (s) => MathKit.formatFractions(s);
 
       const params = new URLSearchParams(window.location.search);
       const unitId = params.get('unit') || 'frac-low-2';
@@ -124,6 +124,14 @@
       }
 
       const UNIT = (window.MATH_UNITS && window.MATH_UNITS[unitId]) || window.MATH_UNITS['frac-low-2'];
+      const IS_LOW_GRADE = UNIT.grade === 'low';
+      window.ZH_LOW_ACTIVE = IS_LOW_GRADE;
+      if (IS_LOW_GRADE) document.body.classList.add('grade-low');
+      const fmt = (s) => {
+        let out = MathKit.formatFractions(s);
+        if (IS_LOW_GRADE && window.ZhuyinLow) out = window.ZhuyinLow.annotate(out);
+        return out;
+      };
       const MISSIONS = UNIT.missions;
       const Confetti = MathKit.createConfetti('confetti-canvas');
 
@@ -474,9 +482,9 @@
                   <span class="px-2.5 py-0.5 rounded-full bg-[#7A3B08] text-white text-xs font-extrabold">
                     第 ${state.missionIdx + 1} / ${MISSIONS.length} 題
                   </span>
-                  <span class="text-sm font-extrabold text-amber-700">${UNIT.icon} ${m.chapter}</span>
+                  <span class="text-sm font-extrabold text-amber-700">${UNIT.icon} ${fmt(m.chapter)}</span>
                 </div>
-                <p class="text-base sm:text-lg font-extrabold text-[#5C3310] leading-loose pt-0.5">${fmt(m.prompt)}</p>
+                <p class="low-prompt-text text-base sm:text-lg font-extrabold text-[#5C3310] leading-loose pt-0.5">${fmt(m.prompt)}</p>
               </div>
             </div>
 

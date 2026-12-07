@@ -241,3 +241,78 @@ input[type="number"] { -moz-appearance: textfield; }
   min-width: 1.2em;
 }
 
+/* 低年級國小標準右側直排注音（跨裝置一致呈現、不破壞原本繪本風格） */
+.zy-wrap {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: baseline;
+  line-height: 1.42;
+  margin-right: 0.03em;
+}
+.zy-han {
+  font-size: 1em;
+  line-height: 1.15;
+}
+.zy-bpmf {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.43em;
+  line-height: 0.94;
+  font-weight: 700;
+  color: #8A5A32;
+  margin-left: 0.05em;
+  padding-right: 0.34em;
+  min-width: 1.32em;
+  position: relative;
+  user-select: none;
+  font-family: "Noto Sans TC", sans-serif;
+}
+.zy-bpmf-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 0.96;
+}
+.zy-tone {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 1.05em;
+  line-height: 1;
+}
+.zy-tone-light {
+  font-size: 0.85em;
+  line-height: 0.5;
+  margin-bottom: 0.1em;
+}
+
+/* 低年級字體微放大：閱讀更輕鬆，同時維持原本繪本清爽版面與一屏體驗 */
+body.grade-low .low-prompt-text {
+  font-size: 1.22rem !important;
+  line-height: 1.85 !important;
+}
+@media (min-width: 640px) {
+  body.grade-low .low-prompt-text {
+    font-size: 1.38rem !important;
+    line-height: 1.85 !important;
+  }
+}
+body.grade-low [data-choice] {
+  font-size: 1.14rem !important;
+  line-height: 1.65 !important;
+  min-height: 60px !important;
+  padding-top: 0.65rem !important;
+  padding-bottom: 0.65rem !important;
+}
+body.grade-low #hint-slot,
+body.grade-low #feedback-slot {
+  font-size: 1.06rem !important;
+  line-height: 1.78 !important;
+}
+body.grade-low .btn-green-3d .zy-bpmf {
+  color: rgba(255, 255, 255, 0.92);
+}
+

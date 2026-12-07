@@ -3,7 +3,9 @@
   'use strict';
 
   function fmt(s) {
-    return (global.MathKit && global.MathKit.formatFractions) ? global.MathKit.formatFractions(s) : String(s || '');
+    let out = (global.MathKit && global.MathKit.formatFractions) ? global.MathKit.formatFractions(s) : String(s || '');
+    if (global.ZH_LOW_ACTIVE && global.ZhuyinLow) out = global.ZhuyinLow.annotate(out);
+    return out;
   }
 
   function polar(cx, cy, r, deg) {
