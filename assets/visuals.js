@@ -1556,6 +1556,196 @@
     }
   }
 
+  /* =====================================================================
+     12. 30 以內錢幣加減互動教具 (coin_calc：10元/1元、湊十進位、退一當十借位)
+     ===================================================================== */
+  function coinTenHTML(variant) {
+    const ring = variant === 'new'
+      ? 'bg-gradient-to-b from-[#FFF1A8] to-[#F5B73B] border-[#B45309] text-[#5C2B04] ring-2 ring-amber-400/70'
+      : variant === 'paid'
+        ? 'bg-slate-100 border-slate-300 text-slate-400 opacity-45 line-through'
+        : 'bg-gradient-to-b from-[#F8FAFC] to-[#CBD5E1] border-[#64748B] text-[#334155]';
+    return `<span class="inline-flex flex-col items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-full border-[3px] shadow-sm font-black leading-none select-none ${ring}">
+      <span class="text-sm sm:text-base tabular-nums">10</span>
+      <span class="text-[9px] font-extrabold -mt-0.5">元</span>
+    </span>`;
+  }
+
+  function coinOneHTML(variant) {
+    const ring = variant === 'new'
+      ? 'bg-gradient-to-b from-[#FDE68A] to-[#F59E0B] border-[#B45309] text-[#5C2B04] ring-2 ring-amber-300'
+      : variant === 'paid'
+        ? 'bg-rose-50 border-rose-300 text-rose-400 opacity-45 line-through'
+        : 'bg-gradient-to-b from-[#FED7AA] to-[#D97706] border-[#92400E] text-[#451A03]';
+    return `<span class="inline-flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full border-2 shadow-sm text-sm font-black tabular-nums select-none ${ring}">1</span>`;
+  }
+
+  function renderCoinCalc(container, cfg, vState) {
+    const op = cfg.op || 'add';
+    const a = Number(cfg.a || 0);
+    const b = Number(cfg.b || 0);
+    const aT = Math.floor(a / 10), aO = a % 10;
+    const bT = Math.floor(b / 10), bO = b % 10;
+
+    if (op === 'add') {
+      const exchanged = !!vState.exchanged;
+      const canCarry = (aO + bO) >= 10;
+      const tensHtml = [];
+      for (let i = 0; i < aT; i++) tensHtml.push(coinTenHTML('base'));
+      for (let i = 0; i < bT; i++) tensHtml.push(coinTenHTML('new'));
+      if (exchanged && canCarry) tensHtml.push(coinTenHTML('new'));
+
+      const onesHtml = [];
+      if (exchanged && canCarry) {
+        const rem = aO + bO - 10;
+        for (let i = 0; i < rem; i++) onesHtml.push(coinOneHTML('new'));
+      } else {
+        for (let i = 0; i < aO; i++) onesHtml.push(coinOneHTML('base'));
+        for (let i = 0; i < bO; i++) onesHtml.push(coinOneHTML('new'));
+      }
+
+      const showT = aT + bT + (exchanged && canCarry ? 1 : 0);
+      const showO = (exchanged && canCarry) ? (aO + bO - 10) : (aO + bO);
+
+      container.innerHTML = `
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-center gap-2 flex-wrap">
+            <span class="px-3 py-1 rounded-full bg-amber-100 border border-amber-300 text-sm sm:text-base font-black text-[#7A3B08] tabular-nums">
+              ${a} ＋ ${b} ＝ ？
+            </span>
+            ${canCarry ? `
+              <button type="button" data-coin-carry
+                class="${exchanged ? 'btn-cream' : 'btn-amber-3d'} px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-black cursor-pointer">
+                ${exchanged ? '↩️ 換回 10 個 1 元看看' : '🔄 10 個 1 元換 1 個 10 元！'}
+              </button>
+            ` : ''}
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 sm:gap-3">
+            <div class="bg-[#FFF9E8] border-2 border-[#EEDAB6] rounded-2xl p-2.5 flex flex-col items-center gap-2 min-h-[104px]">
+              <div class="text-xs font-extrabold text-[#8A5A32]">十元區（${showT} 個）</div>
+              <div class="flex flex-wrap items-center justify-center gap-1.5">
+                ${tensHtml.length ? tensHtml.join('') : '<span class="text-xs text-[#B5895A] font-bold py-2">（0 個）</span>'}
+              </div>
+            </div>
+            <div class="bg-[#FFF9E8] border-2 border-[#EEDAB6] rounded-2xl p-2.5 flex flex-col items-center gap-2 min-h-[104px]">
+              <div class="text-xs font-extrabold text-[#8A5A32]">一元區（${showO} 個）</div>
+              <div class="flex flex-wrap items-center justify-center gap-1">
+                ${onesHtml.length ? onesHtml.join('') : '<span class="text-xs text-[#B5895A] font-bold py-2">（剛好換完！）</span>'}
+              </div>
+            </div>
+          </div>
+
+          <div class="text-center text-xs sm:text-sm font-bold text-[#8A5A32]">
+            ${canCarry
+              ? (exchanged
+                ? fmt('太棒了！滿 10 個 1 元換成 1 個 10 元囉，數數看十元區和一元區合起來是多少？')
+                : fmt('一元區滿 10 個了！點上方「🔄 換 1 個 10 元」看看進位怎麼變！'))
+              : fmt('把十元區和一元區的錢幣合起來數數看喔！')}
+          </div>
+        </div>
+      `;
+
+      const carryBtn = container.querySelector('[data-coin-carry]');
+      if (carryBtn) {
+        carryBtn.addEventListener('click', () => {
+          MathKit.SoundFX.click();
+          vState.exchanged = !vState.exchanged;
+          renderCoinCalc(container, cfg, vState);
+        });
+      }
+      return;
+    }
+
+    // 減法模式（支援 10 元換 10 個 1 元借位 + 付掉體驗）
+    const needBorrow = aO < bO;
+    const borrowed = !!vState.borrowed;
+    const paid = !!vState.paid;
+
+    const curT = borrowed && needBorrow ? (aT - 1) : aT;
+    const curO = borrowed && needBorrow ? (aO + 10) : aO;
+    const canPayNow = !needBorrow || borrowed;
+
+    const tensHtml = [];
+    for (let i = 0; i < curT; i++) {
+      const isPaidTen = paid && canPayNow && i >= (curT - bT);
+      tensHtml.push(coinTenHTML(isPaidTen ? 'paid' : 'base'));
+    }
+
+    const onesHtml = [];
+    for (let i = 0; i < curO; i++) {
+      const isPaidOne = paid && canPayNow && i >= (curO - bO);
+      const isNewOne = borrowed && needBorrow && i >= aO;
+      onesHtml.push(coinOneHTML(isPaidOne ? 'paid' : (isNewOne ? 'new' : 'base')));
+    }
+
+    const remT = (paid && canPayNow) ? (curT - bT) : curT;
+    const remO = (paid && canPayNow) ? (curO - bO) : curO;
+
+    container.innerHTML = `
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-center gap-2 flex-wrap">
+          <span class="px-3 py-1 rounded-full bg-rose-50 border border-rose-200 text-sm sm:text-base font-black text-rose-700 tabular-nums">
+            ${a} − ${b} ＝ ？
+          </span>
+          ${needBorrow ? `
+            <button type="button" data-coin-borrow
+              class="${borrowed ? 'btn-cream' : 'btn-amber-3d'} px-3 py-1.5 rounded-full text-xs sm:text-sm font-black cursor-pointer">
+              ${borrowed ? '↩️ 換回 10 元' : '🔄 1 個 10 元換 10 個 1 元'}
+            </button>
+          ` : ''}
+          ${canPayNow ? `
+            <button type="button" data-coin-pay
+              class="${paid ? 'btn-cream' : 'btn-green-3d'} px-3 py-1.5 rounded-full text-xs sm:text-sm font-black cursor-pointer">
+              ${paid ? '↩️ 收回錢幣' : `💸 付掉 ${b} 元`}
+            </button>
+          ` : ''}
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 sm:gap-3">
+          <div class="bg-[#FFF9E8] border-2 border-[#EEDAB6] rounded-2xl p-2.5 flex flex-col items-center gap-2 min-h-[104px]">
+            <div class="text-xs font-extrabold text-[#8A5A32]">十元區（剩 ${remT} 個）</div>
+            <div class="flex flex-wrap items-center justify-center gap-1.5">
+              ${tensHtml.length ? tensHtml.join('') : '<span class="text-xs text-[#B5895A] font-bold py-2">（0 個）</span>'}
+            </div>
+          </div>
+          <div class="bg-[#FFF9E8] border-2 border-[#EEDAB6] rounded-2xl p-2.5 flex flex-col items-center gap-2 min-h-[104px]">
+            <div class="text-xs font-extrabold text-[#8A5A32]">一元區（剩 ${remO} 個）</div>
+            <div class="flex flex-wrap items-center justify-center gap-1">
+              ${onesHtml.length ? onesHtml.join('') : '<span class="text-xs text-[#B5895A] font-bold py-2">（0 個）</span>'}
+            </div>
+          </div>
+        </div>
+
+        <div class="text-center text-xs sm:text-sm font-bold text-[#8A5A32]">
+          ${needBorrow && !borrowed
+            ? fmt(`一元區只有 ${aO} 個，不夠付 ${bO} 個 1 元！先點「🔄 1 個 10 元換 10 個 1 元」借位吧！`)
+            : (!paid
+              ? fmt(`現在 1 元夠付囉！點「💸 付掉 ${b} 元」看看剩下多少元！`)
+              : fmt('已經付掉囉！數數看沒被劃掉的十元和一元還剩多少元？'))}
+        </div>
+      </div>
+    `;
+
+    const borrowBtn = container.querySelector('[data-coin-borrow]');
+    if (borrowBtn) {
+      borrowBtn.addEventListener('click', () => {
+        MathKit.SoundFX.click();
+        vState.borrowed = !vState.borrowed;
+        if (!vState.borrowed) vState.paid = false;
+        renderCoinCalc(container, cfg, vState);
+      });
+    }
+    const payBtn = container.querySelector('[data-coin-pay]');
+    if (payBtn) {
+      payBtn.addEventListener('click', () => {
+        MathKit.SoundFX.click();
+        vState.paid = !vState.paid;
+        renderCoinCalc(container, cfg, vState);
+      });
+    }
+  }
+
   /* 分派入口 */
   function renderVisual(container, visualCfg, vState, onChange) {
     if (!visualCfg) { container.innerHTML = ''; return; }
@@ -1577,6 +1767,7 @@
       case 'length_compare': return renderLengthCompare(container, visualCfg, vState);
       case 'number_bond': return renderNumberBond(container, visualCfg, vState);
       case 'ten_frame_op': return renderTenFrameOp(container, visualCfg, vState);
+      case 'coin_calc': return renderCoinCalc(container, visualCfg, vState);
       default: container.innerHTML = '';
     }
   }

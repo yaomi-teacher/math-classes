@@ -366,4 +366,89 @@
       }
     ]
   };
+
+  /* =====================================================================
+     低年級第 4 單元：30 以內的加減（錢幣引導進位與借位）
+     ===================================================================== */
+  global.MATH_UNITS['early-low-4'] = {
+    id: 'early-low-4',
+    grade: 'low',
+    gradeLabel: '低年級',
+    topic: '30以內加減',
+    order: 4,
+    icon: '🪙',
+    title: '低年級｜30 以內的加減',
+    subtitle: '用 10 元和 1 元錢幣玩出進位與借位！',
+    badgeIcon: '💰',
+    badgeName: '錢幣小管家勳章',
+    summary: '用 10 元與 1 元硬幣體驗二位數加減、滿十換 10 元進位與 10 元換 10 個 1 元借位。',
+    missions: [
+      {
+        id: 'el4_1',
+        chapter: '十元與一元合起來',
+        prompt: '可可有 13 元，媽媽又給 4 元，現在一共有幾元？',
+        hint: '1 個 10 元不變，1 元有 3 個再加 4 個是 7 個，合起來是 17 元！',
+        visual: { kind: 'coin_calc', op: 'add', a: 13, b: 4 },
+        inputType: 'number',
+        unit: '元',
+        answer: 17,
+        answerText: '17 元（13 ＋ 4 ＝ 17）'
+      },
+      {
+        id: 'el4_2',
+        chapter: '滿十換十元（進位）',
+        prompt: '錢包有 17 元，再存進 5 元，一共有幾元？（點按鈕把 10 個 1 元換成 10 元！）',
+        hint: '7 個 1 元加 5 個 1 元有 12 個，10 個換成 1 個 10 元後，變成 2 個 10 元和 2 個 1 元＝ 22 元！',
+        visual: { kind: 'coin_calc', op: 'add', a: 17, b: 5 },
+        inputType: 'number',
+        unit: '元',
+        answer: 22,
+        answerText: '22 元（17 ＋ 5 ＝ 22）'
+      },
+      {
+        id: 'el4_3',
+        chapter: '兩隻撲滿合起來',
+        prompt: '左邊撲滿有 12 元，右邊有 15 元，合起來有幾元？',
+        hint: '十元區有 1＋1＝2 個 10 元，一元區有 2＋5＝7 個 1 元，合起來是 27 元！',
+        visual: { kind: 'coin_calc', op: 'add', a: 12, b: 15 },
+        inputType: 'number',
+        unit: '元',
+        answer: 27,
+        answerText: '27 元（12 ＋ 15 ＝ 27）'
+      },
+      {
+        id: 'el4_4',
+        chapter: '二位數進位變三十',
+        prompt: '存錢筒原有 14 元，再放進 16 元，現在一共有幾元？（試著點換錢鈕！）',
+        hint: '4 個 1 元加 6 個 1 元剛好滿 10 個，換成 1 個 10 元，十元區共有 3 個 10 元＝ 30 元！',
+        visual: { kind: 'coin_calc', op: 'add', a: 14, b: 16 },
+        inputType: 'number',
+        unit: '元',
+        answer: 30,
+        answerText: '30 元（14 ＋ 16 ＝ 30）'
+      },
+      {
+        id: 'el4_5',
+        chapter: '十元換開來（借位）',
+        prompt: '可可有 23 元，買點心花了 6 元，還剩下幾元？（先點換 1 元再付錢喔！）',
+        hint: '1 元只有 3 個不夠付 6 元，先拿 1 個 10 元換成 10 個 1 元，變成 1 個 10 元和 13 個 1 元，付掉 6 元剩 17 元！',
+        visual: { kind: 'coin_calc', op: 'sub', a: 23, b: 6 },
+        inputType: 'number',
+        unit: '元',
+        answer: 17,
+        answerText: '17 元（23 − 6 ＝ 17）'
+      },
+      {
+        id: 'el4_6',
+        chapter: '二位數借位買禮物',
+        prompt: '可可有 30 元，買故事書花了 14 元，還剩下幾元？（先借 10 元換開再付錢！）',
+        hint: '3 個 10 元先換 1 個成 10 個 1 元，付掉 1 個 10 元和 4 個 1 元，剩下 1 個 10 元和 6 個 1 元＝ 16 元！',
+        visual: { kind: 'coin_calc', op: 'sub', a: 30, b: 14 },
+        inputType: 'number',
+        unit: '元',
+        answer: 16,
+        answerText: '16 元（30 − 14 ＝ 16）'
+      }
+    ]
+  };
 })(window);
