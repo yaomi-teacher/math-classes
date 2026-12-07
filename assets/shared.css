@@ -201,3 +201,43 @@ input[type="number"]::-webkit-outer-spin-button {
   margin: 0;
 }
 input[type="number"] { -moz-appearance: textfield; }
+
+/* 國小數學標準上下式分數與帶分數（整數在分數左側垂直置中） */
+.math-mixed {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.14em;
+  vertical-align: middle;
+  margin: 0 0.12em;
+}
+.math-mixed-whole {
+  font-size: 1.08em;
+  font-weight: 900;
+  line-height: 1;
+}
+.math-frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  line-height: 1.05;
+  margin: 0 0.14em;
+  font-variant-numeric: tabular-nums;
+}
+.math-frac-num {
+  padding: 0 0.24em 0.08em;
+  border-bottom: 2px solid currentColor;
+  font-size: 0.86em;
+  font-weight: 900;
+  text-align: center;
+  min-width: 1.2em;
+}
+.math-frac-den {
+  padding: 0.1em 0.24em 0;
+  font-size: 0.86em;
+  font-weight: 900;
+  text-align: center;
+  min-width: 1.2em;
+}
+

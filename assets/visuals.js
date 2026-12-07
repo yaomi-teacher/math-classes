@@ -2,6 +2,10 @@
 (function (global) {
   'use strict';
 
+  function fmt(s) {
+    return (global.MathKit && global.MathKit.formatFractions) ? global.MathKit.formatFractions(s) : String(s || '');
+  }
+
   function polar(cx, cy, r, deg) {
     const rad = ((deg - 90) * Math.PI) / 180;
     return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
@@ -66,12 +70,12 @@
           ${slices}
           <circle cx="${cx}" cy="${cy}" r="4.5" fill="#7A3B08"/>
         </svg>
-        <div class="text-xs sm:text-sm font-extrabold text-[#7A3B08] bg-white border-2 border-[#EEDAB6] rounded-full px-3.5 py-1 tabular-nums">
+        <div class="text-xs sm:text-sm font-extrabold text-[#7A3B08] bg-white border-2 border-[#EEDAB6] rounded-full px-3.5 py-1.5 tabular-nums">
           ${cfg.unequal
             ? '⚠️ 仔細看看這 3 塊的大小一樣大嗎？'
             : cfg.hideReadout
-              ? (clickable ? `已選取 ${selSet.size} 份（點擊蛋糕塊可選取或取消）` : (cfg.caption || `平分成 ${den} 份`))
-              : `目前選取：<strong class="text-amber-600">${selSet.size} / ${den}</strong>（平分成 ${den} 份中的 ${selSet.size} 份）`}
+              ? (clickable ? `已選取 ${selSet.size} 份（點擊蛋糕塊可選取或取消）` : fmt(cfg.caption || `平分成 ${den} 份`))
+              : `目前選取：<strong class="text-amber-600">${fmt(`${selSet.size}/${den}`)}</strong>（平分成 ${den} 份中的 ${selSet.size} 份）`}
         </div>
       </div>
     `;
@@ -132,7 +136,7 @@
         <div class="text-xs sm:text-sm font-extrabold text-[#7A3B08]">
           ${cfg.hideReadout
             ? `一盒共 ${total} 個，目前已點亮 <strong class="text-amber-600">${selSet.size}</strong> 個`
-            : `已拿取：<strong class="text-amber-600">${selSet.size} / ${total}</strong> 盒（共 ${total} 個中的 ${selSet.size} 個）`}
+            : `已拿取：<strong class="text-amber-600">${fmt(`${selSet.size}/${total}`)}</strong> 盒（共 ${total} 個中的 ${selSet.size} 個）`}
         </div>
       </div>
     `;
@@ -170,8 +174,8 @@
           return `
             <div class="space-y-1">
               <div class="flex items-center justify-between text-xs sm:text-sm font-extrabold">
-                <span>${b.label || `分數 ${bi + 1}`}</span>
-                <span class="tabular-nums" style="color:${col}">${b.hideLabel ? '？' : `${n} / ${d}`}</span>
+                <span>${fmt(b.label || `分數 ${bi + 1}`)}</span>
+                <span class="tabular-nums" style="color:${col}">${b.hideLabel ? '？' : fmt(`${n}/${d}`)}</span>
               </div>
               <div class="flex w-full h-9 rounded-xl overflow-hidden border-2 border-[#7A3B08] bg-white">
                 ${Array.from({ length: d }, (_, i) => `
@@ -242,10 +246,12 @@
             看完整圓（帶分數）
           </button>
         </div>
-        <div class="text-xs sm:text-sm font-extrabold text-[#7A3B08]">
+        <div class="text-sm sm:text-base font-extrabold text-[#7A3B08]">
           ${cfg.hideAnswer
             ? (vState.mode === 'improper' ? `每 1 個圓平分成 ${den} 塊，數數看塗色共有幾塊！` : `先數有幾個完整圓，再看最後一個圓塗了幾分之幾！`)
-            : (vState.mode === 'improper' ? `共有 ${num} 塊 ${1}/${den} ＝ ${num}/${den}` : `有 ${wholes} 個完整圓${rem ? ` 又 ${rem}/${den} 個圓` : ''}`)}
+            : (vState.mode === 'improper'
+                ? fmt(`共有 ${num} 塊 1/${den} ＝ ${num}/${den}`)
+                : (rem ? fmt(`共有 ${wholes} 又 ${rem}/${den} 個圓`) : `共有 ${wholes} 個完整圓`))}
         </div>
       </div>
     `;
@@ -342,7 +348,7 @@
           </div>
         ` : `
           <div class="text-xs sm:text-sm font-extrabold text-[#7A3B08]">
-            ${cfg.caption || (cfg.hideReadout ? `數數看塗色了幾格！（1 格 ＝ ${stepVal}）` : `塗色代表：${valStr}`)}
+            ${fmt(cfg.caption || (cfg.hideReadout ? `數數看塗色了幾格！（1 格 ＝ ${stepVal}）` : `塗色代表：${valStr}`))}
           </div>
         `}
       </div>

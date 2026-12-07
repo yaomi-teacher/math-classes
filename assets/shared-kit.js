@@ -310,6 +310,25 @@
     return { ok: Math.abs(parsed.value - expNum) < 1e-6, reason: 'wrong' };
   }
 
+  /* 6. 國小標準上下式分數與帶分數格式化工具（不破壞既有 HTML 標籤） */
+  function formatFractions(input) {
+    if (input === null || input === undefined) return '';
+    const str = String(input);
+    if (!str.includes('/')) return str;
+    return str.split(/(<[^>]+>)/g).map(part => {
+      if (!part || part.startsWith('<')) return part;
+      // 先處理帶分數：「2 又 1/4」或「□ 又 2/3」→ 整數位於上下式分數左側正中央
+      let out = part.replace(/(\d+|□)\s*又\s*(\d+|□)\s*\/\s*(\d+|□)/g, (_, w, n, d) =>
+        `<span class="math-mixed"><span class="math-mixed-whole">${w}</span><span class="math-frac"><span class="math-frac-num">${n}</span><span class="math-frac-den">${d}</span></span></span>`
+      );
+      // 再處理一般分數與假分數：「2/5」、「5 / 4」、「3/□」、「□/9」→ 分子在上、分母在下
+      out = out.replace(/(\d+|□)\s*\/\s*(\d+|□)/g, (_, n, d) =>
+        `<span class="math-frac"><span class="math-frac-num">${n}</span><span class="math-frac-den">${d}</span></span>`
+      );
+      return out;
+    }).join('');
+  }
+
   global.MathKit = {
     bearSVG,
     SoundFX,
@@ -318,6 +337,7 @@
     ProgressStore,
     parseMathAnswer,
     checkMathMatch,
-    gcd
+    gcd,
+    formatFractions
   };
 })(window);

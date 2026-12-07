@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="../assets/shared.css" />
+  <link rel="stylesheet" href="../assets/shared.css?v=20261207c" />
 </head>
 <body class="min-h-screen m-0 p-0 antialiased selection:bg-amber-200 selection:text-amber-950">
   <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50 w-full h-full"></canvas>
@@ -91,14 +91,15 @@
     </div>
   </div>
 
-  <script src="../assets/shared-kit.js?v=20261207b"></script>
-  <script src="../assets/visuals.js?v=20261207b"></script>
-  <script src="../assets/units-fractions.js?v=20261207b"></script>
-  <script src="../assets/units-decimals.js?v=20261207b"></script>
-  <script src="../assets/units-geometry.js?v=20261207b"></script>
+  <script src="../assets/shared-kit.js?v=20261207c"></script>
+  <script src="../assets/visuals.js?v=20261207c"></script>
+  <script src="../assets/units-fractions.js?v=20261207c"></script>
+  <script src="../assets/units-decimals.js?v=20261207c"></script>
+  <script src="../assets/units-geometry.js?v=20261207c"></script>
   <script>
     (function () {
       'use strict';
+      const fmt = (s) => MathKit.formatFractions(s);
 
       const params = new URLSearchParams(window.location.search);
       const unitId = params.get('unit') || 'frac-low-2';
@@ -238,8 +239,8 @@
         // 原地更新提示區與表情，不重繪整張卡片或清空教具狀態
         const fb = document.getElementById('feedback-slot');
         if (fb) {
-          fb.className = 'rounded-2xl px-4 py-3 text-center text-sm sm:text-base font-extrabold anim-fade bg-rose-50 border-2 border-rose-300 text-rose-600';
-          fb.textContent = msg;
+          fb.className = 'rounded-2xl px-4 py-3 text-center text-base font-extrabold anim-fade bg-rose-50 border-2 border-rose-300 text-rose-600';
+          fb.innerHTML = fmt(msg);
           fb.classList.remove('hidden');
         }
         const bearBox = document.getElementById('bear-avatar-box');
@@ -280,7 +281,7 @@
                 <span>${UNIT.gradeLabel}・${UNIT.topic}</span>
               </div>
               <h1 class="text-3xl sm:text-4xl font-black tracking-tight text-[#7A3B08]">${UNIT.coverTitle}</h1>
-              <p class="text-base sm:text-lg text-[#6E533B] leading-relaxed max-w-md mx-auto font-bold whitespace-pre-line">${UNIT.coverDesc}</p>
+              <p class="text-base sm:text-lg text-[#6E533B] leading-relaxed max-w-md mx-auto font-bold whitespace-pre-line">${fmt(UNIT.coverDesc)}</p>
             </div>
             <div class="pt-1 flex flex-wrap items-center justify-center gap-3">
               <button id="btn-start" type="button"
@@ -382,8 +383,8 @@
                 const win = isSolved && c.value === m.answer;
                 return `
                   <button type="button" data-choice="${c.value}" ${isSolved ? 'disabled' : ''}
-                    class="${win ? 'btn-green-3d' : 'key-tile'} min-h-[52px] px-4 py-3 rounded-2xl text-base font-extrabold cursor-pointer text-center">
-                    ${c.label}
+                    class="${win ? 'btn-green-3d' : 'key-tile'} min-h-[56px] px-4 py-3 rounded-2xl text-base sm:text-lg font-extrabold cursor-pointer flex items-center justify-center text-center">
+                    <span>${fmt(c.label)}</span>
                   </button>
                 `;
               }).join('')}
@@ -474,7 +475,7 @@
                   </span>
                   <span class="text-sm font-extrabold text-amber-700">${UNIT.icon} ${m.chapter}</span>
                 </div>
-                <p class="text-base sm:text-lg font-extrabold text-[#5C3310] leading-relaxed pt-0.5">${m.prompt}</p>
+                <p class="text-base sm:text-lg font-extrabold text-[#5C3310] leading-loose pt-0.5">${fmt(m.prompt)}</p>
               </div>
             </div>
 
@@ -487,17 +488,17 @@
             </div>
 
             <!-- 提示區（原地開關） -->
-            <div id="hint-slot" class="${state.showHint ? '' : 'hidden'} bg-amber-50 border-2 border-amber-300 rounded-2xl px-4 py-3 text-[15px] leading-relaxed font-bold text-amber-900 anim-fade">
-              💡 可可提示：${m.hint}
+            <div id="hint-slot" class="${state.showHint ? '' : 'hidden'} bg-amber-50 border-2 border-amber-300 rounded-2xl px-4 py-3 text-[15px] leading-loose font-bold text-amber-900 anim-fade">
+              💡 可可提示：${fmt(m.hint)}
             </div>
 
             <!-- 回饋訊息區 -->
-            <div id="feedback-slot" class="${state.feedbackMsg ? '' : 'hidden'} rounded-2xl px-4 py-3 text-center text-base font-extrabold anim-fade ${
+            <div id="feedback-slot" class="${state.feedbackMsg ? '' : 'hidden'} rounded-2xl px-4 py-3 text-center text-base font-extrabold leading-relaxed anim-fade ${
               state.feedbackType === 'ok'
                 ? 'bg-emerald-50 border-2 border-emerald-300 text-emerald-700'
                 : 'bg-rose-50 border-2 border-rose-300 text-rose-600'
             }">
-              ${state.feedbackMsg}
+              ${fmt(state.feedbackMsg)}
             </div>
 
             ${isSolved ? `

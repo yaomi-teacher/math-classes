@@ -1166,9 +1166,9 @@
         return PIXI.Texture.from(c);
       }
 
-      // 烘焙 NPC 對話氣泡貼圖（動態切換文字時更新）
+      // 烘焙 NPC 對話氣泡貼圖（支援上下式分數繪製！）
       const bubbleCanvas = document.createElement('canvas');
-      bubbleCanvas.width = 480; bubbleCanvas.height = 96;
+      bubbleCanvas.width = 480; bubbleCanvas.height = 112;
       const bctx = bubbleCanvas.getContext('2d');
       let bubbleTexture = null;
       let lastBubbleText = '';
@@ -1180,11 +1180,34 @@
         bctx.clearRect(0, 0, bubbleCanvas.width, bubbleCanvas.height);
         if (!text) return;
         bctx.scale(2, 2);
-        bctx.font = '800 15px "Noto Sans TC", sans-serif';
-        const bw = Math.min(228, Math.ceil(bctx.measureText(text).width + 28));
-        const bh = 34;
+
+        const hasFrac = /\d+\/\d+/.test(text);
+        const tokens = [];
+        const re = /(\d+)\/(\d+)/g;
+        let lastIdx = 0, match;
+        while ((match = re.exec(text)) !== null) {
+          if (match.index > lastIdx) tokens.push({ type: 'text', val: text.slice(lastIdx, match.index) });
+          tokens.push({ type: 'frac', n: match[1], d: match[2] });
+          lastIdx = re.lastIndex;
+        }
+        if (lastIdx < text.length) tokens.push({ type: 'text', val: text.slice(lastIdx) });
+
+        let totalW = 0;
+        for (const tk of tokens) {
+          if (tk.type === 'text') {
+            bctx.font = '800 14.5px "Noto Sans TC", sans-serif';
+            tk.w = bctx.measureText(tk.val).width;
+          } else {
+            bctx.font = '900 11.5px "Noto Sans TC", sans-serif';
+            tk.w = Math.max(18, bctx.measureText(tk.n).width, bctx.measureText(tk.d).width) + 6;
+          }
+          totalW += tk.w;
+        }
+
+        const bw = Math.min(232, Math.ceil(totalW + 26));
+        const bh = hasFrac ? 42 : 34;
         const bx = (240 - bw) / 2;
-        const by = 4;
+        const by = hasFrac ? 2 : 10;
 
         bctx.fillStyle = 'rgba(20, 28, 34, 0.2)';
         roundRect2D(bctx, bx + 2, by + 3, bw, bh, 14); bctx.fill();
@@ -1200,8 +1223,29 @@
         bctx.fillStyle = '#FFFFFF'; bctx.fillRect(114, by + bh - 3, 12, 4);
 
         bctx.fillStyle = '#3E1E04';
-        bctx.textAlign = 'center'; bctx.textBaseline = 'middle';
-        bctx.fillText(text, 120, by + bh / 2 + 0.5);
+        bctx.strokeStyle = '#3E1E04';
+        bctx.textBaseline = 'middle';
+        const midY = by + bh / 2;
+        let curX = 120 - totalW / 2;
+        for (const tk of tokens) {
+          if (tk.type === 'text') {
+            bctx.font = '800 14.5px "Noto Sans TC", sans-serif';
+            bctx.textAlign = 'left';
+            bctx.fillText(tk.val, curX, midY + 0.5);
+          } else {
+            const cx = curX + tk.w / 2;
+            bctx.font = '900 11.5px "Noto Sans TC", sans-serif';
+            bctx.textAlign = 'center';
+            bctx.fillText(tk.n, cx, midY - 7.5);
+            bctx.lineWidth = 1.6;
+            bctx.beginPath();
+            bctx.moveTo(cx - tk.w / 2 + 2.5, midY);
+            bctx.lineTo(cx + tk.w / 2 - 2.5, midY);
+            bctx.stroke();
+            bctx.fillText(tk.d, cx, midY + 8);
+          }
+          curX += tk.w;
+        }
         if (bubbleTexture) bubbleTexture.source.update();
       }
 
