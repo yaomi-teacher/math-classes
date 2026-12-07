@@ -27,8 +27,15 @@
       vState.selected = Array.from({ length: cfg.shaded || 0 }, (_, i) => i);
     }
     const den = vState.den;
+    const baseShaded = typeof cfg.baseShaded === 'number' ? cfg.baseShaded : null;
+    const removedCount = typeof cfg.removedCount === 'number' ? cfg.removedCount : 0;
     const selSet = new Set(vState.selected.filter(i => i < den));
+    if (baseShaded !== null) {
+      for (let i = 0; i < Math.min(baseShaded, den); i++) selSet.add(i);
+    }
     const fillColor = cfg.fillColor || '#F59E0B';
+    const addColor = cfg.addColor || '#F59E0B';
+    const removedColor = cfg.removedColor || '#FDA4AF';
     const baseColor = cfg.baseColor || '#FEF3C7';
     const clickable = cfg.clickable !== false;
     const cx = 90, cy = 90, r = 74;
@@ -46,8 +53,17 @@
     } else {
       const step = 360 / den;
       for (let i = 0; i < den; i++) {
-        const on = selSet.has(i);
-        slices += `<path d="${slicePath(cx, cy, r, i * step, (i + 1) * step)}" fill="${on ? fillColor : baseColor}" stroke="#7A3B08" stroke-width="2.8" data-slice="${i}" class="${clickable ? 'cursor-pointer hover:opacity-90' : ''}"/>`;
+        let col = baseColor;
+        const isLockedBase = baseShaded !== null && i < baseShaded;
+        if (removedCount > 0) {
+          col = i < (den - removedCount) ? fillColor : removedColor;
+        } else if (isLockedBase) {
+          col = fillColor;
+        } else if (selSet.has(i)) {
+          col = baseShaded !== null ? addColor : fillColor;
+        }
+        const canClick = clickable && !isLockedBase;
+        slices += `<path d="${slicePath(cx, cy, r, i * step, (i + 1) * step)}" fill="${col}" stroke="#7A3B08" stroke-width="2.8" ${canClick ? `data-slice="${i}"` : ''} class="${canClick ? 'cursor-pointer hover:opacity-90' : ''}"/>`;
       }
     }
 
@@ -63,6 +79,19 @@
       </div>
     ` : '';
 
+    const addedCount = baseShaded !== null ? Math.max(0, selSet.size - baseShaded) : 0;
+    const legendHtml = baseShaded !== null ? `
+      <div class="flex flex-wrap items-center justify-center gap-3 text-xs sm:text-sm font-extrabold text-[#7A3B08]">
+        <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-sm border border-[#7A3B08]" style="background:${fillColor}"></span>${fmt(cfg.baseLabel || `原本 ${baseShaded}/${den}`)}</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-sm border border-[#7A3B08]" style="background:${addColor}"></span>${fmt(cfg.addLabel || '再放入')} ${addedCount > 0 ? fmt(`${addedCount}/${den}`) : '0 份'}</span>
+      </div>
+    ` : (removedCount > 0 ? `
+      <div class="flex flex-wrap items-center justify-center gap-3 text-xs sm:text-sm font-extrabold text-[#7A3B08]">
+        <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-sm border border-[#7A3B08]" style="background:${fillColor}"></span>${fmt(cfg.remainLabel || '剩下的部分')}</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-sm border border-[#7A3B08]" style="background:${removedColor}"></span>${fmt(cfg.removedLabel || `拿走 ${removedCount}/${den}`)}</span>
+      </div>
+    ` : '');
+
     container.innerHTML = `
       <div class="flex flex-col items-center gap-3">
         ${cutButtons}
@@ -70,11 +99,14 @@
           ${slices}
           <circle cx="${cx}" cy="${cy}" r="4.5" fill="#7A3B08"/>
         </svg>
+        ${legendHtml}
         <div class="text-xs sm:text-sm font-extrabold text-[#7A3B08] bg-white border-2 border-[#EEDAB6] rounded-full px-3.5 py-1.5 tabular-nums">
           ${cfg.unequal
             ? '⚠️ 仔細看看這 3 塊的大小一樣大嗎？'
             : cfg.hideReadout
-              ? (clickable ? `已選取 ${selSet.size} 份（點擊蛋糕塊可選取或取消）` : fmt(cfg.caption || `平分成 ${den} 份`))
+              ? (baseShaded !== null
+                  ? `已多放入 ${addedCount} 份（點擊空白蛋糕塊可增加或取消）`
+                  : (clickable ? `已選取 ${selSet.size} 份（點擊蛋糕塊可選取或取消）` : fmt(cfg.caption || `平分成 ${den} 份`)))
               : `目前選取：<strong class="text-amber-600">${fmt(`${selSet.size}/${den}`)}</strong>（平分成 ${den} 份中的 ${selSet.size} 份）`}
         </div>
       </div>
@@ -85,6 +117,7 @@
         el.addEventListener('click', () => {
           MathKit.SoundFX.pop(Number(el.dataset.slice));
           const idx = Number(el.dataset.slice);
+          if (baseShaded !== null && idx < baseShaded) return;
           if (selSet.has(idx)) selSet.delete(idx);
           else selSet.add(idx);
           vState.selected = Array.from(selSet).sort((a, b) => a - b);
@@ -163,23 +196,36 @@
     const bars = cfg.bars || [];
     if (vState.mult === undefined) vState.mult = 1;
     const multOptions = cfg.multOptions || null;
+    const interactive = !!cfg.interactive;
+    if (interactive && !vState.barCounts) {
+      vState.barCounts = bars.map(b => (typeof b.shaded === 'number' ? b.shaded : 0));
+    }
 
     container.innerHTML = `
       <div class="space-y-3 max-w-md mx-auto">
+        ${cfg.caption ? `<div class="text-xs sm:text-sm font-bold text-[#8A5A32] text-center">${fmt(cfg.caption)}</div>` : ''}
         ${bars.map((b, bi) => {
           const mult = b.scalable ? vState.mult : 1;
           const d = b.den * mult;
-          const n = b.num * mult;
+          const targetN = b.num * mult;
+          const n = interactive ? vState.barCounts[bi] : targetN;
+          const matched = interactive && n === targetN;
           const col = b.color || (bi === 0 ? '#F59E0B' : '#0EA5E9');
           return `
-            <div class="space-y-1">
-              <div class="flex items-center justify-between text-xs sm:text-sm font-extrabold">
+            <div class="space-y-1.5 ${interactive ? `p-2.5 rounded-2xl border-2 transition-colors ${matched ? 'bg-emerald-50/75 border-emerald-400' : 'bg-[#FFFDF7] border-[#EEDAB6]'}` : ''}">
+              <div class="flex items-center justify-between gap-2 text-xs sm:text-sm font-extrabold">
                 <span>${fmt(b.label || `分數 ${bi + 1}`)}</span>
-                <span class="tabular-nums" style="color:${col}">${b.hideLabel ? '？' : fmt(`${n}/${d}`)}</span>
+                <span class="flex items-center gap-1.5 tabular-nums" style="color:${col}">
+                  ${interactive
+                    ? `<span>已塗：${n > 0 ? fmt(`${n}/${d}`) : '0 格'}</span>${matched ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500 text-white text-[11px] font-black">✅ 塗好了</span>' : ''}`
+                    : (b.hideLabel ? '？' : fmt(`${n}/${d}`))}
+                </span>
               </div>
-              <div class="flex w-full h-9 rounded-xl overflow-hidden border-2 border-[#7A3B08] bg-white">
+              <div class="flex w-full h-10 sm:h-9 rounded-xl overflow-hidden border-2 border-[#7A3B08] bg-white">
                 ${Array.from({ length: d }, (_, i) => `
-                  <div class="flex-1 border-r last:border-r-0 border-[#7A3B08]/40" style="background:${i < n ? col : '#FFFDF7'};"></div>
+                  <div ${interactive ? `data-bc-cell="${bi}:${i}"` : ''}
+                    class="flex-1 border-r last:border-r-0 border-[#7A3B08]/40 transition-colors ${interactive ? 'cursor-pointer hover:opacity-85' : ''}"
+                    style="background:${i < n ? col : '#FFFDF7'};"></div>
                 `).join('')}
               </div>
             </div>
@@ -199,6 +245,18 @@
       </div>
     `;
 
+    if (interactive) {
+      container.querySelectorAll('[data-bc-cell]').forEach(el => {
+        el.addEventListener('click', () => {
+          const [biStr, ciStr] = el.dataset.bcCell.split(':');
+          const bi = Number(biStr), ci = Number(ciStr);
+          MathKit.SoundFX.pop(ci);
+          vState.barCounts[bi] = (vState.barCounts[bi] === ci + 1) ? ci : (ci + 1);
+          renderBarCompare(container, cfg, vState);
+        });
+      });
+    }
+
     container.querySelectorAll('[data-bm]').forEach(btn => {
       btn.addEventListener('click', () => {
         MathKit.SoundFX.click();
@@ -214,44 +272,79 @@
   function renderMixedPie(container, cfg, vState) {
     const num = cfg.num || 7;
     const den = cfg.den || 4;
+    const baseNum = typeof cfg.baseNum === 'number' ? cfg.baseNum : null;
+    const removedNum = typeof cfg.removedNum === 'number' ? cfg.removedNum : 0;
+    const totalNum = removedNum > 0 ? (cfg.totalNum || (num + removedNum)) : num;
     const wholes = Math.floor(num / den);
     const rem = num % den;
-    const count = Math.ceil(num / den);
+    const count = Math.ceil(totalNum / den);
     if (vState.mode === undefined) vState.mode = 'improper';
 
-    function drawOne(filled) {
+    const col1 = cfg.color1 || '#F59E0B';
+    const col2 = cfg.color2 || '#0EA5E9';
+    const removedCol = cfg.removedColor || '#FDA4AF';
+    const remainCol = cfg.remainColor || '#10B981';
+
+    function drawOne(pieIdx) {
       const cx = 44, cy = 44, r = 36;
       const step = 360 / den;
       let s = '';
       for (let i = 0; i < den; i++) {
-        s += `<path d="${slicePath(cx, cy, r, i * step, (i + 1) * step)}" fill="${i < filled ? '#F59E0B' : '#FEF3C7'}" stroke="#7A3B08" stroke-width="2.2"/>`;
+        const gIdx = pieIdx * den + i;
+        let fill = '#FEF3C7';
+        if (removedNum > 0) {
+          if (gIdx < removedNum) fill = removedCol;
+          else if (gIdx < totalNum) fill = remainCol;
+        } else if (baseNum !== null) {
+          if (gIdx < baseNum) fill = col1;
+          else if (gIdx < num) fill = col2;
+        } else {
+          if (gIdx < num) fill = col1;
+        }
+        s += `<path d="${slicePath(cx, cy, r, i * step, (i + 1) * step)}" fill="${fill}" stroke="#7A3B08" stroke-width="2.2"/>`;
       }
       return `<svg viewBox="0 0 88 88" width="84" height="84">${s}</svg>`;
     }
 
     const pies = [];
     for (let p = 0; p < count; p++) {
-      const filled = Math.max(0, Math.min(den, num - p * den));
-      pies.push(drawOne(filled));
+      pies.push(drawOne(p));
     }
+
+    const legendHtml = baseNum !== null ? `
+      <div class="flex flex-wrap items-center justify-center gap-3 text-xs sm:text-sm font-extrabold text-[#7A3B08]">
+        <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-sm border border-[#7A3B08]" style="background:${col1}"></span>${fmt(cfg.legend1 || `原本 ${baseNum}/${den}`)}</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-sm border border-[#7A3B08]" style="background:${col2}"></span>${fmt(cfg.legend2 || `再增加 ${num - baseNum}/${den}`)}</span>
+      </div>
+    ` : (removedNum > 0 ? `
+      <div class="flex flex-wrap items-center justify-center gap-3 text-xs sm:text-sm font-extrabold text-[#7A3B08]">
+        <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-sm border border-[#7A3B08]" style="background:${removedCol}"></span>${fmt(cfg.removedLabel || `用掉 ${removedNum}/${den}`)}</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-sm border border-[#7A3B08]" style="background:${remainCol}"></span>${fmt(cfg.remainLabel || '剩下的部分')}</span>
+      </div>
+    ` : '');
 
     container.innerHTML = `
       <div class="space-y-3 text-center">
         <div class="flex flex-wrap items-center justify-center gap-3">${pies.join('')}</div>
-        <div class="flex flex-wrap items-center justify-center gap-2">
-          <button type="button" data-mm="improper" class="px-3 py-1 rounded-full text-xs font-extrabold border-2 cursor-pointer ${vState.mode === 'improper' ? 'bg-amber-500 text-white border-amber-600' : 'btn-cream'}">
-            看全部小塊（假分數）
-          </button>
-          <button type="button" data-mm="mixed" class="px-3 py-1 rounded-full text-xs font-extrabold border-2 cursor-pointer ${vState.mode === 'mixed' ? 'bg-amber-500 text-white border-amber-600' : 'btn-cream'}">
-            看完整圓（帶分數）
-          </button>
-        </div>
+        ${legendHtml}
+        ${removedNum === 0 ? `
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            <button type="button" data-mm="improper" class="px-3 py-1 rounded-full text-xs font-extrabold border-2 cursor-pointer ${vState.mode === 'improper' ? 'bg-amber-500 text-white border-amber-600' : 'btn-cream'}">
+              看全部小塊（假分數）
+            </button>
+            <button type="button" data-mm="mixed" class="px-3 py-1 rounded-full text-xs font-extrabold border-2 cursor-pointer ${vState.mode === 'mixed' ? 'bg-amber-500 text-white border-amber-600' : 'btn-cream'}">
+              看完整圓（帶分數）
+            </button>
+          </div>
+        ` : ''}
         <div class="text-sm sm:text-base font-extrabold text-[#7A3B08]">
-          ${cfg.hideAnswer
-            ? (vState.mode === 'improper' ? `每 1 個圓平分成 ${den} 塊，數數看塗色共有幾塊！` : `先數有幾個完整圓，再看最後一個圓塗了幾分之幾！`)
-            : (vState.mode === 'improper'
-                ? fmt(`共有 ${num} 塊 1/${den} ＝ ${num}/${den}`)
-                : (rem ? fmt(`共有 ${wholes} 又 ${rem}/${den} 個圓`) : `共有 ${wholes} 個完整圓`))}
+          ${cfg.caption
+            ? fmt(cfg.caption)
+            : (cfg.hideAnswer
+                ? (vState.mode === 'improper' ? `每 1 個圓平分成 ${den} 塊，數數看塗色共有幾塊！` : `先數有幾個完整圓，再看最後一個圓塗了幾分之幾！`)
+                : (vState.mode === 'improper'
+                    ? fmt(`共有 ${num} 塊 1/${den} ＝ ${num}/${den}`)
+                    : (rem ? fmt(`共有 ${wholes} 又 ${rem}/${den} 個圓`) : `共有 ${wholes} 個完整圓`)))}
         </div>
       </div>
     `;
@@ -508,34 +601,56 @@
     const isBlank = !!cfg.blank;
     const hideLabels = !!cfg.hideLabels;
     const base = cfg.baseValue !== undefined ? cfg.baseValue : 3.45;
+    const hasSecond = cfg.secondValue !== undefined;
     if (vState.shift === undefined) vState.shift = 0;
+
+    function splitDigits(n) {
+      const fixed = Number(n.toPrecision(10)).toFixed(3);
+      const [intPart, rawDecPart] = fixed.split('.');
+      const decPart = rawDecPart.replace(/0+$/, '');
+      const padded = intPart.padStart(3, ' ');
+      return {
+        left: [
+          padded[padded.length - 3].trim() || '',
+          padded[padded.length - 2].trim() || '',
+          padded[padded.length - 1]
+        ],
+        right: [
+          decPart[0] || '',
+          decPart[1] || '',
+          decPart[2] || ''
+        ]
+      };
+    }
+
     const val = Number((base * Math.pow(10, vState.shift)).toPrecision(10));
-    const fixed = val.toFixed(3);
-    const [intPart, rawDecPart] = fixed.split('.');
-    const decPart = rawDecPart.replace(/0+$/, '');
-    const padded = intPart.padStart(3, ' ');
+    const d1 = splitDigits(val);
+    const d2 = hasSecond ? splitDigits(cfg.secondValue) : null;
 
-    const leftCols = [
-      { label: '百', full: '百位', d: isBlank ? '' : (padded[padded.length - 3].trim() || '') },
-      { label: '十', full: '十位', d: isBlank ? '' : (padded[padded.length - 2].trim() || '') },
-      { label: '個', full: '個位', d: isBlank ? '' : padded[padded.length - 1] }
+    const leftMeta = [
+      { label: '百', full: '百位' },
+      { label: '十', full: '十位' },
+      { label: '個', full: '個位' }
     ];
-    const rightCols = [
-      { label: '十分', full: '十分位', d: isBlank ? '' : (decPart[0] || '') },
-      { label: '百分', full: '百分位', d: isBlank ? '' : (decPart[1] || '') },
-      { label: '千分', full: '千分位', d: isBlank ? '' : (decPart[2] || '') }
+    const rightMeta = [
+      { label: '十分', full: '十分位' },
+      { label: '百分', full: '百分位' },
+      { label: '千分', full: '千分位' }
     ];
 
-    const colCard = (c) => {
-      const isHighlight = !isBlank && cfg.highlightDigit !== undefined && c.d === String(cfg.highlightDigit);
+    const colCard = (meta, val1, val2) => {
+      const digit1 = isBlank ? '' : val1;
+      const digit2 = hasSecond ? val2 : '';
+      const isHighlight = !isBlank && !hasSecond && cfg.highlightDigit !== undefined && digit1 === String(cfg.highlightDigit);
       return `
         <div class="flex-1 min-w-0 ${isHighlight ? 'bg-amber-50 border-amber-400' : 'bg-white border-[#EEDAB6]'} border-2 rounded-xl py-2 px-0.5 sm:px-1.5">
           <div class="text-[11px] sm:text-xs font-bold ${isHighlight ? 'text-amber-700' : 'text-[#8A5A32]'} whitespace-nowrap">
             ${hideLabels
               ? (isHighlight ? '？位' : '&nbsp;')
-              : `<span class="sm:hidden">${c.label}</span><span class="hidden sm:inline">${c.full}</span>`}
+              : `<span class="sm:hidden">${meta.label}</span><span class="hidden sm:inline">${meta.full}</span>`}
           </div>
-          <div class="text-xl sm:text-2xl font-black tabular-nums ${isHighlight ? 'text-amber-700' : 'text-[#5C3310]'} mt-0.5 min-h-[1.75rem] sm:min-h-[2rem]">${c.d === '' ? '&nbsp;' : c.d}</div>
+          <div class="text-xl sm:text-2xl font-black tabular-nums ${isHighlight ? 'text-amber-700' : 'text-[#5C3310]'} mt-0.5 min-h-[1.75rem] sm:min-h-[2rem]">${digit1 === '' ? '&nbsp;' : digit1}</div>
+          ${hasSecond ? `<div class="text-xl sm:text-2xl font-black tabular-nums text-sky-600 mt-1 pt-1 border-t border-dashed border-[#EEDAB6] min-h-[1.95rem] sm:min-h-[2.2rem]">${digit2 === '' ? '&nbsp;' : digit2}</div>` : ''}
         </div>
       `;
     };
@@ -543,12 +658,18 @@
     container.innerHTML = `
       <div class="space-y-3 text-center">
         <div class="flex items-stretch gap-1 sm:gap-1.5 max-w-lg mx-auto">
-          ${leftCols.map(colCard).join('')}
-          <div class="flex items-end justify-center pb-1.5 w-3 sm:w-4 shrink-0 text-2xl sm:text-3xl font-black text-rose-500 leading-none">.</div>
-          ${rightCols.map(colCard).join('')}
+          ${hasSecond && cfg.operator ? `
+            <div class="flex flex-col justify-end pb-2.5 w-6 sm:w-7 shrink-0 text-xl sm:text-2xl font-black text-sky-600 leading-none">${cfg.operator}</div>
+          ` : ''}
+          ${leftMeta.map((m, i) => colCard(m, d1.left[i], d2 ? d2.left[i] : '')).join('')}
+          <div class="flex flex-col ${hasSecond ? 'justify-end gap-2 pb-2' : 'justify-end pb-1.5'} items-center w-3 sm:w-4 shrink-0 text-2xl sm:text-3xl font-black text-rose-500 leading-none">
+            <span>.</span>
+            ${hasSecond ? '<span>.</span>' : ''}
+          </div>
+          ${rightMeta.map((m, i) => colCard(m, d1.right[i], d2 ? d2.right[i] : '')).join('')}
         </div>
-        ${cfg.caption ? `<p class="text-xs sm:text-sm font-bold text-[#8A5A32]">${cfg.caption}</p>` : ''}
-        ${!isBlank && cfg.interactive !== false ? `
+        ${cfg.caption ? `<p class="text-xs sm:text-sm font-bold text-[#8A5A32]">${fmt(cfg.caption)}</p>` : ''}
+        ${!isBlank && !hasSecond && cfg.interactive !== false ? `
           <div class="grid grid-cols-3 gap-1.5 max-w-md mx-auto text-xs font-extrabold">
             <button type="button" data-pv="-1" class="btn-cream min-h-[38px] px-2 py-1.5 rounded-full cursor-pointer">÷ 10</button>
             <button type="button" data-pv="0" class="btn-cream min-h-[38px] px-2 py-1.5 rounded-full cursor-pointer">還原 ${base}</button>

@@ -84,13 +84,15 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'fl1_6',
         chapter: '比大小挑戰',
-        prompt: '同樣大的兩條巧克力，可可吃了 1/2 條，小兔吃了 1/4 條。誰吃得比較多？',
+        prompt: '同樣大的兩條巧克力，可可吃了 1/2 條，小兔吃了 1/4 條。先塗一塗，再比比看誰吃得多？',
         hint: '看看兩條分數條！同樣 1 條巧克力，平分成 2 份的 1 份，會比平分成 4 份的 1 份更大塊喔！',
         visual: {
           kind: 'bar_compare',
+          interactive: true,
+          caption: '先分別點格子塗出 1/2 條和 1/4 條，再比比看誰吃得多！',
           bars: [
-            { label: '🐱 可可（1/2 條）', num: 1, den: 2, color: '#F59E0B' },
-            { label: '🐰 小兔（1/4 條）', num: 1, den: 4, color: '#0EA5E9' }
+            { label: '🐱 可可（請塗 1/2 條）', num: 1, den: 2, color: '#F59E0B' },
+            { label: '🐰 小兔（請塗 1/4 條）', num: 1, den: 4, color: '#0EA5E9' }
           ]
         },
         inputType: 'choice',
@@ -170,7 +172,7 @@ Object.assign(window.MATH_UNITS, {
         chapter: '訂單 5｜湊成完整的 1 個蛋糕',
         prompt: '烤盤上已經有 3/6 個抹茶蛋糕，還要再放「幾分之幾」個，才會剛好湊成完整的 1 個蛋糕？',
         hint: '完整 1 個蛋糕是 6/6！現在已經有 3 塊，還差 6 − 3 = 3 塊，也就是 3/6 個喔！',
-        visual: { kind: 'pie', den: 6, shaded: 3, clickable: true, fillColor: '#10B981', baseColor: '#ECFDF5', hideReadout: true },
+        visual: { kind: 'pie', den: 6, shaded: 3, baseShaded: 3, clickable: true, fillColor: '#10B981', addColor: '#F59E0B', baseColor: '#ECFDF5', baseLabel: '原本 3/6', addLabel: '再放入', hideReadout: true },
         inputType: 'fraction',
         answer: '3/6',
         answerText: '3/6 個蛋糕'
@@ -178,13 +180,15 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'fl2_6',
         chapter: '訂單 6｜店長比一比',
-        prompt: '小貓買了 3/5 條吐司，小狗買了 4/5 條吐司。誰買的吐司比較多？',
+        prompt: '小貓買了 3/5 條吐司，小狗買了 4/5 條吐司。先塗一塗，再比比看誰買得多？',
         hint: '分母都是 5（每份一樣大），只要比分子：4 份比 3 份多！',
         visual: {
           kind: 'bar_compare',
+          interactive: true,
+          caption: '先分別點格子塗出 3/5 條和 4/5 條，再比比看誰買得多！',
           bars: [
-            { label: '🐱 小貓（3/5 條）', num: 3, den: 5, color: '#F59E0B' },
-            { label: '🐶 小狗（4/5 條）', num: 4, den: 5, color: '#10B981' }
+            { label: '🐱 小貓（請塗 3/5 條）', num: 3, den: 5, color: '#F59E0B' },
+            { label: '🐶 小狗（請塗 4/5 條）', num: 4, den: 5, color: '#10B981' }
           ]
         },
         inputType: 'choice',
@@ -220,7 +224,7 @@ Object.assign(window.MATH_UNITS, {
         chapter: '分數分類',
         prompt: '下面哪一個分數是「假分數」（分子大於或等於分母）？',
         hint: '真分數的分子比分母小；假分數的分子會「大於或等於」分母，例如 5/4 或 4/4！',
-        visual: { kind: 'mixed_pie', num: 5, den: 4 },
+        visual: { kind: 'mixed_pie', num: 7, den: 4, hideAnswer: true, caption: '假分數示範：分子大於或等於分母時，會滿 1 個完整的圓以上喔！' },
         inputType: 'choice',
         choices: [
           { label: '3/4', value: '3/4' },
@@ -335,7 +339,7 @@ Object.assign(window.MATH_UNITS, {
         chapter: '同分母進位加法',
         prompt: '可可早上喝了 3/5 瓶牛奶，下午又喝了 4/5 瓶，一共喝了幾瓶？（可用假分數作答）',
         hint: '分母 5 不變，分子 3 + 4 = 7，所以是 7/5 瓶（也就是 1 又 2/5 瓶）！',
-        visual: { kind: 'mixed_pie', num: 7, den: 5, hideAnswer: true },
+        visual: { kind: 'mixed_pie', num: 7, den: 5, baseNum: 3, color1: '#F59E0B', color2: '#0EA5E9', legend1: '早上 3/5', legend2: '下午 4/5', hideAnswer: true },
         inputType: 'fraction',
         answer: '7/5',
         answerText: '7/5 瓶（1 又 2/5 瓶）'
@@ -345,7 +349,7 @@ Object.assign(window.MATH_UNITS, {
         chapter: '整數減分數',
         prompt: '一整個披薩（1 個），吃掉了 3/8 個，還剩下幾個披薩？',
         hint: '把 1 個完整披薩想成 8/8，吃掉 3/8，剩下 8 − 3 = 5 塊，也就是 5/8 個！',
-        visual: { kind: 'pie', den: 8, shaded: 5, clickable: false, fillColor: '#10B981', hideReadout: true, caption: '原本 8/8，吃掉 3 塊後剩下的綠色部分' },
+        visual: { kind: 'pie', den: 8, removedCount: 3, clickable: false, fillColor: '#10B981', removedColor: '#FDA4AF', remainLabel: '剩下的披薩', removedLabel: '吃掉 3/8', hideReadout: true, caption: '原本 1 個披薩（8/8），粉紅色是吃掉的 3/8，數數看綠色還剩幾分之幾！' },
         inputType: 'fraction',
         answer: '5/8',
         answerText: '5/8 個披薩'
@@ -389,7 +393,7 @@ Object.assign(window.MATH_UNITS, {
         chapter: '生活分數應用',
         prompt: '一條長 2 公尺的彩帶，包裝禮物用掉 5/4 公尺，還剩下幾分之幾公尺？',
         hint: '把 2 公尺換成 8/4 公尺，再減掉 5/4 公尺：8/4 − 5/4 = 3/4 公尺！',
-        visual: { kind: 'mixed_pie', num: 3, den: 4, hideAnswer: true },
+        visual: { kind: 'mixed_pie', num: 3, den: 4, totalNum: 8, removedNum: 5, removedLabel: '用掉 5/4 公尺', remainLabel: '剩下的彩帶', hideAnswer: true, caption: '原本 2 公尺（2 個完整圓 = 8/4），粉紅色是用掉的 5/4，數數看綠色剩下幾分之幾！' },
         inputType: 'fraction',
         answer: '3/4',
         answerText: '3/4 公尺'
@@ -451,13 +455,15 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'fh1_3',
         chapter: '通分比大小',
-        prompt: '比較 2/3 和 3/4，哪一個分數比較大？',
+        prompt: '先塗出 2/3 和 3/4，再比比看哪一個分數比較大？',
         hint: '把分母 3 和 4 通分成 12：2/3 = 8/12，3/4 = 9/12，所以 3/4 比較大！',
         visual: {
           kind: 'bar_compare',
+          interactive: true,
+          caption: '先分別點格子塗出 2/3 和 3/4，再比比看哪一條比較長！',
           bars: [
-            { label: '2/3', num: 2, den: 3, color: '#F59E0B' },
-            { label: '3/4', num: 3, den: 4, color: '#0EA5E9' }
+            { label: '請塗出 2/3', num: 2, den: 3, color: '#F59E0B' },
+            { label: '請塗出 3/4', num: 3, den: 4, color: '#0EA5E9' }
           ]
         },
         inputType: 'choice',
