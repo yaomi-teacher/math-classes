@@ -564,6 +564,125 @@
     });
   }
 
+  /* =====================================================================
+     5b. 雙小數並排互動塗色對照板 (decimal_compare — 讓孩子自己分別塗出兩數再比大小)
+     ===================================================================== */
+  function renderDecimalCompare(container, cfg, vState, onChange) {
+    const mode = cfg.mode || 'hundredths'; // 'hundredths' | 'tenths'
+    const barsCount = cfg.barsCount || 2;
+    const maxCount = mode === 'tenths' ? barsCount * 10 : 100;
+    const stepVal = mode === 'tenths' ? 0.1 : 0.01;
+    const leftCfg = cfg.left || { label: '0.3', color: 'teal' };
+    const rightCfg = cfg.right || { label: '0.29', color: 'amber' };
+
+    if (!vState.compareCounts) {
+      vState.compareCounts = [leftCfg.shaded || 0, rightCfg.shaded || 0];
+    }
+
+    const palette = {
+      teal:  { cell: 'bg-teal-500',  badge: 'bg-teal-600 text-white',  border: 'border-teal-300',  text: 'text-teal-700' },
+      amber: { cell: 'bg-amber-500', badge: 'bg-amber-500 text-white', border: 'border-amber-300', text: 'text-amber-700' }
+    };
+
+    const buildBoard = (item, idx) => {
+      const count = vState.compareCounts[idx];
+      const pal = palette[item.color] || (idx === 0 ? palette.teal : palette.amber);
+
+      if (mode === 'tenths') {
+        const barsHTML = Array.from({ length: barsCount }, (_, bi) => `
+          <div class="flex w-full h-9 sm:h-10 rounded-xl overflow-hidden border-2 border-[#7A3B08] bg-white">
+            ${Array.from({ length: 10 }, (_, ci) => {
+              const cellIdx = bi * 10 + ci;
+              const on = cellIdx < count;
+              return `<button type="button" data-dc-cell="${idx}:${cellIdx}"
+                class="flex-1 border-r last:border-r-0 border-[#7A3B08]/35 transition-colors cursor-pointer ${on ? pal.cell : 'bg-[#FFFDF7]'}"></button>`;
+            }).join('')}
+          </div>
+        `).join('');
+
+        return `
+          <div class="bg-white border-2 ${pal.border} rounded-2xl p-2.5 sm:p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="px-3 py-0.5 rounded-full text-xs sm:text-sm font-black ${pal.badge}">塗出 ${item.label}</span>
+              <span class="text-xs sm:text-sm font-extrabold ${pal.text} tabular-nums">已塗 ${count} 格</span>
+            </div>
+            <div class="space-y-1.5">${barsHTML}</div>
+            <div class="flex items-center justify-center gap-1.5 text-xs font-extrabold">
+              <button type="button" data-dc-step="${idx}:-1" class="btn-cream min-h-[34px] px-3 py-1 rounded-full cursor-pointer">−0.1</button>
+              <button type="button" data-dc-step="${idx}:1" class="btn-cream min-h-[34px] px-3 py-1 rounded-full cursor-pointer">+0.1</button>
+              <button type="button" data-dc-clear="${idx}" class="btn-cream min-h-[34px] px-2.5 py-1 rounded-full cursor-pointer">清空</button>
+            </div>
+          </div>
+        `;
+      }
+
+      // 並排雙百格板（手機直式 grid-cols-2 同排對照超直覺！）
+      return `
+        <div class="bg-white border-2 ${pal.border} rounded-2xl p-2 sm:p-3 space-y-2 flex flex-col items-center">
+          <div class="flex items-center justify-between w-full gap-1">
+            <span class="px-2.5 py-0.5 rounded-full text-xs sm:text-sm font-black ${pal.badge} whitespace-nowrap">塗出 ${item.label}</span>
+            <span class="text-xs font-extrabold ${pal.text} tabular-nums whitespace-nowrap">${count} 格</span>
+          </div>
+          <div class="grid grid-cols-10 gap-[1.5px] w-full max-w-[164px] aspect-square p-1 rounded-xl bg-[#FFF4D6] border-2 border-[#7A3B08]">
+            ${Array.from({ length: 100 }, (_, i) => {
+              const on = i < count;
+              return `<button type="button" data-dc-cell="${idx}:${i}"
+                class="rounded-[1.5px] border border-[#7A3B08]/20 cursor-pointer ${on ? pal.cell : 'bg-white'}"></button>`;
+            }).join('')}
+          </div>
+          <div class="grid grid-cols-2 gap-1 w-full max-w-[164px] text-xs font-extrabold">
+            <button type="button" data-dc-step="${idx}:10" class="btn-cream min-h-[34px] py-1 rounded-lg cursor-pointer">+0.1</button>
+            <button type="button" data-dc-step="${idx}:1" class="btn-cream min-h-[34px] py-1 rounded-lg cursor-pointer">+0.01</button>
+            <button type="button" data-dc-step="${idx}:-10" class="btn-cream min-h-[34px] py-1 rounded-lg cursor-pointer">−0.1</button>
+            <button type="button" data-dc-step="${idx}:-1" class="btn-cream min-h-[34px] py-1 rounded-lg cursor-pointer">−0.01</button>
+          </div>
+        </div>
+      `;
+    };
+
+    container.innerHTML = `
+      <div class="space-y-2.5 text-center">
+        <div class="${mode === 'tenths' ? 'space-y-2.5 max-w-md mx-auto' : 'grid grid-cols-2 gap-2 sm:gap-3.5 max-w-md mx-auto'}">
+          ${buildBoard(leftCfg, 0)}
+          ${buildBoard(rightCfg, 1)}
+        </div>
+        ${cfg.caption ? `<p class="text-xs sm:text-sm font-extrabold text-[#7A3B08]">${cfg.caption}</p>` : ''}
+      </div>
+    `;
+
+    container.querySelectorAll('[data-dc-cell]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const [idxStr, cellStr] = btn.dataset.dcCell.split(':');
+        const idx = Number(idxStr), ci = Number(cellStr);
+        MathKit.SoundFX.click();
+        vState.compareCounts[idx] = (ci + 1 === vState.compareCounts[idx]) ? ci : ci + 1;
+        renderDecimalCompare(container, cfg, vState, onChange);
+        if (onChange) onChange(vState);
+      });
+    });
+
+    container.querySelectorAll('[data-dc-step]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const [idxStr, deltaStr] = btn.dataset.dcStep.split(':');
+        const idx = Number(idxStr), d = Number(deltaStr);
+        MathKit.SoundFX.click();
+        vState.compareCounts[idx] = Math.max(0, Math.min(maxCount, vState.compareCounts[idx] + d));
+        renderDecimalCompare(container, cfg, vState, onChange);
+        if (onChange) onChange(vState);
+      });
+    });
+
+    container.querySelectorAll('[data-dc-clear]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.dcClear);
+        MathKit.SoundFX.click();
+        vState.compareCounts[idx] = 0;
+        renderDecimalCompare(container, cfg, vState, onChange);
+        if (onChange) onChange(vState);
+      });
+    });
+  }
+
   /* 分派入口 */
   function renderVisual(container, visualCfg, vState, onChange) {
     if (!visualCfg) { container.innerHTML = ''; return; }
@@ -573,6 +692,7 @@
       case 'bar_compare': return renderBarCompare(container, visualCfg, vState);
       case 'mixed_pie': return renderMixedPie(container, visualCfg, vState);
       case 'decimal_grid': return renderDecimalGrid(container, visualCfg, vState, onChange);
+      case 'decimal_compare': return renderDecimalCompare(container, visualCfg, vState, onChange);
       case 'place_value': return renderPlaceValue(container, visualCfg, vState);
       case 'grid_geo': return renderGridGeo(container, visualCfg, vState);
       case 'shape_area': return renderShapeArea(container, visualCfg, vState);

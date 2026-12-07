@@ -65,7 +65,14 @@ Object.assign(window.MATH_UNITS, {
         chapter: '一位小數比大小',
         prompt: '可可的鉛筆長 1.2 公尺，小兔的跳繩長 0.9 公尺。哪一個比較長？',
         hint: '先比個位數！1.2 的個位是 1，0.9 的個位是 0，所以 1.2 比 0.9 大喔！',
-        visual: { kind: 'decimal_grid', mode: 'tenths', barsCount: 2, shaded: 12, clickable: false, hideReadout: true, caption: '1 整條是 1，想想看 1.2 和 0.9 誰比較長？' },
+        visual: {
+          kind: 'decimal_compare',
+          mode: 'tenths',
+          barsCount: 2,
+          left: { label: '1.2', color: 'amber', shaded: 0 },
+          right: { label: '0.9', color: 'teal', shaded: 0 },
+          caption: '自己分別塗出 1.2 和 0.9，比比看哪一條比較長！'
+        },
         inputType: 'choice',
         choices: [
           { label: '1.2 比較長', value: '1.2' },
@@ -158,7 +165,13 @@ Object.assign(window.MATH_UNITS, {
         chapter: '破解比大小陷阱',
         prompt: '注意陷阱！比較「0.3」和「0.29」，哪一個比較大？',
         hint: '0.3 等於 0.30（百格板上的 30 格），而 0.29 只有 29 格！所以 0.3 比較大喔！',
-        visual: { kind: 'decimal_grid', mode: 'hundredths', shaded: 0, clickable: true, caption: '動手在百格板塗塗看，比較 0.3 和 0.29 誰占的格子多！' },
+        visual: {
+          kind: 'decimal_compare',
+          mode: 'hundredths',
+          left: { label: '0.3', color: 'teal', shaded: 0 },
+          right: { label: '0.29', color: 'amber', shaded: 0 },
+          caption: '先在左邊塗出 0.3、右邊塗出 0.29，再比比看誰比較大！'
+        },
         inputType: 'choice',
         choices: [
           { label: '0.3 比較大', value: '0.3' },
