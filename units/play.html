@@ -362,9 +362,10 @@
 
       function renderCover(card) {
         const done = solvedCount();
+        const allDone = done === MISSIONS.length;
         card.innerHTML = `
           <div class="text-center space-y-5 py-4 anim-slide">
-            <div class="anim-bear-float">${MathKit.bearSVG('happy', 108)}</div>
+            <div class="anim-bear-float">${MathKit.bearSVG(allDone ? 'crown' : 'happy', 108)}</div>
             <div class="space-y-2">
               <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-amber-100 text-amber-800 text-sm font-extrabold">
                 <span>${UNIT.icon}</span>
@@ -373,15 +374,33 @@
               <h1 class="text-3xl sm:text-4xl font-black tracking-tight text-[#7A3B08]">${UNIT.coverTitle}</h1>
               <p class="text-base sm:text-lg text-[#6E533B] leading-relaxed max-w-md mx-auto font-bold whitespace-pre-line">${fmt(UNIT.coverDesc)}</p>
             </div>
-            <div class="pt-1 flex flex-wrap items-center justify-center gap-3">
-              <button id="btn-start" type="button"
-                class="btn-amber-3d px-10 py-3.5 rounded-full text-xl font-black tracking-wide cursor-pointer">
-                ${done > 0 && done < MISSIONS.length ? '繼續闖關！' : '開始探險！'}
-              </button>
-            </div>
+            ${allDone ? `
+              <div class="rounded-2xl bg-emerald-50 border-2 border-emerald-300 px-4 py-3.5 max-w-md mx-auto space-y-3">
+                <p class="text-base font-black text-emerald-800">
+                  🏅 這個關卡已經全數通關囉！是否要重新挑戰一次？
+                </p>
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-2.5">
+                  <button id="btn-cover-replay" type="button"
+                    class="btn-amber-3d w-full sm:w-auto px-6 py-3 rounded-full text-base sm:text-lg font-black cursor-pointer">
+                    🔄 重新挑戰（從第 1 題開始）
+                  </button>
+                  <button id="btn-start" type="button"
+                    class="btn-cream w-full sm:w-auto px-5 py-3 rounded-full text-base font-extrabold cursor-pointer">
+                    👀 查看已完成題目
+                  </button>
+                </div>
+              </div>
+            ` : `
+              <div class="pt-1 flex flex-wrap items-center justify-center gap-3">
+                <button id="btn-start" type="button"
+                  class="btn-amber-3d px-10 py-3.5 rounded-full text-xl font-black tracking-wide cursor-pointer">
+                  ${done > 0 ? '繼續闖關！' : '開始探險！'}
+                </button>
+              </div>
+            `}
             ${done > 0 ? `
               <p class="text-sm font-bold text-[#8A5A32]">
-                已完成 ${done} / ${MISSIONS.length} 題${done === MISSIONS.length ? `・🏅 已拿「${UNIT.badgeName}」` : ''}
+                已完成 ${done} / ${MISSIONS.length} 題${allDone ? `・🏅 已拿「${UNIT.badgeName}」` : ''}
               </p>
             ` : ''}
           </div>
@@ -391,6 +410,17 @@
           const firstUnsolved = MISSIONS.findIndex(m => !state.solved[m.id]);
           goToMission(firstUnsolved >= 0 ? firstUnsolved : 0);
         });
+        const replayBtn = document.getElementById('btn-cover-replay');
+        if (replayBtn) {
+          replayBtn.addEventListener('click', () => {
+            MathKit.SoundFX.start();
+            state.solved = {};
+            state.score = 0;
+            state.combo = 0;
+            persistProgress();
+            goToMission(0);
+          });
+        }
       }
 
       function renderVictory(card) {
@@ -592,8 +622,11 @@
             </div>
 
             ${isSolved ? `
-              <div class="text-center pt-1">
-                <button id="btn-go-next" type="button" class="btn-green-3d px-9 py-3 rounded-full text-lg font-black cursor-pointer">
+              <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+                <button id="btn-retry-one" type="button" class="btn-cream px-5 py-3 rounded-full text-base font-extrabold cursor-pointer">
+                  🔄 重新挑戰這題
+                </button>
+                <button id="btn-go-next" type="button" class="btn-green-3d px-8 py-3 rounded-full text-lg font-black cursor-pointer">
                   ${state.missionIdx === MISSIONS.length - 1 ? `🏆 領取「${UNIT.badgeName}」！` : '下一題出發 →'}
                 </button>
               </div>
@@ -604,6 +637,17 @@
         // 渲染互動教具
         const vContainer = document.getElementById('visual-stage');
         MathVisuals.renderVisual(vContainer, m.visual, state.vState);
+
+        // 單題重新挑戰
+        const retryOneBtn = document.getElementById('btn-retry-one');
+        if (retryOneBtn) {
+          retryOneBtn.addEventListener('click', () => {
+            MathKit.SoundFX.click();
+            delete state.solved[m.id];
+            persistProgress();
+            goToMission(state.missionIdx);
+          });
+        }
 
         // 綁定提示
         const hintBtn = document.getElementById('btn-hint');

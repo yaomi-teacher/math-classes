@@ -601,11 +601,13 @@
 
     /* ---------- COVER SCREEN (Faithful to 可可烘焙屋開張！) ---------- */
     function renderCover(card) {
-      const started = solvedCount() > 0;
+      const done = solvedCount();
+      const started = done > 0;
+      const allDone = done === MISSIONS.length;
       card.innerHTML = `
         <div class="text-center space-y-5 py-4 anim-slide">
           <div class="anim-bear-float">
-            ${bearSVG('happy', 112)}
+            ${bearSVG(allDone ? 'crown' : 'happy', 112)}
           </div>
           <div class="space-y-2.5">
             <h1 class="text-3xl sm:text-4xl font-black tracking-tight text-[#7A3B08]">可可數學探險屋！</h1>
@@ -614,15 +616,33 @@
               完成 13 題就能拿到大師勳章！
             </p>
           </div>
-          <div class="pt-1">
-            <button id="btn-start-game" type="button"
-              class="btn-amber-3d px-10 py-3.5 rounded-full text-xl font-black tracking-wide cursor-pointer">
-              ${started ? '繼續冒險！' : '開始探險！'}
-            </button>
-          </div>
+          ${allDone ? `
+            <div class="rounded-2xl bg-emerald-50 border-2 border-emerald-300 px-4 py-3.5 max-w-md mx-auto space-y-3">
+              <p class="text-base font-black text-emerald-800">
+                🏅 13 題全部通關囉！是否要重新挑戰一次？
+              </p>
+              <div class="flex flex-col sm:flex-row items-center justify-center gap-2.5">
+                <button id="btn-cover-replay" type="button"
+                  class="btn-amber-3d w-full sm:w-auto px-6 py-3 rounded-full text-base sm:text-lg font-black cursor-pointer">
+                  🔄 重新挑戰（從第 1 題開始）
+                </button>
+                <button id="btn-start-game" type="button"
+                  class="btn-cream w-full sm:w-auto px-5 py-3 rounded-full text-base font-extrabold cursor-pointer">
+                  👀 查看已完成題目
+                </button>
+              </div>
+            </div>
+          ` : `
+            <div class="pt-1">
+              <button id="btn-start-game" type="button"
+                class="btn-amber-3d px-10 py-3.5 rounded-full text-xl font-black tracking-wide cursor-pointer">
+                ${started ? '繼續冒險！' : '開始探險！'}
+              </button>
+            </div>
+          `}
           ${started ? `
             <p class="text-sm font-bold text-[#8A5A32]">
-              已完成 ${solvedCount()} / ${MISSIONS.length} 題・拿到 ${badgeCount()} 枚徽章
+              已完成 ${done} / ${MISSIONS.length} 題・拿到 ${badgeCount()} 枚徽章
             </p>
           ` : ''}
         </div>
@@ -633,6 +653,20 @@
         const firstUnsolved = MISSIONS.findIndex(m => !state.solved[m.id]);
         goToMission(firstUnsolved >= 0 ? firstUnsolved : 0);
       });
+      const replayBtn = document.getElementById('btn-cover-replay');
+      if (replayBtn) {
+        replayBtn.addEventListener('click', () => {
+          SoundFX.start();
+          state.solved = {};
+          state.badges = {};
+          state.score = 0;
+          state.combo = 0;
+          state.lockInputs = ['', '', ''];
+          state.lockSolvedSets = [];
+          persistGiftedProgress();
+          goToMission(0);
+        });
+      }
     }
 
     /* ---------- VICTORY SCREEN (100% Completion Ceremony) ---------- */
