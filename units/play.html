@@ -10,24 +10,83 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="../assets/shared.css?v=20261207j" />
+  <link rel="stylesheet" href="../assets/shared.css?v=20261207k" />
+  <style>
+    body.play-portal {
+      background: #1B222C;
+    }
+    .play-hero-bg {
+      background-image: url('../assets/home-bg.jpg');
+      background-size: cover;
+      background-position: center;
+    }
+    .play-hero-scrim {
+      background: linear-gradient(
+        180deg,
+        rgba(20, 28, 38, 0.54) 0%,
+        rgba(20, 28, 38, 0.44) 48%,
+        rgba(18, 24, 34, 0.66) 100%
+      );
+    }
+    .glass-pill {
+      background: rgba(15, 23, 42, 0.46);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(255, 255, 255, 0.42);
+      color: #FFFFFF;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+      transition: transform 0.14s ease, background-color 0.14s ease;
+    }
+    .glass-pill:hover { background: rgba(15, 23, 42, 0.60); }
+    .glass-pill:active { transform: scale(0.97); }
+    .honey-pill {
+      background: #FFD25A;
+      color: #2B1808;
+      border: 1.5px solid rgba(255, 243, 196, 0.85);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+      transition: transform 0.14s ease, background-color 0.14s ease;
+    }
+    .honey-pill:hover { background: #FFC93C; }
+    .honey-pill:active { transform: scale(0.97); }
+    .play-stage-card {
+      background: rgba(255, 253, 247, 0.96);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 2px solid rgba(255, 255, 255, 0.82);
+      border-radius: 28px;
+      box-shadow: 0 20px 46px rgba(15, 23, 42, 0.36);
+    }
+    .play-progress-track {
+      background: rgba(15, 23, 42, 0.42);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      backdrop-filter: blur(8px);
+    }
+    .play-progress-fill {
+      background: linear-gradient(90deg, #FFD25A 0%, #F59E0B 100%);
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  </style>
 </head>
-<body class="min-h-screen m-0 p-0 antialiased selection:bg-amber-200 selection:text-amber-950">
+<body class="play-portal min-h-[100dvh] m-0 p-0 antialiased selection:bg-amber-200 selection:text-amber-950">
+  <!-- 首頁同款滿版手繪校園背景與溫潤遮罩 -->
+  <div class="fixed inset-0 play-hero-bg pointer-events-none" aria-hidden="true"></div>
+  <div class="fixed inset-0 play-hero-scrim pointer-events-none" aria-hidden="true"></div>
+
   <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50 w-full h-full"></canvas>
 
-  <div class="max-w-2xl mx-auto px-3 sm:px-5 py-3.5 sm:py-8 space-y-3 sm:space-y-4">
-    <!-- 頂部進度列（手機直式精準兩列不換行、桌機寬敞） -->
+  <div class="relative z-10 max-w-2xl mx-auto px-3 sm:px-5 py-3.5 sm:py-7 space-y-3 sm:space-y-4">
+    <!-- 首頁風毛玻璃＋暖金頂部進度列 -->
     <header class="space-y-2">
       <div class="flex items-center justify-between gap-1.5">
         <div class="flex items-center gap-1.5 min-w-0">
           <a href="../index.html"
-            class="btn-cream inline-flex items-center gap-1 h-10 px-3 rounded-full text-sm font-extrabold shrink-0">
+            class="glass-pill inline-flex items-center gap-1 h-10 px-3 rounded-full text-sm font-extrabold shrink-0">
             <span>🏠</span>
             <span class="hidden sm:inline">回總站</span>
           </a>
 
           <button id="btn-home" type="button" title="回到單元封面"
-            class="bear-pill flex items-center gap-1.5 h-10 px-3 sm:px-3.5 rounded-full text-sm font-extrabold shadow-sm cursor-pointer hover:opacity-95 truncate">
+            class="honey-pill flex items-center gap-1.5 h-10 px-3 sm:px-3.5 rounded-full text-sm font-black cursor-pointer truncate">
             <span class="w-5 h-5 inline-flex items-center justify-center shrink-0" id="mini-bear-icon"></span>
             <span id="top-unit-badge" class="truncate">可可隊長</span>
           </button>
@@ -35,42 +94,42 @@
 
         <div class="flex items-center gap-1.5 shrink-0">
           <button id="btn-map" type="button" title="題目目錄"
-            class="btn-cream h-10 px-3 rounded-full text-sm font-bold cursor-pointer flex items-center gap-1">
+            class="glass-pill h-10 px-3 rounded-full text-sm font-extrabold cursor-pointer flex items-center gap-1">
             <span>🗺️</span>
             <span class="hidden sm:inline">目錄</span>
           </button>
 
           <button id="btn-sound" type="button" title="切換音效"
-            class="btn-cream w-10 h-10 rounded-full flex items-center justify-center text-base cursor-pointer" aria-label="切換音效">
+            class="glass-pill w-10 h-10 rounded-full flex items-center justify-center text-base cursor-pointer" aria-label="切換音效">
             🔊
           </button>
 
-          <span class="hidden sm:inline-flex items-center gap-1 bg-white/80 border border-[#E6C99E] px-2.5 py-1 rounded-full text-xs font-extrabold text-[#7A3B08] tabular-nums">
+          <span class="hidden sm:inline-flex items-center gap-1 glass-pill px-2.5 py-1 rounded-full text-xs font-extrabold text-[#FFE082] tabular-nums">
             ⭐ <span id="hud-stars">0</span>/<span id="hud-total">6</span>
           </span>
-          <span class="text-sm font-extrabold text-[#7A3B08] tabular-nums pl-0.5"><span id="hud-percent">0%</span></span>
+          <span class="text-sm font-black text-white tabular-nums pl-0.5 drop-shadow"><span id="hud-percent">0%</span></span>
         </div>
       </div>
 
-      <div class="progress-track w-full h-3.5 sm:h-4 rounded-full overflow-hidden p-0.5">
-        <div id="hud-progress-bar" class="progress-fill h-full rounded-full" style="width: 0%"></div>
+      <div class="play-progress-track w-full h-3.5 sm:h-4 rounded-full overflow-hidden p-0.5">
+        <div id="hud-progress-bar" class="play-progress-fill h-full rounded-full" style="width: 0%"></div>
       </div>
     </header>
 
-    <!-- 繪本風主卡片 -->
-    <main id="main-card" class="story-card px-4 py-5 sm:px-8 sm:py-8 min-h-[380px] sm:min-h-[430px] flex flex-col justify-center"></main>
+    <!-- 懸浮繪本答題主卡片（高對比奶油底確保閱讀專注清晰） -->
+    <main id="main-card" class="play-stage-card px-4 py-5 sm:px-8 sm:py-8 min-h-[380px] sm:min-h-[430px] flex flex-col justify-center"></main>
 
-    <!-- 底部切題導覽 -->
-    <div id="bottom-nav" class="hidden items-center justify-between gap-2 text-sm font-bold text-[#8A5A32] px-0.5 pb-2">
-      <button id="btn-prev" type="button" class="btn-cream min-h-[44px] px-4 py-2 rounded-full cursor-pointer shrink-0">← 上一題</button>
-      <div id="bottom-chapter-tag" class="text-center text-sm truncate"></div>
-      <button id="btn-next" type="button" class="btn-cream min-h-[44px] px-4 py-2 rounded-full cursor-pointer shrink-0">下一題 →</button>
+    <!-- 首頁風毛玻璃底部切題導覽 -->
+    <div id="bottom-nav" class="hidden items-center justify-between gap-2 text-sm font-extrabold text-white px-0.5 pb-2">
+      <button id="btn-prev" type="button" class="glass-pill min-h-[44px] px-4 py-2 rounded-full cursor-pointer shrink-0">← 上一題</button>
+      <div id="bottom-chapter-tag" class="glass-pill px-3.5 py-1.5 rounded-full text-center text-xs sm:text-sm truncate"></div>
+      <button id="btn-next" type="button" class="honey-pill min-h-[44px] px-4 py-2 rounded-full font-black cursor-pointer shrink-0">下一題 →</button>
     </div>
   </div>
 
   <!-- 題目目錄彈窗 -->
-  <div id="map-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-[#3E1E04]/50 backdrop-blur-sm">
-    <div class="story-card max-w-lg w-full max-h-[85vh] overflow-y-auto p-5 sm:p-6 space-y-4 anim-pop">
+  <div id="map-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-[#141E28]/60 backdrop-blur-sm">
+    <div class="play-stage-card max-w-lg w-full max-h-[85vh] overflow-y-auto p-5 sm:p-6 space-y-4 anim-pop">
       <div class="flex items-center justify-between gap-2 border-b-2 border-[#F3E1C0] pb-3">
         <div class="flex items-center gap-2">
           <span class="text-2xl">🗺️</span>
@@ -91,13 +150,13 @@
     </div>
   </div>
 
-  <script src="../assets/shared-kit.js?v=20261207j"></script>
-  <script src="../assets/zhuyin-low.js?v=20261207j"></script>
-  <script src="../assets/visuals.js?v=20261207j"></script>
-  <script src="../assets/units-early.js?v=20261207j"></script>
-  <script src="../assets/units-fractions.js?v=20261207j"></script>
-  <script src="../assets/units-decimals.js?v=20261207j"></script>
-  <script src="../assets/units-geometry.js?v=20261207j"></script>
+  <script src="../assets/shared-kit.js?v=20261207k"></script>
+  <script src="../assets/zhuyin-low.js?v=20261207k"></script>
+  <script src="../assets/visuals.js?v=20261207k"></script>
+  <script src="../assets/units-early.js?v=20261207k"></script>
+  <script src="../assets/units-fractions.js?v=20261207k"></script>
+  <script src="../assets/units-decimals.js?v=20261207k"></script>
+  <script src="../assets/units-geometry.js?v=20261207k"></script>
   <script>
     (function () {
       'use strict';

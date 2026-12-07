@@ -165,11 +165,19 @@
         <span class="px-2 py-0.5 rounded-full bg-[#FFD25A] text-[#2B1808] text-xs font-black tabular-nums" id="hud-room-prog">0/15</span>
       </button>
 
-      <button id="btn-compass" type="button"
-        class="pointer-events-auto compass-pill h-9 px-3 rounded-full text-xs sm:text-sm font-black flex items-center gap-1.5 cursor-pointer">
-        <span id="compass-arrow">🧭</span>
-        <span id="compass-text" class="truncate max-w-[180px] sm:max-w-[230px]">找最近的夥伴</span>
-      </button>
+      <div class="flex items-center gap-1.5">
+        <button id="btn-compass" type="button"
+          class="pointer-events-auto compass-pill h-9 px-3 rounded-full text-xs sm:text-sm font-black flex items-center gap-1.5 cursor-pointer">
+          <span id="compass-arrow">🧭</span>
+          <span id="compass-text" class="truncate max-w-[140px] sm:max-w-[200px]">找最近的夥伴</span>
+        </button>
+
+        <button id="btn-bgm" type="button" title="切換村莊背景音樂" aria-label="切換村莊背景音樂"
+          class="pointer-events-auto village-glass h-9 px-3 rounded-full text-xs sm:text-sm font-black flex items-center gap-1 cursor-pointer shrink-0">
+          <span id="bgm-icon">🎵</span>
+          <span id="bgm-label" class="hidden sm:inline">音樂</span>
+        </button>
+      </div>
     </div>
 
     <!-- 右上角：即時村莊小地圖雷達 ＋ 背包 -->
@@ -303,7 +311,7 @@
     </div>
   </div>
 
-  <script src="./assets/shared-kit.js?v=20261207f"></script>
+  <script src="./assets/shared-kit.js?v=20261207k"></script>
   <script src="./assets/gate-puzzles.js?v=20261207f"></script>
   <script>
     (async function () {
@@ -311,6 +319,27 @@
 
       document.getElementById('bag-koko').innerHTML = MathKit.bearSVG('happy', 30);
       const Confetti = MathKit.createConfetti('confetti-canvas');
+
+      // 啟動輕快可愛村莊背景音樂（首次點擊／觸控／按鍵即自動播放，隨時可一鍵開關）
+      function syncBgmBtn() {
+        const on = MathKit.VillageBGM && MathKit.VillageBGM.isEnabled();
+        const iconEl = document.getElementById('bgm-icon');
+        const lblEl = document.getElementById('bgm-label');
+        if (iconEl) iconEl.textContent = on ? '🎵' : '🔇';
+        if (lblEl) lblEl.textContent = on ? '音樂' : '靜音';
+      }
+      if (MathKit.VillageBGM) {
+        syncBgmBtn();
+        MathKit.VillageBGM.armAutoStart(syncBgmBtn);
+        const bgmBtn = document.getElementById('btn-bgm');
+        if (bgmBtn) {
+          bgmBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            MathKit.VillageBGM.toggle();
+            syncBgmBtn();
+          });
+        }
+      }
 
       /* =====================================================================
          1. 手繪童話數學村莊世界定義（2560 × 1680，PixiJS v8 WebGL 引擎驅動）
