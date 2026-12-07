@@ -453,4 +453,116 @@
       }
     ]
   };
+
+  /* =====================================================================
+     低年級第 5 單元：認識時間與一天（24 小時日夜軸、上午中午下午、整點半點與作息）
+     ===================================================================== */
+  global.MATH_UNITS['early-low-5'] = {
+    id: 'early-low-5',
+    grade: 'low',
+    gradeLabel: '低年級',
+    topic: '認識時間',
+    order: 5,
+    icon: '⏰',
+    title: '低年級｜認識時間與一天',
+    coverTitle: '認識時間與一天',
+    coverDesc: '拖拉 24 小時天空看太陽月亮升落，\n認識上午、中午、下午、整點半點和一天作息！',
+    subtitle: '太陽月亮升落、上午中午下午與整點半點！',
+    badgeIcon: '⏰',
+    badgeName: '小小時間管理員勳章',
+    summary: '透過 24 小時日夜動畫認識上午、中午、下午、白天與天黑，並搭配時鐘練習整點、半點與作息。',
+    missions: [
+      {
+        id: 'el5_1',
+        chapter: '認識「上午」的秘密',
+        prompt: '拖拉時間軸或按「播放一天」看看！「半夜、凌晨、清晨、日出、早上」全都是在哪一個大時段裡？',
+        hint: '從半夜 0 時一直到中午 12 時之前，雖然天還沒亮，但半夜、凌晨、清晨、日出和早上全都屬於「上午」喔！',
+        visual: { kind: 'time_day_cycle', initialHour: 4.5, interactive: true },
+        inputType: 'choice',
+        choices: [
+          { label: '☀️ 上午', value: 'am' },
+          { label: '🌞 中午', value: 'noon' },
+          { label: '🌙 下午', value: 'pm' },
+          { label: '只有白天才算', value: 'day' }
+        ],
+        answer: 'am',
+        answerText: '上午（包含半夜、凌晨、清晨、日出、早上）'
+      },
+      {
+        id: 'el5_2',
+        chapter: '白天與天黑跨時段',
+        prompt: '看時間軸上下兩條色帶！下午包含了「午後、下午、傍晚、日落、晚上、深夜」。下面哪一句話說得最對？',
+        hint: '看兩條色帶重疊的地方：白天（6~18 時）跨了上午和下午，天黑（18~6 時）也跨了下午和上午喔！',
+        visual: { kind: 'time_day_cycle', initialHour: 18, interactive: true },
+        inputType: 'choice',
+        choices: [
+          { label: '上午全部都是白天', value: 'a' },
+          { label: '下午全部都是天黑', value: 'b' },
+          { label: '白天和天黑，都跨了上午和下午', value: 'c' },
+          { label: '半夜和凌晨屬於下午', value: 'd' }
+        ],
+        answer: 'c',
+        answerText: '白天和天黑，都跨了上午和下午'
+      },
+      {
+        id: 'el5_3',
+        chapter: '整點報讀：起床刷牙',
+        prompt: '太陽升起來了，可可要起床刷牙！看時鐘，短針指著 7、長針指著 12，現在是上午幾點鐘？',
+        hint: '長針指著 12 就是整點，短針指著 7，所以現在是上午 7 點整喔！',
+        visual: { kind: 'time_day_cycle', initialHour: 7, interactive: false, hideClockText: true },
+        inputType: 'number',
+        unit: '點鐘',
+        answer: 7,
+        answerText: '上午 7 點整（起床刷牙時間）'
+      },
+      {
+        id: 'el5_4',
+        chapter: '中午 12 點吃午餐',
+        prompt: '太陽公公爬到天空正中央，短針和長針都指著 12！這是「中午 12 點」，小朋友通常在做什麼？',
+        hint: '中午 12 點正好是一天的正中間，太陽高高掛，是大家吃熱騰騰午餐的時候！',
+        visual: { kind: 'time_day_cycle', initialHour: 12, interactive: false, hideClockText: true },
+        inputType: 'choice',
+        choices: [
+          { label: '🥪 吃營養早餐', value: 'a' },
+          { label: '🍱 吃熱騰騰的午餐', value: 'b' },
+          { label: '🍪 吃下午點心', value: 'c' },
+          { label: '🛌 上床睡覺', value: 'd' }
+        ],
+        answer: 'b',
+        answerText: '🍱 吃熱騰騰的午餐（中午 12 點）'
+      },
+      {
+        id: 'el5_5',
+        chapter: '半點報讀：下午點心',
+        prompt: '放學吃下午點心囉！看時鐘：長針指著 6，短針在 4 和 5 的中間，現在是下午幾點幾分？',
+        hint: '長針指著 6 就是「半點」，短針剛走過 4 還沒到 5，所以是下午 4 點半喔！',
+        visual: { kind: 'time_day_cycle', initialHour: 16.5, interactive: false, hideClockText: true },
+        inputType: 'choice',
+        choices: [
+          { label: '下午 4 點整', value: 'a' },
+          { label: '下午 4 點半', value: 'b' },
+          { label: '下午 5 點半', value: 'c' },
+          { label: '下午 6 點整', value: 'd' }
+        ],
+        answer: 'b',
+        answerText: '下午 4 點半（長針指 6、短針在 4 和 5 中間）'
+      },
+      {
+        id: 'el5_6',
+        chapter: '傍晚、晚餐與睡覺',
+        prompt: '可以拖拉時間軸看看傍晚寫功課、吃晚餐和晚上！天黑了，時鐘指著晚上 9 點，小學生最適合做什麼？',
+        hint: '晚上 9 點屬於下午的晚上時段，天空已經黑了、星星月亮都出來了，是刷牙上床睡覺的好時間！',
+        visual: { kind: 'time_day_cycle', initialHour: 21, interactive: true },
+        inputType: 'choice',
+        choices: [
+          { label: '🥪 起床吃營養早餐', value: 'a' },
+          { label: '🎒 背書包去上學', value: 'b' },
+          { label: '🛌 刷牙上床睡覺', value: 'c' },
+          { label: '🍱 吃午餐和午休', value: 'd' }
+        ],
+        answer: 'c',
+        answerText: '🛌 刷牙上床睡覺（晚上 9 點）'
+      }
+    ]
+  };
 })(window);

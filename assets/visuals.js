@@ -1909,6 +1909,311 @@
     });
   }
 
+  /* =====================================================================
+     14. 一整天 24 小時日夜變化、時鐘整點半點與作息互動教具 (time_day_cycle)
+     ===================================================================== */
+  function getTimeInfo(hr) {
+    const h = ((hr % 24) + 24) % 24;
+    const isNoon = Math.abs(h - 12) < 0.01;
+    const major = isNoon ? '中午' : (h < 12 ? '上午' : '下午');
+    const isDay = h >= 6 && h <= 18;
+    let sub = '半夜';
+    if (h < 3) sub = '半夜';
+    else if (h < 5) sub = '凌晨';
+    else if (h < 6) sub = '清晨';
+    else if (h < 7) sub = '日出';
+    else if (h < 12) sub = '早上';
+    else if (isNoon) sub = '中午';
+    else if (h < 14) sub = '午後';
+    else if (h < 17) sub = '下午';
+    else if (h < 18) sub = '傍晚';
+    else if (h < 19) sub = '日落';
+    else if (h < 22) sub = '晚上';
+    else sub = '深夜';
+
+    let routine = '😴 呼呼大睡';
+    if (h < 6) routine = '😴 呼呼大睡';
+    else if (h < 7) routine = '🌅 太陽公公起床';
+    else if (h < 7.5) routine = '🛏️ 起床刷牙洗臉';
+    else if (h < 8) routine = '🥪 吃營養早餐';
+    else if (h < 12) routine = '🎒 上學開心學習';
+    else if (h < 12.5) routine = '🍱 吃熱騰騰的午餐';
+    else if (h < 14) routine = '💤 午休小睡一下';
+    else if (h < 16) routine = '✏️ 下午上課與社團';
+    else if (h < 17) routine = '🍪 放學吃下午點心';
+    else if (h < 18) routine = '📝 寫功課、公園玩';
+    else if (h < 19.5) routine = '🍲 和家人吃晚餐';
+    else if (h < 21) routine = '📖 洗澡、看故事書';
+    else if (h < 22) routine = '🛌 刷牙上床睡覺';
+    else routine = '🌙 進入甜美夢鄉';
+
+    const wholeH = Math.floor(h);
+    const isHalf = (h - wholeH) >= 0.45;
+    const h12 = wholeH % 12 === 0 ? 12 : wholeH % 12;
+    const readText = `${major} ${h12} 點${isHalf ? '半' : '整'}`;
+    return { h, major, sub, isDay, isNoon, routine, h12, isHalf, readText };
+  }
+
+  function skyPaletteForHour(h) {
+    if (h < 4.5 || h >= 20) return ['#0F172A', '#1E293B', 0.95];
+    if (h < 5.75) return ['#1E1B4B', '#6D28D9', 0.55];
+    if (h < 7) return ['#7C3AED', '#FB923C', 0.15];
+    if (h < 10) return ['#38BDF8', '#BAE6FD', 0];
+    if (h < 15.5) return ['#0EA5E9', '#E0F2FE', 0];
+    if (h < 17.5) return ['#38BDF8', '#FDE68A', 0];
+    if (h < 18.75) return ['#EA580C', '#FDBA74', 0.15];
+    return ['#312E81', '#7C2D12', 0.65];
+  }
+
+  function renderTimeDayCycle(container, cfg, vState) {
+    if (vState.hour === undefined) vState.hour = typeof cfg.initialHour === 'number' ? cfg.initialHour : 8;
+    const interactive = cfg.interactive !== false;
+    const hideClockText = !!cfg.hideClockText;
+    let playing = false;
+    let rafId = null;
+    let lastTs = 0;
+
+    // 刻度數字 1..12
+    const clockNums = Array.from({ length: 12 }, (_, idx) => {
+      const n = idx + 1;
+      const rad = ((n * 30 - 90) * Math.PI) / 180;
+      const nx = (50 + Math.cos(rad) * 35).toFixed(1);
+      const ny = (50 + Math.sin(rad) * 35 + 3.5).toFixed(1);
+      return `<text x="${nx}" y="${ny}" text-anchor="middle" font-size="9.5" font-weight="900" fill="#5C3310">${n}</text>`;
+    }).join('');
+
+    container.innerHTML = `
+      <div class="space-y-2">
+        <!-- 1. 動態日夜天空＋太陽月亮升落＋村莊剪影 -->
+        <div class="relative rounded-2xl overflow-hidden border-2 border-[#D9B682] shadow-inner">
+          <svg viewBox="0 0 320 104" class="w-full h-auto block select-none">
+            <defs>
+              <linearGradient id="tdc-sky" x1="0" y1="0" x2="0" y2="1">
+                <stop id="tdc-sky-top" offset="0%" stop-color="#38BDF8"/>
+                <stop id="tdc-sky-bot" offset="100%" stop-color="#BAE6FD"/>
+              </linearGradient>
+            </defs>
+            <rect width="320" height="104" fill="url(#tdc-sky)"/>
+            <!-- 閃爍星星群 -->
+            <g id="tdc-stars" opacity="0">
+              <circle cx="38" cy="22" r="1.5" fill="#FEF08A"/>
+              <circle cx="82" cy="15" r="1.8" fill="#FFFFFF"/>
+              <circle cx="136" cy="24" r="1.4" fill="#FEF08A"/>
+              <circle cx="195" cy="14" r="1.9" fill="#FFFFFF"/>
+              <circle cx="242" cy="26" r="1.5" fill="#FEF08A"/>
+              <circle cx="284" cy="18" r="1.7" fill="#FFFFFF"/>
+              <circle cx="62" cy="40" r="1.2" fill="#FFFFFF"/>
+              <circle cx="264" cy="42" r="1.3" fill="#FEF08A"/>
+            </g>
+            <!-- 太陽（6:00 東升 → 12:00 最高 → 18:00 西落） -->
+            <g id="tdc-sun" transform="translate(160 30)">
+              <circle r="16" fill="#FDE047" opacity="0.32"/>
+              <circle r="11" fill="#FACC15" stroke="#F59E0B" stroke-width="2"/>
+            </g>
+            <!-- 月亮（18:00 升起 → 0:00 最高 → 6:00 落下） -->
+            <g id="tdc-moon" transform="translate(160 130)">
+              <circle r="10.5" fill="#FEF9C3"/>
+              <circle cx="4.5" cy="-2" r="8.5" fill="#1E293B" id="tdc-moon-cut"/>
+            </g>
+            <!-- 遠山與手繪小屋地平線 -->
+            <path d="M0 84 Q75 64 160 78 Q245 62 320 82 L320 104 L0 104 Z" fill="#6AA84F"/>
+            <path d="M0 90 Q110 78 210 88 Q275 82 320 90 L320 104 L0 104 Z" fill="#4E8738"/>
+            <!-- 村莊小木屋＋夜間暖黃窗燈 -->
+            <g transform="translate(138 63)">
+              <polygon points="0,12 22,0 44,12" fill="#C95D3B" stroke="#5C2B04" stroke-width="1.5"/>
+              <rect x="4" y="12" width="36" height="19" fill="#FFF3D6" stroke="#5C2B04" stroke-width="1.5"/>
+              <rect id="tdc-win1" x="9" y="16" width="8" height="8" rx="1.5" fill="#93C5FD" stroke="#5C2B04" stroke-width="1"/>
+              <rect id="tdc-win2" x="27" y="16" width="8" height="8" rx="1.5" fill="#93C5FD" stroke="#5C2B04" stroke-width="1"/>
+              <rect x="18" y="20" width="8" height="11" rx="1" fill="#8B5A2B"/>
+            </g>
+            <!-- 東方／西方小標 -->
+            <text x="10" y="99" font-size="9" font-weight="800" fill="#FFFDF7" opacity="0.9">東（日出）</text>
+            <text x="310" y="99" text-anchor="end" font-size="9" font-weight="800" fill="#FFFDF7" opacity="0.9">西（日落）</text>
+          </svg>
+        </div>
+
+        <!-- 2. 左：同步時鐘（整點／半點）｜右：時段與小朋友作息卡 -->
+        <div class="grid grid-cols-[96px_1fr] sm:grid-cols-[108px_1fr] gap-2.5 items-center bg-[#FFF9E8] border-2 border-[#EEDAB6] rounded-2xl p-2.5">
+          <div class="flex flex-col items-center">
+            <svg viewBox="0 0 100 100" width="90" height="90" class="select-none drop-shadow-sm">
+              <circle cx="50" cy="50" r="46" fill="#FFFDF7" stroke="#7C471E" stroke-width="4.5"/>
+              <circle cx="50" cy="50" r="42" fill="none" stroke="#E5BA7A" stroke-width="1.5"/>
+              ${clockNums}
+              <!-- 短針（時針：暖紅棕） -->
+              <line id="tdc-hhand" x1="50" y1="50" x2="50" y2="26" stroke="#C2410C" stroke-width="4.5" stroke-linecap="round"/>
+              <!-- 長針（分針：晴空藍） -->
+              <line id="tdc-mhand" x1="50" y1="50" x2="50" y2="16" stroke="#0284C7" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="50" cy="50" r="3.6" fill="#5C3310"/>
+            </svg>
+          </div>
+
+          <div class="min-w-0 space-y-1.5">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span id="tdc-major-pill" class="px-2.5 py-0.5 rounded-full text-xs sm:text-sm font-black"></span>
+              <span id="tdc-sub-pill" class="px-2 py-0.5 rounded-full bg-white border border-[#E4BE82] text-xs font-extrabold text-[#6B3A18]"></span>
+              <span id="tdc-day-pill" class="px-2 py-0.5 rounded-full text-xs font-extrabold"></span>
+            </div>
+            ${hideClockText
+              ? `<div class="text-sm font-black text-[#8A5A32]">👀 看左邊時鐘的短針和長針喔！</div>`
+              : `<div id="tdc-readout" class="text-base sm:text-lg font-black text-[#4A2002] tabular-nums"></div>`}
+            <div id="tdc-routine" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white border border-[#EEDAB6] text-xs sm:text-sm font-extrabold text-[#5C3310]"></div>
+          </div>
+        </div>
+
+        <!-- 3. 24 小時雙層對照時間軸（上午/中午/下午 vs 白天/天黑）＋ 播放鈕 -->
+        ${interactive ? `
+          <div class="bg-white border-2 border-[#EEDAB6] rounded-2xl p-2.5 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-black text-[#6B3A18]">⏰ 24 小時時間軸（拖動或播放！）</span>
+              <button type="button" id="tdc-play" class="btn-amber-3d px-3 py-1 rounded-full text-xs font-black cursor-pointer">
+                ▶ 播放一天
+              </button>
+            </div>
+            <!-- 雙層色帶：一眼看出「白天/天黑」都跨了上午和下午！ -->
+            <div class="space-y-1 select-none">
+              <div class="grid grid-cols-[11fr_2fr_11fr] h-4 rounded-full overflow-hidden text-[10px] font-black text-center leading-4">
+                <div class="bg-amber-200 text-[#6B3A18]">上午（0~12）</div>
+                <div class="bg-orange-400 text-white">中午</div>
+                <div class="bg-indigo-200 text-indigo-950">下午（12~24）</div>
+              </div>
+              <div class="grid grid-cols-[1fr_2fr_1fr] h-4 rounded-full overflow-hidden text-[10px] font-black text-center leading-4">
+                <div class="bg-slate-700 text-amber-200">🌙 天黑</div>
+                <div class="bg-sky-300 text-sky-950">☀️ 白天（跨上午與下午）</div>
+                <div class="bg-slate-700 text-amber-200">🌙 天黑</div>
+              </div>
+            </div>
+            <input id="tdc-slider" type="range" min="0" max="23.5" step="0.5" value="${vState.hour}"
+              class="w-full accent-amber-500 cursor-pointer" />
+            <div class="flex justify-between text-[10px] font-extrabold text-[#8A5A32] tabular-nums px-0.5">
+              <span>0時(半夜)</span><span>6時(日出)</span><span>12時(中午)</span><span>18時(日落)</span><span>24時</span>
+            </div>
+          </div>
+        ` : ''}
+      </div>
+    `;
+
+    const skyTop = container.querySelector('#tdc-sky-top');
+    const skyBot = container.querySelector('#tdc-sky-bot');
+    const starsG = container.querySelector('#tdc-stars');
+    const sunG = container.querySelector('#tdc-sun');
+    const moonG = container.querySelector('#tdc-moon');
+    const moonCut = container.querySelector('#tdc-moon-cut');
+    const win1 = container.querySelector('#tdc-win1');
+    const win2 = container.querySelector('#tdc-win2');
+    const hHand = container.querySelector('#tdc-hhand');
+    const mHand = container.querySelector('#tdc-mhand');
+    const majorPill = container.querySelector('#tdc-major-pill');
+    const subPill = container.querySelector('#tdc-sub-pill');
+    const dayPill = container.querySelector('#tdc-day-pill');
+    const readout = container.querySelector('#tdc-readout');
+    const routineEl = container.querySelector('#tdc-routine');
+    const slider = container.querySelector('#tdc-slider');
+    const playBtn = container.querySelector('#tdc-play');
+
+    function applyHour(hr) {
+      const info = getTimeInfo(hr);
+      const [cTop, cBot, starOp] = skyPaletteForHour(info.h);
+      skyTop.setAttribute('stop-color', cTop);
+      skyBot.setAttribute('stop-color', cBot);
+      starsG.setAttribute('opacity', String(starOp));
+      moonCut.setAttribute('fill', cTop);
+
+      // 太陽弧線（6:00 東升 → 12:00 最高 → 18:00 西落）
+      if (info.h >= 5.5 && info.h <= 18.5) {
+        const p = (info.h - 6) / 12; // 0..1
+        const sx = 28 + p * 264;
+        const sy = 76 - Math.sin(Math.max(0, Math.min(1, p)) * Math.PI) * 56;
+        sunG.setAttribute('transform', `translate(${sx.toFixed(1)} ${sy.toFixed(1)})`);
+        sunG.setAttribute('opacity', '1');
+      } else {
+        sunG.setAttribute('opacity', '0');
+      }
+
+      // 月亮弧線（18:00 升起 → 0:00 最高 → 6:00 落下）
+      if (info.h >= 17.5 || info.h <= 6.5) {
+        const nh = info.h >= 17.5 ? (info.h - 18) : (info.h + 6); // 0..12
+        const mp = Math.max(0, Math.min(1, nh / 12));
+        const mx = 28 + mp * 264;
+        const my = 74 - Math.sin(mp * Math.PI) * 52;
+        moonG.setAttribute('transform', `translate(${mx.toFixed(1)} ${my.toFixed(1)})`);
+        moonG.setAttribute('opacity', '1');
+      } else {
+        moonG.setAttribute('opacity', '0');
+      }
+
+      // 夜間村莊窗燈自動點亮暖黃光
+      const winCol = info.isDay ? '#93C5FD' : '#FDE047';
+      win1.setAttribute('fill', winCol);
+      win2.setAttribute('fill', winCol);
+
+      // 時鐘指針角度（整點指向正數字、半點短針在兩數字正中間）
+      const minDeg = info.isHalf ? 180 : 0;
+      const hrDeg = ((info.h % 12) / 12) * 360;
+      const hrRad = ((hrDeg - 90) * Math.PI) / 180;
+      const mnRad = ((minDeg - 90) * Math.PI) / 180;
+      hHand.setAttribute('x2', (50 + Math.cos(hrRad) * 23).toFixed(1));
+      hHand.setAttribute('y2', (50 + Math.sin(hrRad) * 23).toFixed(1));
+      mHand.setAttribute('x2', (50 + Math.cos(mnRad) * 33).toFixed(1));
+      mHand.setAttribute('y2', (50 + Math.sin(mnRad) * 33).toFixed(1));
+
+      // 更新時段與作息標籤
+      if (info.isNoon) {
+        majorPill.className = 'px-2.5 py-0.5 rounded-full text-xs sm:text-sm font-black bg-orange-500 text-white';
+        majorPill.textContent = '🌞 中午';
+      } else if (info.major === '上午') {
+        majorPill.className = 'px-2.5 py-0.5 rounded-full text-xs sm:text-sm font-black bg-amber-400 text-[#4A2002]';
+        majorPill.textContent = '☀️ 上午';
+      } else {
+        majorPill.className = 'px-2.5 py-0.5 rounded-full text-xs sm:text-sm font-black bg-indigo-500 text-white';
+        majorPill.textContent = '🌙 下午';
+      }
+      subPill.textContent = info.sub;
+      dayPill.className = info.isDay
+        ? 'px-2 py-0.5 rounded-full text-xs font-extrabold bg-sky-100 text-sky-900'
+        : 'px-2 py-0.5 rounded-full text-xs font-extrabold bg-slate-700 text-amber-200';
+      dayPill.textContent = info.isDay ? '☀️ 白天' : '🌙 天黑';
+      if (readout) readout.textContent = info.readText;
+      routineEl.textContent = info.routine;
+      if (slider) slider.value = String(Math.round(info.h * 2) / 2);
+    }
+
+    applyHour(vState.hour);
+
+    if (slider) {
+      slider.addEventListener('input', () => {
+        if (playing) {
+          playing = false;
+          if (rafId) cancelAnimationFrame(rafId);
+          if (playBtn) playBtn.textContent = '▶ 播放一天';
+        }
+        vState.hour = Number(slider.value);
+        applyHour(vState.hour);
+      });
+    }
+
+    if (playBtn) {
+      playBtn.addEventListener('click', () => {
+        MathKit.SoundFX.click();
+        playing = !playing;
+        playBtn.textContent = playing ? '⏸ 暫停' : '▶ 播放一天';
+        if (playing) {
+          lastTs = performance.now();
+          const tick = (ts) => {
+            if (!playing || !container.isConnected) { playing = false; return; }
+            const dt = (ts - lastTs) / 1000;
+            lastTs = ts;
+            vState.hour = (vState.hour + dt * 2.2) % 24;
+            applyHour(Math.floor(vState.hour * 2) / 2);
+            rafId = requestAnimationFrame(tick);
+          };
+          rafId = requestAnimationFrame(tick);
+        } else if (rafId) {
+          cancelAnimationFrame(rafId);
+        }
+      });
+    }
+  }
+
   /* 分派入口 */
   function renderVisual(container, visualCfg, vState, onChange) {
     if (!visualCfg) { container.innerHTML = ''; return; }
@@ -1932,6 +2237,7 @@
       case 'ten_frame_op': return renderTenFrameOp(container, visualCfg, vState);
       case 'coin_calc': return renderCoinCalc(container, visualCfg, vState);
       case 'order_ops': return renderOrderOps(container, visualCfg, vState);
+      case 'time_day_cycle': return renderTimeDayCycle(container, visualCfg, vState);
       default: container.innerHTML = '';
     }
   }
