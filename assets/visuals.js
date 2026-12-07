@@ -1418,7 +1418,7 @@
   function renderNumberBond(container, cfg, vState) {
     const total = cfg.total || 6;
     const left = cfg.left || 2;
-    const icon = cfg.itemIcon || '🍒';
+    const icon = cfg.itemIcon || '🍎';
     if (vState.filledRight === undefined) vState.filledRight = 0;
 
     container.innerHTML = `
