@@ -1560,23 +1560,29 @@
      12. 30 以內錢幣加減互動教具 (coin_calc：10元/1元、湊十進位、退一當十借位)
      ===================================================================== */
   function coinTenHTML(variant) {
-    const ring = variant === 'new'
-      ? 'bg-gradient-to-b from-[#FFF1A8] to-[#F5B73B] border-[#B45309] text-[#5C2B04] ring-2 ring-amber-400/70'
-      : variant === 'paid'
-        ? 'bg-slate-100 border-slate-300 text-slate-400 opacity-45 line-through'
-        : 'bg-gradient-to-b from-[#F8FAFC] to-[#CBD5E1] border-[#64748B] text-[#334155]';
-    return `<span class="inline-flex flex-col items-center justify-center w-10 h-10 sm:w-11 sm:h-11 rounded-full border-[3px] shadow-sm font-black leading-none select-none ${ring}">
-      <span class="text-sm sm:text-base tabular-nums">10</span>
-      <span class="text-[9px] font-extrabold -mt-0.5">元</span>
+    let ring = 'bg-gradient-to-b from-[#FFFDF5] to-[#E6D3B0] border-[#7A4B1E] text-[#4A2509]';
+    if (variant === 'addend') {
+      ring = 'bg-gradient-to-b from-[#E0F2FE] to-[#7DD3FC] border-[#0369A1] text-[#0C4A6E]';
+    } else if (variant === 'carry' || variant === 'new') {
+      ring = 'bg-gradient-to-b from-[#FEF08A] to-[#F59E0B] border-[#B45309] text-[#5C2B04] ring-2 ring-amber-400/80';
+    } else if (variant === 'paid') {
+      ring = 'bg-slate-100 border-slate-300 text-slate-400 opacity-45 line-through';
+    }
+    return `<span class="inline-flex flex-col items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full border-[3px] shadow-sm font-black leading-none select-none ${ring}">
+      <span class="text-xs sm:text-sm tabular-nums">10</span>
+      <span class="text-[8px] font-extrabold -mt-0.5">元</span>
     </span>`;
   }
 
   function coinOneHTML(variant) {
-    const ring = variant === 'new'
-      ? 'bg-gradient-to-b from-[#FDE68A] to-[#F59E0B] border-[#B45309] text-[#5C2B04] ring-2 ring-amber-300'
-      : variant === 'paid'
-        ? 'bg-rose-50 border-rose-300 text-rose-400 opacity-45 line-through'
-        : 'bg-gradient-to-b from-[#FED7AA] to-[#D97706] border-[#92400E] text-[#451A03]';
+    let ring = 'bg-gradient-to-b from-[#FCD38D] to-[#D97706] border-[#7C3A0A] text-[#451A03]';
+    if (variant === 'addend') {
+      ring = 'bg-gradient-to-b from-[#A7F3D0] to-[#34D399] border-[#047857] text-[#064E3B]';
+    } else if (variant === 'new') {
+      ring = 'bg-gradient-to-b from-[#FEF08A] to-[#F59E0B] border-[#B45309] text-[#5C2B04] ring-2 ring-amber-300';
+    } else if (variant === 'paid') {
+      ring = 'bg-rose-50 border-rose-300 text-rose-400 opacity-45 line-through';
+    }
     return `<span class="inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-full border-2 shadow-sm text-xs sm:text-sm font-black tabular-nums select-none ${ring}">1</span>`;
   }
 
@@ -1590,48 +1596,79 @@
     if (op === 'add') {
       const exchanged = !!vState.exchanged;
       const canCarry = (aO + bO) >= 10;
-      const tensHtml = [];
-      for (let i = 0; i < aT; i++) tensHtml.push(coinTenHTML('base'));
-      for (let i = 0; i < bT; i++) tensHtml.push(coinTenHTML('new'));
-      if (exchanged && canCarry) tensHtml.push(coinTenHTML('new'));
 
-      const onesHtml = [];
-      if (exchanged && canCarry) {
-        const rem = aO + bO - 10;
-        for (let i = 0; i < rem; i++) onesHtml.push(coinOneHTML('new'));
-      } else {
-        for (let i = 0; i < aO; i++) onesHtml.push(coinOneHTML('base'));
-        for (let i = 0; i < bO; i++) onesHtml.push(coinOneHTML('new'));
+      // 上框格（被加數）：進位後把滿 10 換出的 10 元放進被加數的十元欄！
+      const augTens = [];
+      for (let i = 0; i < aT; i++) augTens.push(coinTenHTML('base'));
+      if (exchanged && canCarry) augTens.push(coinTenHTML('carry'));
+
+      const augOnes = [];
+      if (!(exchanged && canCarry)) {
+        for (let i = 0; i < aO; i++) augOnes.push(coinOneHTML('base'));
       }
 
-      const showT = aT + bT + (exchanged && canCarry ? 1 : 0);
-      const showO = (exchanged && canCarry) ? (aO + bO - 10) : (aO + bO);
+      // 下框格（加數）：十元與一元上下嚴格對齊；若無 10 元則左欄留空對齊
+      const addTens = [];
+      for (let i = 0; i < bT; i++) addTens.push(coinTenHTML('addend'));
+
+      const addOnes = [];
+      const addOnesCount = (exchanged && canCarry) ? (aO + bO - 10) : bO;
+      for (let i = 0; i < addOnesCount; i++) addOnes.push(coinOneHTML('addend'));
 
       container.innerHTML = `
-        <div class="space-y-2.5">
+        <div class="space-y-2">
           <div class="flex items-center justify-center gap-2 flex-wrap">
             <span class="px-3 py-1 rounded-full bg-amber-100 border border-amber-300 text-sm sm:text-base font-black text-[#7A3B08] tabular-nums">
               ${a} ＋ ${b} ＝ ？
             </span>
             ${canCarry ? `
               <button type="button" data-coin-carry
-                class="${exchanged ? 'btn-cream' : 'btn-amber-3d'} px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-black cursor-pointer">
+                class="${exchanged ? 'btn-cream' : 'btn-amber-3d'} px-3 py-1.5 rounded-full text-xs sm:text-sm font-black cursor-pointer">
                 ${exchanged ? '↩️ 換回 10 個 1 元看看' : '🔄 10 個 1 元換 1 個 10 元！'}
               </button>
             ` : ''}
           </div>
 
-          <div class="grid grid-cols-2 gap-2 sm:gap-3">
-            <div class="bg-[#FFF9E8] border-2 border-[#EEDAB6] rounded-2xl p-2.5 flex flex-col items-center gap-2 min-h-[104px]">
-              <div class="text-xs font-extrabold text-[#8A5A32]">十元區（${showT} 個）</div>
-              <div class="flex flex-wrap items-center justify-center gap-1.5">
-                ${tensHtml.length ? tensHtml.join('') : '<span class="text-xs text-[#B5895A] font-bold py-2">（0 個）</span>'}
+          <!-- 上下對齊位值標題列 -->
+          <div class="grid grid-cols-[4fr_6fr] text-[11px] sm:text-xs font-extrabold text-[#8A5A32] px-2">
+            <div class="text-center">十元（10 元）</div>
+            <div class="text-center">一元（1 元）</div>
+          </div>
+
+          <!-- 上框格：被加數（左 10 元、右 1 元；進位 10 元放入此格左欄） -->
+          <div class="rounded-2xl bg-[#FFF8E6] border-2 border-[#E4BE82] px-2.5 py-2 space-y-1">
+            <div class="flex items-center justify-between text-[11px] font-extrabold text-[#8A4F16]">
+              <span>原本 ${a} 元${exchanged && canCarry ? ' ＋ 進位 10 元 ✨' : ''}</span>
+              <span class="text-[#A86B2D]">被加數</span>
+            </div>
+            <div class="grid grid-cols-[4fr_6fr] items-center min-h-[46px]">
+              <div class="flex flex-wrap items-center justify-center gap-1.5 pr-2 border-r-2 border-dashed border-[#E4BE82]">
+                ${augTens.length ? augTens.join('') : '<span class="text-[11px] text-[#C8A474] font-bold">（無）</span>'}
+              </div>
+              <div class="flex flex-wrap items-center justify-center gap-1 pl-2">
+                ${augOnes.length
+                  ? augOnes.join('')
+                  : (exchanged && canCarry
+                    ? '<span class="text-[11px] font-extrabold text-amber-700 bg-amber-100/80 px-2 py-0.5 rounded-full">滿 10 進位囉 ✨</span>'
+                    : '<span class="text-[11px] text-[#C8A474] font-bold">（無）</span>')}
               </div>
             </div>
-            <div class="bg-[#FFF9E8] border-2 border-[#EEDAB6] rounded-2xl p-2.5 flex flex-col items-center gap-2 min-h-[104px]">
-              <div class="text-xs font-extrabold text-[#8A5A32]">一元區（${showO} 個）</div>
-              <div class="flex flex-wrap items-center justify-center gap-1">
-                ${onesHtml.length ? onesHtml.join('') : '<span class="text-xs text-[#B5895A] font-bold py-2">（剛好換完！）</span>'}
+          </div>
+
+          <!-- 下框格：加數（左 10 元、右 1 元；無 10 元時左欄留白對齊） -->
+          <div class="rounded-2xl bg-[#EEF9F7] border-2 border-[#8ED1C5] px-2.5 py-2 space-y-1">
+            <div class="flex items-center justify-between text-[11px] font-extrabold text-[#0F6A5A]">
+              <span>＋ 加上 ${b} 元</span>
+              <span class="text-[#2B8A78]">加數</span>
+            </div>
+            <div class="grid grid-cols-[4fr_6fr] items-center min-h-[46px]">
+              <div class="flex flex-wrap items-center justify-center gap-1.5 pr-2 border-r-2 border-dashed border-[#A6DBD1]">
+                ${addTens.length ? addTens.join('') : '<span class="text-[11px] text-[#7FB8AE] font-bold">—</span>'}
+              </div>
+              <div class="flex flex-wrap items-center justify-center gap-1 pl-2">
+                ${addOnes.length
+                  ? addOnes.join('')
+                  : '<span class="text-[11px] text-[#7FB8AE] font-bold">（剛好換完！）</span>'}
               </div>
             </div>
           </div>
@@ -1639,9 +1676,9 @@
           <div class="text-center text-xs sm:text-sm font-bold text-[#8A5A32]">
             ${canCarry
               ? (exchanged
-                ? fmt('太棒了！滿 10 個 1 元換成 1 個 10 元囉，數數看十元區和一元區合起來是多少？')
-                : fmt('一元區滿 10 個了！點上方「🔄 換 1 個 10 元」看看進位怎麼變！'))
-              : fmt('把十元區和一元區的錢幣合起來數數看喔！')}
+                ? fmt('太棒了！滿 10 個 1 元換成 1 個 10 元放進上面了，把左邊十元和右邊一元合起來數數看！')
+                : fmt('右邊一元滿 10 個了！點上方「🔄 換 1 個 10 元」放進上面框格看看！'))
+              : fmt('左邊十元對十元、右邊一元對一元，上下合起來數數看喔！')}
           </div>
         </div>
       `;
