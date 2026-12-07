@@ -275,9 +275,16 @@ Object.assign(window.MATH_UNITS, {
       {
         id: 'fm1_6',
         chapter: '分數比大小',
-        prompt: '比較 9/4 和「2 又 3/4」，哪一個比較大？',
+        prompt: '先點圓餅塗出 9/4 和 2 又 3/4，再比比看哪一個比較大？',
         hint: '先把 9/4 換成帶分數：9 ÷ 4 = 2 餘 1 → 2 又 1/4。再跟 2 又 3/4 比大小就一目了然！',
-        visual: { kind: 'mixed_pie', num: 9, den: 4 },
+        visual: {
+          kind: 'mixed_pie_compare',
+          caption: '點圓餅上的小塊（或用按鈕）分別塗出兩個分數，再上下對齊比比看！',
+          items: [
+            { label: '9/4', den: 4, piesCount: 3, target: 9, shaded: 0, displayMode: 'improper', color: '#F59E0B', baseColor: '#FEF3C7' },
+            { label: '2 又 3/4', den: 4, piesCount: 3, target: 11, shaded: 0, displayMode: 'mixed', color: '#0EA5E9', baseColor: '#E0F2FE' }
+          ]
+        },
         inputType: 'choice',
         choices: [
           { label: '9/4 比較大', value: '9/4' },

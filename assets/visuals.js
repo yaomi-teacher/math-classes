@@ -266,6 +266,129 @@
   }
 
   /* =====================================================================
+     4b. 互動式雙分數圓餅塗色比較教具 (mixed_pie_compare)
+     讓孩子自行點擊圓餅扇形塗出兩個分數（如 9/4 與 2 又 3/4），上下對齊比較
+     ===================================================================== */
+  function renderMixedPieCompare(container, cfg, vState, onChange) {
+    const items = cfg.items || [];
+    if (!vState.pieCompareMasks) {
+      vState.pieCompareMasks = items.map(it => {
+        const total = (it.piesCount || 3) * (it.den || 4);
+        const init = it.shaded || 0;
+        return Array.from({ length: total }, (_, i) => i < init);
+      });
+    }
+
+    function formatReadout(cnt, den, mode) {
+      if (cnt === 0) return '還沒塗色';
+      if (mode === 'mixed') {
+        const w = Math.floor(cnt / den);
+        const r = cnt % den;
+        if (w === 0) return fmt(`${r}/${den}`);
+        if (r === 0) return `${w} 個整圓`;
+        return fmt(`${w} 又 ${r}/${den}`);
+      }
+      return fmt(`${cnt}/${den}`);
+    }
+
+    container.innerHTML = `
+      <div class="space-y-3">
+        ${cfg.caption ? `<div class="text-sm font-bold text-[#8A5A32] text-center">${fmt(cfg.caption)}</div>` : ''}
+        <div class="space-y-2.5">
+          ${items.map((it, idx) => {
+            const den = it.den || 4;
+            const piesCount = it.piesCount || 3;
+            const total = piesCount * den;
+            const mask = vState.pieCompareMasks[idx];
+            const cnt = mask.filter(Boolean).length;
+            const matched = typeof it.target === 'number' && cnt === it.target;
+            const col = it.color || (idx === 0 ? '#F59E0B' : '#0EA5E9');
+            const baseCol = it.baseColor || (idx === 0 ? '#FEF3C7' : '#E0F2FE');
+            const step = 360 / den;
+
+            const piesHtml = Array.from({ length: piesCount }, (_, p) => {
+              let paths = '';
+              for (let s = 0; s < den; s++) {
+                const gIdx = p * den + s;
+                const filled = mask[gIdx];
+                paths += `<path d="${slicePath(40, 40, 33, s * step, (s + 1) * step)}"
+                  fill="${filled ? col : baseCol}" stroke="#7A3B08" stroke-width="2.1"
+                  data-mpc-slice="${idx}:${gIdx}" class="cursor-pointer transition-colors hover:opacity-85"/>`;
+              }
+              return `<svg viewBox="0 0 80 80" width="76" height="76" class="shrink-0 select-none">${paths}</svg>`;
+            }).join('');
+
+            return `
+              <div class="rounded-2xl border-2 p-3 space-y-2.5 transition-colors ${
+                matched ? 'bg-emerald-50/75 border-emerald-400' : 'bg-[#FFFDF7] border-[#EEDAB6]'
+              }">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 text-base font-black text-[#7A3B08]">
+                    <span class="inline-block w-3 h-3 rounded-full shrink-0" style="background:${col}"></span>
+                    <span>請塗出 ${fmt(it.label)}</span>
+                  </div>
+                  <div class="flex items-center gap-1.5 text-sm font-extrabold">
+                    <span class="text-[#6E533B]">已塗：</span>
+                    <span class="tabular-nums" style="color:${col}">${formatReadout(cnt, den, it.displayMode)}</span>
+                    ${matched ? `<span class="px-2 py-0.5 rounded-full bg-emerald-500 text-white text-xs font-black">✅ 塗好了</span>` : ''}
+                  </div>
+                </div>
+                <div class="flex items-center justify-center gap-2.5 sm:gap-4 py-0.5">
+                  ${piesHtml}
+                </div>
+                <div class="flex flex-wrap items-center justify-center gap-1.5">
+                  <button type="button" data-mpc-step="${idx}:-1"
+                    class="btn-cream px-2.5 py-1 rounded-full text-xs font-extrabold cursor-pointer">－1 塊</button>
+                  <button type="button" data-mpc-step="${idx}:1"
+                    class="btn-cream px-2.5 py-1 rounded-full text-xs font-extrabold cursor-pointer">＋1 塊</button>
+                  <button type="button" data-mpc-step="${idx}:${den}"
+                    class="btn-cream px-2.5 py-1 rounded-full text-xs font-extrabold cursor-pointer">＋1 整圓</button>
+                  <button type="button" data-mpc-clear="${idx}"
+                    class="btn-cream px-2.5 py-1 rounded-full text-xs font-extrabold cursor-pointer text-[#8A5A32]">清空</button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+
+    container.querySelectorAll('[data-mpc-slice]').forEach(el => {
+      el.addEventListener('click', () => {
+        const [idxStr, gIdxStr] = el.dataset.mpcSlice.split(':');
+        const idx = Number(idxStr), gIdx = Number(gIdxStr);
+        MathKit.SoundFX.click();
+        vState.pieCompareMasks[idx][gIdx] = !vState.pieCompareMasks[idx][gIdx];
+        renderMixedPieCompare(container, cfg, vState, onChange);
+        if (onChange) onChange(vState);
+      });
+    });
+
+    container.querySelectorAll('[data-mpc-step]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const [idxStr, deltaStr] = btn.dataset.mpcStep.split(':');
+        const idx = Number(idxStr), delta = Number(deltaStr);
+        const mask = vState.pieCompareMasks[idx];
+        const nextCnt = Math.max(0, Math.min(mask.length, mask.filter(Boolean).length + delta));
+        MathKit.SoundFX.click();
+        vState.pieCompareMasks[idx] = mask.map((_, i) => i < nextCnt);
+        renderMixedPieCompare(container, cfg, vState, onChange);
+        if (onChange) onChange(vState);
+      });
+    });
+
+    container.querySelectorAll('[data-mpc-clear]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.mpcClear);
+        MathKit.SoundFX.click();
+        vState.pieCompareMasks[idx] = vState.pieCompareMasks[idx].map(() => false);
+        renderMixedPieCompare(container, cfg, vState, onChange);
+        if (onChange) onChange(vState);
+      });
+    });
+  }
+
+  /* =====================================================================
      5. 互動十格條／百格板小數教具 (decimal_grid)
      ===================================================================== */
   function renderDecimalGrid(container, cfg, vState, onChange) {
@@ -728,6 +851,7 @@
       case 'eggbox': return renderEggbox(container, visualCfg, vState, onChange);
       case 'bar_compare': return renderBarCompare(container, visualCfg, vState);
       case 'mixed_pie': return renderMixedPie(container, visualCfg, vState);
+      case 'mixed_pie_compare': return renderMixedPieCompare(container, visualCfg, vState, onChange);
       case 'decimal_grid': return renderDecimalGrid(container, visualCfg, vState, onChange);
       case 'decimal_compare': return renderDecimalCompare(container, visualCfg, vState, onChange);
       case 'place_value': return renderPlaceValue(container, visualCfg, vState);
