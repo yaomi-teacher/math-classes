@@ -1783,6 +1783,132 @@
     }
   }
 
+  /* =====================================================================
+     13. 整數四則運算互動教具 (order_ops：步驟高亮、括號變號對照、帶符號搬家車廂)
+     ===================================================================== */
+  function renderOrderOps(container, cfg, vState) {
+    const mode = cfg.mode || 'step_highlight';
+
+    if (mode === 'step_highlight') {
+      const showStep = !!vState.showStep;
+      container.innerHTML = `
+        <div class="space-y-2.5 text-center">
+          <div class="inline-block px-3 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-xs font-black text-[#7A3B08]">
+            ${cfg.ruleTag || '四則運算規則'}
+          </div>
+          <div class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 py-1">
+            ${(cfg.tokens || []).map(tk => {
+              const active = showStep && tk.hi;
+              const cls = active
+                ? 'bg-amber-200 border-amber-500 text-[#5C2B04] ring-2 ring-amber-400/70 scale-105'
+                : (tk.op ? 'bg-[#FFF5DC] border-[#E4BE82] text-[#9A5B25]' : 'bg-white border-[#D9B682] text-[#4A2002]');
+              return `<span class="px-3 py-1.5 rounded-xl border-2 text-lg sm:text-xl font-black tabular-nums transition-all ${cls}">${tk.text}</span>`;
+            }).join('')}
+          </div>
+          <div>
+            <button type="button" data-ops-step
+              class="${showStep ? 'btn-cream' : 'btn-amber-3d'} px-4 py-1.5 rounded-full text-xs sm:text-sm font-black cursor-pointer">
+              ${showStep ? '🙈 收起第一步提示' : '🔍 標出第一步要算哪裡！'}
+            </button>
+          </div>
+          ${showStep ? `
+            <div class="rounded-xl bg-amber-50 border border-amber-300 px-3 py-2 text-xs sm:text-sm font-extrabold text-[#7A3B08]">
+              ✨ ${cfg.stepLabel}
+            </div>
+          ` : ''}
+        </div>
+      `;
+      const btn = container.querySelector('[data-ops-step]');
+      if (btn) btn.addEventListener('click', () => {
+        MathKit.SoundFX.click();
+        vState.showStep = !vState.showStep;
+        renderOrderOps(container, cfg, vState);
+      });
+      return;
+    }
+
+    if (mode === 'compare_rule') {
+      const expanded = !!vState.expanded;
+      container.innerHTML = `
+        <div class="space-y-2.5 text-center">
+          <div class="inline-block px-3 py-0.5 rounded-full bg-sky-100 border border-sky-300 text-xs font-black text-sky-900">
+            ${cfg.ruleTag || '括號變號觀察'}
+          </div>
+          <div class="rounded-2xl bg-[#FFF8E6] border-2 border-[#E4BE82] px-4 py-2.5 inline-block">
+            <div class="text-[11px] font-extrabold text-[#9A5B25]">原本算式</div>
+            <div class="text-xl sm:text-2xl font-black text-[#4A2002] tabular-nums tracking-wide">${cfg.original}</div>
+          </div>
+          <div>
+            <button type="button" data-ops-cmp
+              class="${expanded ? 'btn-cream' : 'btn-amber-3d'} px-4 py-1.5 rounded-full text-xs sm:text-sm font-black cursor-pointer">
+              ${expanded ? '↩️ 收起想法卡' : '🔄 看看括號起來的意思！'}
+            </button>
+          </div>
+          ${expanded ? `
+            <div class="rounded-2xl bg-[#EEF9F7] border-2 border-[#8ED1C5] px-3.5 py-2.5 space-y-1 text-left sm:text-center">
+              <div class="text-sm font-black text-[#0F6A5A]">${cfg.groupPrompt}</div>
+              <div class="text-xs sm:text-sm font-bold text-[#2B7A6B]">💡 ${cfg.revealNote}</div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+      const btn = container.querySelector('[data-ops-cmp]');
+      if (btn) btn.addEventListener('click', () => {
+        MathKit.SoundFX.click();
+        vState.expanded = !vState.expanded;
+        renderOrderOps(container, cfg, vState);
+      });
+      return;
+    }
+
+    // mode === 'carry_sign'（帶符號搬家彩色車廂）
+    const swapped = !!vState.swapped;
+    const carA = cfg.carA || { sign: '−', num: '28' };
+    const carB = cfg.carB || { sign: '＋', num: '35' };
+    const carHtml = (car, isB) => `
+      <div class="inline-flex items-center gap-1 px-3 py-2 rounded-2xl border-2 shadow-sm font-black text-lg sm:text-xl tabular-nums ${
+        isB
+          ? 'bg-[#E6F8F3] border-[#34D399] text-[#065F46]'
+          : 'bg-[#FFF1F2] border-[#FB7185] text-[#9F1239]'
+      }">
+        <span class="px-1.5 py-0.5 rounded-lg text-sm font-black ${isB ? 'bg-[#A7F3D0]' : 'bg-[#FECDD3]'}">${car.sign}</span>
+        <span>${car.num}</span>
+      </div>
+    `;
+    const middleCars = swapped ? `${carHtml(carB, true)}${carHtml(carA, false)}` : `${carHtml(carA, false)}${carHtml(carB, true)}`;
+
+    container.innerHTML = `
+      <div class="space-y-2.5 text-center">
+        <div class="inline-block px-3 py-0.5 rounded-full bg-emerald-100 border border-emerald-300 text-xs font-black text-emerald-900">
+          ${cfg.ruleTag || '帶符號搬家'}
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-2 py-1">
+          <div class="inline-flex items-center px-3.5 py-2 rounded-2xl border-2 border-[#E4BE82] bg-[#FFF8E6] text-[#4A2002] font-black text-lg sm:text-xl tabular-nums shadow-sm">
+            ${cfg.first}
+          </div>
+          ${middleCars}
+        </div>
+        <div>
+          <button type="button" data-ops-swap
+            class="${swapped ? 'btn-cream' : 'btn-amber-3d'} px-4 py-1.5 rounded-full text-xs sm:text-sm font-black cursor-pointer">
+            ${swapped ? '↩️ 搬回原來的位置' : '🚚 讓數字「帶著符號」交換位置！'}
+          </button>
+        </div>
+        <div class="text-xs sm:text-sm font-bold text-[#7A5534]">
+          ${swapped
+            ? '看！每個數字前面黏著的符號都一起搬家了，這樣 65 ＋ 35 ＝ 100 就超好算！'
+            : '注意看：每個數字和它前面的運算符號是一起裝在同一個車廂裡的喔！'}
+        </div>
+      </div>
+    `;
+    const btn = container.querySelector('[data-ops-swap]');
+    if (btn) btn.addEventListener('click', () => {
+      MathKit.SoundFX.click();
+      vState.swapped = !vState.swapped;
+      renderOrderOps(container, cfg, vState);
+    });
+  }
+
   /* 分派入口 */
   function renderVisual(container, visualCfg, vState, onChange) {
     if (!visualCfg) { container.innerHTML = ''; return; }
@@ -1805,6 +1931,7 @@
       case 'number_bond': return renderNumberBond(container, visualCfg, vState);
       case 'ten_frame_op': return renderTenFrameOp(container, visualCfg, vState);
       case 'coin_calc': return renderCoinCalc(container, visualCfg, vState);
+      case 'order_ops': return renderOrderOps(container, visualCfg, vState);
       default: container.innerHTML = '';
     }
   }
