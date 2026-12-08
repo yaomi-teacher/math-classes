@@ -355,22 +355,36 @@
         <div id="mul-song-tabs" class="flex flex-wrap justify-center gap-1.5"></div>
 
         <!-- 動物音樂舞台動畫區 -->
-        <div class="relative rounded-2xl bg-gradient-to-b from-[#E0F2FE] via-[#FEF9C3] to-[#D9F99D] border-2 border-[#EEDAB6] pt-4 pb-3 px-2 overflow-hidden text-center">
-          <div id="mul-song-notes" class="hidden absolute inset-x-0 top-1.5 flex justify-around pointer-events-none text-lg font-black text-amber-500">
-            <span class="mul-note-float">♪</span>
-            <span class="mul-note-float" style="animation-delay:0.35s">♫</span>
-            <span class="mul-note-float" style="animation-delay:0.7s">🎵</span>
+        <div class="relative rounded-2xl bg-gradient-to-b from-[#DBEAFE] via-[#FEF3C7] to-[#BBF7D0] border-2 border-[#EEDAB6] pt-3 pb-3 px-2.5 overflow-hidden text-center">
+          <!-- 舞台彩色節拍燈泡串 -->
+          <div id="mul-song-lights" class="flex justify-center gap-3 mb-1.5 text-sm select-none">
+            <span class="transition-transform duration-150">🟡</span>
+            <span class="transition-transform duration-150">🩷</span>
+            <span class="transition-transform duration-150">🩵</span>
+            <span class="transition-transform duration-150">🟢</span>
+            <span class="transition-transform duration-150">🟠</span>
+            <span class="transition-transform duration-150">🟣</span>
           </div>
-          <div id="mul-song-cast" class="flex items-end justify-center gap-2.5 sm:gap-4 min-h-[62px]">
+          <!-- 可可愛心領唱氣泡 -->
+          <div id="mul-song-cheer" class="inline-block px-3 py-0.5 rounded-full bg-white/90 border border-amber-300 text-xs font-black text-amber-800 shadow-sm mb-1.5">
+            🐾 可可：選一段乘法，跟著音樂拍手一起唱！
+          </div>
+          <div id="mul-song-notes" class="hidden absolute inset-x-0 top-9 flex justify-around pointer-events-none text-lg font-black text-rose-500">
+            <span class="mul-note-float">♪</span>
+            <span class="mul-note-float" style="animation-delay:0.3s">♫</span>
+            <span class="mul-note-float" style="animation-delay:0.6s">🎵</span>
+            <span class="mul-note-float" style="animation-delay:0.9s">✨</span>
+          </div>
+          <div id="mul-song-cast" class="flex items-end justify-center gap-2 sm:gap-4 min-h-[62px]">
             <span class="mul-dancer text-3xl sm:text-4xl inline-block" style="animation-delay:0.1s">🐰</span>
             <span class="mul-dancer text-3xl sm:text-4xl inline-block" style="animation-delay:0.25s">🐶</span>
             <span id="mul-song-koko" class="mul-dancer inline-flex items-center justify-center" style="animation-delay:0s"></span>
             <span class="mul-dancer text-3xl sm:text-4xl inline-block" style="animation-delay:0.35s">🦊</span>
             <span class="mul-dancer text-3xl sm:text-4xl inline-block" style="animation-delay:0.18s">🐥</span>
           </div>
-          <!-- 卡拉 OK 當前歌詞大看板 -->
-          <div class="mt-2 rounded-xl bg-white/90 border-2 border-amber-300 px-3 py-2 shadow-sm">
-            <div id="mul-song-lyric" class="text-xl sm:text-2xl font-black text-[#B45309] tracking-wider">點「▶ 開始歡唱」一起背！</div>
+          <!-- 卡拉 OK 逐字彈跳歌詞大看板 -->
+          <div class="mt-2 rounded-xl bg-white/95 border-2 border-amber-300 px-3 py-2.5 shadow-sm">
+            <div id="mul-song-lyric" class="text-xl sm:text-2xl font-black text-[#B45309] tracking-wider flex flex-wrap justify-center items-center gap-0.5 min-h-[34px]">點「▶ 開始歡唱」一起背！</div>
             <div id="mul-song-eq" class="text-sm sm:text-base font-extrabold text-emerald-700 mt-0.5 tabular-nums"></div>
             <div id="mul-song-dots" class="text-xs sm:text-sm mt-1 leading-snug"></div>
           </div>
@@ -384,11 +398,11 @@
           </button>
           <button id="btn-mul-speed" type="button"
             class="btn-cream px-3.5 py-2 rounded-full text-xs sm:text-sm font-black cursor-pointer">
-            🐢 速度：適中
+            🐇 速度：輕快
           </button>
           <button id="btn-mul-voice" type="button"
             class="btn-cream px-3.5 py-2 rounded-full text-xs sm:text-sm font-black cursor-pointer">
-            🗣️ 語音跟念：開
+            🎤 可愛童聲：開
           </button>
         </div>
 
@@ -2771,7 +2785,7 @@
       document.getElementById('btn-bag-sound').addEventListener('click', () => { MathKit.SoundFX.toggle(); syncSoundLabel(); });
 
       /* =====================================================================
-         🎵 可可動物九九乘法歌謠舞台（100% 原創 Web Audio 輕快旋律＋零版權問題）
+         🎵 可可動物九九乘法歌謠舞台（100% 原創四軌可愛兒歌編曲＋逐字卡拉 OK＋童聲領唱）
          ===================================================================== */
       const MUL_ZH_DIG = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
       function mulNumToZh(n) {
@@ -2782,89 +2796,250 @@
       }
       function mulChantText(a, b) {
         const p = a * b;
-        if (a === 10) return `十乘${MUL_ZH_DIG[b]}，等於${mulNumToZh(p)}！`;
+        if (a === 10) return `十乘${MUL_ZH_DIG[b]}等於${mulNumToZh(p)}！`;
         const pZh = p < 10 ? ('得' + MUL_ZH_DIG[p]) : (p === 10 ? '一十' : mulNumToZh(p));
         return `${MUL_ZH_DIG[a]}${MUL_ZH_DIG[b]}${pZh}！`;
       }
 
       const MUL_SONG_TABLES = [2, 3, 4, 5, 6, 7, 8, 9, 1, 10];
       const MUL_SONG_ICONS = { 1: '🍓', 2: '🥢', 3: '🍊', 4: '🚗', 5: '🖐️', 6: '🥚', 7: '⭐', 8: '🐙', 9: '🍩', 10: '🍬' };
-      // 原創輕快五聲音階兒歌小節（每句 4 拍，完全以數學正弦/三角波即時合成，無版權問題）
-      const ORIGINAL_PENTA_PHRASES = [
-        [523.25, 587.33, 659.25, 783.99], // C5 D5 E5 G5
-        [659.25, 783.99, 880.00, 783.99], // E5 G5 A5 G5
-        [880.00, 783.99, 659.25, 587.33], // A5 G5 E5 D5
-        [659.25, 587.33, 523.25, 659.25], // E5 D5 C5 E5
-        [783.99, 880.00, 1046.5, 880.00], // G5 A5 C6 A5
-        [783.99, 659.25, 587.33, 523.25], // G5 E5 D5 C5
-        [523.25, 659.25, 783.99, 1046.5], // C5 E5 G5 C6
-        [880.00, 783.99, 659.25, 783.99], // A5 G5 E5 G5
-        [1046.5, 880.00, 783.99, 1046.5]  // C6 A5 G5 C6（歡樂收尾）
+
+      // 100% 原創輕快森林兒歌 9 小節（每小節 8 個八分音符：0 表示可愛休止拍）
+      const C5 = 523.25, D5 = 587.33, E5 = 659.25, F5 = 698.46, G5 = 783.99, A5 = 880.00, C6 = 1046.50;
+      const ORIGINAL_MELODY_BARS = [
+        [C5, E5, G5, G5, A5, G5, E5, 0],  // 第 1 句（C 大調活潑開場）
+        [D5, F5, A5, G5, F5, E5, D5, 0],  // 第 2 句（跳躍上行）
+        [E5, G5, C6, A5, G5, E5, G5, 0],  // 第 3 句（歡樂高點）
+        [A5, G5, F5, E5, D5, E5, C5, 0],  // 第 4 句（可愛回旋）
+        [C5, C5, G5, G5, A5, A5, G5, 0],  // 第 5 句（雙拍蹦跳）
+        [F5, F5, E5, E5, D5, E5, G5, 0],  // 第 6 句（輕快進行）
+        [E5, G5, A5, C6, A5, G5, E5, 0],  // 第 7 句（森林派對）
+        [D5, E5, F5, G5, A5, G5, D5, 0],  // 第 8 句（預告高潮）
+        [E5, G5, C6, C6, A5, G5, C6, 0]   // 第 9 句（滿天彩帶大結尾！）
+      ];
+      // 對應 9 小節的溫暖烏克麗麗和弦進行（C - G - Am - F - C - F - G - G - C）
+      const ORIGINAL_CHORDS = [
+        [261.63, 329.63, 392.00], // C
+        [196.00, 246.94, 293.66], // G
+        [220.00, 261.63, 329.63], // Am
+        [174.61, 220.00, 261.63], // F
+        [261.63, 329.63, 392.00], // C
+        [174.61, 220.00, 261.63], // F
+        [196.00, 246.94, 293.66], // G
+        [196.00, 246.94, 293.66], // G
+        [261.63, 329.63, 392.00]  // C
       ];
 
       let mulSongCtx = null;
+      let mulSongMaster = null;
+      let mulSongNoiseBuf = null;
       let mulSongTable = 2;
       let mulSongIdx = -1;
       let mulSongPlaying = false;
-      let mulSongTimer = null;
-      let mulSongSlow = false; // false=適中(2100ms), true=慢速(2900ms)
+      let mulSongTimers = [];
+      let mulSongSlow = false; // false=輕快(2200ms), true=慢速(2900ms)
       let mulSongVoice = true;
       let mulSongBgmWasOn = false;
+      let cachedCuteVoice = null;
 
-      function playOriginalPhrase(phraseIdx, beatMs) {
+      function ensureMulAudio() {
         try {
           if (!mulSongCtx) {
             const AC = window.AudioContext || window.webkitAudioContext;
-            if (!AC) return;
+            if (!AC) return null;
             mulSongCtx = new AC();
+            const comp = mulSongCtx.createDynamicsCompressor();
+            comp.threshold.setValueAtTime(-14, mulSongCtx.currentTime);
+            comp.ratio.setValueAtTime(4, mulSongCtx.currentTime);
+            const master = mulSongCtx.createGain();
+            master.gain.setValueAtTime(0.85, mulSongCtx.currentTime);
+            master.connect(comp);
+            comp.connect(mulSongCtx.destination);
+            mulSongMaster = master;
+
+            // 建立短白噪音緩衝（給可愛拍手與搖鈴打擊用）
+            const sr = mulSongCtx.sampleRate;
+            const buf = mulSongCtx.createBuffer(1, Math.floor(sr * 0.12), sr);
+            const data = buf.getChannelData(0);
+            for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+            mulSongNoiseBuf = buf;
           }
           if (mulSongCtx.state === 'suspended') mulSongCtx.resume();
-          const notes = ORIGINAL_PENTA_PHRASES[phraseIdx % ORIGINAL_PENTA_PHRASES.length];
-          const now = mulSongCtx.currentTime;
-          const stepSec = (beatMs / 1000) / 4.4;
-          notes.forEach((freq, i) => {
-            const t = now + i * stepSec;
-            // 木琴清脆音色（三角波＋快速包絡）
-            const osc = mulSongCtx.createOscillator();
-            const gain = mulSongCtx.createGain();
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(freq, t);
-            gain.gain.setValueAtTime(0.001, t);
-            gain.gain.exponentialRampToValueAtTime(0.16, t + 0.02);
-            gain.gain.exponentialRampToValueAtTime(0.001, t + stepSec * 0.92);
-            osc.connect(gain);
-            gain.connect(mulSongCtx.destination);
-            osc.start(t);
-            osc.stop(t + stepSec);
-
-            // 輕柔低音節拍（正弦波）
-            if (i === 0 || i === 2) {
-              const bass = mulSongCtx.createOscillator();
-              const bg = mulSongCtx.createGain();
-              bass.type = 'sine';
-              bass.frequency.setValueAtTime(i === 0 ? 196.0 : 261.63, t);
-              bg.gain.setValueAtTime(0.001, t);
-              bg.gain.exponentialRampToValueAtTime(0.09, t + 0.015);
-              bg.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
-              bass.connect(bg);
-              bg.connect(mulSongCtx.destination);
-              bass.start(t);
-              bass.stop(t + 0.16);
-            }
-          });
-        } catch (_) {}
+          return mulSongCtx;
+        } catch (_) { return null; }
       }
 
-      function speakMulLine(text) {
+      // 播放可愛清脆鈴琴＋丸子木琴音
+      function playCuteNote(ctx, freq, t, dur, vol) {
+        if (!freq || !mulSongMaster) return;
+        const osc1 = ctx.createOscillator();
+        const osc2 = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc1.type = 'triangle';
+        osc1.frequency.setValueAtTime(freq, t);
+        osc2.type = 'sine';
+        osc2.frequency.setValueAtTime(freq * 2, t); // 高八度泛音＝鈴琴亮晶晶音色！
+        const g2 = ctx.createGain();
+        g2.gain.setValueAtTime(0.28, t);
+
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.exponentialRampToValueAtTime(vol, t + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+
+        osc1.connect(g);
+        osc2.connect(g2);
+        g2.connect(g);
+        g.connect(mulSongMaster);
+        osc1.start(t); osc2.start(t);
+        osc1.stop(t + dur + 0.02); osc2.stop(t + dur + 0.02);
+      }
+
+      // 烏克麗麗刷弦和弦
+      function playUkeChord(ctx, chordFreqs, t, vol) {
+        if (!mulSongMaster) return;
+        chordFreqs.forEach((f, idx) => {
+          const st = t + idx * 0.012;
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, st);
+          g.gain.setValueAtTime(0.001, st);
+          g.gain.exponentialRampToValueAtTime(vol, st + 0.012);
+          g.gain.exponentialRampToValueAtTime(0.001, st + 0.24);
+          osc.connect(g);
+          g.connect(mulSongMaster);
+          osc.start(st);
+          osc.stop(st + 0.26);
+        });
+      }
+
+      // Q 彈小鼓 Kick
+      function playBounceKick(ctx, t) {
+        if (!mulSongMaster) return;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(165, t);
+        osc.frequency.exponentialRampToValueAtTime(58, t + 0.11);
+        g.gain.setValueAtTime(0.28, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
+        osc.connect(g);
+        g.connect(mulSongMaster);
+        osc.start(t);
+        osc.stop(t + 0.14);
+      }
+
+      // 可愛拍手聲 Clap / 搖鈴
+      function playCuteClap(ctx, t, loud) {
+        if (!mulSongMaster || !mulSongNoiseBuf) return;
+        const src = ctx.createBufferSource();
+        src.buffer = mulSongNoiseBuf;
+        const flt = ctx.createBiquadFilter();
+        flt.type = 'bandpass';
+        flt.frequency.setValueAtTime(loud ? 1900 : 4800, t);
+        flt.Q.setValueAtTime(loud ? 1.4 : 2.5, t);
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(loud ? 0.16 : 0.06, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + (loud ? 0.09 : 0.045));
+        src.connect(flt);
+        flt.connect(g);
+        g.connect(mulSongMaster);
+        src.start(t);
+        src.stop(t + 0.1);
+      }
+
+      // 可愛小貓「啾咪！」過門滑音
+      function playCuteChirp(ctx, t) {
+        if (!mulSongMaster) return;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(780, t);
+        osc.frequency.exponentialRampToValueAtTime(1320, t + 0.09);
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.exponentialRampToValueAtTime(0.14, t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+        osc.connect(g);
+        g.connect(mulSongMaster);
+        osc.start(t);
+        osc.stop(t + 0.13);
+      }
+
+      // 播放 4 拍歡樂預備拍（咚・拍・咚・拍！）
+      function playIntroCountIn(barMs) {
+        const ctx = ensureMulAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime + 0.03;
+        const qSec = (barMs / 1000) / 4;
+        [0, 1, 2, 3].forEach(i => {
+          const t = now + i * qSec;
+          playBounceKick(ctx, t);
+          playCuteClap(ctx, t + qSec * 0.5, true);
+          playCuteNote(ctx, [C5, E5, G5, C6][i], t, qSec * 0.6, 0.22);
+        });
+      }
+
+      // 播放一整小節四軌可愛森林兒歌伴奏
+      function playOriginalBar(barIdx, barMs) {
+        const ctx = ensureMulAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime + 0.02;
+        const eighth = (barMs / 1000) / 8;
+        const melody = ORIGINAL_MELODY_BARS[barIdx % ORIGINAL_MELODY_BARS.length];
+        const chord = ORIGINAL_CHORDS[barIdx % ORIGINAL_CHORDS.length];
+
+        melody.forEach((freq, i) => {
+          const t = now + i * eighth;
+          // 軌 1：鈴琴＋丸子木琴主旋律
+          if (freq > 0) playCuteNote(ctx, freq, t, eighth * 0.92, 0.24);
+          // 軌 2：烏克麗麗和弦伴奏（第 1、3、5、7 八分拍刷弦）
+          if (i % 2 === 0) playUkeChord(ctx, chord, t, 0.095);
+          // 軌 3：Q 彈小鼓（1、5 拍）＋ 可愛拍手（3、7 拍）＋ 搖鈴（偶數反拍）
+          if (i === 0 || i === 4) playBounceKick(ctx, t);
+          if (i === 2 || i === 6) playCuteClap(ctx, t, true);
+          else if (i % 2 === 1) playCuteClap(ctx, t, false);
+        });
+        // 軌 4：每句尾聲可愛小貓啾咪滑音
+        playCuteChirp(ctx, now + 7 * eighth);
+      }
+
+      // 智慧挑選最清亮甜美的台灣女聲，並調高音調為可愛童聲（告別大人聲！）
+      function pickCuteZhVoice() {
+        if (!window.speechSynthesis) return null;
+        const voices = window.speechSynthesis.getVoices() || [];
+        if (!voices.length) return cachedCuteVoice;
+        const zhVoices = voices.filter(v => /zh|cmn|taiwan|chinese/i.test(v.lang + ' ' + v.name));
+        const prefer = ['Meijia', 'HsiaoChen', 'HsiaoYu', 'Yating', 'Ting-Ting', 'Google 國語', 'Mei-Jia', 'Hanhan'];
+        for (const p of prefer) {
+          const hit = zhVoices.find(v => v.name.includes(p));
+          if (hit) { cachedCuteVoice = hit; return hit; }
+        }
+        const nonMale = zhVoices.find(v => !/male|yunjhe|kangkang|danny|zhiwei|man/i.test(v.name));
+        cachedCuteVoice = nonMale || zhVoices[0] || null;
+        return cachedCuteVoice;
+      }
+      if (window.speechSynthesis) {
+        try { window.speechSynthesis.onvoiceschanged = () => { pickCuteZhVoice(); }; } catch (_) {}
+      }
+
+      function speakCuteLine(text) {
         if (!mulSongVoice || !window.speechSynthesis) return;
         try {
           window.speechSynthesis.cancel();
           const u = new SpeechSynthesisUtterance(text);
+          const v = pickCuteZhVoice();
+          if (v) u.voice = v;
           u.lang = 'zh-TW';
-          u.rate = mulSongSlow ? 0.85 : 1.05;
-          u.pitch = 1.15;
+          u.pitch = 1.85; // 拉高音調模擬可愛小朋友／可可童聲！
+          u.rate = mulSongSlow ? 0.95 : 1.18;
+          u.volume = 0.88;
           window.speechSynthesis.speak(u);
         } catch (_) {}
+      }
+
+      function clearMulTimers() {
+        mulSongTimers.forEach(id => clearTimeout(id));
+        mulSongTimers = [];
       }
 
       function setMulDancersActive(active) {
@@ -2872,6 +3047,41 @@
         if (notes) notes.classList.toggle('hidden', !active);
         document.querySelectorAll('#mul-song-cast .mul-dancer').forEach(el => {
           el.classList.toggle('mul-dancer-active', active);
+        });
+      }
+
+      function pulseStageLights(step) {
+        const lights = document.querySelectorAll('#mul-song-lights span');
+        lights.forEach((el, i) => {
+          const on = (i + step) % 2 === 0;
+          el.style.transform = on ? 'scale(1.3)' : 'scale(0.85)';
+          el.style.opacity = on ? '1' : '0.5';
+        });
+      }
+
+      function renderKaraokeChars(text, barMs) {
+        const lyricEl = document.getElementById('mul-song-lyric');
+        if (!lyricEl) return;
+        const chars = [...text];
+        const colors = ['#E11D48', '#D97706', '#059669', '#0284C7', '#7C3AED'];
+        lyricEl.innerHTML = chars.map((ch, i) =>
+          `<span data-kch="${i}" class="inline-block transition-all duration-150 px-0.5 text-[#9A6B42]">${ch}</span>`
+        ).join('');
+        const stepMs = Math.max(120, Math.floor((barMs * 0.72) / Math.max(1, chars.length)));
+        chars.forEach((_, i) => {
+          const tid = setTimeout(() => {
+            const span = lyricEl.querySelector(`[data-kch="${i}"]`);
+            if (span) {
+              span.style.color = colors[i % colors.length];
+              span.style.transform = 'scale(1.25) translateY(-3px)';
+              const tid2 = setTimeout(() => {
+                span.style.transform = 'scale(1.04) translateY(0)';
+              }, 190);
+              mulSongTimers.push(tid2);
+            }
+            pulseStageLights(i);
+          }, i * stepMs);
+          mulSongTimers.push(tid);
         });
       }
 
@@ -2896,7 +3106,7 @@
             mulSongTable = Number(btn.dataset.msTab);
             mulSongIdx = -1;
             renderMulSongUI();
-            updateMulSongStage(-1);
+            updateMulSongStage(-1, 0);
           });
         });
 
@@ -2914,43 +3124,59 @@
         gridEl.querySelectorAll('[data-ms-line]').forEach(btn => {
           btn.addEventListener('click', () => {
             const idx = Number(btn.dataset.msLine);
+            const barMs = mulSongSlow ? 2600 : 2000;
             stopMulSong();
             mulSongIdx = idx;
             renderMulSongUI();
-            updateMulSongStage(idx);
-            playOriginalPhrase(idx, mulSongSlow ? 2600 : 1900);
-            speakMulLine(mulChantText(mulSongTable, idx + 1));
+            updateMulSongStage(idx, barMs);
+            playOriginalBar(idx, barMs);
+            speakCuteLine(mulChantText(mulSongTable, idx + 1));
             setMulDancersActive(true);
-            setTimeout(() => { if (!mulSongPlaying) setMulDancersActive(false); }, 1400);
+            mulSongTimers.push(setTimeout(() => { if (!mulSongPlaying) setMulDancersActive(false); }, barMs));
           });
         });
 
         if (playBtn) playBtn.textContent = mulSongPlaying ? '⏸ 暫停歡唱' : '▶ 開始歡唱';
-        if (speedBtn) speedBtn.textContent = mulSongSlow ? '🐢 速度：慢速' : '🐇 速度：適中';
-        if (voiceBtn) voiceBtn.textContent = mulSongVoice ? '🗣️ 語音跟念：開' : '🔇 語音跟念：關';
+        if (speedBtn) speedBtn.textContent = mulSongSlow ? '🐢 速度：慢速' : '🐇 速度：輕快';
+        if (voiceBtn) voiceBtn.textContent = mulSongVoice ? '🎤 可愛童聲：開' : '🎹 純兒歌伴奏';
       }
 
-      function updateMulSongStage(idx) {
+      function updateMulSongStage(idx, barMs) {
         const lyricEl = document.getElementById('mul-song-lyric');
         const eqEl = document.getElementById('mul-song-eq');
         const dotsEl = document.getElementById('mul-song-dots');
+        const cheerEl = document.getElementById('mul-song-cheer');
+        if (idx === -2) {
+          lyricEl.textContent = '👏 預備備～ 1・2・3・唱！';
+          eqEl.textContent = `即將開始「${mulSongTable} 的乘法」森林兒歌派對！`;
+          dotsEl.textContent = '🎵 ♪ ♫ 🎵';
+          if (cheerEl) cheerEl.textContent = '🐾 可可：跟著拍子一起搖擺拍手喔！';
+          return;
+        }
         if (idx < 0) {
           lyricEl.textContent = `準備唱「${mulSongTable} 的乘法」囉！`;
-          eqEl.textContent = '點「▶ 開始歡唱」或點下方任一句一起唱！';
+          eqEl.textContent = '點「▶ 開始歡唱」聽四軌兒歌伴奏一起唱！';
           dotsEl.textContent = '';
+          if (cheerEl) cheerEl.textContent = '🐾 可可：選一段乘法，跟著音樂拍手一起唱！';
           return;
         }
         const b = idx + 1;
         const p = mulSongTable * b;
         const ic = MUL_SONG_ICONS[mulSongTable] || '⭐';
-        lyricEl.textContent = `🎵 ${mulChantText(mulSongTable, b)}`;
+        renderKaraokeChars(mulChantText(mulSongTable, b), barMs || 2000);
         eqEl.textContent = `${mulSongTable} × ${b} ＝ ${p}（${mulSongTable} 有 ${b} 個）`;
         dotsEl.textContent = Array.from({ length: b }, () => `${ic}${mulSongTable}`).join(' ＋ ');
+        if (cheerEl) {
+          if (b === 3) cheerEl.textContent = '🐰 小兔：好順口喔！繼續唱下去！🎉';
+          else if (b === 6) cheerEl.textContent = '🐶 柴犬：汪汪！已經唱一半囉超棒的！✨';
+          else if (b === 9) cheerEl.textContent = '🐾 可可：耶！最後一句一起大聲歡呼！🎊';
+          else cheerEl.textContent = `🎵 動物合唱團：跟著鈴琴節拍一起唱第 ${b} 句！`;
+        }
       }
 
       function stopMulSong() {
         mulSongPlaying = false;
-        if (mulSongTimer) { clearTimeout(mulSongTimer); mulSongTimer = null; }
+        clearMulTimers();
         if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (_) {} }
         setMulDancersActive(false);
         const playBtn = document.getElementById('btn-mul-play');
@@ -2960,18 +3186,18 @@
       function stepMulSong() {
         if (!mulSongPlaying) return;
         mulSongIdx = (mulSongIdx + 1) % 9;
-        const beatMs = mulSongSlow ? 2800 : 2100;
+        const barMs = mulSongSlow ? 2900 : 2200;
         renderMulSongUI();
-        updateMulSongStage(mulSongIdx);
-        playOriginalPhrase(mulSongIdx, beatMs);
-        speakMulLine(mulChantText(mulSongTable, mulSongIdx + 1));
+        updateMulSongStage(mulSongIdx, barMs);
+        playOriginalBar(mulSongIdx, barMs);
+        speakCuteLine(mulChantText(mulSongTable, mulSongIdx + 1));
         if (mulSongIdx === 8) {
-          mulSongTimer = setTimeout(() => {
-            Confetti.launch(35);
+          mulSongTimers.push(setTimeout(() => {
+            Confetti.launch(45);
             stopMulSong();
-          }, beatMs);
+          }, barMs));
         } else {
-          mulSongTimer = setTimeout(stepMulSong, beatMs);
+          mulSongTimers.push(setTimeout(stepMulSong, barMs));
         }
       }
 
@@ -2981,7 +3207,7 @@
         if (kokoEl && !kokoEl.innerHTML) kokoEl.innerHTML = MathKit.bearSVG('happy', 56);
         if (window.MathKit && MathKit.VillageBGM) {
           mulSongBgmWasOn = MathKit.VillageBGM.isEnabled();
-          if (mulSongBgmWasOn) MathKit.VillageBGM.setVolume(0.03);
+          if (mulSongBgmWasOn) MathKit.VillageBGM.setVolume(0.02);
         }
         modal.classList.remove('hidden');
         modal.classList.add('flex');
@@ -2989,7 +3215,7 @@
         if (jr) { jr.style.opacity = '0'; jr.style.pointerEvents = 'none'; }
         mulSongIdx = -1;
         renderMulSongUI();
-        updateMulSongStage(-1);
+        updateMulSongStage(-1, 0);
       }
 
       function closeMulSongModal() {
@@ -3008,13 +3234,20 @@
       document.getElementById('btn-close-mul-song').addEventListener('click', () => { MathKit.SoundFX.click(); closeMulSongModal(); });
       document.getElementById('mul-song-modal').addEventListener('click', e => { if (e.target.id === 'mul-song-modal') closeMulSongModal(); });
       document.getElementById('btn-mul-play').addEventListener('click', () => {
+        ensureMulAudio();
         if (mulSongPlaying) {
           stopMulSong();
         } else {
           mulSongPlaying = true;
           mulSongIdx = -1;
           setMulDancersActive(true);
-          stepMulSong();
+          renderMulSongUI();
+          const introMs = mulSongSlow ? 1700 : 1400;
+          updateMulSongStage(-2, introMs);
+          playIntroCountIn(introMs);
+          pulseStageLights(0);
+          mulSongTimers.push(setTimeout(() => pulseStageLights(1), introMs * 0.5));
+          mulSongTimers.push(setTimeout(stepMulSong, introMs));
         }
       });
       document.getElementById('btn-mul-speed').addEventListener('click', () => {
