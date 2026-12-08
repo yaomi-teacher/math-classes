@@ -97,7 +97,7 @@
     container.innerHTML = `
       <div class="flex flex-col items-center gap-3">
         ${cutButtons}
-        <svg viewBox="0 0 180 180" width="176" height="176" class="select-none">
+        <svg viewBox="0 0 180 180" class="w-[204px] h-[204px] sm:w-[236px] sm:h-[236px] select-none">
           ${slices}
           <circle cx="${cx}" cy="${cy}" r="4.5" fill="#7A3B08"/>
         </svg>
@@ -2446,14 +2446,14 @@
 
       const manyLines = showMany ? Array.from({ length: 8 }, (_, i) => {
         const ang = (i * Math.PI) / 8;
-        const x1 = (110 + Math.cos(ang) * 58).toFixed(1), y1 = (78 + Math.sin(ang) * 58).toFixed(1);
-        const x2 = (110 - Math.cos(ang) * 58).toFixed(1), y2 = (78 - Math.sin(ang) * 58).toFixed(1);
-        return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#F59E0B" stroke-width="2" opacity="0.65"/>`;
+        const x1 = (140 + Math.cos(ang) * 90).toFixed(1), y1 = (118 + Math.sin(ang) * 90).toFixed(1);
+        const x2 = (140 - Math.cos(ang) * 90).toFixed(1), y2 = (118 - Math.sin(ang) * 90).toFixed(1);
+        return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#F59E0B" stroke-width="2.4" opacity="0.65"/>`;
       }).join('') : '';
 
       const nonDiamHtml = cfg.showNonDiameter ? `
-        <line x1="65" y1="44" x2="155" y2="44" stroke="#E11D48" stroke-width="2.6" stroke-dasharray="5 4"/>
-        <text x="110" y="39" text-anchor="middle" font-size="10" font-weight="900" fill="#BE123C">沒通過圓心 ✕</text>
+        <line x1="66" y1="68" x2="214" y2="68" stroke="#E11D48" stroke-width="3.2" stroke-dasharray="6 5"/>
+        <text x="140" y="60" text-anchor="middle" font-size="13" font-weight="900" fill="#BE123C">沒通過圓心 ✕</text>
       ` : '';
 
       const noteMap = {
@@ -2479,27 +2479,31 @@
           <div class="flex flex-wrap items-center justify-center gap-1.5">
             ${tabs.map(t => `
               <button type="button" data-cl-tab="${t.k}"
-                class="${tab === t.k ? 'btn-amber-3d' : 'btn-cream'} px-2.5 py-1 rounded-full text-xs font-black cursor-pointer">
+                class="${tab === t.k ? 'btn-amber-3d' : 'btn-cream'} px-3 py-1 rounded-full text-xs sm:text-sm font-black cursor-pointer">
                 ${t.l}
               </button>
             `).join('')}
           </div>
-          <svg viewBox="0 0 220 156" width="220" height="156" class="mx-auto select-none">
+          <svg viewBox="0 0 280 236" class="w-full max-w-[280px] sm:max-w-[380px] mx-auto block select-none">
             <!-- 圓盤底色 -->
-            <circle cx="110" cy="78" r="58" fill="#FFF8E6" stroke="${showCircum ? '#EA580C' : '#C89B65'}" stroke-width="${showCircum ? 5 : 3}"/>
+            <circle cx="140" cy="118" r="90" fill="#FFF8E6" stroke="${showCircum ? '#EA580C' : '#C89B65'}" stroke-width="${showCircum ? 6.5 : 3.5}"/>
+            ${showCircum ? `
+              <rect x="108" y="4" width="64" height="22" rx="11" fill="#FFF7ED" stroke="#EA580C" stroke-width="1.8"/>
+              <text x="140" y="19" text-anchor="middle" font-size="13" font-weight="900" fill="#C2410C">圓周</text>
+            ` : ''}
             ${manyLines}
             ${nonDiamHtml}
             ${showDiam ? `
-              <line x1="52" y1="78" x2="168" y2="78" stroke="#0284C7" stroke-width="3.8" stroke-linecap="round"/>
-              <text x="80" y="94" text-anchor="middle" font-size="11" font-weight="900" fill="#0369A1">直徑</text>
+              <line x1="50" y1="118" x2="230" y2="118" stroke="#0284C7" stroke-width="4.6" stroke-linecap="round"/>
+              <text x="92" y="139" text-anchor="middle" font-size="15" font-weight="900" fill="#0369A1">直徑</text>
             ` : ''}
             ${showRadius ? `
-              <line x1="110" y1="78" x2="151" y2="37" stroke="#10B981" stroke-width="3.8" stroke-linecap="round"/>
-              <text x="148" y="64" text-anchor="middle" font-size="11" font-weight="900" fill="#047857">${cfg.radiusLabel || '半徑'}</text>
+              <line x1="140" y1="118" x2="203.6" y2="54.4" stroke="#10B981" stroke-width="4.6" stroke-linecap="round"/>
+              <text x="192" y="96" text-anchor="middle" font-size="15" font-weight="900" fill="#047857">${cfg.radiusLabel || '半徑'}</text>
             ` : ''}
             ${showCenter ? `
-              <circle cx="110" cy="78" r="${tab === 'center' ? 7 : 4.8}" fill="#DC2626" stroke="#FFFFFF" stroke-width="2"/>
-              <text x="110" y="110" text-anchor="middle" font-size="10.5" font-weight="900" fill="#B91C1C">${tab === 'center' ? '圓心（唯一 1 個）' : '圓心'}</text>
+              <circle cx="140" cy="118" r="${tab === 'center' ? 9 : 6.2}" fill="#DC2626" stroke="#FFFFFF" stroke-width="2.4"/>
+              <text x="140" y="164" text-anchor="middle" font-size="14" font-weight="900" fill="#B91C1C">${tab === 'center' ? '圓心（唯一 1 個）' : '圓心'}</text>
             ` : ''}
           </svg>
           <div class="rounded-xl bg-[#FFF8E6] border border-[#E4BE82] px-3 py-2 text-xs sm:text-sm font-bold text-[#6B3A18]">
@@ -2545,7 +2549,7 @@
                 const tested = !!vState.testedSizes[s.key];
                 return `
                   <button type="button" data-cl-size="${s.key}"
-                    class="${active ? 'btn-amber-3d' : 'btn-cream'} px-2.5 py-1 rounded-full text-xs font-black cursor-pointer">
+                    class="${active ? 'btn-amber-3d' : 'btn-cream'} px-2.5 py-1 rounded-full text-xs sm:text-sm font-black cursor-pointer">
                     ${tested ? '✅ ' : ''}${s.label}
                   </button>
                 `;
@@ -2557,7 +2561,7 @@
               ${done ? '↩️ 重設輪子再滾一次' : '▶ 滾動一圈量圓周！'}
             </button>
           </div>
-          <svg viewBox="0 0 300 124" class="w-full max-w-[320px] mx-auto block select-none">
+          <svg viewBox="0 0 300 124" class="w-full max-w-[360px] sm:max-w-[520px] mx-auto block select-none">
             <!-- 尺軌刻度（1×、2×、3× 直徑） -->
             <line x1="${startX}" y1="${trackY}" x2="286" y2="${trackY}" stroke="#7C471E" stroke-width="3" stroke-linecap="round"/>
             ${[0, 1, 2, 3].map(k => {
@@ -2659,14 +2663,14 @@
 
     const N = vState.secN;
     const H = N / 2;
-    const R = 42;
-    const CX = 150;
-    const CY = 78;
+    const R = 48;
+    const CX = 160;
+    const CY = 88;
     const dA = (2 * Math.PI) / N;
     const W = 2 * R * Math.sin(dA / 2);
     const halfH = R * Math.cos(dA / 2);
     const leftX = CX - (H * W + W / 2) / 2;
-    const yTopTarget = 102;
+    const yTopTarget = 114;
     const yBotTarget = yTopTarget - halfH;
 
     // 單片標準扇形（尖端在 (0,0)，弧線朝正上方 -Y）
@@ -2680,15 +2684,15 @@
     const topWedgesHtml = Array.from({ length: H }, (_, i) => `
       <g class="cl-sec-w" data-half="top" data-idx="${i}">
         <path d="${wedgeD}" fill="#FDE68A" stroke="#B45309" stroke-width="${N >= 32 ? 0.7 : 1.1}"/>
-        <path d="${arcD}" fill="none" stroke="#EA580C" stroke-width="3.2" stroke-linecap="round"/>
-        ${i === 0 ? `<line x1="0" y1="0" x2="${sx1}" y2="${sy1}" stroke="#DC2626" stroke-width="2.6" stroke-linecap="round"/>` : ''}
+        <path d="${arcD}" fill="none" stroke="#EA580C" stroke-width="3.5" stroke-linecap="round"/>
+        ${i === 0 ? `<line x1="0" y1="0" x2="${sx1}" y2="${sy1}" stroke="#DC2626" stroke-width="2.8" stroke-linecap="round"/>` : ''}
       </g>
     `).join('');
 
     const botWedgesHtml = Array.from({ length: H }, (_, j) => `
       <g class="cl-sec-w" data-half="bot" data-idx="${j}">
         <path d="${wedgeD}" fill="#A7F3D0" stroke="#047857" stroke-width="${N >= 32 ? 0.7 : 1.1}"/>
-        <path d="${arcD}" fill="none" stroke="#059669" stroke-width="3.2" stroke-linecap="round"/>
+        <path d="${arcD}" fill="none" stroke="#059669" stroke-width="3.5" stroke-linecap="round"/>
       </g>
     `).join('');
 
@@ -2706,42 +2710,42 @@
           </button>
           ${[8, 16, 32].map(n => `
             <button type="button" data-sec-n="${n}"
-              class="${N === n ? 'btn-green-3d' : 'btn-cream'} px-2.5 py-1 rounded-full text-xs font-black cursor-pointer">
+              class="${N === n ? 'btn-green-3d' : 'btn-cream'} px-2.5 py-1 rounded-full text-xs sm:text-sm font-black cursor-pointer">
               切 ${n} 等分
             </button>
           `).join('')}
         </div>
 
         <!-- SVG 慢速變形舞台 -->
-        <svg viewBox="0 0 300 156" class="w-full max-w-[330px] mx-auto block select-none bg-[#FFFDF7] rounded-2xl border border-[#EEDAB6]">
+        <svg viewBox="0 0 320 176" class="w-full max-w-[360px] sm:max-w-[520px] mx-auto block select-none bg-[#FFFDF7] rounded-2xl border border-[#EEDAB6]">
           ${topWedgesHtml}
           ${botWedgesHtml}
 
           <!-- 階段 0：原始圓的半徑標示 -->
           <g id="cl-sec-orig-label" opacity="1">
-            <circle cx="${CX}" cy="${CY}" r="3.2" fill="#DC2626"/>
-            <text x="${CX}" y="22" text-anchor="middle" font-size="10.5" font-weight="900" fill="#C2410C">橘色弧 ＝ 上半圓周</text>
-            <text x="${CX}" y="144" text-anchor="middle" font-size="10.5" font-weight="900" fill="#047857">綠色弧 ＝ 下半圓周</text>
+            <circle cx="${CX}" cy="${CY}" r="3.6" fill="#DC2626"/>
+            <text x="${CX}" y="24" text-anchor="middle" font-size="11.5" font-weight="900" fill="#C2410C">橘色弧 ＝ 上半圓周</text>
+            <text x="${CX}" y="162" text-anchor="middle" font-size="11.5" font-weight="900" fill="#047857">綠色弧 ＝ 下半圓周</text>
           </g>
 
           <!-- 階段 4：拼成長方形後的長、寬與公式標註 -->
           <g id="cl-sec-rect-label" opacity="0">
             <!-- 上方括號：長 ≈ 半圓周（半徑 × 3.14） -->
-            <line x1="${rectLeft}" y1="45" x2="${rectRight}" y2="45" stroke="#EA580C" stroke-width="2"/>
-            <line x1="${rectLeft}" y1="41" x2="${rectLeft}" y2="49" stroke="#EA580C" stroke-width="2"/>
-            <line x1="${rectRight}" y1="41" x2="${rectRight}" y2="49" stroke="#EA580C" stroke-width="2"/>
-            <rect x="${(Number(rectMidX) - 96).toFixed(1)}" y="15" width="192" height="22" rx="11" fill="#FFF7ED" stroke="#FB923C" stroke-width="1.5"/>
-            <text x="${rectMidX}" y="29.5" text-anchor="middle" font-size="10.5" font-weight="900" fill="#C2410C">長 ≈ 圓周長一半 ＝ 半徑 × 3.14</text>
+            <line x1="${rectLeft}" y1="49" x2="${rectRight}" y2="49" stroke="#EA580C" stroke-width="2.2"/>
+            <line x1="${rectLeft}" y1="45" x2="${rectLeft}" y2="53" stroke="#EA580C" stroke-width="2.2"/>
+            <line x1="${rectRight}" y1="45" x2="${rectRight}" y2="53" stroke="#EA580C" stroke-width="2.2"/>
+            <rect x="${(Number(rectMidX) - 104).toFixed(1)}" y="15" width="208" height="24" rx="12" fill="#FFF7ED" stroke="#FB923C" stroke-width="1.6"/>
+            <text x="${rectMidX}" y="31" text-anchor="middle" font-size="11.5" font-weight="900" fill="#C2410C">長 ≈ 圓周長一半 ＝ 半徑 × 3.14</text>
 
             <!-- 左側括號：寬 ＝ 半徑 -->
-            <line x1="${(leftX - 10).toFixed(1)}" y1="${yBotTarget.toFixed(1)}" x2="${(leftX - 10).toFixed(1)}" y2="${yTopTarget}" stroke="#DC2626" stroke-width="2"/>
-            <line x1="${(leftX - 14).toFixed(1)}" y1="${yBotTarget.toFixed(1)}" x2="${(leftX - 6).toFixed(1)}" y2="${yBotTarget.toFixed(1)}" stroke="#DC2626" stroke-width="2"/>
-            <line x1="${(leftX - 14).toFixed(1)}" y1="${yTopTarget}" x2="${(leftX - 6).toFixed(1)}" y2="${yTopTarget}" stroke="#DC2626" stroke-width="2"/>
-            <text x="${(leftX - 16).toFixed(1)}" y="${((yBotTarget + yTopTarget) / 2 + 4).toFixed(1)}" text-anchor="end" font-size="10.5" font-weight="900" fill="#B91C1C">寬＝${radiusTxt}</text>
+            <line x1="${(leftX - 10).toFixed(1)}" y1="${yBotTarget.toFixed(1)}" x2="${(leftX - 10).toFixed(1)}" y2="${yTopTarget}" stroke="#DC2626" stroke-width="2.2"/>
+            <line x1="${(leftX - 14).toFixed(1)}" y1="${yBotTarget.toFixed(1)}" x2="${(leftX - 6).toFixed(1)}" y2="${yBotTarget.toFixed(1)}" stroke="#DC2626" stroke-width="2.2"/>
+            <line x1="${(leftX - 14).toFixed(1)}" y1="${yTopTarget}" x2="${(leftX - 6).toFixed(1)}" y2="${yTopTarget}" stroke="#DC2626" stroke-width="2.2"/>
+            <text x="${(leftX - 16).toFixed(1)}" y="${((yBotTarget + yTopTarget) / 2 + 4).toFixed(1)}" text-anchor="end" font-size="11.5" font-weight="900" fill="#B91C1C">寬＝${radiusTxt}</text>
 
             <!-- 底部公式條 -->
-            <rect x="18" y="122" width="264" height="24" rx="12" fill="#ECFDF5" stroke="#34D399" stroke-width="1.5"/>
-            <text x="150" y="137.5" text-anchor="middle" font-size="10.5" font-weight="900" fill="#065F46">面積 ＝ (半徑 × 3.14) × 半徑 ＝ 半徑 × 半徑 × 3.14</text>
+            <rect x="18" y="136" width="284" height="26" rx="13" fill="#ECFDF5" stroke="#34D399" stroke-width="1.6"/>
+            <text x="160" y="153" text-anchor="middle" font-size="11.5" font-weight="900" fill="#065F46">面積 ＝ (半徑 × 3.14) × 半徑 ＝ 半徑 × 半徑 × 3.14</text>
           </g>
         </svg>
 
@@ -2759,8 +2763,8 @@
             </button>
           `).join('')}
         </div>
-        <div class="flex items-center gap-2 px-2 max-w-[320px] mx-auto">
-          <span class="text-[11px] font-black text-[#8A5A32] shrink-0">手動拉：</span>
+        <div class="flex items-center gap-2 px-2 max-w-[340px] sm:max-w-[460px] mx-auto">
+          <span class="text-[11px] sm:text-xs font-black text-[#8A5A32] shrink-0">手動拉：</span>
           <input id="cl-sec-slider" type="range" min="0" max="100" step="1" value="${Math.round(vState.secP)}"
             class="w-full accent-amber-500 cursor-pointer h-2 rounded-lg" aria-label="扇形拼成長方形進度"/>
           <span id="cl-sec-pct" class="text-xs font-black text-[#7A3B08] w-9 text-right tabular-nums">${Math.round(vState.secP)}%</span>
@@ -2796,13 +2800,13 @@
         if (half === 'top') {
           a0 = -90 + (idx + 0.5) * (180 / H);
           x1 = leftX + (idx + 0.5) * W;
-          y1 = 62;
+          y1 = 70;
           a1 = 0;
           y2 = yTopTarget;
         } else {
           a0 = 270 - (idx + 0.5) * (180 / H);
           x1 = leftX + (idx + 1.0) * W;
-          y1 = 94;
+          y1 = 106;
           a1 = 180;
           y2 = yBotTarget;
         }
