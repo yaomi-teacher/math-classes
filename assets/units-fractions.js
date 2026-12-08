@@ -567,7 +567,7 @@ Object.assign(window.MATH_UNITS, {
   },
 
   /* =====================================================================
-     分數＿高年級 2：分數乘除法與生活應用
+     分數＿高年級 2：分數除法與「乘以倒數」公式推導與應用
      ===================================================================== */
   'frac-high-2': {
     id: 'frac-high-2',
@@ -577,111 +577,97 @@ Object.assign(window.MATH_UNITS, {
     order: 2,
     icon: '🚀',
     title: '分數＿高年級 2｜分數乘除法大挑戰',
-    coverTitle: '分數乘除太空站！',
-    coverDesc: '掌握分數乘法與「除以分數＝乘以倒數」的秘密，\n完成 6 項太空任務獲得分數領航勳章！',
+    coverTitle: '分數除法與倒數基地！',
+    coverDesc: '從圖像看懂「÷2 ＝ ×1/2」、「÷2×3 ＝ ×3/2」，\n再用通分推導「除以分數 ＝ 乘以倒數」並完成實戰！',
     badgeIcon: '🚀',
     badgeName: '分數領航勳章',
-    summary: '分數乘整數、分數乘分數、分數除以整數與分數、應用題',
+    summary: '圖像引導 ÷2＝×1/2 與 ÷2×3＝×3/2、通分推導「除以分數＝乘以倒數」與倒數應用練習',
     missions: [
       {
         id: 'fh2_1',
-        chapter: '分數 × 整數',
-        prompt: '一包糖果重 3/8 公斤，買 4 包一共重幾公斤？（請填最簡分數）',
-        hint: '(3/8) × 4 = 12/8，約分同除以 4 得到 3/2 公斤（1 又 1/2 公斤）！',
-        visual: { kind: 'mixed_pie', num: 12, den: 8, hideAnswer: true },
-        inputType: 'fraction',
-        requireSimplified: true,
-        answer: '3/2',
-        answerText: '3/2 公斤（1 又 1/2 公斤）'
-      },
-      {
-        id: 'fh2_2',
-        chapter: '分數 × 分數',
-        prompt: '計算：1/2 × 3/4 ＝ ？（也就是 3/4 的一半是多少？）',
-        hint: '分子乘分子、分母乘分母：(1×3) / (2×4) = 3/8！',
-        visual: {
-          kind: 'bar_compare',
-          bars: [
-            { label: '原本 3/4（= 6/8）', num: 6, den: 8, color: '#F59E0B' },
-            { label: '它的一半（× 1/2）', num: 3, den: 8, color: '#10B981', hideLabel: true }
-          ]
-        },
+        chapter: '觀念①：÷ 2 就是 × 1/2',
+        prompt: '按下「✂️ 再平分成 2 份」！把 3/4 塊巧克力再平分成 2 份，分母會切得更細（變 2 倍），所以「除以 2」和「乘以 1/2」完全一樣！請問 3/4 ÷ 2 ＝ ？',
+        hint: '3/4 ÷ 2 ＝ 3/4 × 1/2 ＝ 3 / (4 × 2) ＝ 3/8！',
+        visual: { kind: 'frac_div_lab', mode: 'div_int' },
         inputType: 'fraction',
         requireSimplified: true,
         answer: '3/8',
-        answerText: '3/8'
+        answerText: '3/8（3/4 ÷ 2 ＝ 3/4 × 1/2）'
+      },
+      {
+        id: 'fh2_2',
+        chapter: '觀念②：÷ 2 再 × 3 ＝ × 3/2',
+        prompt: '依序點看①→②→③！先把 4/5「除以 2（變 × 1/2）」再「乘以 3」，合起來可以直接寫成 4/5 乘以哪一個分數？',
+        hint: '「÷ 2」就是「× 1/2」，再「× 3」就是 3 個 1/2，合起來直接寫成「× 3/2」！',
+        visual: { kind: 'frac_div_lab', mode: 'div_then_mul' },
+        inputType: 'choice',
+        choices: [
+          { label: '× 2/3', value: 'a' },
+          { label: '× 3/2', value: 'b' },
+          { label: '× 1/6', value: 'c' },
+          { label: '× 6', value: 'd' }
+        ],
+        answer: 'b',
+        answerText: '× 3/2（÷ 2 × 3 ＝ × 1/2 × 3 ＝ × 3/2）'
       },
       {
         id: 'fh2_3',
-        chapter: '交叉約分乘法',
-        prompt: '計算：2/5 × 5/6 ＝ ？（請填最簡分數）',
-        hint: '分子的 5 和分母的 5 可以先約掉！剩下 2/6，再約分成 1/3！',
-        visual: {
-          kind: 'bar_compare',
-          bars: [
-            { label: '5/6', num: 5, den: 6, color: '#0EA5E9' },
-            { label: '取其中的 2/5', num: 1, den: 3, color: '#10B981', hideLabel: true }
-          ]
-        },
-        inputType: 'fraction',
-        requireSimplified: true,
-        answer: '1/3',
-        answerText: '1/3'
+        chapter: '觀念③：通分推導「乘以倒數」',
+        prompt: '依序點①→②→③→④用「通分分母」推導 3/4 ÷ 2/5！請問除以 2/5 最後會等於 3/4 乘以哪一個數（倒數）？',
+        hint: '通分後 (3×5)/(4×5) ÷ (2×4)/(5×4) ＝ (3×5)/(4×2) ＝ 3/4 × 5/2！所以「除以分數 ＝ 乘以倒數」！',
+        visual: { kind: 'frac_div_lab', mode: 'common_den' },
+        inputType: 'choice',
+        choices: [
+          { label: '× 2/5', value: 'a' },
+          { label: '× 5/2', value: 'b' },
+          { label: '× 4/3', value: 'c' },
+          { label: '× 1/5', value: 'd' }
+        ],
+        answer: 'b',
+        answerText: '× 5/2（除以分數 ＝ 乘以倒數）'
       },
       {
         id: 'fh2_4',
-        chapter: '分數 ÷ 整數',
-        prompt: '把 3/4 個蛋糕平分給 3 位小朋友，每人分到幾個蛋糕？',
-        hint: '3 個 1/4 平分給 3 人，每人正好拿到 1 個 1/4（也就是 3/4 × 1/3 = 1/4）！',
-        visual: { kind: 'pie', den: 4, shaded: 3, clickable: false, fillColor: '#F59E0B', caption: '把這 3 塊平分給 3 人' },
+        chapter: '倒數練習①：分數 ÷ 分數',
+        prompt: '用「除以分數 ＝ 乘以倒數」計算：2/3 ÷ 4/5 ＝ ？（請填最簡分數）',
+        hint: '2/3 ÷ 4/5 ＝ 2/3 × 5/4，先約分（2 和 4 同除以 2）→ 1/3 × 5/2 ＝ 5/6！',
+        visual: { kind: 'frac_div_lab', mode: 'reciprocal_flip', leftNum: 2, leftDen: 3, divNum: 4, divDen: 5, flipTip: '✨ 2/3 × 5/4，分子 2 和分母 4 可以先約分喔！' },
         inputType: 'fraction',
         requireSimplified: true,
-        answer: '1/4',
-        answerText: '1/4 個蛋糕'
+        answer: '5/6',
+        answerText: '5/6（2/3 × 5/4 ＝ 5/6）'
       },
       {
         id: 'fh2_5',
-        chapter: '分數 ÷ 分數',
-        prompt: '計算：2/3 ÷ 1/6 ＝ ？（2/3 裡面有幾個 1/6？）',
-        hint: '2/3 等於 4/6，裡面剛好有 4 個 1/6！（或乘倒數：2/3 × 6/1 = 4）',
-        visual: {
-          kind: 'bar_compare',
-          bars: [
-            { label: '2/3（= 4/6）', num: 4, den: 6, color: '#F59E0B' },
-            { label: '1/6', num: 1, den: 6, color: '#10B981' }
-          ]
-        },
+        chapter: '倒數練習②：整數 ÷ 分數',
+        prompt: '用「除以分數 ＝ 乘以倒數」計算：6 ÷ 3/4 ＝ ？',
+        hint: '6 ÷ 3/4 ＝ 6 × 4/3，先約分（6 和 3 同除以 3 變 2）→ 2 × 4 ＝ 8！',
+        visual: { kind: 'frac_div_lab', mode: 'reciprocal_flip', leftNum: 6, divNum: 3, divDen: 4, flipTip: '✨ 6 × 4/3，整數 6 和分母 3 先約分變成 2 × 4！' },
         inputType: 'number',
-        answer: 4,
-        answerText: '4'
+        answer: 8,
+        answerText: '8（6 × 4/3 ＝ 8）'
       },
       {
         id: 'fh2_6',
-        chapter: '分數應用挑戰',
-        prompt: '一條長 3/2 公尺的緞帶，每 3/8 公尺剪成 1 段，一共可以剪成幾段？',
-        hint: '用除法：3/2 ÷ 3/8 ＝ 3/2 × 8/3 ＝ 8/2 ＝ 4 段！',
-        visual: {
-          kind: 'bar_compare',
-          bars: [
-            { label: '總長 3/2（= 12/8）', num: 12, den: 12, color: '#F59E0B', hideLabel: true },
-            { label: '每段 3/8（占總長 1/4）', num: 3, den: 12, color: '#0EA5E9', hideLabel: true }
-          ]
-        },
+        chapter: '倒數應用①：緞帶剪成幾段',
+        prompt: '一條長 3/2 公尺的緞帶，每 3/8 公尺剪成 1 段，用「乘以倒數」算算看，一共可以剪成幾段？',
+        hint: '3/2 ÷ 3/8 ＝ 3/2 × 8/3，分子分母的 3 約掉、8 ÷ 2 ＝ 4 段！',
+        visual: { kind: 'frac_div_lab', mode: 'reciprocal_flip', leftNum: 3, leftDen: 2, divNum: 3, divDen: 8, flipTip: '✨ 3/2 × 8/3，分子和分母的 3 直接約掉，剩下 8/2！' },
         inputType: 'number',
         unit: '段',
         answer: 4,
-        answerText: '4 段'
+        answerText: '4 段（3/2 × 8/3 ＝ 4）'
       },
       {
         id: 'fh2_7',
-        chapter: '文字素養｜果園藍莓分裝',
-        prompt: '果農採收了 4/5 公斤的藍莓，先送給鄰居其中的 1/2（也就是 4/5 的一半），剩下的藍莓再平分裝進 2 個小盒子裡，每盒有幾公斤？（請填最簡分數）',
-        hint: '4/5 公斤的一半是 4/5 × 1/2 ＝ 2/5 公斤，剩下的 2/5 公斤再平分給 2 盒：2/5 ÷ 2 ＝ 1/5 公斤！',
-        visual: { kind: 'expr_builder', nums: ['4/5', '1/2', '2'], ops: ['×', '÷', '(', ')'], targetVal: 0.2 },
-        inputType: 'fraction',
-        requireSimplified: true,
-        answer: '1/5',
-        answerText: '1/5 公斤（4/5 × 1/2 ÷ 2 ＝ 1/5）'
+        chapter: '文字素養｜柳橙汁分裝（乘以倒數）',
+        prompt: '可可榨了 5/2 公升的柳橙汁，每 5/6 公升裝成 1 壺，用「乘以倒數」算算看，一共可以裝滿幾壺？',
+        hint: '5/2 ÷ 5/6 ＝ 5/2 × 6/5，分子分母的 5 約掉，剩下 6/2 ＝ 3 壺！',
+        visual: { kind: 'frac_div_lab', mode: 'reciprocal_flip', leftNum: 5, leftDen: 2, divNum: 5, divDen: 6, flipTip: '✨ 5/2 × 6/5，分子和分母的 5 直接約掉，剩下 6/2！' },
+        inputType: 'number',
+        unit: '壺',
+        answer: 3,
+        answerText: '3 壺（5/2 × 6/5 ＝ 3）'
       }
     ]
   }

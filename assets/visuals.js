@@ -4105,6 +4105,233 @@
     }
   }
 
+  /* =====================================================================
+     18. 高年級分數除法與倒數推導實驗室 (frac_div_lab)
+         - mode: 'div_int'（圖像切細：÷2 就是分母變 2 倍 ＝ × 1/2）
+         - mode: 'div_then_mul'（圖像：先 ÷2 再 ×3 ＝ × 3/2）
+         - mode: 'common_den'（通分分母 4 步驟推導：除以分數 ＝ 乘以倒數）
+         - mode: 'reciprocal_flip'（乘以倒數翻轉動畫練習輔助）
+     ===================================================================== */
+  function renderFracDivLab(container, cfg, vState) {
+    const mode = cfg.mode || 'div_int';
+    const fracSpan = (n, d, cls) => `
+      <span class="inline-flex flex-col items-center leading-none align-middle mx-0.5 ${cls || ''}">
+        <span class="px-1">${n}</span>
+        <span class="w-full h-[2.2px] bg-current my-0.5"></span>
+        <span class="px-1">${d}</span>
+      </span>
+    `;
+
+    if (mode === 'div_int') {
+      const cut = !!vState.fdCut;
+      const cols = 4;
+      const cellW = 54, cellH = 72, sx = 42, sy = 26;
+      const rects = Array.from({ length: cols }, (_, i) => {
+        const x = sx + i * cellW;
+        const filled = i < 3;
+        if (!cut) {
+          return `<rect x="${x}" y="${sy}" width="${cellW}" height="${cellH}" fill="${filled ? '#FDE68A' : '#FFFDF7'}" stroke="#7C471E" stroke-width="2.4"/>`;
+        }
+        return `
+          <rect x="${x}" y="${sy}" width="${cellW}" height="${cellH / 2}" fill="${filled ? '#6EE7B7' : '#FFFDF7'}" stroke="#047857" stroke-width="2"/>
+          <rect x="${x}" y="${sy + cellH / 2}" width="${cellW}" height="${cellH / 2}" fill="${filled ? '#FEF3C7' : '#FFFDF7'}" stroke="#7C471E" stroke-width="2" opacity="${filled ? 0.55 : 1}"/>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="space-y-2 text-center">
+          <button type="button" id="fd-cut-btn" class="${cut ? 'btn-cream' : 'btn-amber-3d'} px-4 py-1.5 rounded-full text-xs sm:text-sm font-black cursor-pointer">
+            ${cut ? '↩️ 還原成原本的 3/4' : '✂️ 再平分成 2 份（÷ 2 ＝ × 1/2）！'}
+          </button>
+          <svg viewBox="0 0 300 132" class="w-full max-w-[360px] sm:max-w-[480px] mx-auto block select-none bg-[#FFFDF7] rounded-2xl border border-[#EEDAB6]">
+            ${rects}
+            ${cut ? `<line x1="${sx - 8}" y1="${sy + cellH / 2}" x2="${sx + cols * cellW + 8}" y2="${sy + cellH / 2}" stroke="#DC2626" stroke-width="2.8" stroke-dasharray="6 4"/>` : ''}
+            <text x="150" y="18" text-anchor="middle" font-size="11.5" font-weight="900" fill="${cut ? '#047857' : '#7C471E'}">
+              ${cut ? '橫切一刀變 8 格（分母 4×2＝8），取上面一半（綠色 3 格）！' : '原本的 3/4 塊巧克力（平分成 4 格，塗色 3 格）'}
+            </text>
+            <text x="150" y="120" text-anchor="middle" font-size="12" font-weight="900" fill="${cut ? '#B91C1C' : '#6B3A18'}">
+              ${cut ? '✨ 3/4 ÷ 2 ＝ 3 / (4×2) ＝ 3/4 × 1/2 ＝ 3/8！' : '點按鈕把每格再平分成 2 份，看看分母怎麼變！'}
+            </text>
+          </svg>
+        </div>
+      `;
+      container.querySelector('#fd-cut-btn').addEventListener('click', () => {
+        MathKit.SoundFX.click();
+        vState.fdCut = !vState.fdCut;
+        renderFracDivLab(container, cfg, vState);
+      });
+      return;
+    }
+
+    if (mode === 'div_then_mul') {
+      if (vState.fdStep === undefined) vState.fdStep = 0; // 0: 原量 4/5, 1: ÷2 (= ×1/2), 2: 再 ×3 (= ×3/2)
+      const st = vState.fdStep;
+      const makeMiniBar = (x, y, w, h, filledCols, totalCols, halfOnly, fillCol) => {
+        const cw = w / totalCols;
+        return Array.from({ length: totalCols }, (_, i) => {
+          const isF = i < filledCols;
+          if (!halfOnly) {
+            return `<rect x="${(x + i * cw).toFixed(1)}" y="${y}" width="${cw.toFixed(1)}" height="${h}" fill="${isF ? fillCol : '#FFFDF7'}" stroke="#7C471E" stroke-width="1.6"/>`;
+          }
+          return `
+            <rect x="${(x + i * cw).toFixed(1)}" y="${y}" width="${cw.toFixed(1)}" height="${h / 2}" fill="${isF ? fillCol : '#FFFDF7'}" stroke="#047857" stroke-width="1.4"/>
+            <rect x="${(x + i * cw).toFixed(1)}" y="${y + h / 2}" width="${cw.toFixed(1)}" height="${h / 2}" fill="#FFFDF7" stroke="#CBD5E1" stroke-width="1.2"/>
+          `;
+        }).join('');
+      };
+
+      let svgInner = '';
+      if (st === 0) {
+        svgInner = `
+          <text x="150" y="24" text-anchor="middle" font-size="12" font-weight="900" fill="#7C471E">① 原量：4/5（5 格中佔 4 格）</text>
+          ${makeMiniBar(50, 42, 200, 48, 4, 5, false, '#FDE68A')}
+          <text x="150" y="114" text-anchor="middle" font-size="11.5" font-weight="900" fill="#6B3A18">先「÷ 2」再「× 3」，一步一步看它變成乘以多少！</text>
+        `;
+      } else if (st === 1) {
+        svgInner = `
+          <text x="150" y="24" text-anchor="middle" font-size="12" font-weight="900" fill="#047857">② 先 ÷ 2 ＝ × 1/2（每格切半變 10 格，取一半 4 小格）</text>
+          ${makeMiniBar(50, 42, 200, 48, 4, 5, true, '#6EE7B7')}
+          <text x="150" y="114" text-anchor="middle" font-size="12" font-weight="900" fill="#047857">4/5 ÷ 2 ＝ 4/5 × 1/2（得到 1 份半量）</text>
+        `;
+      } else {
+        svgInner = `
+          <text x="150" y="22" text-anchor="middle" font-size="12" font-weight="900" fill="#B91C1C">③ 再 × 3（把剛剛的 1/2 複製成 3 份！）</text>
+          ${makeMiniBar(22, 36, 78, 36, 4, 5, true, '#6EE7B7')}
+          ${makeMiniBar(111, 36, 78, 36, 4, 5, true, '#6EE7B7')}
+          ${makeMiniBar(200, 36, 78, 36, 4, 5, true, '#6EE7B7')}
+          <text x="150" y="96" text-anchor="middle" font-size="11.5" font-weight="900" fill="#047857">1/2 ＋ 1/2 ＋ 1/2 ＝ 3 個 1/2 ＝ 3/2</text>
+          <text x="150" y="118" text-anchor="middle" font-size="12.5" font-weight="900" fill="#B91C1C">✨ 所以「÷ 2 × 3」＝「× 1/2 × 3」＝ 直接「× 3/2」！</text>
+        `;
+      }
+
+      container.innerHTML = `
+        <div class="space-y-2 text-center">
+          <div class="flex flex-wrap items-center justify-center gap-1.5">
+            ${[{ k: 0, l: '① 原量 4/5' }, { k: 1, l: '② 先 ÷ 2（＝×1/2）' }, { k: 2, l: '③ 再 × 3（＝×3/2）' }].map(s => `
+              <button type="button" data-fd-s="${s.k}" class="${st === s.k ? 'btn-amber-3d' : 'btn-cream'} px-3 py-1 rounded-full text-xs font-black cursor-pointer">
+                ${s.l}
+              </button>
+            `).join('')}
+          </div>
+          <svg viewBox="0 0 300 130" class="w-full max-w-[360px] sm:max-w-[480px] mx-auto block select-none bg-[#FFFDF7] rounded-2xl border border-[#EEDAB6]">
+            ${svgInner}
+          </svg>
+        </div>
+      `;
+      container.querySelectorAll('[data-fd-s]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          MathKit.SoundFX.click();
+          vState.fdStep = Number(btn.dataset.fdS);
+          renderFracDivLab(container, cfg, vState);
+        });
+      });
+      return;
+    }
+
+    if (mode === 'common_den') {
+      if (vState.cdStep === undefined) vState.cdStep = 0; // 0: 原式, 1: 通分同分母, 2: 分子相除, 3: 變乘以倒數
+      const st = vState.cdStep;
+
+      const stepCards = [
+        `
+          <div class="text-xs font-extrabold text-[#8A5A32]">① 原式：分母 4 和 5 不一樣，先用「通分」把分母變相同！</div>
+          <div class="text-xl sm:text-2xl font-black text-[#4A2002] py-2">
+            ${fracSpan(3, 4, 'text-amber-700')} ÷ ${fracSpan(2, 5, 'text-sky-700')}
+          </div>
+        `,
+        `
+          <div class="text-xs font-extrabold text-[#0F6A5A]">② 通分成同分母（4 × 5 ＝ 20 等分），兩邊都是「每份 1/20」！</div>
+          <div class="text-lg sm:text-xl font-black text-[#4A2002] py-2">
+            ${fracSpan('3 × 5', '4 × 5', 'text-amber-700')} ÷ ${fracSpan('2 × 4', '5 × 4', 'text-sky-700')}
+          </div>
+          <div class="text-xs font-bold text-[#047857]">分母一樣都是 20，代表單位相同，接下來直接拿分子相除！</div>
+        `,
+        `
+          <div class="text-xs font-extrabold text-[#B45309]">③ 分母相同直接「分子 ÷ 分子」，寫成分數形式：</div>
+          <div class="text-lg sm:text-xl font-black text-[#4A2002] py-2">
+            (3 × 5) ÷ (2 × 4) ＝ ${fracSpan('3 × 5', '4 × 2', 'text-rose-700')}
+          </div>
+          <div class="text-xs font-bold text-[#8A5A32]">仔細看分子是 3 × 5、分母是 4 × 2，可以拆成哪兩個分數相乘？</div>
+        `,
+        `
+          <div class="text-xs font-extrabold text-emerald-700">④ 拆成兩個分數相乘 → 發現「除以分數 ＝ 乘以倒數」！</div>
+          <div class="text-lg sm:text-2xl font-black text-[#4A2002] py-2">
+            ${fracSpan(3, 4, 'text-amber-700')} ÷ ${fracSpan(2, 5, 'text-sky-700')}
+            ＝ ${fracSpan('3 × 5', '4 × 2', 'text-rose-700')}
+            ＝ ${fracSpan(3, 4, 'text-amber-700')} × ${fracSpan(5, 2, 'text-emerald-700')}
+          </div>
+          <div class="rounded-xl bg-emerald-50 border border-emerald-300 px-3 py-1 text-xs sm:text-sm font-black text-emerald-800">
+            ✨ ÷ 2/5 變成 × 5/2（分子分母上下顛倒＝倒數）！
+          </div>
+        `
+      ];
+
+      container.innerHTML = `
+        <div class="space-y-2 text-center">
+          <div class="flex flex-wrap items-center justify-center gap-1.5">
+            ${[
+              { k: 0, l: '① 原式' },
+              { k: 1, l: '② 通分同分母' },
+              { k: 2, l: '③ 分子相除' },
+              { k: 3, l: '④ 變乘倒數！' }
+            ].map(s => `
+              <button type="button" data-cd-s="${s.k}" class="${st === s.k ? 'btn-amber-3d' : 'btn-cream'} px-2.5 py-1 rounded-full text-xs font-black cursor-pointer">
+                ${s.l}
+              </button>
+            `).join('')}
+          </div>
+          <div class="rounded-2xl bg-[#FFFDF7] border-2 border-[#E4BE82] px-3 py-3 space-y-1.5 max-w-[460px] mx-auto">
+            ${stepCards[st]}
+          </div>
+        </div>
+      `;
+      container.querySelectorAll('[data-cd-s]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          MathKit.SoundFX.click();
+          vState.cdStep = Number(btn.dataset.cdS);
+          renderFracDivLab(container, cfg, vState);
+        });
+      });
+      return;
+    }
+
+    // mode === 'reciprocal_flip'（實戰練習：除號變乘號、除數上下翻轉成倒數！）
+    const flipped = !!vState.rfFlipped;
+    const leftHtml = cfg.leftDen
+      ? fracSpan(cfg.leftNum, cfg.leftDen, 'text-amber-800')
+      : `<span class="text-amber-800 px-1">${cfg.leftNum}</span>`;
+    const origDivHtml = fracSpan(cfg.divNum, cfg.divDen, 'text-sky-700');
+    const flipDivHtml = fracSpan(cfg.divDen, cfg.divNum, 'text-emerald-700');
+
+    container.innerHTML = `
+      <div class="space-y-2 text-center">
+        <button type="button" id="fd-flip-btn" class="${flipped ? 'btn-cream' : 'btn-amber-3d'} px-4 py-1.5 rounded-full text-xs sm:text-sm font-black cursor-pointer">
+          ${flipped ? '↩️ 看原本的除法算式' : '🔄 除號變乘號，除數翻轉成倒數！'}
+        </button>
+        <div class="rounded-2xl bg-[#FFFDF7] border-2 ${flipped ? 'border-emerald-400' : 'border-[#E4BE82]'} px-4 py-3 max-w-[440px] mx-auto space-y-1.5">
+          <div class="text-xl sm:text-2xl font-black text-[#4A2002] flex items-center justify-center gap-2 flex-wrap">
+            ${leftHtml}
+            <span class="${flipped ? 'text-emerald-600 scale-110' : 'text-rose-600'} transition-transform inline-block">${flipped ? '×' : '÷'}</span>
+            <span class="inline-flex items-center px-2 py-1 rounded-xl ${flipped ? 'bg-emerald-50 border-2 border-emerald-400' : 'bg-sky-50 border-2 border-sky-300'}">
+              ${flipped ? flipDivHtml : origDivHtml}
+            </span>
+            <span class="text-[#8A5A32]">＝ ？</span>
+          </div>
+          <div class="text-xs sm:text-sm font-bold ${flipped ? 'text-emerald-700' : 'text-[#8A5A32]'}">
+            ${flipped
+              ? (cfg.flipTip || `✨ 除以 ${cfg.divNum}/${cfg.divDen} ＝ 乘以倒數 ${cfg.divDen}/${cfg.divNum}！試著先約分再相乘算出答案！`)
+              : '記得「除以分數 ＝ 乘以倒數」！點上方按鈕把除數上下翻轉看看！'}
+          </div>
+        </div>
+      </div>
+    `;
+    container.querySelector('#fd-flip-btn').addEventListener('click', () => {
+      MathKit.SoundFX.click();
+      vState.rfFlipped = !vState.rfFlipped;
+      renderFracDivLab(container, cfg, vState);
+    });
+  }
+
   /* 分派入口 */
   function renderVisual(container, visualCfg, vState, onChange) {
     if (!visualCfg) { container.innerHTML = ''; return; }
@@ -4133,6 +4360,7 @@
       case 'circle_lab': return renderCircleLab(container, visualCfg, vState);
       case 'decimal_div_lab': return renderDecimalDivLab(container, visualCfg, vState);
       case 'story_scene': return renderCircleScene(container, visualCfg.scene, vState);
+      case 'frac_div_lab': return renderFracDivLab(container, visualCfg, vState);
       default: container.innerHTML = '';
     }
   }
