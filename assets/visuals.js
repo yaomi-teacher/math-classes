@@ -2519,15 +2519,39 @@
     }
 
     if (mode === 'roll_pi') {
-      const done = !!vState.rolled;
-      const D = 68;
+      const multiSize = !!cfg.multiSize;
+      const sizes = [
+        { key: 's', label: '小圓（直徑 5）', dCm: 5, cCm: '15.7', D: 44 },
+        { key: 'm', label: '中圓（直徑 10）', dCm: 10, cCm: '31.4', D: 56 },
+        { key: 'l', label: '大圓（直徑 20）', dCm: 20, cCm: '62.8', D: 68 }
+      ];
+      if (multiSize && !vState.sizeKey) vState.sizeKey = 'm';
+      if (multiSize && !vState.testedSizes) vState.testedSizes = {};
+      const curSize = multiSize ? (sizes.find(s => s.key === vState.sizeKey) || sizes[1]) : { dCm: 10, cCm: '31.4', D: 68 };
+
+      const done = multiSize ? !!vState.testedSizes[curSize.key] : !!vState.rolled;
+      const D = curSize.D;
       const R = D / 2;
       const startX = 42;
       const trackY = 92;
-      const endX = startX + D * Math.PI; // ~255.6
+      const endX = startX + D * 3.14159;
 
       container.innerHTML = `
-        <div class="space-y-2.5 text-center">
+        <div class="space-y-2 text-center">
+          ${multiSize ? `
+            <div class="flex flex-wrap items-center justify-center gap-1.5">
+              ${sizes.map(s => {
+                const active = s.key === curSize.key;
+                const tested = !!vState.testedSizes[s.key];
+                return `
+                  <button type="button" data-cl-size="${s.key}"
+                    class="${active ? 'btn-amber-3d' : 'btn-cream'} px-2.5 py-1 rounded-full text-xs font-black cursor-pointer">
+                    ${tested ? '✅ ' : ''}${s.label}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          ` : ''}
           <div class="flex items-center justify-center gap-2 flex-wrap">
             <button type="button" id="cl-roll-btn" class="${done ? 'btn-cream' : 'btn-amber-3d'} px-4 py-1.5 rounded-full text-xs sm:text-sm font-black cursor-pointer">
               ${done ? '↩️ 重設輪子再滾一次' : '▶ 滾動一圈量圓周！'}
@@ -2548,7 +2572,7 @@
               stroke="#F59E0B" stroke-width="6" stroke-linecap="round"/>
             <!-- 滾動圓輪 -->
             <g id="cl-wheel" transform="translate(${done ? endX.toFixed(1) : startX} ${trackY - R}) rotate(${done ? 360 : 0})">
-              <circle r="${R}" fill="#FEF3C7" stroke="#D97706" stroke-width="4.5"/>
+              <circle r="${R}" fill="#FEF3C7" stroke="#D97706" stroke-width="4"/>
               <line x1="${-R}" y1="0" x2="${R}" y2="0" stroke="#0284C7" stroke-width="2.5" stroke-dasharray="4 3"/>
               <line x1="0" y1="0" x2="0" y2="${R}" stroke="#DC2626" stroke-width="3"/>
               <circle cx="0" cy="${R - 2}" r="4" fill="#DC2626"/>
@@ -2556,43 +2580,59 @@
             </g>
             <!-- 終點標記 -->
             <g id="cl-pi-badge" opacity="${done ? 1 : 0}">
-              <rect x="${(endX - 46).toFixed(1)}" y="6" width="92" height="22" rx="11" fill="#10B981"/>
-              <text x="${endX.toFixed(1)}" y="20.5" text-anchor="middle" font-size="10.5" font-weight="900" fill="#FFFFFF">
+              <rect x="${Math.min(202, Math.max(8, endX - 50)).toFixed(1)}" y="6" width="100" height="22" rx="11" fill="#10B981"/>
+              <text x="${Math.min(252, Math.max(58, endX)).toFixed(1)}" y="20.5" text-anchor="middle" font-size="10.5" font-weight="900" fill="#FFFFFF">
                 ${cfg.showExactPi ? '約 3.14 倍直徑！' : '3 倍多一點！'}
               </text>
             </g>
           </svg>
-          <div class="text-xs sm:text-sm font-bold text-[#6B3A18]">
+          <div class="rounded-xl bg-[#FFF8E6] border border-[#E4BE82] px-3 py-1.5 text-xs sm:text-sm font-bold text-[#6B3A18]">
             ${done
-              ? (cfg.showExactPi ? '✨ 滾完一圈剛好落在 3.14 倍直徑處，所以「圓周長 ＝ 直徑 × 3.14」！' : '✨ 看！輪子滾完一整圈，展開的圓周長剛好超過 3 倍直徑一點點！')
-              : '點上方按鈕讓圓輪滾動一整圈，看看紅點再次著地時停在幾倍直徑！'}
+              ? (multiSize
+                ? `✨ 直徑 ${curSize.dCm} 公分 → 圓周長約 ${curSize.cCm} 公分 → ${curSize.cCm} ÷ ${curSize.dCm} ＝ <span class="text-emerald-700 font-black">3.14</span>（圓周率）！切換其他圓比比看！`
+                : (cfg.showExactPi
+                  ? '✨ 滾完一圈剛好落在 3.14 倍直徑處，所以「圓周長 ＝ 直徑 × 3.14」！'
+                  : '✨ 看！輪子滾完一整圈，展開的圓周長剛好超過 3 倍直徑一點點！'))
+              : (multiSize
+                ? `點上方按鈕讓「${curSize.label}」滾動一圈，看看圓周長 ÷ 直徑是不是都約等於 3.14！`
+                : '點上方按鈕讓圓輪滾動一整圈，看看紅點再次著地時停在幾倍直徑！')}
           </div>
         </div>
       `;
+
+      let raf = null;
+      container.querySelectorAll('[data-cl-size]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          MathKit.SoundFX.click();
+          if (raf) cancelAnimationFrame(raf);
+          vState.sizeKey = btn.dataset.clSize;
+          renderCircleLab(container, cfg, vState);
+        });
+      });
 
       const rollBtn = container.querySelector('#cl-roll-btn');
       const wheel = container.querySelector('#cl-wheel');
       const ribbon = container.querySelector('#cl-ribbon');
       const badge = container.querySelector('#cl-pi-badge');
-      let raf = null;
 
       if (rollBtn) {
         rollBtn.addEventListener('click', () => {
           MathKit.SoundFX.click();
           if (raf) cancelAnimationFrame(raf);
-          if (vState.rolled) {
-            vState.rolled = false;
+          if (done) {
+            if (multiSize) vState.testedSizes[curSize.key] = false;
+            else vState.rolled = false;
             renderCircleLab(container, cfg, vState);
             return;
           }
           rollBtn.disabled = true;
-          rollBtn.textContent = '🛞 滾動測量中…';
+          rollBtn.textContent = '🛞 慢慢滾動測量中…';
           const t0 = performance.now();
-          const dur = 1400;
+          const dur = multiSize ? 2100 : 1800;
           const step = (ts) => {
             if (!container.isConnected) return;
             const rawP = Math.min(1, (ts - t0) / dur);
-            const p = 1 - Math.pow(1 - rawP, 2.2);
+            const p = rawP < 0.5 ? 2 * rawP * rawP : 1 - Math.pow(-2 * rawP + 2, 2) / 2;
             const cx = startX + (endX - startX) * p;
             const deg = 360 * p;
             wheel.setAttribute('transform', `translate(${cx.toFixed(1)} ${trackY - R}) rotate(${deg.toFixed(1)})`);
@@ -2600,7 +2640,8 @@
             if (rawP < 1) {
               raf = requestAnimationFrame(step);
             } else {
-              vState.rolled = true;
+              if (multiSize) vState.testedSizes[curSize.key] = true;
+              else vState.rolled = true;
               badge.setAttribute('opacity', '1');
               renderCircleLab(container, cfg, vState);
             }
@@ -2611,51 +2652,254 @@
       return;
     }
 
-    // mode === 'sector_area'（12 等分扇形剪開拼成近似長方形）
-    const unrolled = !!vState.unrolled;
-    const N = 12;
-    const wedgesCircle = Array.from({ length: N }, (_, i) => {
-      const a1 = (i * 360) / N, a2 = ((i + 1) * 360) / N;
-      const col = i % 2 === 0 ? '#FBBF24' : '#34D399';
-      return `<path d="${slicePath(140, 62, 48, a1, a2)}" fill="${col}" stroke="#7C471E" stroke-width="1.5"/>`;
-    }).join('');
+    // mode === 'sector_area'（高年級慢速詳細動畫＋手動操作：8/16/32 等分扇形拼成近似長方形）
+    if (!vState.secN) vState.secN = cfg.defaultN || 8;
+    if (vState.secP === undefined) vState.secP = 0;
+    if (vState.secRaf) { cancelAnimationFrame(vState.secRaf); vState.secRaf = null; }
 
-    const rectWedges = Array.from({ length: 6 }, (_, i) => {
-      const bx = 54 + i * 28;
-      return `
-        <polygon points="${bx},96 ${bx + 28},96 ${bx + 14},34" fill="#FBBF24" stroke="#7C471E" stroke-width="1.4"/>
-        <polygon points="${bx + 14},34 ${bx + 42},34 ${bx + 28},96" fill="#34D399" stroke="#7C471E" stroke-width="1.4"/>
-      `;
-    }).join('');
+    const N = vState.secN;
+    const H = N / 2;
+    const R = 42;
+    const CX = 150;
+    const CY = 78;
+    const dA = (2 * Math.PI) / N;
+    const W = 2 * R * Math.sin(dA / 2);
+    const halfH = R * Math.cos(dA / 2);
+    const leftX = CX - (H * W + W / 2) / 2;
+    const yTopTarget = 102;
+    const yBotTarget = yTopTarget - halfH;
+
+    // 單片標準扇形（尖端在 (0,0)，弧線朝正上方 -Y）
+    const sx1 = (R * Math.sin(-dA / 2)).toFixed(2);
+    const sy1 = (-R * Math.cos(-dA / 2)).toFixed(2);
+    const sx2 = (R * Math.sin(dA / 2)).toFixed(2);
+    const sy2 = (-R * Math.cos(dA / 2)).toFixed(2);
+    const wedgeD = `M 0 0 L ${sx1} ${sy1} A ${R} ${R} 0 0 1 ${sx2} ${sy2} Z`;
+    const arcD = `M ${sx1} ${sy1} A ${R} ${R} 0 0 1 ${sx2} ${sy2}`;
+
+    const topWedgesHtml = Array.from({ length: H }, (_, i) => `
+      <g class="cl-sec-w" data-half="top" data-idx="${i}">
+        <path d="${wedgeD}" fill="#FDE68A" stroke="#B45309" stroke-width="${N >= 32 ? 0.7 : 1.1}"/>
+        <path d="${arcD}" fill="none" stroke="#EA580C" stroke-width="3.2" stroke-linecap="round"/>
+        ${i === 0 ? `<line x1="0" y1="0" x2="${sx1}" y2="${sy1}" stroke="#DC2626" stroke-width="2.6" stroke-linecap="round"/>` : ''}
+      </g>
+    `).join('');
+
+    const botWedgesHtml = Array.from({ length: H }, (_, j) => `
+      <g class="cl-sec-w" data-half="bot" data-idx="${j}">
+        <path d="${wedgeD}" fill="#A7F3D0" stroke="#047857" stroke-width="${N >= 32 ? 0.7 : 1.1}"/>
+        <path d="${arcD}" fill="none" stroke="#059669" stroke-width="3.2" stroke-linecap="round"/>
+      </g>
+    `).join('');
+
+    const rectLeft = leftX.toFixed(1);
+    const rectRight = (leftX + H * W).toFixed(1);
+    const rectMidX = (leftX + (H * W) / 2).toFixed(1);
+    const radiusTxt = cfg.radiusLabel || '半徑';
 
     container.innerHTML = `
-      <div class="space-y-2.5 text-center">
-        <button type="button" id="cl-sector-btn" class="${unrolled ? 'btn-cream' : 'btn-amber-3d'} px-4 py-1.5 rounded-full text-xs sm:text-sm font-black cursor-pointer">
-          ${unrolled ? '↩️ 拼回原本的圓形' : '✂️ 剪開拼成近似長方形！'}
-        </button>
-        <svg viewBox="0 0 280 124" class="w-full max-w-[300px] mx-auto block select-none">
-          ${unrolled ? `
-            ${rectWedges}
-            <text x="145" y="22" text-anchor="middle" font-size="11" font-weight="900" fill="#047857">長 ≈ 半圓周（半徑 × 3.14）</text>
-            <text x="26" y="68" text-anchor="middle" font-size="11" font-weight="900" fill="#B45309">寬＝半徑</text>
-          ` : `
-            ${wedgesCircle}
-            <line x1="140" y1="62" x2="188" y2="62" stroke="#DC2626" stroke-width="3"/>
-            <text x="166" y="55" text-anchor="middle" font-size="11" font-weight="900" fill="#B91C1C">半徑 10</text>
-          `}
-        </svg>
-        <div class="rounded-xl bg-[#FFF8E6] border border-[#E4BE82] px-3 py-1.5 text-xs sm:text-sm font-bold text-[#6B3A18]">
-          ${unrolled
-            ? '✨ 長方形面積 ＝ 長 × 寬 ＝ (半徑 × 3.14) × 半徑 ＝ 半徑 × 半徑 × 3.14！'
-            : '把圓切成好多小扇形再上下交錯拼起來，會變成什麼圖形呢？點按鈕看看！'}
+      <div class="space-y-2 text-center">
+        <!-- 第一列：慢速動畫播放 + 等分數切換 -->
+        <div class="flex flex-wrap items-center justify-center gap-1.5">
+          <button type="button" id="cl-sec-play" class="btn-amber-3d px-3.5 py-1 rounded-full text-xs sm:text-sm font-black cursor-pointer">
+            ▶ 慢速動畫引導
+          </button>
+          ${[8, 16, 32].map(n => `
+            <button type="button" data-sec-n="${n}"
+              class="${N === n ? 'btn-green-3d' : 'btn-cream'} px-2.5 py-1 rounded-full text-xs font-black cursor-pointer">
+              切 ${n} 等分
+            </button>
+          `).join('')}
         </div>
+
+        <!-- SVG 慢速變形舞台 -->
+        <svg viewBox="0 0 300 156" class="w-full max-w-[330px] mx-auto block select-none bg-[#FFFDF7] rounded-2xl border border-[#EEDAB6]">
+          ${topWedgesHtml}
+          ${botWedgesHtml}
+
+          <!-- 階段 0：原始圓的半徑標示 -->
+          <g id="cl-sec-orig-label" opacity="1">
+            <circle cx="${CX}" cy="${CY}" r="3.2" fill="#DC2626"/>
+            <text x="${CX}" y="22" text-anchor="middle" font-size="10.5" font-weight="900" fill="#C2410C">橘色弧 ＝ 上半圓周</text>
+            <text x="${CX}" y="144" text-anchor="middle" font-size="10.5" font-weight="900" fill="#047857">綠色弧 ＝ 下半圓周</text>
+          </g>
+
+          <!-- 階段 4：拼成長方形後的長、寬與公式標註 -->
+          <g id="cl-sec-rect-label" opacity="0">
+            <!-- 上方括號：長 ≈ 半圓周（半徑 × 3.14） -->
+            <line x1="${rectLeft}" y1="45" x2="${rectRight}" y2="45" stroke="#EA580C" stroke-width="2"/>
+            <line x1="${rectLeft}" y1="41" x2="${rectLeft}" y2="49" stroke="#EA580C" stroke-width="2"/>
+            <line x1="${rectRight}" y1="41" x2="${rectRight}" y2="49" stroke="#EA580C" stroke-width="2"/>
+            <rect x="${(Number(rectMidX) - 96).toFixed(1)}" y="15" width="192" height="22" rx="11" fill="#FFF7ED" stroke="#FB923C" stroke-width="1.5"/>
+            <text x="${rectMidX}" y="29.5" text-anchor="middle" font-size="10.5" font-weight="900" fill="#C2410C">長 ≈ 圓周長一半 ＝ 半徑 × 3.14</text>
+
+            <!-- 左側括號：寬 ＝ 半徑 -->
+            <line x1="${(leftX - 10).toFixed(1)}" y1="${yBotTarget.toFixed(1)}" x2="${(leftX - 10).toFixed(1)}" y2="${yTopTarget}" stroke="#DC2626" stroke-width="2"/>
+            <line x1="${(leftX - 14).toFixed(1)}" y1="${yBotTarget.toFixed(1)}" x2="${(leftX - 6).toFixed(1)}" y2="${yBotTarget.toFixed(1)}" stroke="#DC2626" stroke-width="2"/>
+            <line x1="${(leftX - 14).toFixed(1)}" y1="${yTopTarget}" x2="${(leftX - 6).toFixed(1)}" y2="${yTopTarget}" stroke="#DC2626" stroke-width="2"/>
+            <text x="${(leftX - 16).toFixed(1)}" y="${((yBotTarget + yTopTarget) / 2 + 4).toFixed(1)}" text-anchor="end" font-size="10.5" font-weight="900" fill="#B91C1C">寬＝${radiusTxt}</text>
+
+            <!-- 底部公式條 -->
+            <rect x="18" y="122" width="264" height="24" rx="12" fill="#ECFDF5" stroke="#34D399" stroke-width="1.5"/>
+            <text x="150" y="137.5" text-anchor="middle" font-size="10.5" font-weight="900" fill="#065F46">面積 ＝ (半徑 × 3.14) × 半徑 ＝ 半徑 × 半徑 × 3.14</text>
+          </g>
+        </svg>
+
+        <!-- 第二列：4 步驟快捷鈕 + 手動拖曳拉桿 -->
+        <div class="flex flex-wrap items-center justify-center gap-1">
+          ${[
+            { p: 0, l: '① 切開' },
+            { p: 40, l: '② 展開兩排' },
+            { p: 80, l: '③ 交錯拼合' },
+            { p: 100, l: '④ 看長寬公式' }
+          ].map(st => `
+            <button type="button" data-sec-step="${st.p}"
+              class="btn-cream px-2 py-0.5 rounded-full text-[11px] sm:text-xs font-black cursor-pointer">
+              ${st.l}
+            </button>
+          `).join('')}
+        </div>
+        <div class="flex items-center gap-2 px-2 max-w-[320px] mx-auto">
+          <span class="text-[11px] font-black text-[#8A5A32] shrink-0">手動拉：</span>
+          <input id="cl-sec-slider" type="range" min="0" max="100" step="1" value="${Math.round(vState.secP)}"
+            class="w-full accent-amber-500 cursor-pointer h-2 rounded-lg" aria-label="扇形拼成長方形進度"/>
+          <span id="cl-sec-pct" class="text-xs font-black text-[#7A3B08] w-9 text-right tabular-nums">${Math.round(vState.secP)}%</span>
+        </div>
+
+        <!-- 步驟解說卡 -->
+        <div id="cl-sec-caption" class="rounded-xl bg-[#FFF8E6] border border-[#E4BE82] px-3 py-1.5 text-xs sm:text-sm font-bold text-[#6B3A18]"></div>
       </div>
     `;
-    const btn = container.querySelector('#cl-sector-btn');
-    if (btn) btn.addEventListener('click', () => {
-      MathKit.SoundFX.click();
-      vState.unrolled = !vState.unrolled;
-      renderCircleLab(container, cfg, vState);
+
+    const wedges = Array.from(container.querySelectorAll('.cl-sec-w'));
+    const origLabel = container.querySelector('#cl-sec-orig-label');
+    const rectLabel = container.querySelector('#cl-sec-rect-label');
+    const slider = container.querySelector('#cl-sec-slider');
+    const pctEl = container.querySelector('#cl-sec-pct');
+    const captionEl = container.querySelector('#cl-sec-caption');
+    const playBtn = container.querySelector('#cl-sec-play');
+    const stepBtns = Array.from(container.querySelectorAll('[data-sec-step]'));
+
+    const smooth = (t) => t * t * (3 - 2 * t);
+
+    function applyProgress(rawP) {
+      const p = Math.max(0, Math.min(100, rawP));
+      vState.secP = p;
+      const t1 = smooth(Math.min(1, p / 40));             // 0..40：展開成上下兩排
+      const t2 = smooth(Math.max(0, Math.min(1, (p - 40) / 40))); // 40..80：交錯拼合
+      const t3 = smooth(Math.max(0, Math.min(1, (p - 80) / 20))); // 80..100：浮現長寬與公式
+
+      wedges.forEach(el => {
+        const half = el.dataset.half;
+        const idx = Number(el.dataset.idx);
+        let x0 = CX, y0 = CY, a0, x1, y1, a1, y2;
+        if (half === 'top') {
+          a0 = -90 + (idx + 0.5) * (180 / H);
+          x1 = leftX + (idx + 0.5) * W;
+          y1 = 62;
+          a1 = 0;
+          y2 = yTopTarget;
+        } else {
+          a0 = 270 - (idx + 0.5) * (180 / H);
+          x1 = leftX + (idx + 1.0) * W;
+          y1 = 94;
+          a1 = 180;
+          y2 = yBotTarget;
+        }
+        const x = x0 + (x1 - x0) * t1;
+        const y = (y0 + (y1 - y0) * t1) + (y2 - y1) * t2;
+        const a = a0 + (a1 - a0) * t1;
+        el.setAttribute('transform', `translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${a.toFixed(2)})`);
+      });
+
+      if (origLabel) origLabel.setAttribute('opacity', Math.max(0, 1 - t1 * 2.2).toFixed(2));
+      if (rectLabel) rectLabel.setAttribute('opacity', t3.toFixed(2));
+      if (slider && document.activeElement !== slider) slider.value = Math.round(p);
+      if (pctEl) pctEl.textContent = `${Math.round(p)}%`;
+
+      const activeStep = p < 20 ? 0 : (p < 60 ? 40 : (p < 90 ? 80 : 100));
+      stepBtns.forEach(b => {
+        const isAct = Number(b.dataset.secStep) === activeStep;
+        b.className = `${isAct ? 'btn-amber-3d' : 'btn-cream'} px-2 py-0.5 rounded-full text-[11px] sm:text-xs font-black cursor-pointer`;
+      });
+
+      if (captionEl) {
+        if (p < 15) {
+          captionEl.textContent = `① 先把圓平分成 ${N} 片小扇形（上半圓橘色、下半圓綠色）。點「▶ 慢速動畫引導」或自己拉拉桿！`;
+        } else if (p < 48) {
+          captionEl.textContent = `② 慢慢展開！上半圓的 ${H} 片排上面、下半圓的 ${H} 片排下面，每一片面積都完全沒變喔！`;
+        } else if (p < 85) {
+          captionEl.textContent = `③ 上下兩排像牙齒一樣交錯拼合！試著點「切 16 等分 / 32 等分」，邊緣會越來越直、越像長方形！`;
+        } else {
+          captionEl.textContent = `④ 發現了嗎？長方形的「長 ≈ 半圓周（半徑 × 3.14）」、「寬 ＝ 半徑」，所以 圓面積 ＝ 半徑 × 半徑 × 3.14！`;
+        }
+      }
+    }
+
+    function stopAnim() {
+      if (vState.secRaf) { cancelAnimationFrame(vState.secRaf); vState.secRaf = null; }
+      vState.secPlaying = false;
+      if (playBtn) playBtn.textContent = vState.secP >= 99 ? '↩️ 再慢速看一次' : '▶ 慢速動畫引導';
+    }
+
+    function animateTo(targetP, durationMs) {
+      stopAnim();
+      vState.secPlaying = true;
+      if (playBtn) playBtn.textContent = '⏸ 暫停觀察';
+      const startP = vState.secP;
+      const t0 = performance.now();
+      const tick = (ts) => {
+        if (!container.isConnected) { vState.secRaf = null; return; }
+        const raw = Math.min(1, (ts - t0) / durationMs);
+        applyProgress(startP + (targetP - startP) * raw);
+        if (raw < 1) {
+          vState.secRaf = requestAnimationFrame(tick);
+        } else {
+          stopAnim();
+        }
+      };
+      vState.secRaf = requestAnimationFrame(tick);
+    }
+
+    applyProgress(vState.secP);
+
+    if (playBtn) {
+      playBtn.addEventListener('click', () => {
+        MathKit.SoundFX.click();
+        if (vState.secPlaying) {
+          stopAnim();
+          return;
+        }
+        if (vState.secP >= 98) applyProgress(0);
+        // 全程慢速 6.8 秒，按剩餘距離等比計算
+        const rem = Math.max(10, 100 - vState.secP);
+        animateTo(100, (rem / 100) * 6800);
+      });
+    }
+
+    stepBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        MathKit.SoundFX.click();
+        const target = Number(btn.dataset.secStep);
+        const dist = Math.abs(target - vState.secP);
+        animateTo(target, Math.max(650, (dist / 100) * 3200));
+      });
+    });
+
+    if (slider) {
+      slider.addEventListener('input', () => {
+        if (vState.secPlaying) stopAnim();
+        applyProgress(Number(slider.value));
+      });
+    }
+
+    container.querySelectorAll('[data-sec-n]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        MathKit.SoundFX.click();
+        stopAnim();
+        vState.secN = Number(btn.dataset.secN);
+        renderCircleLab(container, cfg, vState);
+      });
     });
   }
 
