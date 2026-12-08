@@ -3994,7 +3994,7 @@
         </div>
 
         <!-- 直式除法 SVG 舞台 -->
-        <svg viewBox="0 0 340 ${svgH}" class="w-full max-w-[360px] sm:max-w-[500px] mx-auto block select-none bg-[#FFFDF7] rounded-2xl border border-[#EEDAB6]">
+        <svg viewBox="0 0 368 ${svgH}" class="w-full max-w-[360px] sm:max-w-[520px] mx-auto block select-none bg-[#FFFDF7] rounded-2xl border border-[#EEDAB6]">
           <!-- 上方同乘倍數標誌（step >= 1 顯示） -->
           <g opacity="${step >= 1 ? 1 : 0}">
             <rect x="12" y="8" width="124" height="22" rx="11" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.4"/>
@@ -4049,27 +4049,21 @@
             ${calcRowsHtml}
           </g>
 
-          <!-- 步驟 ④A：餘數小數點對齊「原本的小數點」（垂直綠虛線） -->
+          <!-- 步驟 ④（全題統一）：商對齊「移位後的新小數點」（垂直藍虛線往上對齊） -->
+          ${step >= 3 ? `
+            <line x1="${dvdNewDotX}" y1="${rowY - 8}" x2="${dvdNewDotX}" y2="${qY + 2}" stroke="#0284C7" stroke-width="2.8" stroke-dasharray="5 4"/>
+            <circle cx="${dvdNewDotX}" cy="${qY - 2}" r="4.4" fill="#0284C7" stroke="#FFFFFF" stroke-width="1.4"/>
+            <rect x="${Math.min(246, Math.max(dvdNewDotX + 10, barEndX - 6))}" y="${qY - 19}" width="114" height="24" rx="12" fill="#0284C7"/>
+            <text x="${Math.min(246, Math.max(dvdNewDotX + 10, barEndX - 6)) + 57}" y="${qY - 3}" text-anchor="middle" font-size="11" font-weight="900" fill="#FFFFFF">${cfg.qLabel ? `商對齊新點 → ${cfg.qLabel}` : '商對齊新小數點'}</text>
+          ` : ''}
+
+          <!-- 步驟 ④（餘數題同時顯示）：餘數小數點對齊「原本的小數點」（垂直綠虛線往下對齊） -->
           ${showRem && step >= 3 ? `
             <line x1="${dvdOldDotX}" y1="${rowY + 4}" x2="${dvdOldDotX}" y2="${lastRemY + 2}" stroke="#10B981" stroke-width="2.8" stroke-dasharray="5 4"/>
             <text x="${divX + (cfg.remLeadZeroCol || 0) * colW + colW / 2}" y="${lastRemY}" text-anchor="middle" font-size="22" font-weight="900" fill="#047857">0</text>
             <circle cx="${dvdOldDotX}" cy="${lastRemY - 2}" r="4.8" fill="#10B981" stroke="#FFFFFF" stroke-width="1.4"/>
-            <rect x="${barEndX - 18}" y="${lastRemY - 24}" width="116" height="26" rx="13" fill="#10B981"/>
-            <text x="${barEndX + 40}" y="${lastRemY - 7}" text-anchor="middle" font-size="11" font-weight="900" fill="#FFFFFF">對齊原點 → ${cfg.remLabel}</text>
-          ` : ''}
-
-          <!-- 步驟 ④B：小數商對齊「移位後的新小數點」（垂直藍虛線） -->
-          ${cfg.quotientDotAfter && step >= 3 ? `
-            <line x1="${dvdNewDotX}" y1="${rowY - 8}" x2="${dvdNewDotX}" y2="${qY + 2}" stroke="#0284C7" stroke-width="2.8" stroke-dasharray="5 4"/>
-            <circle cx="${dvdNewDotX}" cy="${qY - 2}" r="4.6" fill="#0284C7" stroke="#FFFFFF" stroke-width="1.4"/>
-            <rect x="${barEndX - 24}" y="${qY - 19}" width="114" height="24" rx="12" fill="#0284C7"/>
-            <text x="${barEndX + 33}" y="${qY - 3}" text-anchor="middle" font-size="11" font-weight="900" fill="#FFFFFF">對齊新點 → ${cfg.qLabel}</text>
-          ` : ''}
-
-          <!-- 步驟 ④C：整數商完成標記 -->
-          ${!showRem && !cfg.quotientDotAfter && step >= 3 ? `
-            <rect x="${barEndX - 24}" y="${qY - 19}" width="106" height="24" rx="12" fill="#10B981"/>
-            <text x="${barEndX + 29}" y="${qY - 3}" text-anchor="middle" font-size="11" font-weight="900" fill="#FFFFFF">商 ＝ ${cfg.qLabel} ✨</text>
+            <rect x="${Math.min(244, barEndX - 8)}" y="${lastRemY - 24}" width="116" height="26" rx="13" fill="#10B981"/>
+            <text x="${Math.min(244, barEndX - 8) + 58}" y="${lastRemY - 7}" text-anchor="middle" font-size="11" font-weight="900" fill="#FFFFFF">餘數對齊原點→${cfg.remLabel}</text>
           ` : ''}
         </svg>
 
