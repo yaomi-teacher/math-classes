@@ -778,32 +778,54 @@
 
     if (shape === 'triangle') {
       const b = cfg.base || 10, h = cfg.height || 6;
+      const rw = cfg.rectW || 170;
+      const rh = cfg.rectH || 92;
+      const rx = 38;
+      const ry = 120 - rh;
+      const ratio = cfg.apexRatio !== undefined ? cfg.apexRatio : 0.41;
+      const ax = rx + Math.round(rw * ratio);
+      const rightX = rx + rw;
+      const botY = ry + rh;
+
+      const leftW = ax - rx;
+      const rightW = rightX - ax;
+      const markR = Math.max(6, Math.min(8.5, Math.min(leftW, rightW) * 0.17));
+
+      // 4 塊直角三角形重心（自動置中放置 ○＝○ 與 ✕＝✕）
+      const tlX = ((rx * 2 + ax) / 3).toFixed(1), tlY = ((ry * 2 + botY) / 3).toFixed(1);
+      const blX = ((rx + ax * 2) / 3).toFixed(1), blY = ((ry + botY * 2) / 3).toFixed(1);
+      const trX = ((ax + rightX * 2) / 3).toFixed(1), trY = ((ry * 2 + botY) / 3).toFixed(1);
+      const brX = ((ax * 2 + rightX) / 3).toFixed(1), brY = ((ry + botY * 2) / 3).toFixed(1);
+      const cr = (markR * 0.85).toFixed(1);
+
       toggleText = vState.transformed ? '↩ 還原成單一三角形' : '✨ 補成長方形看看（為什麼要 ÷2？）';
       formulaTip = vState.transformed
         ? '左邊 ○＝○、右邊 ✕＝✕！黃色三角形（○＋✕）剛好是整個長方形的一半 → 底 × 高 ÷ 2'
         : '三角形面積 ＝ 底 × 高 ÷ 2';
       svgBody = `
-        <rect x="35" y="28" width="170" height="92" fill="${vState.transformed ? '#FEF3C7' : 'none'}" stroke="#D97706" stroke-width="2" stroke-dasharray="6 4"/>
-        <polygon points="35,120 205,120 105,28" fill="#FDE68A" stroke="#7A3B08" stroke-width="3" stroke-linejoin="round"/>
+        <rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" fill="${vState.transformed ? '#FEF3C7' : 'none'}" stroke="#D97706" stroke-width="2" stroke-dasharray="6 4"/>
+        <polygon points="${rx},${botY} ${rightX},${botY} ${ax},${ry}" fill="#FDE68A" stroke="#7A3B08" stroke-width="3" stroke-linejoin="round"/>
         ${vState.transformed ? `
-          <polygon points="35,120 105,28 35,28" fill="#BFDBFE" fill-opacity="0.72" stroke="#2563EB" stroke-width="2" stroke-dasharray="4 3"/>
-          <polygon points="205,120 105,28 205,28" fill="#BFDBFE" fill-opacity="0.72" stroke="#2563EB" stroke-width="2" stroke-dasharray="4 3"/>
+          <polygon points="${rx},${botY} ${ax},${ry} ${rx},${ry}" fill="#BFDBFE" fill-opacity="0.74" stroke="#2563EB" stroke-width="2" stroke-dasharray="4 3"/>
+          <polygon points="${rightX},${botY} ${ax},${ry} ${rightX},${ry}" fill="#BFDBFE" fill-opacity="0.74" stroke="#2563EB" stroke-width="2" stroke-dasharray="4 3"/>
           <!-- 左邊兩塊全等記號：小圈圈 ○ ＝ ○ -->
-          <circle cx="58" cy="57" r="8.5" fill="none" stroke="#1D4ED8" stroke-width="3"/>
-          <circle cx="83" cy="91" r="8.5" fill="none" stroke="#B45309" stroke-width="3"/>
+          <circle cx="${tlX}" cy="${tlY}" r="${markR.toFixed(1)}" fill="none" stroke="#1D4ED8" stroke-width="3"/>
+          <circle cx="${blX}" cy="${blY}" r="${markR.toFixed(1)}" fill="none" stroke="#B45309" stroke-width="3"/>
           <!-- 右邊兩塊全等記號：小叉叉 ✕ ＝ ✕ -->
           <g stroke="#1D4ED8" stroke-width="3" stroke-linecap="round">
-            <line x1="168" y1="49" x2="182" y2="63"/><line x1="182" y1="49" x2="168" y2="63"/>
+            <line x1="${(Number(trX) - Number(cr)).toFixed(1)}" y1="${(Number(trY) - Number(cr)).toFixed(1)}" x2="${(Number(trX) + Number(cr)).toFixed(1)}" y2="${(Number(trY) + Number(cr)).toFixed(1)}"/>
+            <line x1="${(Number(trX) + Number(cr)).toFixed(1)}" y1="${(Number(trY) - Number(cr)).toFixed(1)}" x2="${(Number(trX) - Number(cr)).toFixed(1)}" y2="${(Number(trY) + Number(cr)).toFixed(1)}"/>
           </g>
           <g stroke="#B45309" stroke-width="3" stroke-linecap="round">
-            <line x1="131" y1="84" x2="145" y2="98"/><line x1="145" y1="84" x2="131" y2="98"/>
+            <line x1="${(Number(brX) - Number(cr)).toFixed(1)}" y1="${(Number(brY) - Number(cr)).toFixed(1)}" x2="${(Number(brX) + Number(cr)).toFixed(1)}" y2="${(Number(brY) + Number(cr)).toFixed(1)}"/>
+            <line x1="${(Number(brX) + Number(cr)).toFixed(1)}" y1="${(Number(brY) - Number(cr)).toFixed(1)}" x2="${(Number(brX) - Number(cr)).toFixed(1)}" y2="${(Number(brY) + Number(cr)).toFixed(1)}"/>
           </g>
         ` : ''}
-        <line x1="105" y1="28" x2="105" y2="120" stroke="#E11D48" stroke-width="2.6" stroke-dasharray="5 3"/>
-        <rect x="105" y="108" width="12" height="12" fill="none" stroke="#E11D48" stroke-width="2"/>
-        <text x="120" y="142" text-anchor="middle" font-size="14" font-weight="900" fill="#7A3B08">底 = ${b} cm</text>
-        <text x="214" y="78" font-size="13" font-weight="900" fill="#E11D48">高 = ${h} cm</text>
-        ${cfg.slant ? `<text x="172" y="62" font-size="12" font-weight="700" fill="#64748B">斜邊 ${cfg.slant} cm</text>` : ''}
+        <line x1="${ax}" y1="${ry}" x2="${ax}" y2="${botY}" stroke="#E11D48" stroke-width="2.6" stroke-dasharray="5 3"/>
+        <rect x="${ratio > 0.6 ? ax - 12 : ax}" y="${botY - 12}" width="12" height="12" fill="none" stroke="#E11D48" stroke-width="2"/>
+        <text x="${rx + rw / 2}" y="142" text-anchor="middle" font-size="14" font-weight="900" fill="#7A3B08">底 = ${b} cm</text>
+        <text x="${rightX + 9}" y="${ry + rh / 2 + 5}" font-size="13" font-weight="900" fill="#E11D48">高 = ${h} cm</text>
+        ${cfg.slant && !vState.transformed ? `<text x="${rx + Math.round(leftW * 0.42)}" y="${ry + Math.round(rh * 0.36)}" text-anchor="middle" font-size="12" font-weight="800" fill="#64748B">斜邊 ${cfg.slant} cm</text>` : ''}
       `;
     } else if (shape === 'parallelogram') {
       const b = cfg.base || 12, h = cfg.height || 5;
