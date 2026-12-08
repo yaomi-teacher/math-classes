@@ -154,7 +154,7 @@ Object.assign(window.MATH_UNITS, {
         chapter: '文字素養｜超市採買找零',
         prompt: '可可帶了 100 元去超市，買了 3 瓶每瓶 18 元的鮮奶和 1 個 26 元的麵包。請問老闆應該找回可可幾元？',
         hint: '列成算式是 100 − 18 × 3 − 26！先算乘法 18 × 3 ＝ 54，再由左而右算 100 − 54 ＝ 46，46 − 26 ＝ 20 元！',
-        visual: null,
+        visual: { kind: 'expr_builder', nums: ['100', '18', '3', '26'], ops: ['＋', '−', '×', '÷', '(', ')'], targetVal: 20 },
         inputType: 'number',
         unit: '元',
         answer: 20,

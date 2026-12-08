@@ -162,13 +162,13 @@
   </div>
 
   <script src="../assets/shared-kit.js?v=20261207m"></script>
-  <script src="../assets/zhuyin-low.js?v=20261207u"></script>
-  <script src="../assets/visuals.js?v=20261207v"></script>
-  <script src="../assets/units-early.js?v=20261207u"></script>
-  <script src="../assets/units-ops.js?v=20261207u"></script>
-  <script src="../assets/units-fractions.js?v=20261207u"></script>
-  <script src="../assets/units-decimals.js?v=20261207u"></script>
-  <script src="../assets/units-geometry.js?v=20261207u"></script>
+  <script src="../assets/zhuyin-low.js?v=20261207w"></script>
+  <script src="../assets/visuals.js?v=20261207w"></script>
+  <script src="../assets/units-early.js?v=20261207w"></script>
+  <script src="../assets/units-ops.js?v=20261207w"></script>
+  <script src="../assets/units-fractions.js?v=20261207w"></script>
+  <script src="../assets/units-decimals.js?v=20261207w"></script>
+  <script src="../assets/units-geometry.js?v=20261207w"></script>
   <script>
     (function () {
       'use strict';
@@ -770,6 +770,12 @@
             nEl.addEventListener('click', () => { MathKit.SoundFX.click(); setActiveFrac('frac-num'); });
             dEl.addEventListener('click', () => { MathKit.SoundFX.click(); setActiveFrac('frac-den'); });
             const verifyFrac = () => {
+              if (m.visual && m.visual.kind === 'expr_builder' && !state.vState.exprValid) {
+                state.vState.exprChecked = true;
+                MathVisuals.renderVisual(document.getElementById('visual-stage'), m.visual, state.vState);
+                markWrong('請先在上方「📝 第一步：動手列算式」列出正確算式，再送出答案喔！');
+                return;
+              }
               const nv = nEl.value.trim(), dv = dEl.value.trim();
               if (!nv || !dv) { markWrong('請把上面的「分子」和下面的「分母」都填好喔！'); return; }
               const res = MathKit.checkMathMatch(`${nv}/${dv}`, m.answer, {
@@ -786,6 +792,12 @@
             const inp = document.getElementById('num-input');
             state.activeInputId = 'num-input';
             const verifyNum = () => {
+              if (m.visual && m.visual.kind === 'expr_builder' && !state.vState.exprValid) {
+                state.vState.exprChecked = true;
+                MathVisuals.renderVisual(document.getElementById('visual-stage'), m.visual, state.vState);
+                markWrong('請先在上方「📝 第一步：動手列算式」列出正確算式，再送出答案喔！');
+                return;
+              }
               const raw = inp.value.trim();
               if (!raw) { markWrong('請先填入答案喔！'); return; }
               const res = MathKit.checkMathMatch(raw, m.answer);

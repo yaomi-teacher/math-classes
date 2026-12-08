@@ -139,7 +139,7 @@
         chapter: '文字素養｜排隊領點心',
         prompt: '小動物們排成一列領餅乾！可可從前面數是第 3 個，可可後面還有 2 隻小動物，請問一共有幾隻小動物在排隊？',
         hint: '從前面數到可可是 3 隻（包含可可自己），再加上後面的 2 隻：3 ＋ 2 ＝ 5 隻喔！',
-        visual: null,
+        visual: { kind: 'expr_builder', nums: ['3', '2', '1'], ops: ['＋', '−'], targetVal: 5 },
         inputType: 'number',
         unit: '隻',
         answer: 5,

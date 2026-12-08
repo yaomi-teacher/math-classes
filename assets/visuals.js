@@ -2266,6 +2266,169 @@
     }
   }
 
+  /* =====================================================================
+     15. 互動算式列式積木教具 (expr_builder：支援整數、小數、分數列式並即時驗證)
+     ===================================================================== */
+  function evalMathExpr(tokens) {
+    if (!Array.isArray(tokens) || tokens.length < 3) return { ok: false, reason: 'too_short' };
+    const opMap = { '＋': '+', '−': '-', '×': '*', '÷': '/', '(': '(', ')': ')' };
+    const jsParts = [];
+    let prevKind = 'start'; // 'start' | 'num' | 'op' | 'lparen' | 'rparen'
+    for (const raw of tokens) {
+      const t = String(raw).trim();
+      if (opMap[t]) {
+        const ch = opMap[t];
+        if (ch === '(') {
+          if (prevKind === 'num' || prevKind === 'rparen') return { ok: false, reason: 'syntax' };
+          jsParts.push('(');
+          prevKind = 'lparen';
+        } else if (ch === ')') {
+          if (prevKind !== 'num' && prevKind !== 'rparen') return { ok: false, reason: 'syntax' };
+          jsParts.push(')');
+          prevKind = 'rparen';
+        } else {
+          if (prevKind !== 'num' && prevKind !== 'rparen') return { ok: false, reason: 'syntax' };
+          jsParts.push(ch);
+          prevKind = 'op';
+        }
+      } else if (/^\d+(\.\d+)?$/.test(t)) {
+        if (prevKind === 'num' || prevKind === 'rparen') return { ok: false, reason: 'syntax' };
+        jsParts.push(t);
+        prevKind = 'num';
+      } else if (/^\d+\/\d+$/.test(t)) {
+        if (prevKind === 'num' || prevKind === 'rparen') return { ok: false, reason: 'syntax' };
+        jsParts.push(`(${t})`);
+        prevKind = 'num';
+      } else {
+        return { ok: false, reason: 'syntax' };
+      }
+    }
+    if (prevKind !== 'num' && prevKind !== 'rparen') return { ok: false, reason: 'syntax' };
+    try {
+      const val = new Function(`return (${jsParts.join(' ')});`)();
+      if (typeof val !== 'number' || !Number.isFinite(val)) return { ok: false, reason: 'syntax' };
+      return { ok: true, value: val };
+    } catch (_) {
+      return { ok: false, reason: 'syntax' };
+    }
+  }
+
+  function renderExprBuilder(container, cfg, vState) {
+    if (!Array.isArray(vState.exprTokens)) vState.exprTokens = [];
+    const tokens = vState.exprTokens;
+    const nums = cfg.nums || [];
+    const ops = cfg.ops || ['＋', '−', '×', '÷', '(', ')'];
+    const targetVal = Number(cfg.targetVal);
+
+    const evaluated = evalMathExpr(tokens);
+    const isMatch = evaluated.ok && Math.abs(evaluated.value - targetVal) < 1e-5;
+    vState.exprValid = isMatch;
+
+    const opSet = new Set(['＋', '−', '×', '÷', '(', ')']);
+    const trayHtml = tokens.length
+      ? tokens.map(t => {
+          const isOp = opSet.has(t);
+          return `<span class="px-2.5 py-1 rounded-xl border-2 text-base sm:text-lg font-black tabular-nums ${
+            isOp ? 'bg-[#E6F8F3] border-[#6EE7B7] text-[#065F46]' : 'bg-white border-[#E4BE82] text-[#4A2002]'
+          }">${fmt(t)}</span>`;
+        }).join('')
+      : `<span class="text-xs sm:text-sm font-bold text-[#A57A4B]">${fmt('點下方數字與符號積木列出算式！')}</span>`;
+
+    const statusHtml = vState.exprChecked
+      ? (isMatch
+          ? `<div class="rounded-xl bg-emerald-50 border border-emerald-300 px-3 py-1.5 text-xs sm:text-sm font-black text-emerald-700">✨ ${fmt('列式完全正確！現在照著你列的算式算出答案填入下方吧！')}</div>`
+          : `<div class="rounded-xl bg-rose-50 border border-rose-300 px-3 py-1.5 text-xs sm:text-sm font-extrabold text-rose-600">${
+              tokens.length < 3
+                ? fmt('算式還沒列完整喔！請把數字和運算符號都排上去。')
+                : (!evaluated.ok
+                    ? fmt('算式的符號或括號排法怪怪的喔，再檢查一下！')
+                    : fmt('這個算式算出來和題目意思不太一樣喔，再想想看要怎麼列！'))
+            }</div>`)
+      : '';
+
+    container.innerHTML = `
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <span class="text-xs sm:text-sm font-black text-[#6B3A18]">📝 ${fmt('第一步：動手列算式')}</span>
+          <button type="button" data-expr-check
+            class="${isMatch && vState.exprChecked ? 'btn-green-3d' : 'btn-cream'} px-3 py-1 rounded-full text-xs font-black cursor-pointer">
+            ${isMatch && vState.exprChecked ? '✅ 列式正確！' : '✅ 檢查列式'}
+          </button>
+        </div>
+
+        <!-- 算式展示軌道 -->
+        <div class="min-h-[50px] rounded-2xl bg-[#FFF8E6] border-2 ${
+          vState.exprChecked ? (isMatch ? 'border-emerald-400' : 'border-rose-300') : 'border-[#E4BE82]'
+        } px-3 py-2 flex flex-wrap items-center justify-center gap-1.5">
+          ${trayHtml}
+        </div>
+
+        ${statusHtml}
+
+        <!-- 題目數字積木列（可重複點選） -->
+        <div class="flex flex-wrap items-center justify-center gap-1.5">
+          ${nums.map(n => `
+            <button type="button" data-expr-tok="${n}"
+              class="key-tile min-w-[48px] min-h-[40px] px-3 py-1.5 rounded-xl text-base font-black tabular-nums cursor-pointer flex items-center justify-center">
+              ${fmt(String(n))}
+            </button>
+          `).join('')}
+        </div>
+
+        <!-- 運算符號與清除列 -->
+        <div class="flex flex-wrap items-center justify-center gap-1.5">
+          ${ops.map(op => `
+            <button type="button" data-expr-tok="${op}"
+              class="min-w-[40px] min-h-[38px] px-2.5 py-1 rounded-xl bg-[#EEF9F7] hover:bg-[#DCF4EF] border-2 border-[#8ED1C5] text-[#0F6A5A] text-base font-black cursor-pointer flex items-center justify-center">
+              ${op}
+            </button>
+          `).join('')}
+          <button type="button" data-expr-back
+            class="min-h-[38px] px-3 py-1 rounded-xl bg-rose-50 hover:bg-rose-100 border-2 border-rose-200 text-rose-600 text-xs sm:text-sm font-black cursor-pointer">
+            ⌫ 退一格
+          </button>
+          <button type="button" data-expr-clear
+            class="min-h-[38px] px-3 py-1 rounded-xl bg-stone-100 hover:bg-stone-200 border-2 border-stone-300 text-stone-600 text-xs sm:text-sm font-black cursor-pointer">
+            🔄 清空
+          </button>
+        </div>
+      </div>
+    `;
+
+    container.querySelectorAll('[data-expr-tok]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        MathKit.SoundFX.click();
+        if (vState.exprTokens.length < 15) {
+          vState.exprTokens.push(btn.dataset.exprTok);
+          vState.exprChecked = false;
+          renderExprBuilder(container, cfg, vState);
+        }
+      });
+    });
+    const backBtn = container.querySelector('[data-expr-back]');
+    if (backBtn) backBtn.addEventListener('click', () => {
+      MathKit.SoundFX.click();
+      vState.exprTokens.pop();
+      vState.exprChecked = false;
+      renderExprBuilder(container, cfg, vState);
+    });
+    const clearBtn = container.querySelector('[data-expr-clear]');
+    if (clearBtn) clearBtn.addEventListener('click', () => {
+      MathKit.SoundFX.click();
+      vState.exprTokens = [];
+      vState.exprChecked = false;
+      renderExprBuilder(container, cfg, vState);
+    });
+    const checkBtn = container.querySelector('[data-expr-check]');
+    if (checkBtn) checkBtn.addEventListener('click', () => {
+      vState.exprChecked = true;
+      const ev = evalMathExpr(vState.exprTokens);
+      if (ev.ok && Math.abs(ev.value - targetVal) < 1e-5) MathKit.SoundFX.pop(3);
+      else MathKit.SoundFX.wrong();
+      renderExprBuilder(container, cfg, vState);
+    });
+  }
+
   /* 分派入口 */
   function renderVisual(container, visualCfg, vState, onChange) {
     if (!visualCfg) { container.innerHTML = ''; return; }
@@ -2290,6 +2453,7 @@
       case 'coin_calc': return renderCoinCalc(container, visualCfg, vState);
       case 'order_ops': return renderOrderOps(container, visualCfg, vState);
       case 'time_day_cycle': return renderTimeDayCycle(container, visualCfg, vState);
+      case 'expr_builder': return renderExprBuilder(container, visualCfg, vState);
       default: container.innerHTML = '';
     }
   }
