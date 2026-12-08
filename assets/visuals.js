@@ -2666,8 +2666,8 @@
           <rect x="64" y="93" width="11" height="11" fill="none" stroke="#E11D48" stroke-width="1.8"/>
           <text x="86" y="69" font-size="11.5" font-weight="900" fill="#E11D48">高 10</text>
           <!-- 底部寬度標示 -->
-          <text id="sc-pp-lbl0" x="136" y="128" text-anchor="middle" font-size="11.5" font-weight="900" fill="#166534" opacity="${done ? 0 : 1}">原本平行四邊形草地：底 16 公尺、高 10 公尺（扣掉寬 2 步道）</text>
-          <text id="sc-pp-lbl1" x="136" y="128" text-anchor="middle" font-size="11.5" font-weight="900" fill="#047857" opacity="${done ? 1 : 0}">✨ 抽掉步道拼合 → 新草地變成 底 (16 − 2)、高 10 的平行四邊形！</text>
+          <text id="sc-pp-lbl0" x="148" y="128" text-anchor="middle" font-size="11.5" font-weight="900" fill="#166534" opacity="${done ? 0 : 1}">原本草地：底 16 公尺、高 10 公尺</text>
+          <text id="sc-pp-lbl1" x="148" y="128" text-anchor="middle" font-size="12" font-weight="900" fill="#047857" opacity="${done ? 1 : 0}">✨ 拼合後新底 ＝ 16 − 2 ＝ 14 公尺</text>
         </svg>
       `;
       caption = done
