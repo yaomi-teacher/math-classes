@@ -1955,14 +1955,29 @@
   }
 
   function skyPaletteForHour(h) {
-    if (h < 4.5 || h >= 20) return ['#0F172A', '#1E293B', 0.95];
-    if (h < 5.75) return ['#1E1B4B', '#6D28D9', 0.55];
-    if (h < 7) return ['#7C3AED', '#FB923C', 0.15];
-    if (h < 10) return ['#38BDF8', '#BAE6FD', 0];
-    if (h < 15.5) return ['#0EA5E9', '#E0F2FE', 0];
-    if (h < 17.5) return ['#38BDF8', '#FDE68A', 0];
-    if (h < 18.75) return ['#EA580C', '#FDBA74', 0.15];
-    return ['#312E81', '#7C2D12', 0.65];
+    // [skyTop, skyBot, hillFar, hillNear, starOp, cloudOp, villageFilter, lampOp]
+    if (h < 4.5 || h >= 20) {
+      return ['#1C2747', '#33466E', '#3A534B', '#293D38', 0.95, 0.12, 'brightness(0.66) saturate(0.88) hue-rotate(-10deg)', 0.95];
+    }
+    if (h < 5.75) {
+      return ['#354275', '#9C7BA8', '#526B55', '#3B5441', 0.55, 0.35, 'brightness(0.78) sepia(0.14)', 0.65];
+    }
+    if (h < 7) {
+      return ['#7B8CC9', '#FBD3A4', '#7DA45D', '#5F8745', 0.12, 0.72, 'sepia(0.16) saturate(1.12) brightness(0.96)', 0.25];
+    }
+    if (h < 10.5) {
+      return ['#7BC8F6', '#FFF6DA', '#99C767', '#79AD4E', 0, 0.92, 'brightness(1.02)', 0];
+    }
+    if (h < 15.5) {
+      return ['#67BEEF', '#E9F7FE', '#93C463', '#73A84A', 0, 0.95, 'brightness(1.03)', 0];
+    }
+    if (h < 17.25) {
+      return ['#78BEE4', '#FDE9B5', '#96B85C', '#769B44', 0, 0.85, 'sepia(0.10) saturate(1.08)', 0.1];
+    }
+    if (h < 18.75) {
+      return ['#D97757', '#FCE0A8', '#7B8B4C', '#5D6E3B', 0.18, 0.72, 'sepia(0.26) saturate(1.18) brightness(0.92)', 0.55];
+    }
+    return ['#2D3561', '#7A5975', '#46584D', '#32443B', 0.72, 0.25, 'brightness(0.72) saturate(0.9)', 0.85];
   }
 
   function renderTimeDayCycle(container, cfg, vState) {
@@ -1984,52 +1999,88 @@
 
     container.innerHTML = `
       <div class="space-y-2">
-        <!-- 1. 動態日夜天空＋太陽月亮升落＋村莊剪影 -->
-        <div class="relative rounded-2xl overflow-hidden border-2 border-[#D9B682] shadow-inner">
-          <svg viewBox="0 0 320 104" class="w-full h-auto block select-none">
+        <!-- 1. 手繪繪本風 24 小時日夜村莊天空（與首頁／RPG 村莊同畫風精靈！） -->
+        <div class="relative rounded-2xl overflow-hidden border-2 border-[#C89B65] shadow-inner h-[116px] sm:h-[126px]">
+          <svg viewBox="0 0 320 116" preserveAspectRatio="none" class="absolute inset-0 w-full h-full block select-none">
             <defs>
               <linearGradient id="tdc-sky" x1="0" y1="0" x2="0" y2="1">
-                <stop id="tdc-sky-top" offset="0%" stop-color="#38BDF8"/>
-                <stop id="tdc-sky-bot" offset="100%" stop-color="#BAE6FD"/>
+                <stop id="tdc-sky-top" offset="0%" stop-color="#7BC8F6"/>
+                <stop id="tdc-sky-bot" offset="100%" stop-color="#FFF6DA"/>
               </linearGradient>
+              <radialGradient id="tdc-sun-glow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.75"/>
+                <stop offset="100%" stop-color="#FEF08A" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="tdc-moon-glow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#FEF9C3" stop-opacity="0.55"/>
+                <stop offset="100%" stop-color="#FEF9C3" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="tdc-lamp-glow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#FDE047" stop-opacity="0.65"/>
+                <stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>
+              </radialGradient>
             </defs>
-            <rect width="320" height="104" fill="url(#tdc-sky)"/>
-            <!-- 閃爍星星群 -->
-            <g id="tdc-stars" opacity="0">
-              <circle cx="38" cy="22" r="1.5" fill="#FEF08A"/>
-              <circle cx="82" cy="15" r="1.8" fill="#FFFFFF"/>
-              <circle cx="136" cy="24" r="1.4" fill="#FEF08A"/>
-              <circle cx="195" cy="14" r="1.9" fill="#FFFFFF"/>
-              <circle cx="242" cy="26" r="1.5" fill="#FEF08A"/>
-              <circle cx="284" cy="18" r="1.7" fill="#FFFFFF"/>
-              <circle cx="62" cy="40" r="1.2" fill="#FFFFFF"/>
-              <circle cx="264" cy="42" r="1.3" fill="#FEF08A"/>
+            <rect width="320" height="116" fill="url(#tdc-sky)"/>
+
+            <!-- 柔美手繪四角星群（夜間閃爍） -->
+            <g id="tdc-stars" opacity="0" fill="#FFF7CC">
+              <path d="M42 16 L43.2 19.5 L46.5 20.5 L43.2 21.5 L42 25 L40.8 21.5 L37.5 20.5 L40.8 19.5 Z"/>
+              <path d="M98 11 L99 13.8 L101.8 14.8 L99 15.8 L98 18.5 L97 15.8 L94.2 14.8 L97 13.8 Z" opacity="0.85"/>
+              <path d="M168 18 L169.3 21.5 L172.8 22.8 L169.3 24 L168 27.5 L166.7 24 L163.2 22.8 L166.7 21.5 Z"/>
+              <path d="M236 12 L237 14.6 L239.6 15.5 L237 16.4 L236 19 L235 16.4 L232.4 15.5 L235 14.6 Z" opacity="0.9"/>
+              <path d="M284 22 L285.2 25.2 L288.4 26.4 L285.2 27.6 L284 30.8 L282.8 27.6 L279.6 26.4 L282.8 25.2 Z"/>
+              <circle cx="66" cy="36" r="1.4" opacity="0.8"/>
+              <circle cx="132" cy="31" r="1.2" opacity="0.75"/>
+              <circle cx="206" cy="35" r="1.5" opacity="0.8"/>
+              <circle cx="264" cy="40" r="1.2" opacity="0.75"/>
             </g>
-            <!-- 太陽（6:00 東升 → 12:00 最高 → 18:00 西落） -->
+
+            <!-- 蓬鬆繪本水彩雲朵（白天／晨昏柔和漂浮） -->
+            <g id="tdc-clouds" opacity="0.9" fill="#FFFDF7">
+              <g opacity="0.82">
+                <ellipse cx="56" cy="34" rx="18" ry="7"/>
+                <circle cx="48" cy="30" r="8"/>
+                <circle cx="60" cy="28" r="9.5"/>
+                <circle cx="70" cy="32" r="6.5"/>
+              </g>
+              <g opacity="0.75">
+                <ellipse cx="256" cy="28" rx="20" ry="7.5"/>
+                <circle cx="246" cy="24" r="8.5"/>
+                <circle cx="259" cy="22" r="10"/>
+                <circle cx="271" cy="26" r="7"/>
+              </g>
+            </g>
+
+            <!-- 暖陽太陽（6:00 東升 → 12:00 最高 → 18:00 西落） -->
             <g id="tdc-sun" transform="translate(160 30)">
-              <circle r="16" fill="#FDE047" opacity="0.32"/>
-              <circle r="11" fill="#FACC15" stroke="#F59E0B" stroke-width="2"/>
+              <circle r="24" fill="url(#tdc-sun-glow)"/>
+              <circle r="11" fill="#FDE047" stroke="#F59E0B" stroke-width="1.8"/>
+              <circle cx="-3" cy="-3" r="3.2" fill="#FFFBEB" opacity="0.7"/>
             </g>
-            <!-- 月亮（18:00 升起 → 0:00 最高 → 6:00 落下） -->
+
+            <!-- 真實弦月路徑（無深色遮罩邊緣！） -->
             <g id="tdc-moon" transform="translate(160 130)">
-              <circle r="10.5" fill="#FEF9C3"/>
-              <circle cx="4.5" cy="-2" r="8.5" fill="#1E293B" id="tdc-moon-cut"/>
+              <circle r="21" fill="url(#tdc-moon-glow)"/>
+              <path d="M 3 -10 A 10.5 10.5 0 1 0 10 6 A 8.2 8.2 0 1 1 3 -10 Z" fill="#FFF7CC" stroke="#FDE68A" stroke-width="0.9"/>
             </g>
-            <!-- 遠山與手繪小屋地平線 -->
-            <path d="M0 84 Q75 64 160 78 Q245 62 320 82 L320 104 L0 104 Z" fill="#6AA84F"/>
-            <path d="M0 90 Q110 78 210 88 Q275 82 320 90 L320 104 L0 104 Z" fill="#4E8738"/>
-            <!-- 村莊小木屋＋夜間暖黃窗燈 -->
-            <g transform="translate(138 63)">
-              <polygon points="0,12 22,0 44,12" fill="#C95D3B" stroke="#5C2B04" stroke-width="1.5"/>
-              <rect x="4" y="12" width="36" height="19" fill="#FFF3D6" stroke="#5C2B04" stroke-width="1.5"/>
-              <rect id="tdc-win1" x="9" y="16" width="8" height="8" rx="1.5" fill="#93C5FD" stroke="#5C2B04" stroke-width="1"/>
-              <rect id="tdc-win2" x="27" y="16" width="8" height="8" rx="1.5" fill="#93C5FD" stroke="#5C2B04" stroke-width="1"/>
-              <rect x="18" y="20" width="8" height="11" rx="1" fill="#8B5A2B"/>
-            </g>
-            <!-- 東方／西方小標 -->
-            <text x="10" y="99" font-size="9" font-weight="800" fill="#FFFDF7" opacity="0.9">東（日出）</text>
-            <text x="310" y="99" text-anchor="end" font-size="9" font-weight="800" fill="#FFFDF7" opacity="0.9">西（日落）</text>
+
+            <!-- 層次水彩草坡 -->
+            <path id="tdc-hill-far" d="M0 90 Q78 68 160 82 Q242 66 320 88 L320 116 L0 116 Z" fill="#99C767"/>
+            <path id="tdc-hill-near" d="M0 98 Q106 84 214 96 Q274 88 320 97 L320 116 L0 116 Z" fill="#79AD4E"/>
+            <!-- 夜間小屋暖燈光暈 -->
+            <ellipse id="tdc-lamp" cx="160" cy="84" rx="40" ry="22" fill="url(#tdc-lamp-glow)" opacity="0"/>
           </svg>
+
+          <!-- 手繪村莊真實精靈前景（自動隨日夜／夕陽調光！） -->
+          <div id="tdc-village" class="absolute inset-x-0 bottom-1.5 flex items-end justify-center pointer-events-none select-none transition-all duration-300">
+            <img src="../assets/village/tree_sakura.webp" alt="" class="w-12 sm:w-14 -mr-2 mb-0.5 drop-shadow" />
+            <img src="../assets/village/cottage_slate.webp" alt="" class="w-16 sm:w-[72px] z-10 drop-shadow-md" />
+            <img src="../assets/village/tree_orange.webp" alt="" class="w-12 sm:w-14 -ml-2 mb-0.5 drop-shadow" />
+          </div>
+
+          <!-- 東方／西方柔和膠囊標示 -->
+          <span class="absolute left-2 bottom-1.5 px-2 py-0.5 rounded-full bg-black/30 text-[10px] font-extrabold text-[#FFFDF7] backdrop-blur-sm pointer-events-none select-none">東（日出）</span>
+          <span class="absolute right-2 bottom-1.5 px-2 py-0.5 rounded-full bg-black/30 text-[10px] font-extrabold text-[#FFFDF7] backdrop-blur-sm pointer-events-none select-none">西（日落）</span>
         </div>
 
         <!-- 2. 左：同步時鐘（整點／半點）｜右：時段與小朋友作息卡 -->
@@ -2094,12 +2145,14 @@
 
     const skyTop = container.querySelector('#tdc-sky-top');
     const skyBot = container.querySelector('#tdc-sky-bot');
+    const hillFar = container.querySelector('#tdc-hill-far');
+    const hillNear = container.querySelector('#tdc-hill-near');
     const starsG = container.querySelector('#tdc-stars');
+    const cloudsG = container.querySelector('#tdc-clouds');
     const sunG = container.querySelector('#tdc-sun');
     const moonG = container.querySelector('#tdc-moon');
-    const moonCut = container.querySelector('#tdc-moon-cut');
-    const win1 = container.querySelector('#tdc-win1');
-    const win2 = container.querySelector('#tdc-win2');
+    const lampEl = container.querySelector('#tdc-lamp');
+    const villageEl = container.querySelector('#tdc-village');
     const hHand = container.querySelector('#tdc-hhand');
     const mHand = container.querySelector('#tdc-mhand');
     const majorPill = container.querySelector('#tdc-major-pill');
@@ -2112,17 +2165,21 @@
 
     function applyHour(hr) {
       const info = getTimeInfo(hr);
-      const [cTop, cBot, starOp] = skyPaletteForHour(info.h);
+      const [cTop, cBot, cHillFar, cHillNear, starOp, cloudOp, vFilter, lampOp] = skyPaletteForHour(info.h);
       skyTop.setAttribute('stop-color', cTop);
       skyBot.setAttribute('stop-color', cBot);
+      hillFar.setAttribute('fill', cHillFar);
+      hillNear.setAttribute('fill', cHillNear);
       starsG.setAttribute('opacity', String(starOp));
-      moonCut.setAttribute('fill', cTop);
+      cloudsG.setAttribute('opacity', String(cloudOp));
+      lampEl.setAttribute('opacity', String(lampOp));
+      if (villageEl) villageEl.style.filter = vFilter;
 
       // 太陽弧線（6:00 東升 → 12:00 最高 → 18:00 西落）
       if (info.h >= 5.5 && info.h <= 18.5) {
         const p = (info.h - 6) / 12; // 0..1
         const sx = 28 + p * 264;
-        const sy = 76 - Math.sin(Math.max(0, Math.min(1, p)) * Math.PI) * 56;
+        const sy = 80 - Math.sin(Math.max(0, Math.min(1, p)) * Math.PI) * 58;
         sunG.setAttribute('transform', `translate(${sx.toFixed(1)} ${sy.toFixed(1)})`);
         sunG.setAttribute('opacity', '1');
       } else {
@@ -2134,17 +2191,12 @@
         const nh = info.h >= 17.5 ? (info.h - 18) : (info.h + 6); // 0..12
         const mp = Math.max(0, Math.min(1, nh / 12));
         const mx = 28 + mp * 264;
-        const my = 74 - Math.sin(mp * Math.PI) * 52;
+        const my = 78 - Math.sin(mp * Math.PI) * 54;
         moonG.setAttribute('transform', `translate(${mx.toFixed(1)} ${my.toFixed(1)})`);
         moonG.setAttribute('opacity', '1');
       } else {
         moonG.setAttribute('opacity', '0');
       }
-
-      // 夜間村莊窗燈自動點亮暖黃光
-      const winCol = info.isDay ? '#93C5FD' : '#FDE047';
-      win1.setAttribute('fill', winCol);
-      win2.setAttribute('fill', winCol);
 
       // 時鐘指針角度（整點指向正數字、半點短針在兩數字正中間）
       const minDeg = info.isHalf ? 180 : 0;
