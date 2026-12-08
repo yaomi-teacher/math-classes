@@ -186,7 +186,7 @@ Object.assign(window.MATH_UNITS, {
         chapter: '文字素養｜公園步道與草地',
         prompt: '公園有一塊底 16 公尺、高 10 公尺的平行四邊形草地，中間開了一條寬 2 公尺、高 10 公尺的筆直石頭步道。剩下的草地面積是多少平方公尺？',
         hint: '把步道扣掉，可以列成 (16 − 2) × 10 ＝ 140，也可以列成 16 × 10 − 2 × 10 ＝ 140 平方公尺！',
-        visual: { kind: 'expr_builder', nums: ['16', '10', '2'], ops: ['＋', '−', '×', '÷', '(', ')'], targetVal: 140 },
+        visual: { kind: 'expr_builder', scene: 'park_path', nums: ['16', '10', '2'], ops: ['＋', '−', '×', '÷', '(', ')'], targetVal: 140 },
         inputType: 'number',
         unit: '平方公尺',
         answer: 140,

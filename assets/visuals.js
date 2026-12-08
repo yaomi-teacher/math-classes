@@ -2472,7 +2472,8 @@
       tree_tape: ['▶ 動畫繞樹幹測量', '↩️ 重測一次'],
       quarter_pizza: ['▶ 動畫切出 1/4 塊', '↩️ 拼回完整披薩'],
       semi_fence: ['▶ 動畫圍一圈籬笆', '↩️ 重播圍籬笆'],
-      ring_path: ['▶ 動畫分解大圓減小圓', '↩️ 放回水池重看']
+      ring_path: ['▶ 動畫分解大圓減小圓', '↩️ 放回水池重看'],
+      park_path: ['▶ 動畫抽掉步道拼合草地！', '↩️ 放回石頭步道']
     };
     const [playLbl, replayLbl] = btnLabels[scene] || ['▶ 播放動畫提示', '↩️ 重播動畫'];
 
@@ -2642,6 +2643,36 @@
       caption = done
         ? '✨ 把中間藍色小水池挖掉，剩下的黃色環形步道面積就是「大圓面積 − 小圓面積」！'
         : '點按鈕把中間水池移開，看看環形步道怎麼用大圓和小圓算出來！';
+    } else if (scene === 'park_path') {
+      const dx = done ? -24 : 0;
+      svgHtml = `
+        <svg viewBox="0 0 296 142" class="w-full max-w-[360px] sm:max-w-[460px] mx-auto block select-none bg-[#FFFDF7] rounded-2xl border border-[#EEDAB6]">
+          <!-- 左側綠色草地（不動） -->
+          <polygon points="64,26 136,26 136,104 40,104" fill="#86EFAC" stroke="#15803D" stroke-width="2.6" stroke-linejoin="round"/>
+          <!-- 中間筆直石頭步道（寬 2 公尺，動畫時淡出上移） -->
+          <g id="sc-pp-path" transform="translate(0 ${done ? -14 : 0})" opacity="${done ? 0 : 1}">
+            <rect x="136" y="26" width="24" height="78" fill="#E2E8F0" stroke="#64748B" stroke-width="2" stroke-dasharray="4 3"/>
+            <circle cx="144" cy="44" r="3" fill="#94A3B8"/>
+            <circle cx="152" cy="64" r="3.5" fill="#94A3B8"/>
+            <circle cx="145" cy="86" r="3" fill="#94A3B8"/>
+            <text x="148" y="18" text-anchor="middle" font-size="10.5" font-weight="900" fill="#475569">步道寬 2</text>
+          </g>
+          <!-- 右側綠色草地（動畫時向左平移 24 拼合！） -->
+          <g id="sc-pp-right" transform="translate(${dx} 0)">
+            <polygon points="160,26 256,26 232,104 160,104" fill="#86EFAC" stroke="#15803D" stroke-width="2.6" stroke-linejoin="round"/>
+          </g>
+          <!-- 垂直高標示 -->
+          <line x1="64" y1="26" x2="64" y2="104" stroke="#E11D48" stroke-width="2.4" stroke-dasharray="5 3"/>
+          <rect x="64" y="93" width="11" height="11" fill="none" stroke="#E11D48" stroke-width="1.8"/>
+          <text x="86" y="69" font-size="11.5" font-weight="900" fill="#E11D48">高 10</text>
+          <!-- 底部寬度標示 -->
+          <text id="sc-pp-lbl0" x="136" y="128" text-anchor="middle" font-size="11.5" font-weight="900" fill="#166534" opacity="${done ? 0 : 1}">原本平行四邊形草地：底 16 公尺、高 10 公尺（扣掉寬 2 步道）</text>
+          <text id="sc-pp-lbl1" x="136" y="128" text-anchor="middle" font-size="11.5" font-weight="900" fill="#047857" opacity="${done ? 1 : 0}">✨ 抽掉步道拼合 → 新草地變成 底 (16 − 2)、高 10 的平行四邊形！</text>
+        </svg>
+      `;
+      caption = done
+        ? '✨ 抽掉寬 2 公尺步道並把左右草地靠攏合體，剩下的草地就是底 (16 − 2)、高 10 的平行四邊形！'
+        : '點按鈕把中間 2 公尺石頭步道抽掉，看看左右兩塊草地拼起來會變成什麼！';
     }
 
     host.innerHTML = `
@@ -2731,6 +2762,20 @@
           if (pond) pond.setAttribute('transform', `translate(${(104 * p).toFixed(1)} 0)`);
           if (minus) minus.setAttribute('opacity', Math.max(0, (raw - 0.45) / 0.35).toFixed(2));
           if (lbl) lbl.setAttribute('opacity', Math.max(0, (raw - 0.65) / 0.35).toFixed(2));
+        } else if (scene === 'park_path') {
+          const pathEl = host.querySelector('#sc-pp-path');
+          const rightEl = host.querySelector('#sc-pp-right');
+          const l0 = host.querySelector('#sc-pp-lbl0');
+          const l1 = host.querySelector('#sc-pp-lbl1');
+          const p1 = ease(Math.min(1, raw / 0.45));
+          const p2 = ease(Math.max(0, (raw - 0.4) / 0.6));
+          if (pathEl) {
+            pathEl.setAttribute('transform', `translate(0 ${(-14 * p1).toFixed(1)})`);
+            pathEl.setAttribute('opacity', (1 - p1).toFixed(2));
+          }
+          if (rightEl) rightEl.setAttribute('transform', `translate(${(-24 * p2).toFixed(1)} 0)`);
+          if (l0) l0.setAttribute('opacity', Math.max(0, 1 - p2 * 2).toFixed(2));
+          if (l1) l1.setAttribute('opacity', p2.toFixed(2));
         }
 
         if (raw < 1) {
