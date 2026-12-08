@@ -829,21 +829,32 @@
       `;
     } else if (shape === 'parallelogram') {
       const b = cfg.base || 12, h = cfg.height || 5;
-      toggleText = vState.transformed ? '↩ 還原平行四邊形' : '✂️ 剪下左邊直角三角形移到右邊！';
-      formulaTip = '平行四邊形面積 ＝ 底 × 高（不是乘斜邊喔！）';
-      svgBody = vState.transformed ? `
-        <rect x="70" y="30" width="145" height="90" fill="#A7F3D0" stroke="#059669" stroke-width="3"/>
-        <polygon points="180,30 215,30 215,120" fill="#6EE7B7" stroke="#047857" stroke-width="2" stroke-dasharray="4 3"/>
-        <line x1="70" y1="30" x2="70" y2="120" stroke="#E11D48" stroke-width="2.5"/>
-        <text x="142" y="142" text-anchor="middle" font-size="14" font-weight="900" fill="#065F46">長（底）= ${b} cm</text>
-        <text x="42" y="78" text-anchor="middle" font-size="13" font-weight="900" fill="#E11D48">高 = ${h}</text>
-      ` : `
-        <polygon points="70,30 215,30 180,120 35,120" fill="#FDE68A" stroke="#7A3B08" stroke-width="3" stroke-linejoin="round"/>
+      const done = !!vState.transformed;
+      const dx = done ? 145 : 0;
+      toggleText = done ? '↩ 還原平行四邊形' : '✂️ 剪下左邊直角三角形平移到右邊！';
+      formulaTip = done
+        ? '左邊藍色三角形「平移」到右邊，和黃色部分拼成完整長方形 → 面積 ＝ 底 × 高！'
+        : '平行四邊形面積 ＝ 底 × 高（不是乘斜邊喔！）';
+      svgBody = `
+        <!-- 左邊原位虛線空位（平移後顯示原本剪下的地方） -->
+        <polygon id="sa-para-ghost" points="70,30 70,120 35,120" fill="#E0F2FE" fill-opacity="0.35" stroke="#0284C7" stroke-width="2" stroke-dasharray="5 4" opacity="${done ? 1 : 0}"/>
+        <!-- 黃色不動主體（右邊梯形） -->
+        <polygon points="70,30 215,30 180,120 70,120" fill="#FDE68A" stroke="#7A3B08" stroke-width="3" stroke-linejoin="round"/>
+        <!-- 剪下並水平平移的藍色直角三角形（明顯顏色對比） -->
+        <g id="sa-para-tri" transform="translate(${dx} 0)">
+          <polygon points="70,30 70,120 35,120" fill="#7DD3FC" stroke="#0369A1" stroke-width="3" stroke-linejoin="round"/>
+        </g>
+        <!-- 頂部水平平移箭頭指示 -->
+        <g id="sa-para-arrow" opacity="${done ? 1 : 0}">
+          <line x1="62" y1="16" x2="196" y2="16" stroke="#0284C7" stroke-width="2.4" stroke-dasharray="5 3"/>
+          <polygon points="194,11 204,16 194,21" fill="#0284C7"/>
+          <text x="130" y="12" text-anchor="middle" font-size="11" font-weight="900" fill="#0369A1">水平平移 →</text>
+        </g>
         <line x1="70" y1="30" x2="70" y2="120" stroke="#E11D48" stroke-width="2.6" stroke-dasharray="5 3"/>
         <rect x="70" y="108" width="12" height="12" fill="none" stroke="#E11D48" stroke-width="2"/>
-        <text x="108" y="142" text-anchor="middle" font-size="14" font-weight="900" fill="#7A3B08">底 = ${b} cm</text>
-        <text x="104" y="80" font-size="13" font-weight="900" fill="#E11D48">高 = ${h} cm</text>
-        ${cfg.slant ? `<text x="206" y="80" font-size="12" font-weight="700" fill="#64748B">斜邊 ${cfg.slant}</text>` : ''}
+        <text id="sa-para-bot" x="${done ? 142 : 108}" y="142" text-anchor="middle" font-size="14" font-weight="900" fill="${done ? '#065F46' : '#7A3B08'}">${done ? `長（底）= ${b} cm` : `底 = ${b} cm`}</text>
+        <text x="114" y="80" text-anchor="middle" font-size="13" font-weight="900" fill="#E11D48">高 = ${h} cm</text>
+        ${cfg.slant ? `<text id="sa-para-slant" x="224" y="80" font-size="12" font-weight="800" fill="#64748B" opacity="${done ? 0 : 1}">斜邊 ${cfg.slant}</text>` : ''}
       `;
     } else {
       const top = cfg.top || 6, bot = cfg.bottom || 10, h = cfg.height || 5;
@@ -876,6 +887,41 @@
 
     container.querySelector('[data-stoggle]').addEventListener('click', () => {
       MathKit.SoundFX.click();
+      if (shape === 'parallelogram') {
+        if (vState.paraRaf) cancelAnimationFrame(vState.paraRaf);
+        const target = !vState.transformed;
+        const fromDx = target ? 0 : 145;
+        const toDx = target ? 145 : 0;
+        const tri = container.querySelector('#sa-para-tri');
+        const ghost = container.querySelector('#sa-para-ghost');
+        const arrow = container.querySelector('#sa-para-arrow');
+        const slant = container.querySelector('#sa-para-slant');
+        const btn = container.querySelector('[data-stoggle]');
+        if (btn) btn.disabled = true;
+        const t0 = performance.now();
+        const dur = 1350;
+        const step = (ts) => {
+          if (!container.isConnected) { vState.paraRaf = null; return; }
+          const raw = Math.min(1, (ts - t0) / dur);
+          const p = raw < 0.5 ? 2 * raw * raw : 1 - Math.pow(-2 * raw + 2, 2) / 2;
+          const curDx = fromDx + (toDx - fromDx) * p;
+          const progress = curDx / 145;
+          if (tri) tri.setAttribute('transform', `translate(${curDx.toFixed(1)} 0)`);
+          if (ghost) ghost.setAttribute('opacity', Math.min(1, progress * 1.6).toFixed(2));
+          if (arrow) arrow.setAttribute('opacity', Math.min(1, progress * 1.4).toFixed(2));
+          if (slant) slant.setAttribute('opacity', Math.max(0, 1 - progress * 2).toFixed(2));
+          if (raw < 1) {
+            vState.paraRaf = requestAnimationFrame(step);
+          } else {
+            vState.paraRaf = null;
+            vState.transformed = target;
+            MathKit.SoundFX.pop(target ? 2 : 0);
+            renderShapeArea(container, cfg, vState);
+          }
+        };
+        vState.paraRaf = requestAnimationFrame(step);
+        return;
+      }
       vState.transformed = !vState.transformed;
       renderShapeArea(container, cfg, vState);
     });
