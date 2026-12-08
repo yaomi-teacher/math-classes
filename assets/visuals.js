@@ -4375,10 +4375,10 @@
             ${overlaid ? `取 ${n1}/${d1}` : `${d1} 層`}
           </text>
           <!-- 底部結論 -->
-          <text x="150" y="146" text-anchor="middle" font-size="11.5" font-weight="900" fill="${overlaid ? '#047857' : '#6B3A18'}">
+          <text x="150" y="146" text-anchor="middle" font-size="11" font-weight="900" fill="${overlaid ? '#047857' : '#6B3A18'}">
             ${overlaid
-              ? `✨ 綠色重疊 ${n1}×${n2}＝${n1 * n2} 格，共 ${d1}×${d2}＝${d1 * d2} 格 → (${n1}×${n2}) / (${d1}×${d2})`
-              : `點上方按鈕橫切出 ${n1}/${d1}，數數看重疊幾格、全部變幾格！`}
+              ? `✨ 重疊 ${n1}×${n2}＝${n1 * n2} 格，共 ${d1}×${d2}＝${d1 * d2} 格 → (${n1}×${n2})/(${d1}×${d2})`
+              : `點上方按鈕橫切出 ${n1}/${d1}，看重疊幾格、全部幾格！`}
           </text>
         </svg>
       </div>
