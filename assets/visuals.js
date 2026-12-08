@@ -3444,6 +3444,304 @@
     });
   }
 
+  /* =====================================================================
+     17. 高年級小數除法直式與小數點位移實驗室 (decimal_div_lab)
+         - mode: 'equiv_ratio'（被除數/除數同乘不為 0 整數，連結等值分數概念）
+         - mode: 'long_div'（直式除法：小數點右移弧線動畫、直式過程、商與餘數小數點對齊線）
+     ===================================================================== */
+  function renderDecimalDivLab(container, cfg, vState) {
+    const mode = cfg.mode || 'long_div';
+    if (vState.divRaf) { cancelAnimationFrame(vState.divRaf); vState.divRaf = null; }
+
+    if (mode === 'equiv_ratio') {
+      if (!vState.mult) vState.mult = 1;
+      const m = vState.mult;
+      const baseA = cfg.baseA || 6;
+      const baseB = cfg.baseB || 2;
+      const q = baseA / baseB;
+      const curA = baseA * m;
+      const curB = baseB * m;
+
+      container.innerHTML = `
+        <div class="space-y-2.5 text-center">
+          <div class="flex flex-wrap items-center justify-center gap-1.5">
+            ${[1, 2, 3, 10, 100].map(k => `
+              <button type="button" data-eq-m="${k}"
+                class="${m === k ? 'btn-amber-3d' : 'btn-cream'} px-3 py-1 rounded-full text-xs sm:text-sm font-black cursor-pointer">
+                ${k === 1 ? '原式（× 1）' : `同乘 ${k}`}
+              </button>
+            `).join('')}
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-w-[460px] mx-auto">
+            <!-- 左卡片：除法算式 -->
+            <div class="rounded-2xl bg-[#FFFDF7] border-2 border-[#E4BE82] px-3 py-3 space-y-1">
+              <div class="text-xs font-black text-[#8A5A32]">➗ 除法算式（被除數 ÷ 除數）</div>
+              <div class="text-xl sm:text-2xl font-black text-[#4A2002] tabular-nums">
+                <span class="${m > 1 ? 'text-rose-600' : ''}">${curA}</span>
+                ÷
+                <span class="${m > 1 ? 'text-sky-700' : ''}">${curB}</span>
+                ＝
+                <span class="text-emerald-700">${q}</span>
+              </div>
+              <div class="text-xs font-extrabold text-[#A5692B]">
+                ${m === 1 ? '點上方按鈕把兩個數同時放大！' : `被除數 ×${m}、除數 ×${m} → 商還是 ${q}！`}
+              </div>
+            </div>
+
+            <!-- 右卡片：等值分數對照 -->
+            <div class="rounded-2xl bg-[#EEF9F7] border-2 border-[#8ED1C5] px-3 py-3 flex flex-col items-center justify-center gap-1">
+              <div class="text-xs font-black text-[#0F6A5A]">🍰 就像等值分數（分子／分母）</div>
+              <div class="inline-flex items-center gap-2 text-lg sm:text-xl font-black text-[#065F46] tabular-nums">
+                <span class="inline-flex flex-col items-center leading-tight">
+                  <span>${baseA}${m > 1 ? `<span class="text-rose-600 text-xs"> ×${m}</span>` : ''}</span>
+                  <span class="w-full h-[2.5px] bg-[#065F46] my-0.5"></span>
+                  <span>${baseB}${m > 1 ? `<span class="text-sky-700 text-xs"> ×${m}</span>` : ''}</span>
+                </span>
+                <span>＝</span>
+                <span class="inline-flex flex-col items-center leading-tight">
+                  <span class="text-rose-600">${curA}</span>
+                  <span class="w-full h-[2.5px] bg-[#065F46] my-0.5"></span>
+                  <span class="text-sky-700">${curB}</span>
+                </span>
+                <span>＝</span>
+                <span class="text-emerald-700 text-2xl">${q}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-[#FFF8E6] border border-[#E4BE82] px-3 py-2 text-xs sm:text-sm font-bold text-[#6B3A18]">
+            💡 <span class="text-rose-700 font-black">重要觀念</span>：被除數和除數「同時乘以一個不為 0 的整數」，商完全不變！所以算小數除法時，可以同乘 10 或 100 把除數變成整數喔！
+          </div>
+        </div>
+      `;
+
+      container.querySelectorAll('[data-eq-m]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          MathKit.SoundFX.click();
+          vState.mult = Number(btn.dataset.eqM);
+          renderDecimalDivLab(container, cfg, vState);
+        });
+      });
+      return;
+    }
+
+    // mode === 'long_div'（直式小數除法：小數點位移弧線＋直式展開＋餘數/商小數點對齊）
+    if (vState.divStep === undefined) vState.divStep = 0; // 0: 原式, 1: 同乘移點, 2: 直式計算, 3: 小數點對齊
+    const step = vState.divStep;
+
+    const shift = cfg.shift || 1;
+    const multLabel = shift === 2 ? '× 100' : '× 10';
+    const dsrDigits = cfg.divisorDigits || ['0', '6'];
+    const dsrDot = cfg.divisorDotAfter || 1;
+    const dvdDigits = cfg.dividendDigits || ['4', '8'];
+    const dvdDot = cfg.dividendDotAfter || 1;
+    const appendZ = cfg.appendZeros || 0;
+    const extraDecZ = !!cfg.extraZeroForDecimalQ;
+    const showRem = !!cfg.showRemainder;
+
+    const colW = 28;
+    const divX = 148;
+    const rowY = 82; // 被除數與除數基準線 y
+    const qY = 44;   // 商基準線 y
+    const dsrStartX = divX - 18 - dsrDigits.length * colW;
+    const allDvdDigits = dvdDigits.concat(Array(appendZ).fill('0'));
+    const totalDvdCols = allDvdDigits.length + (extraDecZ ? 1 : 0);
+    const barEndX = divX + Math.max(totalDvdCols, 2) * colW + 18;
+
+    // 計算除數與被除數的小數點 X 座標
+    const dsrOldDotX = dsrStartX + dsrDot * colW;
+    const dsrNewDotX = dsrStartX + (dsrDot + shift) * colW;
+    const dvdOldDotX = divX + dvdDot * colW;
+    const dvdNewDotX = divX + (dvdDot + shift) * colW;
+
+    // 畫小數點右移弧線（1 格或 2 格）
+    const buildHops = (startX, count, yBase) => {
+      return Array.from({ length: count }, (_, i) => {
+        const x1 = startX + i * colW;
+        const x2 = x1 + colW;
+        const mx = (x1 + x2) / 2;
+        return `<path d="M ${x1} ${yBase + 4} Q ${mx} ${yBase + 19} ${x2} ${yBase + 4}" fill="none" stroke="#EF4444" stroke-width="2.4" stroke-linecap="round"/>`;
+      }).join('') + `<polygon points="${startX + count * colW - 3},${yBase + 7} ${startX + count * colW + 3},${yBase + 2} ${startX + count * colW + 2},${yBase + 10}" fill="#EF4444"/>`;
+    };
+
+    const stepsList = cfg.steps || [];
+    const svgH = stepsList.length >= 2 ? 236 : 196;
+    const lastRemY = rowY + 34 + (stepsList.length - 1) * 62 + 30;
+
+    // 直式各層乘積與餘數 HTML
+    const calcRowsHtml = stepsList.map((st, idx) => {
+      const prodY = rowY + 34 + idx * 62;
+      const lineY = prodY + 8;
+      const remY = prodY + 30;
+      const isLast = idx === stepsList.length - 1;
+      const prodCols = (st.prodCols || []).map(p =>
+        `<text x="${divX + p.col * colW + colW / 2}" y="${prodY}" text-anchor="middle" font-size="22" font-weight="900" fill="#4A2002">${p.ch}</text>`
+      ).join('');
+      const remCols = (st.remCols || []).map(r =>
+        `<text x="${divX + r.col * colW + colW / 2}" y="${remY}" text-anchor="middle" font-size="22" font-weight="900" fill="${isLast && showRem && step >= 3 ? '#047857' : '#4A2002'}">${r.ch}</text>`
+      ).join('');
+      return `
+        ${prodCols}
+        <line x1="${divX + 2}" y1="${lineY}" x2="${barEndX - 8}" y2="${lineY}" stroke="#7C471E" stroke-width="2.4" stroke-linecap="round"/>
+        ${remCols}
+      `;
+    }).join('');
+
+    // 商的數字 HTML
+    const qColsHtml = (cfg.quotientCols || []).map(q =>
+      `<text x="${divX + q.col * colW + colW / 2}" y="${qY}" text-anchor="middle" font-size="22" font-weight="900" fill="#0369A1">${q.ch}</text>`
+    ).join('');
+
+    const stepCaptions = [
+      `① 原式：${cfg.exprText}。除數是小數不好直接除，點「② 同乘移點」把除數變成整數！`,
+      `② 根據「同乘同數商不變」，被除數和除數同時 ${multLabel}，小數點各往右移 ${shift} 位${appendZ ? '（空位補 0）' : ''}！`,
+      `③ 變成整數除法 ${cfg.shiftedText}！照平常的直式除法算出商和下面剩下的數！`,
+      showRem
+        ? `④ 關鍵！商看「新」小數點，但餘數一定要對齊被除數「原本的」小數點（綠虛線直直對下來）→ 餘數是 ${cfg.remLabel}！`
+        : (cfg.quotientDotAfter
+          ? `④ 關鍵！商的小數點要對齊「移位後的新小數點」（藍虛線直直對上去）→ 商是 ${cfg.qLabel}！`
+          : `④ 完成！被除數與除數同乘 ${shift === 2 ? 100 : 10} 後商完全不變 → 商是 ${cfg.qLabel}！`)
+    ];
+
+    container.innerHTML = `
+      <div class="space-y-2 text-center">
+        <!-- 動畫與步驟控制列 -->
+        <div class="flex flex-wrap items-center justify-center gap-1.5">
+          <button type="button" id="dd-play-btn" class="${step >= 3 ? 'btn-cream' : 'btn-amber-3d'} px-3.5 py-1 rounded-full text-xs sm:text-sm font-black cursor-pointer">
+            ${step >= 3 ? '↩️ 重播慢速直式動畫' : '▶ 慢速逐步動畫'}
+          </button>
+          ${[
+            { k: 0, l: '① 原式' },
+            { k: 1, l: `② 同乘${shift === 2 ? '100' : '10'}移點` },
+            { k: 2, l: '③ 直式計算' },
+            { k: 3, l: showRem ? '④ 餘數對齊' : '④ 商的定位' }
+          ].map(s => `
+            <button type="button" data-dd-step="${s.k}"
+              class="${step === s.k ? 'btn-green-3d' : 'btn-cream'} px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-black cursor-pointer">
+              ${s.l}
+            </button>
+          `).join('')}
+        </div>
+
+        <!-- 直式除法 SVG 舞台 -->
+        <svg viewBox="0 0 340 ${svgH}" class="w-full max-w-[360px] sm:max-w-[500px] mx-auto block select-none bg-[#FFFDF7] rounded-2xl border border-[#EEDAB6]">
+          <!-- 上方同乘倍數標誌（step >= 1 顯示） -->
+          <g opacity="${step >= 1 ? 1 : 0}">
+            <rect x="12" y="8" width="124" height="22" rx="11" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.4"/>
+            <text x="74" y="23" text-anchor="middle" font-size="11" font-weight="900" fill="#B91C1C">同乘 ${shift === 2 ? 100 : 10}（右移 ${shift} 位）</text>
+          </g>
+
+          <!-- 除號廠字框 -->
+          <path d="M ${divX - 10} ${rowY + 8} Q ${divX - 1} ${rowY - 8} ${divX - 2} ${rowY - 27} L ${barEndX} ${rowY - 27}"
+            fill="none" stroke="#7C471E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+          <!-- 除數數字 -->
+          ${dsrDigits.map((ch, i) => `
+            <text x="${dsrStartX + i * colW + colW / 2}" y="${rowY}" text-anchor="middle" font-size="22" font-weight="900"
+              fill="${step >= 1 && i === 0 && ch === '0' ? '#CBD5E1' : '#4A2002'}">${ch}</text>
+            ${step >= 1 && i === 0 && ch === '0' ? `<line x1="${dsrStartX + i * colW + 7}" y1="${rowY - 16}" x2="${dsrStartX + i * colW + colW - 7}" y2="${rowY + 2}" stroke="#94A3B8" stroke-width="2.2"/>` : ''}
+          `).join('')}
+
+          <!-- 除數原小數點（step >= 1 畫斜線劃掉） -->
+          <circle cx="${dsrOldDotX}" cy="${rowY - 2}" r="3.4" fill="${step >= 1 ? '#94A3B8' : '#7C471E'}"/>
+          ${step >= 1 ? `
+            <line x1="${dsrOldDotX - 5}" y1="${rowY + 4}" x2="${dsrOldDotX + 5}" y2="${rowY - 9}" stroke="#EF4444" stroke-width="2.2"/>
+            ${buildHops(dsrOldDotX, shift, rowY)}
+            <circle cx="${dsrNewDotX}" cy="${rowY - 2}" r="3.8" fill="#EF4444"/>
+          ` : ''}
+
+          <!-- 被除數原始數字 -->
+          ${dvdDigits.map((ch, i) => `
+            <text x="${divX + i * colW + colW / 2}" y="${rowY}" text-anchor="middle" font-size="22" font-weight="900" fill="#4A2002">${ch}</text>
+          `).join('')}
+
+          <!-- 補 0（整數移位補紅 0） -->
+          ${appendZ > 0 && step >= 1 ? Array.from({ length: appendZ }, (_, i) => `
+            <text x="${divX + (dvdDigits.length + i) * colW + colW / 2}" y="${rowY}" text-anchor="middle" font-size="22" font-weight="900" fill="#EF4444">0</text>
+          `).join('') : ''}
+
+          <!-- 小數商補 0（step >= 2 顯示） -->
+          ${extraDecZ && step >= 2 ? `
+            <text x="${divX + allDvdDigits.length * colW + colW / 2}" y="${rowY}" text-anchor="middle" font-size="22" font-weight="900" fill="#0284C7">0</text>
+          ` : ''}
+
+          <!-- 被除數原小數點 -->
+          <circle cx="${dvdOldDotX}" cy="${rowY - 2}" r="${step >= 3 && showRem ? 4.8 : 3.4}" fill="${step >= 3 && showRem ? '#10B981' : (step >= 1 ? '#94A3B8' : '#7C471E')}"/>
+          ${step >= 1 ? `
+            <line x1="${dvdOldDotX - 5}" y1="${rowY + 4}" x2="${dvdOldDotX + 5}" y2="${rowY - 9}" stroke="#EF4444" stroke-width="2.2"/>
+            ${buildHops(dvdOldDotX, shift, rowY)}
+            <circle cx="${dvdNewDotX}" cy="${rowY - 2}" r="4.2" fill="#EF4444"/>
+          ` : ''}
+
+          <!-- 步驟 ③：商與直式乘減過程 -->
+          <g opacity="${step >= 2 ? 1 : 0}">
+            ${qColsHtml}
+            ${calcRowsHtml}
+          </g>
+
+          <!-- 步驟 ④A：餘數小數點對齊「原本的小數點」（垂直綠虛線） -->
+          ${showRem && step >= 3 ? `
+            <line x1="${dvdOldDotX}" y1="${rowY + 4}" x2="${dvdOldDotX}" y2="${lastRemY + 2}" stroke="#10B981" stroke-width="2.8" stroke-dasharray="5 4"/>
+            <text x="${divX + (cfg.remLeadZeroCol || 0) * colW + colW / 2}" y="${lastRemY}" text-anchor="middle" font-size="22" font-weight="900" fill="#047857">0</text>
+            <circle cx="${dvdOldDotX}" cy="${lastRemY - 2}" r="4.8" fill="#10B981" stroke="#FFFFFF" stroke-width="1.4"/>
+            <rect x="${barEndX - 18}" y="${lastRemY - 24}" width="116" height="26" rx="13" fill="#10B981"/>
+            <text x="${barEndX + 40}" y="${lastRemY - 7}" text-anchor="middle" font-size="11" font-weight="900" fill="#FFFFFF">對齊原點 → ${cfg.remLabel}</text>
+          ` : ''}
+
+          <!-- 步驟 ④B：小數商對齊「移位後的新小數點」（垂直藍虛線） -->
+          ${cfg.quotientDotAfter && step >= 3 ? `
+            <line x1="${dvdNewDotX}" y1="${rowY - 8}" x2="${dvdNewDotX}" y2="${qY + 2}" stroke="#0284C7" stroke-width="2.8" stroke-dasharray="5 4"/>
+            <circle cx="${dvdNewDotX}" cy="${qY - 2}" r="4.6" fill="#0284C7" stroke="#FFFFFF" stroke-width="1.4"/>
+            <rect x="${barEndX - 24}" y="${qY - 19}" width="114" height="24" rx="12" fill="#0284C7"/>
+            <text x="${barEndX + 33}" y="${qY - 3}" text-anchor="middle" font-size="11" font-weight="900" fill="#FFFFFF">對齊新點 → ${cfg.qLabel}</text>
+          ` : ''}
+
+          <!-- 步驟 ④C：整數商完成標記 -->
+          ${!showRem && !cfg.quotientDotAfter && step >= 3 ? `
+            <rect x="${barEndX - 24}" y="${qY - 19}" width="106" height="24" rx="12" fill="#10B981"/>
+            <text x="${barEndX + 29}" y="${qY - 3}" text-anchor="middle" font-size="11" font-weight="900" fill="#FFFFFF">商 ＝ ${cfg.qLabel} ✨</text>
+          ` : ''}
+        </svg>
+
+        <div class="rounded-xl bg-[#FFF8E6] border border-[#E4BE82] px-3 py-2 text-xs sm:text-sm font-bold text-[#6B3A18]">
+          ${stepCaptions[step]}
+        </div>
+      </div>
+    `;
+
+    container.querySelectorAll('[data-dd-step]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        MathKit.SoundFX.click();
+        if (vState.divTimer) { clearTimeout(vState.divTimer); vState.divTimer = null; }
+        vState.divStep = Number(btn.dataset.ddStep);
+        renderDecimalDivLab(container, cfg, vState);
+      });
+    });
+
+    const playBtn = container.querySelector('#dd-play-btn');
+    if (playBtn) {
+      playBtn.addEventListener('click', () => {
+        MathKit.SoundFX.click();
+        if (vState.divTimer) { clearTimeout(vState.divTimer); vState.divTimer = null; }
+        vState.divStep = 0;
+        renderDecimalDivLab(container, cfg, vState);
+        const advance = () => {
+          if (!container.isConnected) return;
+          if (vState.divStep < 3) {
+            vState.divStep += 1;
+            MathKit.SoundFX.pop(vState.divStep);
+            renderDecimalDivLab(container, cfg, vState);
+            if (vState.divStep < 3) {
+              vState.divTimer = setTimeout(advance, 1450);
+            }
+          }
+        };
+        vState.divTimer = setTimeout(advance, 950);
+      });
+    }
+  }
+
   /* 分派入口 */
   function renderVisual(container, visualCfg, vState, onChange) {
     if (!visualCfg) { container.innerHTML = ''; return; }
@@ -3470,6 +3768,7 @@
       case 'time_day_cycle': return renderTimeDayCycle(container, visualCfg, vState);
       case 'expr_builder': return renderExprBuilder(container, visualCfg, vState);
       case 'circle_lab': return renderCircleLab(container, visualCfg, vState);
+      case 'decimal_div_lab': return renderDecimalDivLab(container, visualCfg, vState);
       default: container.innerHTML = '';
     }
   }

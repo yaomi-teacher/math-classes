@@ -512,7 +512,7 @@ Object.assign(window.MATH_UNITS, {
   },
 
   /* =====================================================================
-     小數＿高年級 2：小數除法、商與餘數及生活應用
+     小數＿高年級 2：小數除法直式、小數點位移與餘數對齊（同乘商不變概念）
      ===================================================================== */
   'dec-high-2': {
     id: 'dec-high-2',
@@ -522,82 +522,152 @@ Object.assign(window.MATH_UNITS, {
     order: 5,
     icon: '➗',
     title: '小數＿高年級 2｜小數除法與餘數挑戰',
-    coverTitle: '小數除法挑戰館！',
-    coverDesc: '學會把除數變成整數，攻克「商變大」與「餘數小數點」\n兩大高年級必考題，獲得除法大師勳章！',
+    coverTitle: '小數除法直式特訓！',
+    coverDesc: '從「同乘同數商不變（等值分數）」出發，用直式動畫\n學會除數變整數移小數點，並破解餘數小數點對齊！',
     badgeIcon: '➗',
     badgeName: '小數除法大師勳章',
-    summary: '整數÷小數、小數÷小數、分裝求商與餘數小數點定位',
+    summary: '同乘同數商不變（等值分數概念）、直式小數點位移（×10/×100）、商與餘數小數點對齊',
     missions: [
       {
         id: 'dh2_1',
-        chapter: '小數 ÷ 整數',
-        prompt: '把 4.8 公升果汁平分裝進 4 個水壺，每個水壺有幾公升？',
-        hint: '48 ÷ 4 = 12，商的小數點對齊被除數 → 1.2 公升！',
-        visual: { kind: 'place_value', baseValue: 4.8, interactive: false },
-        inputType: 'number',
-        allowDecimal: true,
-        unit: '公升',
-        answer: 1.2,
-        answerText: '1.2 公升'
+        chapter: '核心觀念：同乘同數，商不變',
+        prompt: '點點下方「同乘 2、3、10、100」觀察除法與等值分數！把被除數和除數「同時乘以一個不為 0 的整數」，算出的商會怎麼變化？',
+        hint: '就像等值分數把分子和分母同乘 10（6/2 ＝ 60/20 ＝ 3），被除數和除數同乘一個不為 0 的整數，商完全不變！',
+        visual: { kind: 'decimal_div_lab', mode: 'equiv_ratio', baseA: 6, baseB: 2 },
+        inputType: 'choice',
+        choices: [
+          { label: '商完全不變！', value: 'same' },
+          { label: '商會變大 10 倍', value: 'bigger' },
+          { label: '商會縮小成 1/10', value: 'smaller' },
+          { label: '商會變成 0', value: 'zero' }
+        ],
+        answer: 'same',
+        answerText: '商完全不變！（就像等值分數分子、分母同乘一個數）'
       },
       {
         id: 'dh2_2',
-        chapter: '整數 ÷ 小數',
-        prompt: '有 6 公升蜂蜜，每 0.5 公升裝成 1 瓶，一共可以裝滿幾瓶？',
-        hint: '1 公升可以裝 2 瓶（因為 0.5 + 0.5 = 1），6 公升就是 6 × 2 = 12 瓶！（或同乘 10：60 ÷ 5 = 12）',
-        visual: { kind: 'decimal_grid', mode: 'tenths', barsCount: 1, shaded: 5, clickable: false, caption: '每 0.5 公升（半條）裝 1 瓶 → 1 公升可裝 2 瓶！' },
-        inputType: 'number',
-        unit: '瓶',
-        answer: 12,
-        answerText: '12 瓶'
-      },
-      {
-        id: 'dh2_3',
-        chapter: '小數 ÷ 小數',
-        prompt: '計算：4.8 ÷ 0.6 ＝ ？',
-        hint: '被除數和除數同時乘以 10，變成 48 ÷ 6 ＝ 8！',
-        visual: { kind: 'place_value', baseValue: 4.8, interactive: true },
+        chapter: '除數變整數：同乘 10 移點',
+        prompt: '按下「▶ 慢速逐步動畫」看直式小數點怎麼位移！把 4.8 ÷ 0.6 的被除數和除數「同時乘以 10」（小數點各往右移 1 位），答案是多少？',
+        hint: '被除數 4.8 與除數 0.6 同乘 10，小數點各往右移 1 位變成 48 ÷ 6 ＝ 8！',
+        visual: {
+          kind: 'decimal_div_lab', mode: 'long_div',
+          exprText: '4.8 ÷ 0.6', shiftedText: '48 ÷ 6',
+          divisorDigits: ['0', '6'], divisorDotAfter: 1,
+          dividendDigits: ['4', '8'], dividendDotAfter: 1,
+          shift: 1, qLabel: '8',
+          quotientCols: [{ col: 1, ch: '8' }],
+          steps: [{ prodCols: [{ col: 0, ch: '4' }, { col: 1, ch: '8' }], remCols: [{ col: 1, ch: '0' }] }]
+        },
         inputType: 'number',
         allowDecimal: true,
         answer: 8,
-        answerText: '8'
+        answerText: '8（同乘 10 → 48 ÷ 6 ＝ 8）'
+      },
+      {
+        id: 'dh2_3',
+        chapter: '同乘 10 補 0：整數 ÷ 小數',
+        prompt: '有 6 公升蜂蜜，每 0.5 公升裝成 1 瓶，一共可以裝滿幾瓶？（看直式動畫：同乘 10 移小數點時，整數 6 要補 0 變 60！）',
+        hint: '0.5 移 1 位變 5，整數 6（6.0）移 1 位補 0 變 60，直式算 60 ÷ 5 ＝ 12 瓶！',
+        visual: {
+          kind: 'decimal_div_lab', mode: 'long_div',
+          exprText: '6 ÷ 0.5', shiftedText: '60 ÷ 5',
+          divisorDigits: ['0', '5'], divisorDotAfter: 1,
+          dividendDigits: ['6'], dividendDotAfter: 1, appendZeros: 1,
+          shift: 1, qLabel: '12',
+          quotientCols: [{ col: 0, ch: '1' }, { col: 1, ch: '2' }],
+          steps: [
+            { prodCols: [{ col: 0, ch: '5' }], remCols: [{ col: 0, ch: '1' }, { col: 1, ch: '0' }] },
+            { prodCols: [{ col: 0, ch: '1' }, { col: 1, ch: '0' }], remCols: [{ col: 1, ch: '0' }] }
+          ]
+        },
+        inputType: 'number',
+        unit: '瓶',
+        answer: 12,
+        answerText: '12 瓶（同乘 10 → 60 ÷ 5 ＝ 12）'
       },
       {
         id: 'dh2_4',
-        chapter: '同乘 100 除法',
-        prompt: '計算：3 ÷ 0.25 ＝ ？',
-        hint: '1 裡面有 4 個 0.25，所以 3 裡面有 3 × 4 = 12 個！（或同乘 100：300 ÷ 25 = 12）',
-        visual: { kind: 'decimal_grid', mode: 'hundredths', shaded: 25, clickable: false, caption: '0.25 剛好是 1 塊百格板的 1/4！' },
+        chapter: '同乘 100 移 2 位：二位小數',
+        prompt: '除數 0.25 有兩位小數！看直式動畫把被除數和除數「同時乘以 100」（小數點各往右移 2 位），請問 3.75 ÷ 0.25 ＝ ？',
+        hint: '同乘 100 後小數點往右跳 2 位，變成 375 ÷ 25 ＝ 15！',
+        visual: {
+          kind: 'decimal_div_lab', mode: 'long_div',
+          exprText: '3.75 ÷ 0.25', shiftedText: '375 ÷ 25',
+          divisorDigits: ['0', '2', '5'], divisorDotAfter: 1,
+          dividendDigits: ['3', '7', '5'], dividendDotAfter: 1,
+          shift: 2, qLabel: '15',
+          quotientCols: [{ col: 1, ch: '1' }, { col: 2, ch: '5' }],
+          steps: [
+            { prodCols: [{ col: 0, ch: '2' }, { col: 1, ch: '5' }], remCols: [{ col: 0, ch: '1' }, { col: 1, ch: '2' }, { col: 2, ch: '5' }] },
+            { prodCols: [{ col: 0, ch: '1' }, { col: 1, ch: '2' }, { col: 2, ch: '5' }], remCols: [{ col: 2, ch: '0' }] }
+          ]
+        },
         inputType: 'number',
-        answer: 12,
-        answerText: '12'
+        answer: 15,
+        answerText: '15（同乘 100 → 375 ÷ 25 ＝ 15）'
       },
       {
         id: 'dh2_5',
-        chapter: '不計算秒判大小',
-        prompt: '請問「9.5 ÷ 0.5」的結果會比 9.5 大還是小？',
-        hint: '除數 0.5「小於 1」，除以比 1 小的正數，商反而會變大喔！',
-        visual: { kind: 'place_value', baseValue: 9.5, interactive: false },
-        inputType: 'choice',
-        choices: [
-          { label: '比 9.5 大', value: 'gt' },
-          { label: '比 9.5 小', value: 'lt' },
-          { label: '等於 9.5', value: 'eq' }
-        ],
-        answer: 'gt',
-        answerText: '比 9.5 大（9.5 ÷ 0.5 = 19）'
+        chapter: '商的小數點對齊「新」小數點',
+        prompt: '看直式動畫！算 5.4 ÷ 1.2 時，先同乘 10 變成 54 ÷ 12，商的小數點要對齊「移位後的新小數點」！請問 5.4 ÷ 1.2 ＝ ？',
+        hint: '54 ÷ 12 先商 4 餘 6，補 0 成 60 再商 5；商的小數點對齊移位後的新小數點 → 4.5！',
+        visual: {
+          kind: 'decimal_div_lab', mode: 'long_div',
+          exprText: '5.4 ÷ 1.2', shiftedText: '54 ÷ 12',
+          divisorDigits: ['1', '2'], divisorDotAfter: 1,
+          dividendDigits: ['5', '4'], dividendDotAfter: 1,
+          extraZeroForDecimalQ: true,
+          shift: 1, quotientDotAfter: 2, qLabel: '4.5',
+          quotientCols: [{ col: 1, ch: '4' }, { col: 2, ch: '5' }],
+          steps: [
+            { prodCols: [{ col: 0, ch: '4' }, { col: 1, ch: '8' }], remCols: [{ col: 1, ch: '6' }, { col: 2, ch: '0' }] },
+            { prodCols: [{ col: 1, ch: '6' }, { col: 2, ch: '0' }], remCols: [{ col: 2, ch: '0' }] }
+          ]
+        },
+        inputType: 'number',
+        allowDecimal: true,
+        answer: 4.5,
+        answerText: '4.5（商對齊新小數點）'
       },
       {
         id: 'dh2_6',
-        chapter: '必考餘數陷阱！',
-        prompt: '有 5.3 公升豆漿，每 0.8 公升裝 1 瓶，最多裝滿 6 瓶後，還「剩下」幾公升？（小心餘數的小數點！）',
-        hint: '6 瓶共用掉 0.8 × 6 = 4.8 公升，剩下 5.3 − 4.8 = 0.5 公升（不是 5 公升喔！）',
-        visual: { kind: 'place_value', baseValue: 5.3, interactive: false },
+        chapter: '餘數小數點對齊「原」小數點①',
+        prompt: '有 5.3 公升豆漿，每 0.8 公升裝 1 瓶，最多裝滿 6 瓶後，還「剩下」幾公升？（看直式動畫：餘數的小數點要對齊「原本的」小數點！）',
+        hint: '同乘 10 算 53 ÷ 8 ＝ 6 餘 5，但餘數小數點一定要對齊 5.3「原本的小數點」，所以剩下 0.5 公升！',
+        visual: {
+          kind: 'decimal_div_lab', mode: 'long_div',
+          exprText: '5.3 ÷ 0.8', shiftedText: '53 ÷ 8',
+          divisorDigits: ['0', '8'], divisorDotAfter: 1,
+          dividendDigits: ['5', '3'], dividendDotAfter: 1,
+          shift: 1, showRemainder: true, remLeadZeroCol: 0, remLabel: '0.5',
+          quotientCols: [{ col: 1, ch: '6' }],
+          steps: [{ prodCols: [{ col: 0, ch: '4' }, { col: 1, ch: '8' }], remCols: [{ col: 1, ch: '5' }] }]
+        },
         inputType: 'number',
         allowDecimal: true,
         unit: '公升',
         answer: 0.5,
-        answerText: '0.5 公升'
+        answerText: '0.5 公升（餘數對齊 5.3 原小數點）'
+      },
+      {
+        id: 'dh2_7',
+        chapter: '餘數小數點對齊「原」小數點②',
+        prompt: '可可有 1.63 公斤麵粉，每 0.25 公斤做 1 個麵包，最多做完 6 個麵包後，還「剩下」幾公斤麵粉？（看直式動畫：同乘 100 後餘數怎麼對齊！）',
+        hint: '同乘 100 算 163 ÷ 25 ＝ 6 餘 13，再從 1.63「原本的小數點」直直對下來，剩下 0.13 公斤！',
+        visual: {
+          kind: 'decimal_div_lab', mode: 'long_div',
+          exprText: '1.63 ÷ 0.25', shiftedText: '163 ÷ 25',
+          divisorDigits: ['0', '2', '5'], divisorDotAfter: 1,
+          dividendDigits: ['1', '6', '3'], dividendDotAfter: 1,
+          shift: 2, showRemainder: true, remLeadZeroCol: 0, remLabel: '0.13',
+          quotientCols: [{ col: 2, ch: '6' }],
+          steps: [{ prodCols: [{ col: 0, ch: '1' }, { col: 1, ch: '5' }, { col: 2, ch: '0' }], remCols: [{ col: 1, ch: '1' }, { col: 2, ch: '3' }] }]
+        },
+        inputType: 'number',
+        allowDecimal: true,
+        unit: '公斤',
+        answer: 0.13,
+        answerText: '0.13 公斤（餘數對齊 1.63 原小數點）'
       }
     ]
   }
