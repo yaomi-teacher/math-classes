@@ -2313,6 +2313,294 @@
     }
   }
 
+  /* 圓單元應用題專屬動畫輔助圖解 */
+  function renderCircleScene(host, scene, vState) {
+    if (!host || !scene) return;
+    if (vState.sceneRaf) { cancelAnimationFrame(vState.sceneRaf); vState.sceneRaf = null; }
+    const done = !!vState.sceneDone;
+    const ease = (t) => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+
+    const btnLabels = {
+      cookies_line: ['▶ 動畫排隊量總長', '↩️ 重播餅乾排隊'],
+      paper_max_circle: ['▶ 動畫試剪最大圓', '↩️ 重播試剪動畫'],
+      ferris_wheel: ['▶ 動畫轉一圈！', '↩️ 再轉一圈'],
+      tree_tape: ['▶ 動畫繞樹幹測量', '↩️ 重測一次'],
+      quarter_pizza: ['▶ 動畫切出 1/4 塊', '↩️ 拼回完整披薩'],
+      semi_fence: ['▶ 動畫圍一圈籬笆', '↩️ 重播圍籬笆'],
+      ring_path: ['▶ 動畫分解大圓減小圓', '↩️ 放回水池重看']
+    };
+    const [playLbl, replayLbl] = btnLabels[scene] || ['▶ 播放動畫提示', '↩️ 重播動畫'];
+
+    let svgHtml = '';
+    let caption = '';
+
+    if (scene === 'cookies_line') {
+      const xs = [52, 108, 164, 220];
+      svgHtml = `
+        <svg viewBox="0 0 276 124" class="w-full max-w-[360px] sm:max-w-[460px] mx-auto block select-none bg-[#FFFDF7] rounded-2xl border border-[#EEDAB6]">
+          ${xs.map((cx, i) => `
+            <g class="sc-cookie" data-i="${i}" transform="translate(${done || i === 0 ? 0 : 28} 0)" opacity="${done || i === 0 ? 1 : 0.28}">
+              <circle cx="${cx}" cy="56" r="28" fill="#FDE68A" stroke="#B45309" stroke-width="2.6"/>
+              <circle cx="${cx - 9}" cy="48" r="2.6" fill="#92400E" opacity="0.6"/>
+              <circle cx="${cx + 8}" cy="46" r="2.3" fill="#92400E" opacity="0.6"/>
+              <circle cx="${cx + 4}" cy="64" r="2.6" fill="#92400E" opacity="0.6"/>
+              <line class="sc-diam" x1="${cx - 28}" y1="56" x2="${cx + 28}" y2="56" stroke="#0284C7" stroke-width="3" opacity="${done ? 1 : 0}"/>
+              ${i === 0 ? `
+                <line x1="${cx}" y1="56" x2="${cx + 28}" y2="56" stroke="#10B981" stroke-width="3.6"/>
+                <circle cx="${cx}" cy="56" r="3.2" fill="#DC2626"/>
+                <text x="${cx + 14}" y="47" text-anchor="middle" font-size="9.5" font-weight="900" fill="#047857">半徑3</text>
+              ` : ''}
+              <text class="sc-dlbl" x="${cx}" y="73" text-anchor="middle" font-size="10" font-weight="900" fill="#0369A1" opacity="${done ? 1 : 0}">直徑6</text>
+            </g>
+          `).join('')}
+          <g id="sc-total" opacity="${done ? 1 : 0}">
+            <line x1="24" y1="98" x2="248" y2="98" stroke="#EA580C" stroke-width="2.4"/>
+            <line x1="24" y1="93" x2="24" y2="103" stroke="#EA580C" stroke-width="2.4"/>
+            <line x1="248" y1="93" x2="248" y2="103" stroke="#EA580C" stroke-width="2.4"/>
+            <text x="136" y="114" text-anchor="middle" font-size="11" font-weight="900" fill="#C2410C">4 片排一直線 ＝ 4 條直徑（每片 3×2）</text>
+          </g>
+        </svg>
+      `;
+      caption = done
+        ? '✨ 每片餅乾半徑 3 → 直徑是 3 × 2 ＝ 6 公分，4 片緊緊排成一直線就是 4 條直徑！'
+        : '點按鈕看 4 片餅乾排成一直線，總長和「半徑 3 公分」有什麼關係！';
+    } else if (scene === 'paper_max_circle') {
+      const rNow = done ? 52 : 16;
+      svgHtml = `
+        <svg viewBox="0 0 288 152" class="w-full max-w-[360px] sm:max-w-[460px] mx-auto block select-none bg-[#FFFDF7] rounded-2xl border border-[#EEDAB6]">
+          <rect x="64" y="26" width="156" height="104" rx="4" fill="#FEF3C7" stroke="#B45309" stroke-width="2.6"/>
+          <text x="142" y="18" text-anchor="middle" font-size="11" font-weight="900" fill="#7C471E">長 18 公分</text>
+          <text x="34" y="82" text-anchor="middle" font-size="11" font-weight="900" fill="#B91C1C">寬 12</text>
+          <circle id="sc-grow-c" cx="142" cy="78" r="${rNow}" fill="#BAE6FD" fill-opacity="0.72" stroke="#0284C7" stroke-width="3"/>
+          <g id="sc-stop" opacity="${done ? 1 : 0}">
+            <line x1="86" y1="26" x2="198" y2="26" stroke="#DC2626" stroke-width="3.5"/>
+            <line x1="86" y1="130" x2="198" y2="130" stroke="#DC2626" stroke-width="3.5"/>
+            <line x1="142" y1="26" x2="142" y2="130" stroke="#0369A1" stroke-width="2.8" stroke-dasharray="4 3"/>
+            <line x1="142" y1="78" x2="194" y2="78" stroke="#059669" stroke-width="3.4"/>
+            <circle cx="142" cy="78" r="3.6" fill="#DC2626"/>
+            <text x="168" y="72" text-anchor="middle" font-size="10.5" font-weight="900" fill="#047857">半徑＝？</text>
+            <text x="142" y="146" text-anchor="middle" font-size="10.5" font-weight="900" fill="#BE123C">上下被「寬 12」卡住 → 最大圓直徑 ＝ 12！</text>
+          </g>
+        </svg>
+      `;
+      caption = done
+        ? '✨ 最大圓會被較短的「寬 12 公分」卡住，所以最大圓直徑是 12，半徑就是 12 ÷ 2！'
+        : '點按鈕把圓慢慢放大，看看它會先碰到「長 18」還是「寬 12」？';
+    } else if (scene === 'ferris_wheel') {
+      const barW = done ? 132 : 0;
+      svgHtml = `
+        <svg viewBox="0 0 296 132" class="w-full max-w-[360px] sm:max-w-[460px] mx-auto block select-none bg-[#FFFDF7] rounded-2xl border border-[#EEDAB6]">
+          <line x1="68" y1="62" x2="46" y2="114" stroke="#92400E" stroke-width="3.2"/>
+          <line x1="68" y1="62" x2="90" y2="114" stroke="#92400E" stroke-width="3.2"/>
+          <line x1="34" y1="114" x2="104" y2="114" stroke="#78350F" stroke-width="3"/>
+          <g id="sc-fw" transform="translate(68 62) rotate(${done ? 360 : 0})">
+            <circle r="40" fill="#FFF8E6" stroke="#EA580C" stroke-width="3.5"/>
+            <line x1="-40" y1="0" x2="40" y2="0" stroke="#0284C7" stroke-width="2.5" stroke-dasharray="4 3"/>
+            <line x1="0" y1="-40" x2="0" y2="40" stroke="#CBD5E1" stroke-width="1.6"/>
+            <circle cx="0" cy="-40" r="6" fill="#EF4444" stroke="#FFFFFF" stroke-width="1.8"/>
+            <circle r="4" fill="#7C471E"/>
+          </g>
+          <text x="68" y="126" text-anchor="middle" font-size="10" font-weight="900" fill="#0369A1">直徑 20 公尺</text>
+          <!-- 右側展開距離條（1倍、2倍、3倍直徑） -->
+          <text x="208" y="34" text-anchor="middle" font-size="11" font-weight="900" fill="#6B3A18">轉 1 圈移動距離（約 3 倍直徑）</text>
+          <rect x="142" y="54" width="132" height="16" rx="8" fill="#FEF3C7" stroke="#D97706" stroke-width="1.6"/>
+          <rect id="sc-fw-bar" x="142" y="54" width="${barW}" height="16" rx="8" fill="#F59E0B"/>
+          ${[1, 2, 3].map(k => `
+            <line x1="${142 + k * 44}" y1="50" x2="${142 + k * 44}" y2="76" stroke="#7C471E" stroke-width="1.8"/>
+            <text x="${142 + k * 44 - 22}" y="89" text-anchor="middle" font-size="10" font-weight="900" fill="#B45309">${k}倍(20)</text>
+          `).join('')}
+          <text id="sc-fw-res" x="208" y="110" text-anchor="middle" font-size="11" font-weight="900" fill="#047857" opacity="${done ? 1 : 0}">✨ 20 × 3 ＝ ？ 公尺</text>
+        </svg>
+      `;
+      caption = done
+        ? '✨ 摩天輪轉完 1 圈剛好是一個圓周長，大約是直徑 20 公尺的 3 倍！'
+        : '點按鈕讓紅色車廂搭摩天輪轉完 1 圈，看看移動了幾倍直徑！';
+    } else if (scene === 'tree_tape') {
+      const C = (2 * Math.PI * 46).toFixed(1);
+      svgHtml = `
+        <svg viewBox="0 0 288 140" class="w-full max-w-[360px] sm:max-w-[460px] mx-auto block select-none bg-[#FFFDF7] rounded-2xl border border-[#EEDAB6]">
+          <circle cx="144" cy="70" r="46" fill="#FDE68A" stroke="#92400E" stroke-width="4"/>
+          <circle cx="144" cy="70" r="34" fill="none" stroke="#D97706" stroke-width="1.4" opacity="0.5"/>
+          <circle cx="144" cy="70" r="20" fill="none" stroke="#D97706" stroke-width="1.4" opacity="0.5"/>
+          <circle id="sc-tape" cx="144" cy="70" r="49" fill="none" stroke="#F59E0B" stroke-width="6.5"
+            stroke-dasharray="${C}" stroke-dashoffset="${done ? 0 : C}" transform="rotate(-90 144 70)"/>
+          <g id="sc-tree-d" opacity="${done ? 1 : 0}">
+            <line x1="98" y1="70" x2="190" y2="70" stroke="#0284C7" stroke-width="3.6" stroke-dasharray="6 4"/>
+            <rect x="108" y="57" width="72" height="24" rx="12" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.5"/>
+            <text x="144" y="73" text-anchor="middle" font-size="11.5" font-weight="900" fill="#0369A1">直徑 ＝ ？</text>
+            <text x="144" y="133" text-anchor="middle" font-size="11" font-weight="900" fill="#B45309">布尺 1 圈 ＝ 圓周長 62.8 公分 → 直徑 ＝ 62.8 ÷ 3.14</text>
+          </g>
+        </svg>
+      `;
+      caption = done
+        ? '✨ 已知圓周長 62.8 公分，把「圓周長 ＝ 直徑 × 3.14」倒推回去，直徑就是 62.8 ÷ 3.14！'
+        : '點按鈕看金色布尺繞樹幹 1 圈，想想怎麼從圓周長反推直徑！';
+    } else if (scene === 'quarter_pizza') {
+      const dx = done ? 16 : 0, dy = done ? -12 : 0;
+      svgHtml = `
+        <svg viewBox="0 0 288 142" class="w-full max-w-[360px] sm:max-w-[460px] mx-auto block select-none bg-[#FFFDF7] rounded-2xl border border-[#EEDAB6]">
+          <circle cx="136" cy="76" r="46" fill="#FEF3C7" stroke="#D97706" stroke-width="3" opacity="${done ? 0.45 : 1}"/>
+          <line x1="90" y1="76" x2="182" y2="76" stroke="#B45309" stroke-width="1.8" stroke-dasharray="4 3"/>
+          <line x1="136" y1="30" x2="136" y2="122" stroke="#B45309" stroke-width="1.8" stroke-dasharray="4 3"/>
+          <g id="sc-slice" transform="translate(${dx} ${dy})">
+            <path d="M 136 76 L 136 30 A 46 46 0 0 1 182 76 Z" fill="#FBBF24" stroke="#B45309" stroke-width="3"/>
+            <circle cx="152" cy="56" r="4.5" fill="#EF4444"/>
+            <circle cx="164" cy="66" r="4" fill="#EF4444"/>
+            <line x1="136" y1="76" x2="182" y2="76" stroke="#059669" stroke-width="3.2"/>
+            <text x="160" y="90" text-anchor="middle" font-size="10.5" font-weight="900" fill="#047857">半徑 4</text>
+          </g>
+          <text id="sc-q-lbl" x="224" y="42" text-anchor="middle" font-size="11.5" font-weight="900" fill="#C2410C" opacity="${done ? 1 : 0}">1/4 圓（90°）</text>
+          <text x="144" y="135" text-anchor="middle" font-size="10.5" font-weight="900" fill="#6B3A18">完整圓面積（4 × 4 × 3.14）再乘以 1/4！</text>
+        </svg>
+      `;
+      caption = done
+        ? '✨ 90° 剛好是完整圓的 1/4，所以算出整個圓面積（4 × 4 × 3.14）後再乘以 1/4！'
+        : '點按鈕把圓形披薩切成 4 等分，看看 90° 的扇形佔了幾個圓！';
+    } else if (scene === 'semi_fence') {
+      const arcLen = (Math.PI * 62).toFixed(1);
+      svgHtml = `
+        <svg viewBox="0 0 288 138" class="w-full max-w-[360px] sm:max-w-[460px] mx-auto block select-none bg-[#FFFDF7] rounded-2xl border border-[#EEDAB6]">
+          <path d="M 82 102 A 62 62 0 0 1 206 102 Z" fill="#DCFCE7" stroke="#86EFAC" stroke-width="2"/>
+          <!-- ① 上方半圓弧籬笆 -->
+          <path id="sc-sf-arc" d="M 82 102 A 62 62 0 0 1 206 102" fill="none" stroke="#EA580C" stroke-width="6"
+            stroke-linecap="round" stroke-dasharray="${arcLen}" stroke-dashoffset="${done ? 0 : arcLen}"/>
+          <!-- ② 底部直徑籬笆 -->
+          <line id="sc-sf-base" x1="82" y1="102" x2="${done ? 206 : 82}" y2="102" stroke="#0284C7" stroke-width="6" stroke-linecap="round"/>
+          <g id="sc-sf-lbl1" opacity="${done ? 1 : 0}">
+            <rect x="64" y="10" width="160" height="22" rx="11" fill="#FFF7ED" stroke="#FB923C" stroke-width="1.4"/>
+            <text x="144" y="25" text-anchor="middle" font-size="10.5" font-weight="900" fill="#C2410C">① 半圓弧：10 × 3.14 ÷ 2</text>
+          </g>
+          <g id="sc-sf-lbl2" opacity="${done ? 1 : 0}">
+            <text x="144" y="124" text-anchor="middle" font-size="11" font-weight="900" fill="#0369A1">② 還要加上底部直徑 10 公尺！</text>
+          </g>
+        </svg>
+      `;
+      caption = done
+        ? '✨ 看清楚囉！半圓形外圍籬笆 ＝「① 橘色半圓弧」＋「② 藍色直徑 10」，少加直徑就圍不起來！'
+        : '點按鈕看籬笆怎麼沿著半圓花圃圍一整圈，小心別漏掉哪一段喔！';
+    } else if (scene === 'ring_path') {
+      const dx = done ? 104 : 0;
+      svgHtml = `
+        <svg viewBox="0 0 300 144" class="w-full max-w-[360px] sm:max-w-[460px] mx-auto block select-none bg-[#FFFDF7] rounded-2xl border border-[#EEDAB6]">
+          <circle cx="104" cy="68" r="50" fill="#FDE68A" stroke="#D97706" stroke-width="3"/>
+          <circle cx="104" cy="68" r="30" fill="#FFFDF7" stroke="#D97706" stroke-width="1.8" stroke-dasharray="4 3"/>
+          <line x1="104" y1="68" x2="154" y2="68" stroke="#B45309" stroke-width="2.4"/>
+          <text x="104" y="132" text-anchor="middle" font-size="10.5" font-weight="900" fill="#92400E">大圓半徑 6＋4＝10</text>
+          <text id="sc-ring-minus" x="168" y="74" text-anchor="middle" font-size="22" font-weight="900" fill="#DC2626" opacity="${done ? 1 : 0}">−</text>
+          <g id="sc-pond" transform="translate(${dx} 0)">
+            <circle cx="104" cy="68" r="30" fill="#7DD3FC" stroke="#0284C7" stroke-width="2.8"/>
+            <text x="104" y="72" text-anchor="middle" font-size="10.5" font-weight="900" fill="#0C4A6E">水池半徑6</text>
+          </g>
+          <text id="sc-ring-lbl" x="208" y="132" text-anchor="middle" font-size="10.5" font-weight="900" fill="#0369A1" opacity="${done ? 1 : 0}">挖掉小圓（6×6×3.14）</text>
+        </svg>
+      `;
+      caption = done
+        ? '✨ 把中間藍色小水池挖掉，剩下的黃色環形步道面積就是「大圓面積 − 小圓面積」！'
+        : '點按鈕把中間水池移開，看看環形步道怎麼用大圓和小圓算出來！';
+    }
+
+    host.innerHTML = `
+      <div class="space-y-1.5 text-center pb-2 border-b-2 border-dashed border-[#EEDAB6]">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <span class="text-xs sm:text-sm font-black text-[#6B3A18]">🎬 圖解動畫輔助</span>
+          <button type="button" data-sc-play class="${done ? 'btn-cream' : 'btn-amber-3d'} px-3 py-1 rounded-full text-xs font-black cursor-pointer">
+            ${done ? replayLbl : playLbl}
+          </button>
+        </div>
+        ${svgHtml}
+        <div data-sc-cap class="text-xs sm:text-sm font-bold text-[#6B3A18]">${caption}</div>
+      </div>
+    `;
+
+    const playBtn = host.querySelector('[data-sc-play]');
+    if (!playBtn) return;
+    playBtn.addEventListener('click', () => {
+      MathKit.SoundFX.click();
+      if (vState.sceneRaf) cancelAnimationFrame(vState.sceneRaf);
+      vState.sceneDone = false;
+      playBtn.disabled = true;
+      const t0 = performance.now();
+      const dur = scene === 'semi_fence' ? 2500 : 2100;
+
+      const tick = (ts) => {
+        if (!host.isConnected) { vState.sceneRaf = null; return; }
+        const raw = Math.min(1, (ts - t0) / dur);
+        const p = ease(raw);
+
+        if (scene === 'cookies_line') {
+          const cookies = host.querySelectorAll('.sc-cookie');
+          cookies.forEach((el, i) => {
+            const local = i === 0 ? 1 : Math.max(0, Math.min(1, (raw - (0.2 + (i - 1) * 0.22)) / 0.25));
+            const e = ease(local);
+            if (i > 0) {
+              el.setAttribute('transform', `translate(${(28 * (1 - e)).toFixed(1)} 0)`);
+              el.setAttribute('opacity', (0.28 + 0.72 * e).toFixed(2));
+            }
+            const dShow = Math.max(0, Math.min(1, (raw - 0.15 - i * 0.18) / 0.2));
+            const dm = el.querySelector('.sc-diam');
+            const dl = el.querySelector('.sc-dlbl');
+            if (dm) dm.setAttribute('opacity', dShow.toFixed(2));
+            if (dl) dl.setAttribute('opacity', dShow.toFixed(2));
+          });
+          const tot = host.querySelector('#sc-total');
+          if (tot) tot.setAttribute('opacity', Math.max(0, (raw - 0.75) / 0.25).toFixed(2));
+        } else if (scene === 'paper_max_circle') {
+          const c = host.querySelector('#sc-grow-c');
+          if (c) c.setAttribute('r', (16 + 36 * Math.min(1, p / 0.78)).toFixed(1));
+          const st = host.querySelector('#sc-stop');
+          if (st) st.setAttribute('opacity', Math.max(0, (raw - 0.72) / 0.28).toFixed(2));
+        } else if (scene === 'ferris_wheel') {
+          const fw = host.querySelector('#sc-fw');
+          const bar = host.querySelector('#sc-fw-bar');
+          const res = host.querySelector('#sc-fw-res');
+          if (fw) fw.setAttribute('transform', `translate(68 62) rotate(${(360 * p).toFixed(1)})`);
+          if (bar) bar.setAttribute('width', (132 * p).toFixed(1));
+          if (res) res.setAttribute('opacity', Math.max(0, (raw - 0.8) / 0.2).toFixed(2));
+        } else if (scene === 'tree_tape') {
+          const C = 2 * Math.PI * 46;
+          const tape = host.querySelector('#sc-tape');
+          const td = host.querySelector('#sc-tree-d');
+          if (tape) tape.setAttribute('stroke-dashoffset', (C * (1 - Math.min(1, p / 0.78))).toFixed(1));
+          if (td) td.setAttribute('opacity', Math.max(0, (raw - 0.72) / 0.28).toFixed(2));
+        } else if (scene === 'quarter_pizza') {
+          const sl = host.querySelector('#sc-slice');
+          const ql = host.querySelector('#sc-q-lbl');
+          if (sl) sl.setAttribute('transform', `translate(${(16 * p).toFixed(1)} ${(-12 * p).toFixed(1)})`);
+          if (ql) ql.setAttribute('opacity', Math.max(0, (raw - 0.6) / 0.4).toFixed(2));
+        } else if (scene === 'semi_fence') {
+          const arcLen = Math.PI * 62;
+          const arc = host.querySelector('#sc-sf-arc');
+          const base = host.querySelector('#sc-sf-base');
+          const l1 = host.querySelector('#sc-sf-lbl1');
+          const l2 = host.querySelector('#sc-sf-lbl2');
+          const p1 = ease(Math.min(1, raw / 0.58));
+          const p2 = ease(Math.max(0, (raw - 0.62) / 0.35));
+          if (arc) arc.setAttribute('stroke-dashoffset', (arcLen * (1 - p1)).toFixed(1));
+          if (l1) l1.setAttribute('opacity', Math.min(1, p1 * 1.4).toFixed(2));
+          if (base) base.setAttribute('x2', (82 + 124 * p2).toFixed(1));
+          if (l2) l2.setAttribute('opacity', p2.toFixed(2));
+        } else if (scene === 'ring_path') {
+          const pond = host.querySelector('#sc-pond');
+          const minus = host.querySelector('#sc-ring-minus');
+          const lbl = host.querySelector('#sc-ring-lbl');
+          if (pond) pond.setAttribute('transform', `translate(${(104 * p).toFixed(1)} 0)`);
+          if (minus) minus.setAttribute('opacity', Math.max(0, (raw - 0.45) / 0.35).toFixed(2));
+          if (lbl) lbl.setAttribute('opacity', Math.max(0, (raw - 0.65) / 0.35).toFixed(2));
+        }
+
+        if (raw < 1) {
+          vState.sceneRaf = requestAnimationFrame(tick);
+        } else {
+          vState.sceneRaf = null;
+          vState.sceneDone = true;
+          MathKit.SoundFX.pop(2);
+          renderCircleScene(host, scene, vState);
+        }
+      };
+      vState.sceneRaf = requestAnimationFrame(tick);
+    });
+  }
+
   function renderExprBuilder(container, cfg, vState) {
     if (!Array.isArray(vState.exprTokens)) vState.exprTokens = [];
     const tokens = vState.exprTokens;
@@ -2348,6 +2636,7 @@
 
     container.innerHTML = `
       <div class="space-y-2.5">
+        ${cfg.scene ? '<div id="expr-scene-box"></div>' : ''}
         <div class="flex items-center justify-between gap-2 flex-wrap">
           <span class="text-xs sm:text-sm font-black text-[#6B3A18]">📝 ${fmt('第一步：動手列算式')}</span>
           <button type="button" data-expr-check
@@ -2394,6 +2683,10 @@
         </div>
       </div>
     `;
+
+    if (cfg.scene) {
+      renderCircleScene(container.querySelector('#expr-scene-box'), cfg.scene, vState);
+    }
 
     container.querySelectorAll('[data-expr-tok]').forEach(btn => {
       btn.addEventListener('click', () => {
