@@ -148,6 +148,17 @@ Object.assign(window.MATH_UNITS, {
         ],
         answer: 'b',
         answerText: '65 ＋ 35 − 28（＋35 與 −28 帶著符號一起交換）'
+      },
+      {
+        id: 'om1_7',
+        chapter: '文字素養｜超市採買找零',
+        prompt: '可可帶了 100 元去超市，買了 3 瓶每瓶 18 元的鮮奶和 1 個 26 元的麵包。請問老闆應該找回可可幾元？',
+        hint: '列成算式是 100 − 18 × 3 − 26！先算乘法 18 × 3 ＝ 54，再由左而右算 100 − 54 ＝ 46，46 − 26 ＝ 20 元！',
+        visual: null,
+        inputType: 'number',
+        unit: '元',
+        answer: 20,
+        answerText: '20 元（100 − 18 × 3 − 26 ＝ 20）'
       }
     ]
   }

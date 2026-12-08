@@ -133,6 +133,17 @@
         ],
         answer: '2458',
         answerText: '2 → 4 → 5 → 8'
+      },
+      {
+        id: 'el1_7',
+        chapter: '文字素養｜排隊領點心',
+        prompt: '小動物們排成一列領餅乾！可可從前面數是第 3 個，可可後面還有 2 隻小動物，請問一共有幾隻小動物在排隊？',
+        hint: '從前面數到可可是 3 隻（包含可可自己），再加上後面的 2 隻：3 ＋ 2 ＝ 5 隻喔！',
+        visual: null,
+        inputType: 'number',
+        unit: '隻',
+        answer: 5,
+        answerText: '5 隻（前面數到可可 3 隻 ＋ 後面 2 隻）'
       }
     ]
   };
@@ -243,6 +254,21 @@
         ],
         answer: 'yellow',
         answerText: '🟡 黃彩帶最長'
+      },
+      {
+        id: 'el2_7',
+        chapter: '文字素養｜打結彩帶比長短',
+        prompt: '紅彩帶和藍彩帶兩端對齊一樣寬，可是藍彩帶中間打了兩個大蝴蝶結，紅彩帶拉得直直的。把蝴蝶結全部解開拉直後，哪一條彩帶其實比較長？',
+        hint: '打蝴蝶結會藏住很多彩帶喔！解開拉直後，原本打結的藍彩帶會比紅彩帶更長！',
+        visual: null,
+        inputType: 'choice',
+        choices: [
+          { label: '🔴 紅彩帶比較長', value: 'red' },
+          { label: '🔵 藍彩帶比較長', value: 'blue' },
+          { label: '一樣長', value: 'same' }
+        ],
+        answer: 'blue',
+        answerText: '🔵 藍彩帶比較長（蝴蝶結藏住了更多長度！）'
       }
     ]
   };

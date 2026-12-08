@@ -297,6 +297,22 @@ Object.assign(window.MATH_UNITS, {
         ],
         answer: '2_3/4',
         answerText: '2 又 3/4（因為 9/4 = 2 又 1/4）'
+      },
+      {
+        id: 'fm1_7',
+        chapter: '文字素養｜園遊會披薩分裝',
+        prompt: '園遊會每個大披薩平分成 6 片，班上同學一共吃了 17 片披薩。請問大家一共吃了「幾個又幾分之幾個」披薩？',
+        hint: '17 ÷ 6 ＝ 2 餘 5！代表吃了 2 個完整的披薩，還多吃了 5/6 個，也就是「2 又 5/6 個」！',
+        visual: null,
+        inputType: 'choice',
+        choices: [
+          { label: '2 又 3/6 個', value: 'a' },
+          { label: '2 又 5/6 個', value: 'b' },
+          { label: '3 又 1/6 個', value: 'c' },
+          { label: '1 又 5/6 個', value: 'd' }
+        ],
+        answer: 'b',
+        answerText: '2 又 5/6 個（17/6 ＝ 2 又 5/6）'
       }
     ]
   },
@@ -397,6 +413,16 @@ Object.assign(window.MATH_UNITS, {
         inputType: 'fraction',
         answer: '3/4',
         answerText: '3/4 公尺'
+      },
+      {
+        id: 'fm2_7',
+        chapter: '文字素養｜運動會喝水紀錄',
+        prompt: '小狗早上跑完步喝了 4/9 公升的水，中午喝了 3/9 公升，下午又喝了 5/9 公升。他今天一共喝了幾公升的水？（可用假分數作答）',
+        hint: '同分母直接把分子相加：4 ＋ 3 ＋ 5 ＝ 12，所以一共喝了 12/9 公升（約分後也是 4/3 公升）！',
+        visual: null,
+        inputType: 'fraction',
+        answer: '12/9',
+        answerText: '12/9 公升（＝ 4/3 公升）'
       }
     ]
   },
@@ -525,6 +551,17 @@ Object.assign(window.MATH_UNITS, {
         requireSimplified: true,
         answer: '7/12',
         answerText: '7/12 公升'
+      },
+      {
+        id: 'fh1_7',
+        chapter: '文字素養｜鬆餅量杯調配',
+        prompt: '做鬆餅需要 1/3 杯鮮奶和 1/2 杯豆漿，小廚師拿一個容量剛好 1 杯的量杯來裝。倒完兩種飲品後，量杯還剩下幾分之幾杯的空間？（請填最簡分數）',
+        hint: '先通分相加：1/3 ＋ 1/2 ＝ 2/6 ＋ 3/6 ＝ 5/6 杯，再用 1 減掉 5/6，還剩下 1/6 杯的空間！',
+        visual: null,
+        inputType: 'fraction',
+        requireSimplified: true,
+        answer: '1/6',
+        answerText: '1/6 杯（1 − 1/3 − 1/2 ＝ 1/6）'
       }
     ]
   },
@@ -634,6 +671,17 @@ Object.assign(window.MATH_UNITS, {
         unit: '段',
         answer: 4,
         answerText: '4 段'
+      },
+      {
+        id: 'fh2_7',
+        chapter: '文字素養｜果園藍莓分裝',
+        prompt: '果農採收了 4/5 公斤的藍莓，先送給鄰居其中的 1/2（也就是 4/5 的一半），剩下的藍莓再平分裝進 2 個小盒子裡，每盒有幾公斤？（請填最簡分數）',
+        hint: '4/5 公斤的一半是 4/5 × 1/2 ＝ 2/5 公斤，剩下的 2/5 公斤再平分給 2 盒：2/5 ÷ 2 ＝ 1/5 公斤！',
+        visual: null,
+        inputType: 'fraction',
+        requireSimplified: true,
+        answer: '1/5',
+        answerText: '1/5 公斤（4/5 × 1/2 ÷ 2 ＝ 1/5）'
       }
     ]
   }

@@ -162,13 +162,13 @@
   </div>
 
   <script src="../assets/shared-kit.js?v=20261207m"></script>
-  <script src="../assets/zhuyin-low.js?v=20261207t"></script>
+  <script src="../assets/zhuyin-low.js?v=20261207u"></script>
   <script src="../assets/visuals.js?v=20261207t"></script>
-  <script src="../assets/units-early.js?v=20261207t"></script>
-  <script src="../assets/units-ops.js?v=20261207s"></script>
-  <script src="../assets/units-fractions.js?v=20261207k"></script>
-  <script src="../assets/units-decimals.js?v=20261207p"></script>
-  <script src="../assets/units-geometry.js?v=20261207k"></script>
+  <script src="../assets/units-early.js?v=20261207u"></script>
+  <script src="../assets/units-ops.js?v=20261207u"></script>
+  <script src="../assets/units-fractions.js?v=20261207u"></script>
+  <script src="../assets/units-decimals.js?v=20261207u"></script>
+  <script src="../assets/units-geometry.js?v=20261207u"></script>
   <script>
     (function () {
       'use strict';
@@ -645,8 +645,10 @@
               </div>
             </div>
 
-            <!-- 互動教具區（平順原地更新） -->
-            <div id="visual-stage" class="bg-[#FFFDF7] border-2 border-[#EEDAB6] rounded-2xl p-3 sm:p-4"></div>
+            <!-- 互動教具區（文字素養題顯示精簡讀題提示條，不留空白框） -->
+            ${m.visual
+              ? `<div id="visual-stage" class="bg-[#FFFDF7] border-2 border-[#EEDAB6] rounded-2xl p-3 sm:p-4"></div>`
+              : `<div class="rounded-2xl bg-[#EEF9F7] border-2 border-[#9AD5CA] px-3.5 py-2.5 text-center text-sm font-extrabold text-[#0F6A5A]">📖 ${fmt('生活文字素養題・仔細讀一讀題目裡的線索再作答喔！')}</div>`}
 
             <!-- 作答區 -->
             <div id="answer-box-wrap" class="space-y-3">
@@ -682,7 +684,7 @@
 
         // 渲染互動教具
         const vContainer = document.getElementById('visual-stage');
-        MathVisuals.renderVisual(vContainer, m.visual, state.vState);
+        if (vContainer && m.visual) MathVisuals.renderVisual(vContainer, m.visual, state.vState);
 
         // 屋簷招牌列按鈕（回封面 / 切題）
         const roofCover = document.getElementById('btn-roof-cover');

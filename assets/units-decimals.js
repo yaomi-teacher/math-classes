@@ -92,6 +92,18 @@ Object.assign(window.MATH_UNITS, {
         unit: '公升',
         answer: 0.9,
         answerText: '0.9 公升'
+      },
+      {
+        id: 'dl1_7',
+        chapter: '文字素養｜跳遠比賽紀錄',
+        prompt: '學校跳遠比賽，可可跳了 1.4 公尺，小柴犬比可可多跳了 0.3 公尺，小兔比可可少跳了 0.2 公尺。請問小柴犬跳了幾公尺？',
+        hint: '題目問的是「小柴犬」喔！小柴犬比可可（1.4 公尺）多跳 0.3 公尺：1.4 ＋ 0.3 ＝ 1.7 公尺！',
+        visual: null,
+        inputType: 'number',
+        allowDecimal: true,
+        unit: '公尺',
+        answer: 1.7,
+        answerText: '1.7 公尺（1.4 ＋ 0.3 ＝ 1.7）'
       }
     ]
   },
@@ -192,6 +204,18 @@ Object.assign(window.MATH_UNITS, {
         unit: '公尺',
         answer: 0.65,
         answerText: '0.65 公尺'
+      },
+      {
+        id: 'dm1_7',
+        chapter: '文字素養｜身高成長紀錄',
+        prompt: '小狐狸去年身高 1.28 公尺，今年量身高時發現比去年長高了 7 公分（也就是 0.07 公尺）。請問小狐狸今年身高幾公尺？',
+        hint: '把 1.28 加上 0.07：百分位 8 ＋ 7 ＝ 15 進位到十分位，所以是 1.35 公尺！',
+        visual: null,
+        inputType: 'number',
+        allowDecimal: true,
+        unit: '公尺',
+        answer: 1.35,
+        answerText: '1.35 公尺（1.28 ＋ 0.07 ＝ 1.35）'
       }
     ]
   },
@@ -368,6 +392,18 @@ Object.assign(window.MATH_UNITS, {
         allowDecimal: true,
         answer: 4.4,
         answerText: '4.4'
+      },
+      {
+        id: 'dh1_7',
+        chapter: '文字素養｜影印紙厚度推理',
+        prompt: '100 張一樣厚的影印紙疊起來高度是 1.25 公分，請問「10 張」這樣的影印紙疊起來大約是幾公分？',
+        hint: '10 張是 100 張的 1/10，所以把 1.25 除以 10（小數點往左移 1 位）：0.125 公分！',
+        visual: null,
+        inputType: 'number',
+        allowDecimal: true,
+        unit: '公分',
+        answer: 0.125,
+        answerText: '0.125 公分（1.25 ÷ 10 ＝ 0.125）'
       }
     ]
   },
@@ -460,6 +496,17 @@ Object.assign(window.MATH_UNITS, {
         unit: '平方公分',
         answer: 1.2,
         answerText: '1.2 平方公分'
+      },
+      {
+        id: 'dh11_7',
+        chapter: '文字素養｜文具店買貼紙',
+        prompt: '一張星光貼紙賣 12.5 元，可可買了 4 張貼紙後，拿出 100 元付帳，請問老闆應該找回幾元？',
+        hint: '先算 4 張貼紙的價錢：12.5 × 4 ＝ 50 元，再算找回的錢：100 − 50 ＝ 50 元！',
+        visual: null,
+        inputType: 'number',
+        unit: '元',
+        answer: 50,
+        answerText: '50 元（100 − 12.5 × 4 ＝ 50）'
       }
     ]
   },

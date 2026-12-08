@@ -83,6 +83,17 @@ Object.assign(window.MATH_UNITS, {
         unit: '平方公分',
         answer: 16,
         answerText: '16 平方公分'
+      },
+      {
+        id: 'gm1_7',
+        chapter: '文字素養｜靠牆菜園圍籬笆',
+        prompt: '農夫有一塊長 8 公尺、寬 5 公尺的長方形菜園，其中一面 8 公尺長的邊靠著牆壁不用圍籬笆，其餘三面要圍木頭籬笆，最少需要幾公尺？',
+        hint: '靠牆那邊不用圍！只要把另外三面加起來：寬 5 ＋ 長 8 ＋ 寬 5 ＝ 18 公尺！',
+        visual: null,
+        inputType: 'number',
+        unit: '公尺',
+        answer: 18,
+        answerText: '18 公尺（5 ＋ 8 ＋ 5 ＝ 18）'
       }
     ]
   },
@@ -169,6 +180,17 @@ Object.assign(window.MATH_UNITS, {
         unit: '平方公尺',
         answer: 66,
         answerText: '66 平方公尺'
+      },
+      {
+        id: 'gh1_7',
+        chapter: '文字素養｜公園步道與草地',
+        prompt: '公園有一塊底 16 公尺、高 10 公尺的平行四邊形草地，中間開了一條寬 2 公尺、高 10 公尺的筆直石頭步道。剩下的草地面積是多少平方公尺？',
+        hint: '把步道扣掉，剩下的左右草地可以合拼成底 (16 − 2) ＝ 14 公尺、高 10 公尺的平行四邊形：14 × 10 ＝ 140 平方公尺！',
+        visual: null,
+        inputType: 'number',
+        unit: '平方公尺',
+        answer: 140,
+        answerText: '140 平方公尺（(16 − 2) × 10 ＝ 140）'
       }
     ]
   }
