@@ -2523,6 +2523,240 @@
     }
 
     if (mode === 'roll_pi') {
+      if (!vState.rollMode) vState.rollMode = cfg.defaultRollMode || 'roll';
+      if (vState.wrapRaf) { cancelAnimationFrame(vState.wrapRaf); vState.wrapRaf = null; }
+
+      const modeToggleHtml = `
+        <div class="flex flex-wrap items-center justify-center gap-1.5">
+          <button type="button" data-cl-rmode="roll"
+            class="${vState.rollMode === 'roll' ? 'btn-amber-3d' : 'btn-cream'} px-3 py-1 rounded-full text-xs sm:text-sm font-black cursor-pointer">
+            🛞 滾動量圓周
+          </button>
+          <button type="button" data-cl-rmode="wrap"
+            class="${vState.rollMode === 'wrap' ? 'btn-amber-3d' : 'btn-cream'} px-3 py-1 rounded-full text-xs sm:text-sm font-black cursor-pointer">
+            🧵 紅線貼圓周（3 次）
+          </button>
+        </div>
+      `;
+
+      // 子模式 B：紅色直徑線依序緊貼圍繞圓周（約貼 3 次多一小段）
+      if (vState.rollMode === 'wrap') {
+        if (vState.wrapCount === undefined) vState.wrapCount = 0;
+        const CX = 150, CY = 116, R = 64;
+        const startBase = -Math.PI / 2;
+        const stripCols = ['#EF4444', '#DC2626', '#B91C1C'];
+
+        const arcPath = (a1, a2, r) => {
+          const x1 = (CX + r * Math.cos(a1)).toFixed(2);
+          const y1 = (CY + r * Math.sin(a1)).toFixed(2);
+          const x2 = (CX + r * Math.cos(a2)).toFixed(2);
+          const y2 = (CY + r * Math.sin(a2)).toFixed(2);
+          const large = (a2 - a1) > Math.PI ? 1 : 0;
+          return `M ${x1} ${y1} A ${r} ${r} 0 ${large} 1 ${x2} ${y2}`;
+        };
+
+        // 計算第 k 條紅線在進度 u ∈ [0, 1] 時的等長彎曲路徑（0..0.35 移到切線；0.35..1 緊貼彎折到圓周）
+        const buildWrapPath = (k, u) => {
+          const midAng = startBase + k * 2 + 1;
+          const samples = 24;
+          const pts = [];
+          const ease = (t) => t * t * (3 - 2 * t);
+
+          if (u <= 0.35) {
+            const m = ease(u / 0.35);
+            // 起點：水平直徑 (CX + s*R, CY)；終點：切於 midAng 的直線段
+            const tx = -Math.sin(midAng), ty = Math.cos(midAng);
+            const mx = CX + R * Math.cos(midAng), my = CY + R * Math.sin(midAng);
+            for (let i = 0; i <= samples; i++) {
+              const s = -1 + (2 * i) / samples;
+              const x0 = CX + s * R, y0 = CY;
+              const x1 = mx + s * R * tx, y1 = my + s * R * ty;
+              pts.push(`${(x0 + (x1 - x0) * m).toFixed(2)},${(y0 + (y1 - y0) * m).toFixed(2)}`);
+            }
+          } else {
+            const w = ease((u - 0.35) / 0.65);
+            for (let i = 0; i <= samples; i++) {
+              const s = -1 + (2 * i) / samples;
+              let px, py;
+              if (Math.abs(s) <= w) {
+                const a = midAng + s;
+                px = CX + R * Math.cos(a);
+                py = CY + R * Math.sin(a);
+              } else if (s > w) {
+                const a = midAng + w;
+                const d = (s - w) * R;
+                px = CX + R * Math.cos(a) + d * (-Math.sin(a));
+                py = CY + R * Math.sin(a) + d * (Math.cos(a));
+              } else {
+                const a = midAng - w;
+                const d = (-s - w) * R;
+                px = CX + R * Math.cos(a) + d * (Math.sin(a));
+                py = CY + R * Math.sin(a) + d * (-Math.cos(a));
+              }
+              pts.push(`${px.toFixed(2)},${py.toFixed(2)}`);
+            }
+          }
+          return `M ${pts[0]} L ${pts.slice(1).join(' L ')}`;
+        };
+
+        const doneCount = vState.wrapCount;
+        const gapArc = arcPath(startBase + 6, startBase + Math.PI * 2, R);
+
+        const stuckArcsHtml = [0, 1, 2].map(k => {
+          const a1 = startBase + k * 2, a2 = a1 + 2;
+          const midA = a1 + 1;
+          const bx = (CX + (R + 20) * Math.cos(midA)).toFixed(1);
+          const by = (CY + (R + 20) * Math.sin(midA)).toFixed(1);
+          const ex = (CX + R * Math.cos(a2)).toFixed(1);
+          const ey = (CY + R * Math.sin(a2)).toFixed(1);
+          const vis = k < doneCount ? '1' : '0';
+          return `
+            <g id="cl-wrap-done-${k}" opacity="${vis}">
+              <path d="${arcPath(a1, a2, R)}" fill="none" stroke="${stripCols[k]}" stroke-width="7.5" stroke-linecap="butt"/>
+              <circle cx="${ex}" cy="${ey}" r="3.4" fill="#FFFFFF" stroke="#7C471E" stroke-width="1.4"/>
+              <circle cx="${bx}" cy="${by}" r="11" fill="${stripCols[k]}" stroke="#FFFFFF" stroke-width="1.8"/>
+              <text x="${bx}" y="${(Number(by) + 4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="900" fill="#FFFFFF">${k + 1}</text>
+            </g>
+          `;
+        }).join('');
+
+        const startDotX = CX.toFixed(1), startDotY = (CY - R).toFixed(1);
+
+        container.innerHTML = `
+          <div class="space-y-2 text-center">
+            ${modeToggleHtml}
+            <div class="flex flex-wrap items-center justify-center gap-1.5">
+              <button type="button" id="cl-wrap-auto" class="${doneCount >= 3 ? 'btn-cream' : 'btn-amber-3d'} px-3.5 py-1 rounded-full text-xs sm:text-sm font-black cursor-pointer">
+                ${doneCount >= 3 ? '↩️ 重看慢速黏貼 3 次' : '▶ 慢速黏貼 3 次'}
+              </button>
+              <button type="button" id="cl-wrap-one" class="btn-green-3d px-3.5 py-1 rounded-full text-xs sm:text-sm font-black cursor-pointer">
+                ${doneCount >= 3 ? '🔄 撕掉重貼' : `＋ 手動貼第 ${doneCount + 1} 條`}
+              </button>
+            </div>
+            <svg viewBox="0 0 300 228" class="w-full max-w-[320px] sm:max-w-[420px] mx-auto block select-none bg-[#FFFDF7] rounded-2xl border border-[#EEDAB6]">
+              <!-- 底圓與圓周輪廓 -->
+              <circle cx="${CX}" cy="${CY}" r="${R}" fill="#FFF8E6" stroke="#D6B98C" stroke-width="4.5"/>
+              <!-- 中心參考紅線：1 條直徑 -->
+              <line x1="${CX - R}" y1="${CY}" x2="${CX + R}" y2="${CY}" stroke="#EF4444" stroke-width="4.5" stroke-linecap="round"/>
+              <circle cx="${CX}" cy="${CY}" r="4.2" fill="#991B1B" stroke="#FFFFFF" stroke-width="1.6"/>
+              <rect x="${CX - 54}" y="${CY + 10}" width="108" height="20" rx="10" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.3"/>
+              <text x="${CX}" y="${CY + 24}" text-anchor="middle" font-size="10.5" font-weight="900" fill="#B91C1C">紅線 ＝ 1 條直徑</text>
+
+              <!-- 已貼好的第 1、2、3 條紅線弧 -->
+              ${stuckArcsHtml}
+              <!-- 起點標記（12 點鐘） -->
+              <circle cx="${startDotX}" cy="${startDotY}" r="4.2" fill="#FFFFFF" stroke="#B91C1C" stroke-width="2"/>
+
+              <!-- 貼完 3 條後，標示剩下的那一小段（約 0.14 條直徑） -->
+              <g id="cl-wrap-gap" opacity="${doneCount >= 3 ? '1' : '0'}">
+                <path d="${gapArc}" fill="none" stroke="#10B981" stroke-width="7.5" stroke-dasharray="4 3"/>
+                <rect x="8" y="8" width="136" height="24" rx="12" fill="#10B981"/>
+                <text x="76" y="24" text-anchor="middle" font-size="10.5" font-weight="900" fill="#FFFFFF">
+                  ${cfg.showExactPi ? '剩 0.14 條 → 約 3.14 倍' : '還多一小段 → 3 倍多一點'}
+                </text>
+              </g>
+
+              <!-- 動畫中正在彎曲黏貼的紅線 -->
+              <path id="cl-wrap-active" d="" fill="none" stroke="#EF4444" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" opacity="0"/>
+            </svg>
+            <div id="cl-wrap-msg" class="rounded-xl bg-[#FFF8E6] border border-[#E4BE82] px-3 py-1.5 text-xs sm:text-sm font-bold text-[#6B3A18]">
+              ${doneCount === 0
+                ? '把中間這條「紅色直徑線」拿起來，緊貼著圓周一條一條黏上去，看看能貼幾次！'
+                : doneCount < 3
+                  ? `已緊貼了 ${doneCount} 條紅色直徑，還沒圍滿一整圈！繼續點「＋ 手動貼第 ${doneCount + 1} 條」看看！`
+                  : (cfg.showExactPi
+                    ? '✨ 貼完 3 條紅線還剩一小段（約 0.14 條直徑），所以一整圈圓周長大約是直徑的 3.14 倍！'
+                    : '✨ 看！把紅色直徑緊貼圓周黏 3 次後，還多出短短一小段，所以圓周長大約是直徑的「3 倍多一點」！')}
+            </div>
+          </div>
+        `;
+
+        container.querySelectorAll('[data-cl-rmode]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            MathKit.SoundFX.click();
+            if (vState.wrapRaf) { cancelAnimationFrame(vState.wrapRaf); vState.wrapRaf = null; }
+            vState.rollMode = btn.dataset.clRmode;
+            renderCircleLab(container, cfg, vState);
+          });
+        });
+
+        const activePath = container.querySelector('#cl-wrap-active');
+        const autoBtn = container.querySelector('#cl-wrap-auto');
+        const oneBtn = container.querySelector('#cl-wrap-one');
+        const msgEl = container.querySelector('#cl-wrap-msg');
+
+        const animateStrip = (k, onDone) => {
+          if (vState.wrapRaf) cancelAnimationFrame(vState.wrapRaf);
+          if (activePath) {
+            activePath.setAttribute('stroke', stripCols[k]);
+            activePath.setAttribute('opacity', '1');
+          }
+          if (msgEl) msgEl.textContent = `🧵 正在把第 ${k + 1} 條紅色直徑緊貼到圓周上…`;
+          const t0 = performance.now();
+          const dur = 1650;
+          const tick = (ts) => {
+            if (!container.isConnected) { vState.wrapRaf = null; return; }
+            const u = Math.min(1, (ts - t0) / dur);
+            if (activePath) activePath.setAttribute('d', buildWrapPath(k, u));
+            if (u < 1) {
+              vState.wrapRaf = requestAnimationFrame(tick);
+            } else {
+              vState.wrapRaf = null;
+              if (activePath) activePath.setAttribute('opacity', '0');
+              vState.wrapCount = k + 1;
+              const doneEl = container.querySelector(`#cl-wrap-done-${k}`);
+              if (doneEl) doneEl.setAttribute('opacity', '1');
+              MathKit.SoundFX.pop(k);
+              if (onDone) onDone();
+            }
+          };
+          vState.wrapRaf = requestAnimationFrame(tick);
+        };
+
+        if (oneBtn) {
+          oneBtn.addEventListener('click', () => {
+            MathKit.SoundFX.click();
+            if (vState.wrapRaf) return;
+            if (vState.wrapCount >= 3) {
+              vState.wrapCount = 0;
+              renderCircleLab(container, cfg, vState);
+              return;
+            }
+            if (autoBtn) autoBtn.disabled = true;
+            oneBtn.disabled = true;
+            animateStrip(vState.wrapCount, () => renderCircleLab(container, cfg, vState));
+          });
+        }
+
+        if (autoBtn) {
+          autoBtn.addEventListener('click', () => {
+            MathKit.SoundFX.click();
+            if (vState.wrapRaf) return;
+            if (vState.wrapCount >= 3) {
+              vState.wrapCount = 0;
+              [0, 1, 2].forEach(k => {
+                const el = container.querySelector(`#cl-wrap-done-${k}`);
+                if (el) el.setAttribute('opacity', '0');
+              });
+              const gapEl = container.querySelector('#cl-wrap-gap');
+              if (gapEl) gapEl.setAttribute('opacity', '0');
+            }
+            autoBtn.disabled = true;
+            if (oneBtn) oneBtn.disabled = true;
+            const playNext = () => {
+              if (!container.isConnected) return;
+              if (vState.wrapCount < 3) {
+                animateStrip(vState.wrapCount, () => setTimeout(playNext, 260));
+              } else {
+                renderCircleLab(container, cfg, vState);
+              }
+            };
+            playNext();
+          });
+        }
+        return;
+      }
+
       const multiSize = !!cfg.multiSize;
       const sizes = [
         { key: 's', label: '小圓（直徑 5）', dCm: 5, cCm: '15.7', D: 44 },
@@ -2542,6 +2776,7 @@
 
       container.innerHTML = `
         <div class="space-y-2 text-center">
+          ${modeToggleHtml}
           ${multiSize ? `
             <div class="flex flex-wrap items-center justify-center gap-1.5">
               ${sizes.map(s => {
@@ -2605,6 +2840,15 @@
       `;
 
       let raf = null;
+      container.querySelectorAll('[data-cl-rmode]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          MathKit.SoundFX.click();
+          if (raf) cancelAnimationFrame(raf);
+          vState.rollMode = btn.dataset.clRmode;
+          renderCircleLab(container, cfg, vState);
+        });
+      });
+
       container.querySelectorAll('[data-cl-size]').forEach(btn => {
         btn.addEventListener('click', () => {
           MathKit.SoundFX.click();
