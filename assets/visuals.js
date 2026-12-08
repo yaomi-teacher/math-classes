@@ -2631,24 +2631,42 @@
         ? '✨ 看清楚囉！半圓形外圍籬笆 ＝「① 橘色半圓弧」＋「② 藍色直徑 10」，少加直徑就圍不起來！'
         : '點按鈕看籬笆怎麼沿著半圓花圃圍一整圈，小心別漏掉哪一段喔！';
     } else if (scene === 'ring_path') {
-      const dx = done ? 104 : 0;
+      const dx = done ? 108 : 0;
       svgHtml = `
-        <svg viewBox="0 0 300 144" class="w-full max-w-[360px] sm:max-w-[460px] mx-auto block select-none bg-[#FFFDF7] rounded-2xl border border-[#EEDAB6]">
-          <circle cx="104" cy="68" r="50" fill="#FDE68A" stroke="#D97706" stroke-width="3"/>
-          <circle cx="104" cy="68" r="30" fill="#FFFDF7" stroke="#D97706" stroke-width="1.8" stroke-dasharray="4 3"/>
-          <line x1="104" y1="68" x2="154" y2="68" stroke="#B45309" stroke-width="2.4"/>
-          <text x="104" y="132" text-anchor="middle" font-size="10.5" font-weight="900" fill="#92400E">大圓半徑 6＋4＝10</text>
-          <text id="sc-ring-minus" x="168" y="74" text-anchor="middle" font-size="22" font-weight="900" fill="#DC2626" opacity="${done ? 1 : 0}">−</text>
-          <g id="sc-pond" transform="translate(${dx} 0)">
-            <circle cx="104" cy="68" r="30" fill="#7DD3FC" stroke="#0284C7" stroke-width="2.8"/>
-            <text x="104" y="72" text-anchor="middle" font-size="10.5" font-weight="900" fill="#0C4A6E">水池半徑6</text>
+        <svg viewBox="0 0 308 156" class="w-full max-w-[360px] sm:max-w-[460px] mx-auto block select-none bg-[#FFFDF7] rounded-2xl border border-[#EEDAB6]">
+          <!-- 外圈大圓（黃色環形步道） -->
+          <circle cx="100" cy="76" r="54" fill="#FDE68A" stroke="#D97706" stroke-width="3"/>
+          <circle cx="100" cy="76" r="32" fill="#FFFDF7" stroke="#D97706" stroke-width="1.8" stroke-dasharray="4 3"/>
+
+          <!-- 走道寬度 4（靜態即標示，不提前劇透大圓半徑） -->
+          <line x1="132" y1="76" x2="154" y2="76" stroke="#B45309" stroke-width="3.6" stroke-linecap="round"/>
+          <text id="sc-ring-w4" x="150" y="65" text-anchor="start" font-size="11" font-weight="900" fill="#B45309" opacity="${done ? 0 : 1}">走道寬 4</text>
+
+          <!-- 階段一動畫：紅色大圓半徑從圓心延伸到最外圈（6 ＋ 4 ＝ 10） -->
+          <g id="sc-ring-bigr" opacity="${done ? 1 : 0}">
+            <line id="sc-ring-rline" x1="100" y1="76" x2="${done ? 154 : 100}" y2="76" stroke="#DC2626" stroke-width="3.8" stroke-linecap="round"/>
+            <circle cx="100" cy="76" r="3.6" fill="#DC2626"/>
+            <rect x="28" y="4" width="146" height="20" rx="10" fill="#FEF2F2" stroke="#FCA5A5" stroke-width="1.4"/>
+            <text x="101" y="18" text-anchor="middle" font-size="10.5" font-weight="900" fill="#B91C1C">① 大圓半徑 ＝ 6 ＋ 4 ＝ 10</text>
           </g>
-          <text id="sc-ring-lbl" x="208" y="132" text-anchor="middle" font-size="10.5" font-weight="900" fill="#0369A1" opacity="${done ? 1 : 0}">挖掉小圓（6×6×3.14）</text>
+
+          <!-- 階段二動畫：減號與向右平移挖開的藍色小水池 -->
+          <text id="sc-ring-minus" x="166" y="83" text-anchor="middle" font-size="24" font-weight="900" fill="#DC2626" opacity="${done ? 1 : 0}">−</text>
+          <g id="sc-pond" transform="translate(${dx} 0)">
+            <circle cx="100" cy="76" r="32" fill="#7DD3FC" stroke="#0284C7" stroke-width="2.8"/>
+            <line x1="100" y1="76" x2="132" y2="76" stroke="#0369A1" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="100" cy="76" r="3" fill="#0369A1"/>
+            <text x="100" y="68" text-anchor="middle" font-size="10.5" font-weight="900" fill="#0C4A6E">水池半徑 6</text>
+          </g>
+
+          <!-- 底部說明 -->
+          <text id="sc-ring-lbl0" x="154" y="146" text-anchor="middle" font-size="11" font-weight="900" fill="#7C471E" opacity="${done ? 0 : 1}">觀察圖中「水池半徑 6」和「走道寬 4」，想想大圓半徑是多少！</text>
+          <text id="sc-ring-lbl" x="154" y="146" text-anchor="middle" font-size="11" font-weight="900" fill="#047857" opacity="${done ? 1 : 0}">② 大圓（半徑 10） − 小圓（半徑 6） ＝ 環形步道！</text>
         </svg>
       `;
       caption = done
-        ? '✨ 把中間藍色小水池挖掉，剩下的黃色環形步道面積就是「大圓面積 − 小圓面積」！'
-        : '點按鈕把中間水池移開，看看環形步道怎麼用大圓和小圓算出來！';
+        ? '✨ 先把「水池半徑 6 ＋ 走道寬 4 ＝ 大圓半徑 10」算出來，再算「大圓面積 − 小圓面積」！'
+        : '點按鈕先看大圓半徑怎麼出現，再看大圓怎麼減掉中間小水池！';
     } else if (scene === 'park_path') {
       const dx = done ? -24 : 0;
       svgHtml = `
@@ -2879,11 +2897,21 @@
           if (l2) l2.setAttribute('opacity', p2.toFixed(2));
         } else if (scene === 'ring_path') {
           const pond = host.querySelector('#sc-pond');
+          const bigr = host.querySelector('#sc-ring-bigr');
+          const rline = host.querySelector('#sc-ring-rline');
+          const w4 = host.querySelector('#sc-ring-w4');
           const minus = host.querySelector('#sc-ring-minus');
+          const lbl0 = host.querySelector('#sc-ring-lbl0');
           const lbl = host.querySelector('#sc-ring-lbl');
-          if (pond) pond.setAttribute('transform', `translate(${(104 * p).toFixed(1)} 0)`);
-          if (minus) minus.setAttribute('opacity', Math.max(0, (raw - 0.45) / 0.35).toFixed(2));
-          if (lbl) lbl.setAttribute('opacity', Math.max(0, (raw - 0.65) / 0.35).toFixed(2));
+          const p1 = ease(Math.min(1, raw / 0.45));
+          const p2 = ease(Math.max(0, (raw - 0.5) / 0.5));
+          if (bigr) bigr.setAttribute('opacity', Math.min(1, p1 * 1.5).toFixed(2));
+          if (rline) rline.setAttribute('x2', (100 + 54 * p1).toFixed(1));
+          if (w4) w4.setAttribute('opacity', Math.max(0, 1 - p2 * 2).toFixed(2));
+          if (pond) pond.setAttribute('transform', `translate(${(108 * p2).toFixed(1)} 0)`);
+          if (minus) minus.setAttribute('opacity', p2.toFixed(2));
+          if (lbl0) lbl0.setAttribute('opacity', Math.max(0, 1 - p2 * 2).toFixed(2));
+          if (lbl) lbl.setAttribute('opacity', p2.toFixed(2));
         } else if (scene === 'park_path') {
           const pathEl = host.querySelector('#sc-pp-path');
           const rightEl = host.querySelector('#sc-pp-right');
