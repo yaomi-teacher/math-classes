@@ -4778,6 +4778,575 @@
     });
   }
 
+  /* =====================================================================
+     21. 低年級台灣課綱直式加減＋錢幣換錢互動教具 (vertical_arith)
+         支援 3 種模式：
+         - place_intro: 位值認識（百位100元/十位10元/個位1元）＋被加數/加數/和名稱介紹
+         - coin_vert:   台灣課綱直式進位/借位/連續借位 ＋ 右側錢幣換錢步驟（含慢速動畫）
+         - pure_vert:   拿掉硬幣的純直式對齊練習（含「看進退位標示」輔助開關）
+     ===================================================================== */
+  function renderVerticalArith(container, cfg, vState) {
+    const mode = cfg.mode || 'coin_vert';
+    const a = cfg.a || 0;
+    const b = cfg.b || 0;
+    const op = cfg.op || '+';
+    const showHundreds = !!cfg.hundreds || a >= 100 || b >= 100 || (op === '+' && a + b >= 100);
+    const ans = op === '+' ? a + b : a - b;
+
+    if (vState.vaTimer) {
+      clearInterval(vState.vaTimer);
+      vState.vaTimer = null;
+    }
+
+    /* ---- 模式 1：位值與算式名稱介紹 (place_intro) ---- */
+    if (mode === 'place_intro') {
+      const h = Math.floor(a / 100);
+      const t = Math.floor((a % 100) / 10);
+      const o = a % 10;
+      const showTerm = cfg.showTerm || 'add'; // 'add' 介紹被加數/加數/和, 'sub' 介紹被減數/減數/差
+      const termFocus = vState.vaTermFocus || 0; // 0=全部, 1=第一個數, 2=第二個數, 3=結果
+
+      const bill100 = (n) => Array.from({ length: n }, () =>
+        `<span class="inline-flex items-center justify-center px-2 py-1 rounded-lg bg-rose-100 border-2 border-rose-400 text-rose-800 text-xs font-black shadow-sm">💵 100</span>`
+      ).join('');
+      const coin10 = (n) => Array.from({ length: n }, () =>
+        `<span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-amber-300 border-2 border-amber-600 text-amber-950 text-[11px] font-black shadow-sm">10</span>`
+      ).join('');
+      const coin1 = (n) => Array.from({ length: n }, () =>
+        `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-orange-200 border-2 border-orange-500 text-orange-950 text-[11px] font-black shadow-sm">1</span>`
+      ).join('');
+
+      const t1 = showTerm === 'sub' ? '被減數' : '被加數';
+      const t2 = showTerm === 'sub' ? '減數' : '加數';
+      const t3 = showTerm === 'sub' ? '差' : '和';
+      const opSym = showTerm === 'sub' ? '−' : '＋';
+      const sampleB = cfg.sampleB || (showTerm === 'sub' ? 12 : 13);
+      const sampleAns = showTerm === 'sub' ? (a - sampleB) : (a + sampleB);
+
+      container.innerHTML = `
+        <div class="space-y-2.5 text-center max-w-[460px] mx-auto">
+          <!-- 位值與錢幣對應卡片 -->
+          <div class="grid ${showHundreds ? 'grid-cols-3' : 'grid-cols-2'} gap-2">
+            ${showHundreds ? `
+              <div class="rounded-2xl bg-rose-50 border-2 border-rose-200 p-2">
+                <div class="text-xs font-black text-rose-700">百位（代表 100）</div>
+                <div class="text-2xl font-black text-rose-800 my-0.5">${h}</div>
+                <div class="flex flex-wrap justify-center gap-1 min-h-[28px]">${bill100(h) || '<span class="text-xs text-rose-400 font-bold">0 張</span>'}</div>
+              </div>
+            ` : ''}
+            <div class="rounded-2xl bg-amber-50 border-2 border-amber-300 p-2">
+              <div class="text-xs font-black text-amber-800">十位（代表 10）</div>
+              <div class="text-2xl font-black text-amber-900 my-0.5">${t}</div>
+              <div class="flex flex-wrap justify-center gap-1 min-h-[28px]">${coin10(t) || '<span class="text-xs text-amber-500 font-bold">0 個</span>'}</div>
+            </div>
+            <div class="rounded-2xl bg-orange-50 border-2 border-orange-200 p-2">
+              <div class="text-xs font-black text-orange-800">個位（代表 1）</div>
+              <div class="text-2xl font-black text-orange-900 my-0.5">${o}</div>
+              <div class="flex flex-wrap justify-center gap-1 min-h-[28px]">${coin1(o) || '<span class="text-xs text-orange-400 font-bold">0 個</span>'}</div>
+            </div>
+          </div>
+
+          <!-- 算式位置名稱認識 -->
+          <div class="rounded-2xl bg-[#FFFDF7] border-2 border-[#EEDAB6] p-2.5 space-y-1.5">
+            <div class="text-xs font-black text-[#7A3B08]">📌 點數字認識位置名稱：</div>
+            <div class="flex items-center justify-center gap-1.5 sm:gap-2 flex-wrap">
+              <button type="button" data-tf="1" class="px-2.5 py-1 rounded-xl border-2 cursor-pointer transition ${termFocus === 1 ? 'bg-amber-200 border-amber-600' : 'bg-amber-50 border-amber-200'}">
+                <div class="text-base font-black text-[#4A2002]">${a}</div>
+                <div class="text-[11px] font-black text-amber-800">${t1}</div>
+              </button>
+              <span class="text-lg font-black text-[#7A3B08]">${opSym}</span>
+              <button type="button" data-tf="2" class="px-2.5 py-1 rounded-xl border-2 cursor-pointer transition ${termFocus === 2 ? 'bg-sky-200 border-sky-600' : 'bg-sky-50 border-sky-200'}">
+                <div class="text-base font-black text-[#0C4A6E]">${sampleB}</div>
+                <div class="text-[11px] font-black text-sky-700">${t2}</div>
+              </button>
+              <span class="text-lg font-black text-[#7A3B08]">＝</span>
+              <button type="button" data-tf="3" class="px-2.5 py-1 rounded-xl border-2 cursor-pointer transition ${termFocus === 3 ? 'bg-emerald-200 border-emerald-600' : 'bg-emerald-50 border-emerald-200'}">
+                <div class="text-base font-black text-emerald-900">${cfg.hideSampleAns ? '？' : sampleAns}</div>
+                <div class="text-[11px] font-black text-emerald-700">${t3}</div>
+              </button>
+            </div>
+            <div class="text-xs font-bold text-[#6B3A18]">
+              ${termFocus === 1 ? `「${t1}」是原本的數量（寫在直式上面）` :
+                termFocus === 2 ? `「${t2}」是加上去（或減掉）的數量（寫在直式下面）` :
+                termFocus === 3 ? `「${t3}」是算完的結果（寫在橫線下面）` :
+                `記起來：${t1} ${opSym} ${t2} ＝ ${t3}！`}
+            </div>
+          </div>
+        </div>
+      `;
+      container.querySelectorAll('[data-tf]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          MathKit.SoundFX.click();
+          vState.vaTermFocus = Number(btn.dataset.tf);
+          renderVerticalArith(container, cfg, vState);
+        });
+      });
+      return;
+    }
+
+    /* ---- 輔助：繪製台灣課綱標準直式 SVG（支援百/十/個對齊、進位紅1、借位劃線寫退位與10） ---- */
+    const aH = Math.floor(a / 100), aT = Math.floor((a % 100) / 10), aO = a % 10;
+    const bH = Math.floor(b / 100), bT = Math.floor((b % 100) / 10), bO = b % 10;
+    const rH = Math.floor(ans / 100), rT = Math.floor((ans % 100) / 10), rO = ans % 10;
+
+    // 判斷進位與借位類型
+    const carryOnes = op === '+' && (aO + bO >= 10);
+    const carryTens = op === '+' && (aT + bT + (carryOnes ? 1 : 0) >= 10);
+    const borrowFromTens = op === '-' && (aO < bO);
+    const chainBorrow = borrowFromTens && (aT === 0) && (aH > 0); // 連續借位（例如 103 - 28）
+    const borrowFromHundreds = op === '-' && !chainBorrow && ((aT - (borrowFromTens ? 1 : 0)) < bT);
+
+    // 決定步驟數（coin_vert 用）
+    // 連續借位有 4 步（0:原題, 1:百位換10個十, 2:十位換10個一, 3:完成計算）
+    // 一般進位/借位有 3 步（0:原題, 1:換錢進/借位, 2:完成計算）
+    const maxStep = chainBorrow ? 3 : 2;
+    if (typeof vState.vaStep !== 'number') vState.vaStep = 0;
+    const step = mode === 'pure_vert' ? (vState.vaShowGuide ? maxStep - 1 : 0) : vState.vaStep;
+
+    function buildVerticalSvg(w, h) {
+      const colO = showHundreds ? 128 : 114;
+      const colT = colO - 32;
+      const colH = colT - 32;
+      const opX = (showHundreds ? colH : colT) - 28;
+      const yHead = 16;
+      const yTopMark = 36;
+      const yTopMark2 = 24;
+      const yA = 64;
+      const yB = 92;
+      const yLine = 102;
+      const yAns = 128;
+
+      let marks = '';
+      // 位值輔助線與表頭
+      marks += `
+        <line x1="${colO - 16}" y1="6" x2="${colO - 16}" y2="${yAns + 6}" stroke="#EEDAB6" stroke-width="1.2" stroke-dasharray="3 3"/>
+        ${showHundreds ? `<line x1="${colT - 16}" y1="6" x2="${colT - 16}" y2="${yAns + 6}" stroke="#EEDAB6" stroke-width="1.2" stroke-dasharray="3 3"/>` : ''}
+        ${showHundreds ? `<text x="${colH}" y="${yHead}" text-anchor="middle" font-size="10.5" font-weight="900" fill="#BE123C">百位</text>` : ''}
+        <text x="${colT}" y="${yHead}" text-anchor="middle" font-size="10.5" font-weight="900" fill="#B45309">十位</text>
+        <text x="${colO}" y="${yHead}" text-anchor="middle" font-size="10.5" font-weight="900" fill="#0284C7">個位</text>
+      `;
+
+      // 被加/減數與加/減數
+      const numFont = 'font-size="22" font-weight="900" font-family="ui-monospace, Menlo, monospace"';
+      if (showHundreds && aH > 0) marks += `<text x="${colH}" y="${yA}" text-anchor="middle" ${numFont} fill="#3E2009">${aH}</text>`;
+      if (a >= 10) marks += `<text x="${colT}" y="${yA}" text-anchor="middle" ${numFont} fill="#3E2009">${aT}</text>`;
+      marks += `<text x="${colO}" y="${yA}" text-anchor="middle" ${numFont} fill="#3E2009">${aO}</text>`;
+
+      marks += `<text x="${opX}" y="${yB}" text-anchor="middle" font-size="20" font-weight="900" fill="#78350F">${op === '+' ? '＋' : '−'}</text>`;
+      if (showHundreds && bH > 0) marks += `<text x="${colH}" y="${yB}" text-anchor="middle" ${numFont} fill="#3E2009">${bH}</text>`;
+      if (b >= 10) marks += `<text x="${colT}" y="${yB}" text-anchor="middle" ${numFont} fill="#3E2009">${bT}</text>`;
+      marks += `<text x="${colO}" y="${yB}" text-anchor="middle" ${numFont} fill="#3E2009">${bO}</text>`;
+      marks += `<line x1="${opX - 10}" y1="${yLine}" x2="${colO + 16}" y2="${yLine}" stroke="#78350F" stroke-width="2.4"/>`;
+
+      // 台灣國小課綱進位 / 借位標示
+      if (step >= 1) {
+        if (op === '+') {
+          if (carryOnes) {
+            marks += `<circle cx="${colT}" cy="${yTopMark - 4}" r="8.5" fill="#FEE2E2" stroke="#EF4444" stroke-width="1.3"/>`;
+            marks += `<text x="${colT}" y="${yTopMark}" text-anchor="middle" font-size="12" font-weight="900" fill="#DC2626">1</text>`;
+          }
+          if (carryTens && showHundreds) {
+            marks += `<circle cx="${colH}" cy="${yTopMark - 4}" r="8.5" fill="#FEE2E2" stroke="#EF4444" stroke-width="1.3"/>`;
+            marks += `<text x="${colH}" y="${yTopMark}" text-anchor="middle" font-size="12" font-weight="900" fill="#DC2626">1</text>`;
+          }
+        } else {
+          // 減法借位（台灣課綱：被借位劃斜線＋上方寫退1後數字＋低位上方寫10）
+          if (chainBorrow) {
+            // 步驟 1：百位 1 劃掉變 0，十位上方寫 10
+            marks += `<line x1="${colH - 8}" y1="${yA - 16}" x2="${colH + 8}" y2="${yA + 2}" stroke="#EF4444" stroke-width="2.2" stroke-linecap="round"/>`;
+            marks += `<text x="${colH}" y="${yTopMark + 2}" text-anchor="middle" font-size="13" font-weight="900" fill="#DC2626">${aH - 1}</text>`;
+            if (step === 1) {
+              marks += `<text x="${colT}" y="${yTopMark + 2}" text-anchor="middle" font-size="13" font-weight="900" fill="#DC2626">10</text>`;
+            } else {
+              // 步驟 2 以上：十位 10 再劃掉變 9，個位上方寫 10
+              marks += `<text x="${colT}" y="${yTopMark + 4}" text-anchor="middle" font-size="12" font-weight="900" fill="#94A3B8">10</text>`;
+              marks += `<line x1="${colT - 9}" y1="${yTopMark - 6}" x2="${colT + 9}" y2="${yTopMark + 5}" stroke="#EF4444" stroke-width="2" stroke-linecap="round"/>`;
+              marks += `<text x="${colT}" y="${yTopMark2 + 1}" text-anchor="middle" font-size="12.5" font-weight="900" fill="#DC2626">9</text>`;
+              marks += `<text x="${colO}" y="${yTopMark + 2}" text-anchor="middle" font-size="13" font-weight="900" fill="#DC2626">10</text>`;
+            }
+          } else if (borrowFromTens) {
+            marks += `<line x1="${colT - 8}" y1="${yA - 16}" x2="${colT + 8}" y2="${yA + 2}" stroke="#EF4444" stroke-width="2.2" stroke-linecap="round"/>`;
+            marks += `<text x="${colT}" y="${yTopMark + 2}" text-anchor="middle" font-size="13" font-weight="900" fill="#DC2626">${aT - 1}</text>`;
+            marks += `<text x="${colO}" y="${yTopMark + 2}" text-anchor="middle" font-size="13" font-weight="900" fill="#DC2626">10</text>`;
+          } else if (borrowFromHundreds && showHundreds) {
+            marks += `<line x1="${colH - 8}" y1="${yA - 16}" x2="${colH + 8}" y2="${yA + 2}" stroke="#EF4444" stroke-width="2.2" stroke-linecap="round"/>`;
+            marks += `<text x="${colH}" y="${yTopMark + 2}" text-anchor="middle" font-size="13" font-weight="900" fill="#DC2626">${aH - 1}</text>`;
+            marks += `<text x="${colT}" y="${yTopMark + 2}" text-anchor="middle" font-size="13" font-weight="900" fill="#DC2626">10</text>`;
+          }
+        }
+      }
+
+      // 答案列（pure_vert 隱藏答案讓學生自己填；coin_vert 在最後一步顯示答案？不，留問號或僅顯示提示避免直接爆雷！
+      // 只有當 cfg.revealFinal 為 true 才顯示答案，預設最後一步顯示「？」引導學生算出答案！）
+      if (mode === 'coin_vert' && step === maxStep && cfg.revealFinal) {
+        if (showHundreds && rH > 0) marks += `<text x="${colH}" y="${yAns}" text-anchor="middle" ${numFont} fill="#047857">${rH}</text>`;
+        if (ans >= 10) marks += `<text x="${colT}" y="${yAns}" text-anchor="middle" ${numFont} fill="#047857">${rT}</text>`;
+        marks += `<text x="${colO}" y="${yAns}" text-anchor="middle" ${numFont} fill="#047857">${rO}</text>`;
+      } else {
+        marks += `<text x="${(colT + colO) / 2}" y="${yAns - 2}" text-anchor="middle" font-size="16" font-weight="900" fill="#94A3B8">？</text>`;
+      }
+
+      return `<svg viewBox="0 0 ${w} ${h}" class="w-full max-w-[170px] mx-auto block select-none bg-[#FFFDF7] rounded-2xl border-2 border-[#EEDAB6]">${marks}</svg>`;
+    }
+
+    /* ---- 模式 3：拿掉硬幣後的純直式對齊練習 (pure_vert) ---- */
+    if (mode === 'pure_vert') {
+      const showGuide = !!vState.vaShowGuide;
+      const tipText = !showGuide
+        ? '個位對齊個位、十位對齊十位，直接用紙筆或心算算算看！'
+        : (op === '+'
+            ? (carryOnes || carryTens ? '紅圈「1」代表滿 10 進位到前一位！' : '每位對齊直接相加就可以了！')
+            : (chainBorrow ? '十位是 0 不夠借：先向百位借 1 變 10，再退 1 剩 9 借給個位 10！'
+              : borrowFromTens ? '個位不夠減：十位劃掉退 1，個位上方寫 10 再減！'
+              : '十位不夠減：百位劃掉退 1，十位上方寫 10 再減！'));
+
+      container.innerHTML = `
+        <div class="space-y-2 text-center">
+          <button type="button" id="va-guide-btn" class="${showGuide ? 'btn-amber-3d' : 'btn-cream'} px-4 py-1.5 rounded-full text-xs sm:text-sm font-black cursor-pointer">
+            ${showGuide ? '🙈 隱藏進退位記號' : '💡 看台灣課綱進退位標示'}
+          </button>
+          ${buildVerticalSvg(160, 146)}
+          <div class="text-xs sm:text-sm font-extrabold text-[#6B3A18] px-2">${tipText}</div>
+        </div>
+      `;
+      container.querySelector('#va-guide-btn').addEventListener('click', () => {
+        MathKit.SoundFX.click();
+        vState.vaShowGuide = !vState.vaShowGuide;
+        renderVerticalArith(container, cfg, vState);
+      });
+      return;
+    }
+
+    /* ---- 模式 2：左側台灣課綱直式 ＋ 右側互動錢幣換錢動畫 (coin_vert) ---- */
+    // 計算右側要顯示的 100 / 10 / 1 錢幣狀態
+    let c100 = aH, c10 = aT, c1 = aO;
+    let coinNote = '';
+    if (op === '+') {
+      if (step === 0) {
+        c100 = aH + bH; c10 = aT + bT; c1 = aO + bO;
+        coinNote = carryOnes
+          ? `個位共有 ${aO}＋${bO}＝${c1} 個 1 元（滿 10 個了！點「① 換錢進位」）`
+          : (carryTens ? `十位共有 ${aT}＋${bT}＝${c10} 個 10 元（滿 10 個了！點「① 換 100 元」）`
+            : `把兩邊的錢幣合在一起數一數！`);
+      } else {
+        c100 = rH; c10 = rT; c1 = rO;
+        coinNote = carryOnes && carryTens
+          ? `✨ 10 個 1 元換 1 個 10 元、10 個 10 元換 1 張 100 元！`
+          : carryOnes
+            ? `✨ 10 個 1 元換成 1 個 10 元（直式十位上方記「1」），剩 ${rO} 個 1 元！`
+            : `✨ 10 個 10 元換成 1 張 100 元（直式百位上方記「1」），剩 ${rT} 個 10 元！`;
+      }
+    } else {
+      // 減法借位 / 連續借位
+      if (chainBorrow) {
+        if (step === 0) {
+          c100 = aH; c10 = aT; c1 = aO;
+          coinNote = `個位 ${aO} 不夠減 ${bO}，十位卻是 0！點「① 100 換 10 個十」`;
+        } else if (step === 1) {
+          c100 = aH - 1; c10 = 10; c1 = aO;
+          coinNote = `💵 1 張 100 元換成 10 個 10 元！再點「② 10 換 10 個一」`;
+        } else if (step === 2) {
+          c100 = aH - 1; c10 = 9; c1 = 10 + aO;
+          coinNote = `🪙 拿 1 個 10 元換成 10 個 1 元！現在有 9 個十、${10 + aO} 個一，夠減了！`;
+        } else {
+          c100 = rH; c10 = rT; c1 = rO;
+          coinNote = `✨ 個位 ${10 + aO}−${bO}＝${rO}、十位 9−${bT}＝${rT}，數數看剩多少元！`;
+        }
+      } else if (borrowFromTens) {
+        if (step === 0) {
+          c100 = aH; c10 = aT; c1 = aO;
+          coinNote = `個位 ${aO} 個 1 元不夠減 ${bO}！點「① 拿 10 元換 10 個 1 元」`;
+        } else if (step === 1) {
+          c100 = aH; c10 = aT - 1; c1 = 10 + aO;
+          coinNote = `🪙 1 個 10 元換成 10 個 1 元（十位剩 ${aT - 1}，個位變 10＋${aO}），夠減了！`;
+        } else {
+          c100 = rH; c10 = rT; c1 = rO;
+          coinNote = `✨ 扣掉 ${b} 元後：個位 10−${bO}＋${aO}＝${rO}，十位 ${aT - 1}−${bT}＝${rT}！`;
+        }
+      } else {
+        // 百位借十位（如 125 - 62）
+        if (step === 0) {
+          c100 = aH; c10 = aT; c1 = aO;
+          coinNote = `十位 ${aT} 個 10 元不夠減 ${bT}！點「① 拿 100 元換 10 個 10 元」`;
+        } else if (step === 1) {
+          c100 = aH - 1; c10 = 10 + aT; c1 = aO;
+          coinNote = `💵 1 張 100 元換成 10 個 10 元（十位變 ${10 + aT} 個十），夠減了！`;
+        } else {
+          c100 = rH; c10 = rT; c1 = rO;
+          coinNote = `✨ 扣掉 ${b} 元後，數數看還剩多少元！`;
+        }
+      }
+    }
+
+    const renderMoneyChips = () => {
+      const b100 = Array.from({ length: c100 }, () =>
+        `<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-rose-100 border border-rose-400 text-rose-800 text-[10px] font-black">100</span>`
+      ).join('');
+      const b10 = Array.from({ length: c10 }, (_, idx) =>
+        `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full ${step >= 1 && idx >= aT ? 'bg-amber-400 ring-2 ring-rose-400' : 'bg-amber-200'} border border-amber-600 text-amber-950 text-[10px] font-black">10</span>`
+      ).join('');
+      const b1 = Array.from({ length: c1 }, (_, idx) =>
+        `<span class="inline-flex items-center justify-center w-5 h-5 rounded-full ${step >= 1 && idx >= aO ? 'bg-sky-200 ring-2 ring-rose-400' : 'bg-orange-200'} border border-orange-500 text-orange-950 text-[10px] font-black">1</span>`
+      ).join('');
+      return `
+        <div class="bg-[#FFFDF7] rounded-2xl border-2 border-[#EEDAB6] p-2.5 text-left space-y-1.5 flex-1">
+          <div class="text-[11px] font-black text-[#7A3B08]">💰 錢幣換錢台</div>
+          ${showHundreds ? `<div class="flex flex-wrap items-center gap-1"><span class="text-[10px] font-black text-rose-700 w-7 shrink-0">百元</span>${b100 || '<span class="text-[10px] text-slate-400 font-bold">0</span>'}</div>` : ''}
+          <div class="flex flex-wrap items-center gap-1"><span class="text-[10px] font-black text-amber-800 w-7 shrink-0">十元</span>${b10 || '<span class="text-[10px] text-slate-400 font-bold">0</span>'}</div>
+          <div class="flex flex-wrap items-center gap-1"><span class="text-[10px] font-black text-orange-700 w-7 shrink-0">一元</span>${b1 || '<span class="text-[10px] text-slate-400 font-bold">0</span>'}</div>
+        </div>
+      `;
+    };
+
+    const stepLabels = chainBorrow
+      ? ['原題', '① 百換十', '② 十換一', '③ 減減看']
+      : (op === '+'
+          ? ['原題', '① 滿十進位', '② 算算看']
+          : ['原題', '① 換錢借位', '② 減減看']);
+
+    container.innerHTML = `
+      <div class="space-y-2 text-center max-w-[480px] mx-auto">
+        <div class="flex flex-wrap justify-center gap-1.5">
+          ${stepLabels.map((lbl, idx) => `
+            <button type="button" data-vastep="${idx}" class="${step === idx ? 'btn-amber-3d' : 'btn-cream'} px-2.5 py-1 rounded-full text-xs font-black cursor-pointer">
+              ${lbl}
+            </button>
+          `).join('')}
+          <button type="button" id="va-play-btn" class="btn-cream px-2.5 py-1 rounded-full text-xs font-black cursor-pointer">
+            ▶ 慢速播放
+          </button>
+        </div>
+        <div class="flex flex-col sm:flex-row items-stretch gap-2">
+          <div class="shrink-0">${buildVerticalSvg(160, 146)}</div>
+          ${renderMoneyChips()}
+        </div>
+        <div class="text-xs sm:text-sm font-extrabold ${step === maxStep ? 'text-emerald-700' : 'text-[#6B3A18]'} px-1">
+          ${coinNote}
+        </div>
+      </div>
+    `;
+
+    container.querySelectorAll('[data-vastep]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        MathKit.SoundFX.click();
+        vState.vaStep = Number(btn.dataset.vastep);
+        renderVerticalArith(container, cfg, vState);
+      });
+    });
+    const playBtn = container.querySelector('#va-play-btn');
+    if (playBtn) {
+      playBtn.addEventListener('click', () => {
+        MathKit.SoundFX.click();
+        vState.vaStep = 0;
+        renderVerticalArith(container, cfg, vState);
+        vState.vaTimer = setInterval(() => {
+          if (vState.vaStep < maxStep) {
+            vState.vaStep += 1;
+            renderVerticalArith(container, cfg, vState);
+          } else {
+            clearInterval(vState.vaTimer);
+            vState.vaTimer = null;
+          }
+        }, 1500);
+      });
+    }
+  }
+
+  /* =====================================================================
+     22. 低年級九九乘法圖像連加、倍數差與位置名稱教具 (mul_concept)
+         支援 3 種模式：
+         - group_add: 可愛生活圖片分組（點「➕ 再加 1 組」從連加推導出 被乘數 × 乘數）
+         - mul_diff:  倍數差比較（例如 5×6 比 5×2 多出 4 個 5）
+         - term_intro: 認識「被乘數 × 乘數 ＝ 積」位置名稱
+     ===================================================================== */
+  function renderMulConcept(container, cfg, vState) {
+    const mode = cfg.mode || 'group_add';
+    const per = typeof cfg.per === 'number' ? cfg.per : 5; // 被乘數（每組有幾個，誰在相加）
+    const groups = typeof cfg.groups === 'number' ? cfg.groups : 3; // 乘數（有幾組、幾倍）
+    const iconType = cfg.iconType || 'fingers';
+
+    // 各生活物件卡片圖示（呈現清楚的「每組數量」）
+    const ICON_META = {
+      chopsticks: { emoji: '🥢', unit: '根筷子', groupName: '雙' },
+      oranges:    { emoji: '🍊', unit: '顆橘子', groupName: '籃' },
+      wheels:     { emoji: '🚗', unit: '個輪子', groupName: '輛' },
+      fingers:    { emoji: '🖐️', unit: '根手指', groupName: '隻手' },
+      eggs:       { emoji: '🥚', unit: '顆雞蛋', groupName: '盒' },
+      days:       { emoji: '📅', unit: '天',     groupName: '星期' },
+      octopus:    { emoji: '🐙', unit: '隻腳',   groupName: '隻章魚' },
+      donuts:     { emoji: '🍩', unit: '個甜甜圈', groupName: '盒' },
+      empty_plate:{ emoji: '🍽️', unit: '顆餅乾', groupName: '盤' },
+      strawberry: { emoji: '🍓', unit: '顆草莓', groupName: '盤' },
+      candy_bag:  { emoji: '🍬', unit: '顆糖果', groupName: '袋' }
+    };
+    const meta = ICON_META[iconType] || ICON_META.fingers;
+
+    function renderGroupBadge(idx, highlight) {
+      return `
+        <div class="inline-flex flex-col items-center justify-center rounded-xl border-2 px-2 py-1.5 min-w-[54px] ${highlight ? 'bg-emerald-50 border-emerald-400 ring-2 ring-emerald-200' : 'bg-[#FFFDF7] border-[#EEDAB6]'}">
+          <div class="text-xl leading-none">${meta.emoji}</div>
+          <div class="text-[11px] font-black ${highlight ? 'text-emerald-800' : 'text-[#7A3B08]'} mt-0.5">${per} ${per === 0 ? '顆' : ''}</div>
+          <div class="text-[9px] font-bold text-[#9A6B42]">第 ${idx + 1} ${meta.groupName}</div>
+        </div>
+      `;
+    }
+
+    /* ---- 模式 1：分組連加 → 乘法（誰在相加放被乘數！） ---- */
+    if (mode === 'group_add') {
+      if (typeof vState.mcShown !== 'number') {
+        vState.mcShown = groups === 0 ? 0 : (cfg.startShown || 1);
+      }
+      const shown = vState.mcShown;
+      const addStr = shown === 0
+        ? '0 組（沒有拿任何一組）'
+        : Array.from({ length: shown }, () => per).join(' ＋ ');
+
+      container.innerHTML = `
+        <div class="space-y-2 text-center max-w-[480px] mx-auto">
+          ${groups > 0 ? `
+            <div class="flex flex-wrap justify-center gap-1.5">
+              <button type="button" id="mc-add" class="${shown < groups ? 'btn-amber-3d' : 'btn-cream'} px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-black cursor-pointer" ${shown >= groups ? 'disabled' : ''}>
+                ${shown < groups ? `➕ 再數 1 ${meta.groupName}（${shown + 1}/${groups}）` : `✅ 共數完 ${groups} ${meta.groupName}！`}
+              </button>
+              <button type="button" id="mc-all" class="btn-cream px-3 py-1.5 rounded-full text-xs sm:text-sm font-black cursor-pointer">
+                👀 全部展開
+              </button>
+              <button type="button" id="mc-reset" class="btn-cream px-3 py-1.5 rounded-full text-xs sm:text-sm font-black cursor-pointer">
+                ↩️ 重數
+              </button>
+            </div>
+          ` : ''}
+
+          <div class="flex flex-wrap justify-center gap-1.5 py-1">
+            ${shown === 0
+              ? `<div class="rounded-xl bg-slate-50 border-2 border-dashed border-slate-300 px-4 py-3 text-xs font-black text-slate-500">0 ${meta.groupName}（一組也沒有！）</div>`
+              : Array.from({ length: shown }, (_, i) => renderGroupBadge(i, i === shown - 1 && shown > 1)).join('')}
+          </div>
+
+          <div class="rounded-2xl bg-[#FFF8E6] border-2 border-[#EEDAB6] px-3 py-2 space-y-1">
+            <div class="text-xs sm:text-sm font-black text-[#7A3B08]">
+              連加：${addStr}
+            </div>
+            <div class="text-xs sm:text-sm font-black text-emerald-700">
+              ${per} 有 ${shown} 個（${per} 的 ${shown} 倍）→ 記作 <span class="px-1.5 py-0.5 rounded bg-emerald-100">${per} × ${shown}</span>
+            </div>
+            <div class="text-[11px] font-bold text-[#8A5A32]">
+              📌 <span class="text-amber-800 font-black">${per}（被乘數：誰在加）</span> × <span class="text-sky-700 font-black">${shown}（乘數：有幾個）</span> ＝ 積
+            </div>
+          </div>
+        </div>
+      `;
+      const addBtn = container.querySelector('#mc-add');
+      if (addBtn) {
+        addBtn.addEventListener('click', () => {
+          if (vState.mcShown < groups) {
+            MathKit.SoundFX.click();
+            vState.mcShown += 1;
+            renderMulConcept(container, cfg, vState);
+          }
+        });
+      }
+      const allBtn = container.querySelector('#mc-all');
+      if (allBtn) {
+        allBtn.addEventListener('click', () => {
+          MathKit.SoundFX.click();
+          vState.mcShown = groups;
+          renderMulConcept(container, cfg, vState);
+        });
+      }
+      const resetBtn = container.querySelector('#mc-reset');
+      if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+          MathKit.SoundFX.click();
+          vState.mcShown = 1;
+          renderMulConcept(container, cfg, vState);
+        });
+      }
+      return;
+    }
+
+    /* ---- 模式 2：倍數差比較（例如 5×6 比 5×2 多出幾個 5） ---- */
+    if (mode === 'mul_diff') {
+      const big = cfg.big || 6;
+      const small = cfg.small || 2;
+      const showDiff = !!vState.mcDiff;
+      container.innerHTML = `
+        <div class="space-y-2 text-center max-w-[480px] mx-auto">
+          <button type="button" id="mc-diff-btn" class="${showDiff ? 'btn-cream' : 'btn-amber-3d'} px-4 py-1.5 rounded-full text-xs sm:text-sm font-black cursor-pointer">
+            ${showDiff ? '↩️ 恢復原本顏色' : `🔍 圈出「${per}×${big}」比「${per}×${small}」多出來的部分！`}
+          </button>
+          <div class="rounded-2xl bg-[#FFFDF7] border-2 border-[#EEDAB6] p-2.5 space-y-2 text-left">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-xs font-black text-amber-800 w-12 shrink-0">${per} × ${small}：</span>
+              ${Array.from({ length: small }, () => `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-lg bg-amber-100 border border-amber-300 text-xs font-black">${meta.emoji}${per}</span>`).join('')}
+            </div>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-xs font-black text-emerald-800 w-12 shrink-0">${per} × ${big}：</span>
+              ${Array.from({ length: big }, (_, i) => {
+                const isExtra = i >= small;
+                return `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-lg text-xs font-black ${showDiff && isExtra ? 'bg-emerald-200 border-2 border-emerald-500 text-emerald-900' : 'bg-amber-100 border border-amber-300'}">${meta.emoji}${per}</span>`;
+              }).join('')}
+            </div>
+          </div>
+          <div class="text-xs sm:text-sm font-extrabold ${showDiff ? 'text-emerald-700' : 'text-[#6B3A18]'}">
+            ${showDiff
+              ? `✨ 綠色框起來的地方，就是多出來的 ${big}−${small} ＝ ${big - small} 個 ${per}！`
+              : `比比看上下兩排，${per}×${big} 比 ${per}×${small} 多了幾個 ${per}？`}
+          </div>
+        </div>
+      `;
+      container.querySelector('#mc-diff-btn').addEventListener('click', () => {
+        MathKit.SoundFX.click();
+        vState.mcDiff = !vState.mcDiff;
+        renderMulConcept(container, cfg, vState);
+      });
+      return;
+    }
+
+    /* ---- 模式 3：認識「被乘數 × 乘數 ＝ 積」位置名稱 (term_intro) ---- */
+    const focus = vState.mcTerm || 0;
+    const prod = per * groups;
+    container.innerHTML = `
+      <div class="space-y-2 text-center max-w-[460px] mx-auto">
+        <div class="flex flex-wrap justify-center gap-1.5">
+          ${Array.from({ length: groups }, (_, i) => renderGroupBadge(i, false)).join('')}
+        </div>
+        <div class="rounded-2xl bg-[#FFFDF7] border-2 border-[#EEDAB6] p-2.5 space-y-1.5">
+          <div class="text-xs font-black text-[#7A3B08]">📌 點數字認識乘法位置名稱：</div>
+          <div class="flex items-center justify-center gap-2 flex-wrap">
+            <button type="button" data-mt="1" class="px-3 py-1 rounded-xl border-2 cursor-pointer ${focus === 1 ? 'bg-amber-200 border-amber-600' : 'bg-amber-50 border-amber-200'}">
+              <div class="text-lg font-black text-[#4A2002]">${per}</div>
+              <div class="text-[11px] font-black text-amber-800">被乘數</div>
+            </button>
+            <span class="text-lg font-black text-[#7A3B08]">×</span>
+            <button type="button" data-mt="2" class="px-3 py-1 rounded-xl border-2 cursor-pointer ${focus === 2 ? 'bg-sky-200 border-sky-600' : 'bg-sky-50 border-sky-200'}">
+              <div class="text-lg font-black text-[#0C4A6E]">${groups}</div>
+              <div class="text-[11px] font-black text-sky-700">乘數</div>
+            </button>
+            <span class="text-lg font-black text-[#7A3B08]">＝</span>
+            <button type="button" data-mt="3" class="px-3 py-1 rounded-xl border-2 cursor-pointer ${focus === 3 ? 'bg-emerald-200 border-emerald-600' : 'bg-emerald-50 border-emerald-200'}">
+              <div class="text-lg font-black text-emerald-900">${cfg.hideProd ? '？' : prod}</div>
+              <div class="text-[11px] font-black text-emerald-700">積</div>
+            </button>
+          </div>
+          <div class="text-xs font-bold text-[#6B3A18]">
+            ${focus === 1 ? `「被乘數」＝ 誰在重複相加（每 ${meta.groupName} 有 ${per} 個）` :
+              focus === 2 ? `「乘數」＝ 有幾個、幾倍（總共有 ${groups} ${meta.groupName}）` :
+              focus === 3 ? `「積」＝ 乘出來的總結果！` :
+              `口訣：被乘數（誰在加）× 乘數（有幾個）＝ 積！`}
+          </div>
+        </div>
+      </div>
+    `;
+    container.querySelectorAll('[data-mt]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        MathKit.SoundFX.click();
+        vState.mcTerm = Number(btn.dataset.mt);
+        renderMulConcept(container, cfg, vState);
+      });
+    });
+  }
+
   /* 分派入口 */
   function renderVisual(container, visualCfg, vState, onChange) {
     if (!visualCfg) { container.innerHTML = ''; return; }
@@ -4809,6 +5378,8 @@
       case 'frac_div_lab': return renderFracDivLab(container, visualCfg, vState);
       case 'frac_mul_grid': return renderFracMulGrid(container, visualCfg, vState);
       case 'decimal_mul_lab': return renderDecimalMulLab(container, visualCfg, vState);
+      case 'vertical_arith': return renderVerticalArith(container, visualCfg, vState);
+      case 'mul_concept': return renderMulConcept(container, visualCfg, vState);
       default: container.innerHTML = '';
     }
   }

@@ -141,6 +141,23 @@
       opacity: 0;
       pointer-events: none;
     }
+
+    @keyframes mulBounce {
+      0%, 100% { transform: translateY(0) rotate(0deg) scale(1); }
+      35% { transform: translateY(-10px) rotate(-6deg) scale(1.08); }
+      70% { transform: translateY(-4px) rotate(6deg) scale(1.04); }
+    }
+    @keyframes noteFloat {
+      0% { opacity: 0; transform: translateY(6px) scale(0.8); }
+      40% { opacity: 1; }
+      100% { opacity: 0; transform: translateY(-20px) scale(1.15); }
+    }
+    .mul-dancer-active {
+      animation: mulBounce 0.55s ease-in-out infinite;
+    }
+    .mul-note-float {
+      animation: noteFloat 1.1s ease-out infinite;
+    }
   </style>
 </head>
 <body>
@@ -165,17 +182,23 @@
         <span class="px-2 py-0.5 rounded-full bg-[#FFD25A] text-[#2B1808] text-xs font-black tabular-nums" id="hud-room-prog">0/15</span>
       </button>
 
-      <div class="flex items-center gap-1.5">
+      <div class="flex items-center gap-1.5 flex-wrap">
         <button id="btn-compass" type="button"
           class="pointer-events-auto compass-pill h-9 px-3 rounded-full text-xs sm:text-sm font-black flex items-center gap-1.5 cursor-pointer">
           <span id="compass-arrow">🧭</span>
-          <span id="compass-text" class="truncate max-w-[140px] sm:max-w-[200px]">找最近的夥伴</span>
+          <span id="compass-text" class="truncate max-w-[130px] sm:max-w-[190px]">找最近的夥伴</span>
         </button>
 
         <button id="btn-bgm" type="button" title="切換村莊背景音樂" aria-label="切換村莊背景音樂"
-          class="pointer-events-auto village-glass h-9 px-3 rounded-full text-xs sm:text-sm font-black flex items-center gap-1 cursor-pointer shrink-0">
+          class="pointer-events-auto village-glass h-9 px-2.5 sm:px-3 rounded-full text-xs sm:text-sm font-black flex items-center gap-1 cursor-pointer shrink-0">
           <span id="bgm-icon">🎵</span>
           <span id="bgm-label" class="hidden sm:inline">音樂</span>
+        </button>
+
+        <button id="btn-mul-song" type="button" title="可可動物九九乘法歌謠舞台" aria-label="開啟九九乘法歌謠舞台"
+          class="pointer-events-auto village-glass h-9 px-2.5 sm:px-3 rounded-full text-xs sm:text-sm font-black flex items-center gap-1 cursor-pointer shrink-0">
+          <span>🎶</span>
+          <span>乘法歌</span>
         </button>
       </div>
     </div>
@@ -311,6 +334,70 @@
     </div>
   </div>
 
+  <!-- 🎵 可可動物九九乘法歌謠舞台（100% 原創 Web Audio 輕快旋律＋動物跳舞＋卡拉 OK 歌詞，零版權疑慮） -->
+  <div id="mul-song-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-[#141E28]/70 backdrop-blur-sm">
+    <div class="bg-[#FFFDF7] border-[3px] border-[#6B3A18] rounded-3xl max-w-lg w-full max-h-[92dvh] flex flex-col overflow-hidden shadow-2xl anim-pop">
+      <div class="px-4 py-3 border-b-2 border-[#F1DFC0] bg-gradient-to-r from-[#FFF4D1] to-[#FFE7B3] flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="text-2xl shrink-0">🎤</span>
+          <div class="min-w-0">
+            <h2 class="text-base sm:text-lg font-black text-[#4A2002] truncate">可可動物九九乘法歌謠舞台</h2>
+            <p class="text-[11px] sm:text-xs font-bold text-[#8A5A32]">原創輕快節奏・跟著可可與夥伴邊跳邊唱！</p>
+          </div>
+        </div>
+        <button id="btn-close-mul-song" type="button"
+          class="btn-cream w-9 h-9 rounded-full text-base font-black cursor-pointer shrink-0">✕</button>
+      </div>
+
+      <div class="p-3.5 sm:p-4 space-y-3 overflow-y-auto">
+        <!-- 選擇乘法段數 -->
+        <div id="mul-song-tabs" class="flex flex-wrap justify-center gap-1.5"></div>
+
+        <!-- 動物音樂舞台動畫區 -->
+        <div class="relative rounded-2xl bg-gradient-to-b from-[#E0F2FE] via-[#FEF9C3] to-[#D9F99D] border-2 border-[#EEDAB6] pt-4 pb-3 px-2 overflow-hidden text-center">
+          <div id="mul-song-notes" class="hidden absolute inset-x-0 top-1.5 flex justify-around pointer-events-none text-lg font-black text-amber-500">
+            <span class="mul-note-float">♪</span>
+            <span class="mul-note-float" style="animation-delay:0.35s">♫</span>
+            <span class="mul-note-float" style="animation-delay:0.7s">🎵</span>
+          </div>
+          <div id="mul-song-cast" class="flex items-end justify-center gap-2.5 sm:gap-4 min-h-[62px]">
+            <span class="mul-dancer text-3xl sm:text-4xl inline-block" style="animation-delay:0.1s">🐰</span>
+            <span class="mul-dancer text-3xl sm:text-4xl inline-block" style="animation-delay:0.25s">🐶</span>
+            <span id="mul-song-koko" class="mul-dancer inline-flex items-center justify-center" style="animation-delay:0s"></span>
+            <span class="mul-dancer text-3xl sm:text-4xl inline-block" style="animation-delay:0.35s">🦊</span>
+            <span class="mul-dancer text-3xl sm:text-4xl inline-block" style="animation-delay:0.18s">🐥</span>
+          </div>
+          <!-- 卡拉 OK 當前歌詞大看板 -->
+          <div class="mt-2 rounded-xl bg-white/90 border-2 border-amber-300 px-3 py-2 shadow-sm">
+            <div id="mul-song-lyric" class="text-xl sm:text-2xl font-black text-[#B45309] tracking-wider">點「▶ 開始歡唱」一起背！</div>
+            <div id="mul-song-eq" class="text-sm sm:text-base font-extrabold text-emerald-700 mt-0.5 tabular-nums"></div>
+            <div id="mul-song-dots" class="text-xs sm:text-sm mt-1 leading-snug"></div>
+          </div>
+        </div>
+
+        <!-- 播放控制列 -->
+        <div class="flex flex-wrap items-center justify-center gap-2">
+          <button id="btn-mul-play" type="button"
+            class="btn-honey px-5 py-2 rounded-full text-sm sm:text-base font-black cursor-pointer">
+            ▶ 開始歡唱
+          </button>
+          <button id="btn-mul-speed" type="button"
+            class="btn-cream px-3.5 py-2 rounded-full text-xs sm:text-sm font-black cursor-pointer">
+            🐢 速度：適中
+          </button>
+          <button id="btn-mul-voice" type="button"
+            class="btn-cream px-3.5 py-2 rounded-full text-xs sm:text-sm font-black cursor-pointer">
+            🗣️ 語音跟念：開
+          </button>
+        </div>
+
+        <!-- 9 句歌謠進度格（可單點任一句跟唱） -->
+        <div id="mul-song-grid" class="grid grid-cols-3 gap-1.5 text-center"></div>
+      </div>
+    </div>
+  </div>
+
   <script src="./assets/shared-kit.js?v=20261207m"></script>
   <script src="./assets/gate-puzzles.js?v=20261207f"></script>
   <script src="./assets/stray-kittens.js?v=20261207q"></script>
@@ -430,6 +517,61 @@
           thanks: ['上午中午下午全分清楚了！', '可可是小小時間管理員 ⏰'],
           questAsk: '咕咕！太陽月亮一直轉，快進屋陪我玩 24 小時時間軸和時鐘！',
           href: './units/play.html?unit=early-low-5&from=campus'
+        },
+        {
+          unitId: 'early-low-6', zone: 'low', name: '50以內直式屋', icon: '🧮', topic: '50以內加減', total: 7,
+          x: 520, y: 1265, sprite: 'cottage_terracotta', scale: 0.66, badgeColor: '#D16A47',
+          npcType: 'shiba', npcName: '直式柴犬',
+          murmurs: ['個位對齊個位、十位對齊十位！', '個位滿 10 要進 1 到十位！', '不夠減要跟十位借 10 喔！'],
+          thanks: ['50 以內直式全都難不倒你！', '進位借位小達人 🧮'],
+          questAsk: '汪！我把被加數跟借位標示搞混了，快進屋一起用錢幣練直式！',
+          href: './units/play.html?unit=early-low-6&from=campus'
+        },
+        {
+          unitId: 'early-low-7', zone: 'low', name: '200以內換錢館', icon: '💵', topic: '200以內加減', total: 7,
+          x: 215, y: 1280, sprite: 'cottage_bakery', scale: 0.66, badgeColor: '#E89D3C',
+          npcType: 'bunny', npcName: '換錢小兔',
+          murmurs: ['百位代表 100 元紙鈔喔！', '十位不夠借？先跟百位借！', '看慢速動畫學連續借位！'],
+          thanks: ['哇！連續借位也完全學會了！', '可可是換錢小高手 💵'],
+          questAsk: '可可救命！103 − 28 十位是 0 怎麼借位呀？快進館看換錢動畫！',
+          href: './units/play.html?unit=early-low-7&from=campus'
+        },
+        {
+          unitId: 'mul-low-1', zone: 'low', name: '2-5乘法樂園', icon: '🖐️', topic: '九九乘法①', total: 7,
+          x: 205, y: 600, sprite: 'cottage_bakery', scale: 0.66, badgeColor: '#E89D3C',
+          npcType: 'chick', npcName: '手指小雞',
+          murmurs: ['誰在相加就放被乘數！', '5＋5＋5 就是 5 × 3 喔！', '5×6 比 5×2 多幾個 5？'],
+          thanks: ['2、3、4、5 的乘法全過關！', '乘法概念超清楚 🖐️'],
+          questAsk: '嗶嗶！數手指和橘子籃變乘法算式好有趣，快進屋跟我玩！',
+          href: './units/play.html?unit=mul-low-1&from=campus'
+        },
+        {
+          unitId: 'mul-low-2', zone: 'low', name: '6-9乘法探險屋', icon: '🐙', topic: '九九乘法②', total: 7,
+          x: 215, y: 880, sprite: 'cottage_slate', scale: 0.66, badgeColor: '#5C85A6',
+          npcType: 'fox', npcName: '章魚小狐',
+          murmurs: ['一隻章魚 8 隻腳，6 隻幾隻腳？', '被乘數 × 乘數 ＝ 積！', '7×8 比 7×5 多 3 個 7！'],
+          thanks: ['6、7、8、9 的乘法難不倒你！', '九九乘法大將軍 🐙'],
+          questAsk: '可可！雞蛋盒、章魚腳和甜甜圈盒等著你來算乘法喔！',
+          href: './units/play.html?unit=mul-low-2&from=campus'
+        },
+        {
+          unitId: 'mul-low-3', zone: 'low', name: '0-1-10乘法屋', icon: '🍬', topic: '九九乘法③', total: 7,
+          x: 525, y: 940, sprite: 'cottage_terracotta', scale: 0.66, badgeColor: '#D16A47',
+          npcType: 'bunny', npcName: '糖果小兔',
+          murmurs: ['5 個空盤子還是 0 顆餅乾！', '1 乘以 7 還是 7 喔！', '一袋 10 顆糖，4 袋 40 顆！'],
+          thanks: ['0、1、10 的乘法全破解！', '乘法全能冠軍 🍬'],
+          questAsk: '可可快來！空盤子 0 顆和糖果 10 顆的神奇乘法等你來解謎！',
+          href: './units/play.html?unit=mul-low-3&from=campus'
+        },
+        {
+          unitId: 'mul-song-stage', zone: 'low', name: '九九乘法歌謠舞台', icon: '🎤', topic: '音樂活動', total: 0,
+          isSongStage: true,
+          x: 530, y: 520, sprite: 'cottage_belltower', scale: 0.65, badgeColor: '#F59E0B',
+          npcType: 'owl', npcName: '音樂指揮官',
+          murmurs: ['🎶 二一得二、二二得四～', '快來跟動物夥伴唱乘法歌！', '原創輕快節奏，邊跳邊背！'],
+          thanks: ['大家一起唱乘法歌最開心了！'],
+          questAsk: '歡迎來到動物歌謠舞台！可可和夥伴們準備好原創音樂，一起邊跳邊唱九九乘法吧！',
+          href: '#mul-song-stage'
         },
         {
           unitId: 'frac-low-1', zone: 'low', name: '分數探險屋', icon: '🍕', topic: '分數', total: 6,
@@ -721,18 +863,20 @@
         return Array.isArray(entry.solvedIds) ? entry.solvedIds.length : 0;
       }
       function isRoomDone(unitId, total) {
+        if (!total || total <= 0) return false;
         const entry = progress[unitId];
         return !!(entry && entry.completed) || roomSolved(unitId) >= total;
       }
+      const QUEST_COTTAGES = COTTAGES.filter(c => !c.isSongStage);
       function zoneStats(zoneId) {
-        const list = COTTAGES.filter(c => c.zone === zoneId);
+        const list = QUEST_COTTAGES.filter(c => c.zone === zoneId);
         return { done: list.filter(c => isRoomDone(c.unitId, c.total)).length, total: list.length };
       }
 
       function computeAchievements() {
         const meta = loadMeta();
-        const doneRooms = COTTAGES.filter(c => isRoomDone(c.unitId, c.total));
-        const totalSolved = COTTAGES.reduce((s, c) => s + roomSolved(c.unitId), 0);
+        const doneRooms = QUEST_COTTAGES.filter(c => isRoomDone(c.unitId, c.total));
+        const totalSolved = QUEST_COTTAGES.reduce((s, c) => s + roomSolved(c.unitId), 0);
         const z1 = zoneStats('low'), z2 = zoneStats('mid'), z3 = zoneStats('high');
         return [
           { id: 'walker',    icon: '🐾', name: '村莊探險新手',   desc: '在可可數學村莊踏出第一步', unlocked: !!meta.hasWalked },
@@ -740,11 +884,11 @@
           { id: 'gate_high', icon: '✨', name: '星空魔方陣大師', desc: '解開 3×3 魔方陣開放高年級石橋', unlocked: !!meta.unlockedHigh },
           { id: 'first',     icon: '⭐', name: '熱心小幫手',     desc: '成功幫助任意 1 位村莊夥伴', unlocked: doneRooms.length >= 1 },
           { id: 'gifted',    icon: '🌟', name: '鐘樓解謎大師',   desc: '幫博士貓頭鷹破完 13 道資優題', unlocked: isRoomDone('middle-gifted', 13) },
-          { id: 'low',       icon: '🌱', name: '陽光果園救星',   desc: '幫助低年級區全部 6 位夥伴', unlocked: z1.done === z1.total },
-          { id: 'mid',       icon: '🌿', name: '鐘樓學院救星',   desc: '幫助中年級區全部 6 位夥伴', unlocked: z2.done === z2.total },
-          { id: 'high',      icon: '🌳', name: '溪畔星空救星',   desc: '幫助高年級區全部 6 位夥伴', unlocked: z3.done === z3.total },
+          { id: 'low',       icon: '🌱', name: '陽光果園救星',   desc: `幫助低年級區全部 ${z1.total} 位夥伴`, unlocked: z1.done === z1.total },
+          { id: 'mid',       icon: '🌿', name: '鐘樓學院救星',   desc: `幫助中年級區全部 ${z2.total} 位夥伴`, unlocked: z2.done === z2.total },
+          { id: 'high',      icon: '🌳', name: '溪畔星空救星',   desc: `幫助高年級區全部 ${z3.total} 位夥伴`, unlocked: z3.done === z3.total },
           { id: 'scholar',   icon: '🏅', name: '解題小達人',     desc: '全村累計幫夥伴解開 30 題以上', unlocked: totalSolved >= 30 },
-          { id: 'legend',    icon: '👑', name: '可可村莊英雄',   desc: '全村 18 位動物夥伴全數過關', unlocked: doneRooms.length === COTTAGES.length }
+          { id: 'legend',    icon: '👑', name: '可可村莊英雄',   desc: `全村 ${QUEST_COTTAGES.length} 位動物夥伴全數過關`, unlocked: doneRooms.length === QUEST_COTTAGES.length }
         ];
       }
 
@@ -768,8 +912,8 @@
           toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
         }
         document.getElementById('hud-ach').textContent = `${list.filter(a => a.unlocked).length}/${list.length}`;
-        const doneCount = COTTAGES.filter(c => isRoomDone(c.unitId, c.total)).length;
-        document.getElementById('hud-room-prog').textContent = `${doneCount}/${COTTAGES.length}`;
+        const doneCount = QUEST_COTTAGES.filter(c => isRoomDone(c.unitId, c.total)).length;
+        document.getElementById('hud-room-prog').textContent = `${doneCount}/${QUEST_COTTAGES.length}`;
       }
 
       /* =====================================================================
@@ -2096,18 +2240,29 @@
 
         if (hit.kind === 'cottage') {
           const c = hit.data;
-          const solved = roomSolved(c.unitId);
-          const done = solved >= c.total;
-          portrait.textContent = NPC_PORTRAIT[c.npcType] || '🐾';
-          speaker.textContent = `${c.npcName}・${c.name}`;
-          pill.textContent = done ? '★ 已完成' : '❗ 求助';
-          pill.className = `px-2 py-0.5 rounded-full text-white text-xs font-black ${done ? 'bg-emerald-500' : 'bg-amber-500'}`;
-          prog.textContent = `${solved}/${c.total} 題`;
-          acceptBtn.textContent = done ? '▶ 再玩一次！' : '▶ 進屋幫忙解題！';
-          acceptBtn.className = btnCls;
-          startTypewriter(textEl, done
-            ? `「謝謝可可幫忙！想再進來挑戰一次隨時找我喔！」`
-            : `「${c.questAsk}」`);
+          if (c.isSongStage) {
+            portrait.textContent = '🎤';
+            speaker.textContent = `${c.npcName}・${c.name}`;
+            pill.textContent = '🎵 音樂活動';
+            pill.className = 'px-2 py-0.5 rounded-full bg-amber-500 text-white text-xs font-black';
+            prog.textContent = '原創節奏・可可合唱團';
+            acceptBtn.textContent = '🎶 開始唱九九乘法歌！';
+            acceptBtn.className = btnCls;
+            startTypewriter(textEl, `「${c.questAsk}」`);
+          } else {
+            const solved = roomSolved(c.unitId);
+            const done = solved >= c.total;
+            portrait.textContent = NPC_PORTRAIT[c.npcType] || '🐾';
+            speaker.textContent = `${c.npcName}・${c.name}`;
+            pill.textContent = done ? '★ 已完成' : '❗ 求助';
+            pill.className = `px-2 py-0.5 rounded-full text-white text-xs font-black ${done ? 'bg-emerald-500' : 'bg-amber-500'}`;
+            prog.textContent = `${solved}/${c.total} 題`;
+            acceptBtn.textContent = done ? '▶ 再玩一次！' : '▶ 進屋幫忙解題！';
+            acceptBtn.className = btnCls;
+            startTypewriter(textEl, done
+              ? `「謝謝可可幫忙！想再進來挑戰一次隨時找我喔！」`
+              : `「${c.questAsk}」`);
+          }
         } else if (hit.kind === 'plaza_owl') {
           portrait.textContent = '🦉';
           speaker.textContent = '貓頭鷹校長';
@@ -2317,6 +2472,12 @@
       function executeInteract() {
         if (!activeInteract) return;
         if (activeInteract.kind === 'cottage') {
+          if (activeInteract.data.isSongStage) {
+            MathKit.SoundFX.click();
+            closeRpgDialog();
+            openMulSongModal();
+            return;
+          }
           MathKit.SoundFX.start();
           savePos();
           window.location.href = activeInteract.data.href;
@@ -2608,6 +2769,265 @@
       document.getElementById('bag-tab-map').addEventListener('click', () => { MathKit.SoundFX.click(); bagTab = 'map'; renderBag(); });
       document.getElementById('bag-tab-ach').addEventListener('click', () => { MathKit.SoundFX.click(); bagTab = 'ach'; renderBag(); });
       document.getElementById('btn-bag-sound').addEventListener('click', () => { MathKit.SoundFX.toggle(); syncSoundLabel(); });
+
+      /* =====================================================================
+         🎵 可可動物九九乘法歌謠舞台（100% 原創 Web Audio 輕快旋律＋零版權問題）
+         ===================================================================== */
+      const MUL_ZH_DIG = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十'];
+      function mulNumToZh(n) {
+        if (n <= 10) return MUL_ZH_DIG[n];
+        if (n < 20) return '十' + MUL_ZH_DIG[n - 10];
+        const t = Math.floor(n / 10), o = n % 10;
+        return MUL_ZH_DIG[t] + '十' + (o === 0 ? '' : MUL_ZH_DIG[o]);
+      }
+      function mulChantText(a, b) {
+        const p = a * b;
+        if (a === 10) return `十乘${MUL_ZH_DIG[b]}，等於${mulNumToZh(p)}！`;
+        const pZh = p < 10 ? ('得' + MUL_ZH_DIG[p]) : (p === 10 ? '一十' : mulNumToZh(p));
+        return `${MUL_ZH_DIG[a]}${MUL_ZH_DIG[b]}${pZh}！`;
+      }
+
+      const MUL_SONG_TABLES = [2, 3, 4, 5, 6, 7, 8, 9, 1, 10];
+      const MUL_SONG_ICONS = { 1: '🍓', 2: '🥢', 3: '🍊', 4: '🚗', 5: '🖐️', 6: '🥚', 7: '⭐', 8: '🐙', 9: '🍩', 10: '🍬' };
+      // 原創輕快五聲音階兒歌小節（每句 4 拍，完全以數學正弦/三角波即時合成，無版權問題）
+      const ORIGINAL_PENTA_PHRASES = [
+        [523.25, 587.33, 659.25, 783.99], // C5 D5 E5 G5
+        [659.25, 783.99, 880.00, 783.99], // E5 G5 A5 G5
+        [880.00, 783.99, 659.25, 587.33], // A5 G5 E5 D5
+        [659.25, 587.33, 523.25, 659.25], // E5 D5 C5 E5
+        [783.99, 880.00, 1046.5, 880.00], // G5 A5 C6 A5
+        [783.99, 659.25, 587.33, 523.25], // G5 E5 D5 C5
+        [523.25, 659.25, 783.99, 1046.5], // C5 E5 G5 C6
+        [880.00, 783.99, 659.25, 783.99], // A5 G5 E5 G5
+        [1046.5, 880.00, 783.99, 1046.5]  // C6 A5 G5 C6（歡樂收尾）
+      ];
+
+      let mulSongCtx = null;
+      let mulSongTable = 2;
+      let mulSongIdx = -1;
+      let mulSongPlaying = false;
+      let mulSongTimer = null;
+      let mulSongSlow = false; // false=適中(2100ms), true=慢速(2900ms)
+      let mulSongVoice = true;
+      let mulSongBgmWasOn = false;
+
+      function playOriginalPhrase(phraseIdx, beatMs) {
+        try {
+          if (!mulSongCtx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return;
+            mulSongCtx = new AC();
+          }
+          if (mulSongCtx.state === 'suspended') mulSongCtx.resume();
+          const notes = ORIGINAL_PENTA_PHRASES[phraseIdx % ORIGINAL_PENTA_PHRASES.length];
+          const now = mulSongCtx.currentTime;
+          const stepSec = (beatMs / 1000) / 4.4;
+          notes.forEach((freq, i) => {
+            const t = now + i * stepSec;
+            // 木琴清脆音色（三角波＋快速包絡）
+            const osc = mulSongCtx.createOscillator();
+            const gain = mulSongCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.001, t);
+            gain.gain.exponentialRampToValueAtTime(0.16, t + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + stepSec * 0.92);
+            osc.connect(gain);
+            gain.connect(mulSongCtx.destination);
+            osc.start(t);
+            osc.stop(t + stepSec);
+
+            // 輕柔低音節拍（正弦波）
+            if (i === 0 || i === 2) {
+              const bass = mulSongCtx.createOscillator();
+              const bg = mulSongCtx.createGain();
+              bass.type = 'sine';
+              bass.frequency.setValueAtTime(i === 0 ? 196.0 : 261.63, t);
+              bg.gain.setValueAtTime(0.001, t);
+              bg.gain.exponentialRampToValueAtTime(0.09, t + 0.015);
+              bg.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+              bass.connect(bg);
+              bg.connect(mulSongCtx.destination);
+              bass.start(t);
+              bass.stop(t + 0.16);
+            }
+          });
+        } catch (_) {}
+      }
+
+      function speakMulLine(text) {
+        if (!mulSongVoice || !window.speechSynthesis) return;
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'zh-TW';
+          u.rate = mulSongSlow ? 0.85 : 1.05;
+          u.pitch = 1.15;
+          window.speechSynthesis.speak(u);
+        } catch (_) {}
+      }
+
+      function setMulDancersActive(active) {
+        const notes = document.getElementById('mul-song-notes');
+        if (notes) notes.classList.toggle('hidden', !active);
+        document.querySelectorAll('#mul-song-cast .mul-dancer').forEach(el => {
+          el.classList.toggle('mul-dancer-active', active);
+        });
+      }
+
+      function renderMulSongUI() {
+        const tabsEl = document.getElementById('mul-song-tabs');
+        const gridEl = document.getElementById('mul-song-grid');
+        const playBtn = document.getElementById('btn-mul-play');
+        const speedBtn = document.getElementById('btn-mul-speed');
+        const voiceBtn = document.getElementById('btn-mul-voice');
+        if (!tabsEl || !gridEl) return;
+
+        tabsEl.innerHTML = MUL_SONG_TABLES.map(t => `
+          <button type="button" data-ms-tab="${t}"
+            class="${t === mulSongTable ? 'btn-honey' : 'btn-cream'} px-2.5 py-1 rounded-full text-xs sm:text-sm font-black cursor-pointer">
+            ${t} 的乘法
+          </button>
+        `).join('');
+        tabsEl.querySelectorAll('[data-ms-tab]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            MathKit.SoundFX.click();
+            stopMulSong();
+            mulSongTable = Number(btn.dataset.msTab);
+            mulSongIdx = -1;
+            renderMulSongUI();
+            updateMulSongStage(-1);
+          });
+        });
+
+        gridEl.innerHTML = Array.from({ length: 9 }, (_, i) => {
+          const b = i + 1;
+          const active = i === mulSongIdx;
+          return `
+            <button type="button" data-ms-line="${i}"
+              class="rounded-xl border-2 px-2 py-1.5 cursor-pointer transition ${active ? 'bg-amber-200 border-amber-600 scale-105 shadow-md' : 'bg-[#FFFDF7] border-[#EEDAB6] hover:bg-amber-50'}">
+              <div class="text-xs sm:text-sm font-black ${active ? 'text-[#7A3B08]' : 'text-[#4A2002]'}">${mulChantText(mulSongTable, b).replace('！', '')}</div>
+              <div class="text-[11px] font-extrabold text-emerald-700 tabular-nums">${mulSongTable} × ${b} ＝ ${mulSongTable * b}</div>
+            </button>
+          `;
+        }).join('');
+        gridEl.querySelectorAll('[data-ms-line]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.dataset.msLine);
+            stopMulSong();
+            mulSongIdx = idx;
+            renderMulSongUI();
+            updateMulSongStage(idx);
+            playOriginalPhrase(idx, mulSongSlow ? 2600 : 1900);
+            speakMulLine(mulChantText(mulSongTable, idx + 1));
+            setMulDancersActive(true);
+            setTimeout(() => { if (!mulSongPlaying) setMulDancersActive(false); }, 1400);
+          });
+        });
+
+        if (playBtn) playBtn.textContent = mulSongPlaying ? '⏸ 暫停歡唱' : '▶ 開始歡唱';
+        if (speedBtn) speedBtn.textContent = mulSongSlow ? '🐢 速度：慢速' : '🐇 速度：適中';
+        if (voiceBtn) voiceBtn.textContent = mulSongVoice ? '🗣️ 語音跟念：開' : '🔇 語音跟念：關';
+      }
+
+      function updateMulSongStage(idx) {
+        const lyricEl = document.getElementById('mul-song-lyric');
+        const eqEl = document.getElementById('mul-song-eq');
+        const dotsEl = document.getElementById('mul-song-dots');
+        if (idx < 0) {
+          lyricEl.textContent = `準備唱「${mulSongTable} 的乘法」囉！`;
+          eqEl.textContent = '點「▶ 開始歡唱」或點下方任一句一起唱！';
+          dotsEl.textContent = '';
+          return;
+        }
+        const b = idx + 1;
+        const p = mulSongTable * b;
+        const ic = MUL_SONG_ICONS[mulSongTable] || '⭐';
+        lyricEl.textContent = `🎵 ${mulChantText(mulSongTable, b)}`;
+        eqEl.textContent = `${mulSongTable} × ${b} ＝ ${p}（${mulSongTable} 有 ${b} 個）`;
+        dotsEl.textContent = Array.from({ length: b }, () => `${ic}${mulSongTable}`).join(' ＋ ');
+      }
+
+      function stopMulSong() {
+        mulSongPlaying = false;
+        if (mulSongTimer) { clearTimeout(mulSongTimer); mulSongTimer = null; }
+        if (window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (_) {} }
+        setMulDancersActive(false);
+        const playBtn = document.getElementById('btn-mul-play');
+        if (playBtn) playBtn.textContent = '▶ 開始歡唱';
+      }
+
+      function stepMulSong() {
+        if (!mulSongPlaying) return;
+        mulSongIdx = (mulSongIdx + 1) % 9;
+        const beatMs = mulSongSlow ? 2800 : 2100;
+        renderMulSongUI();
+        updateMulSongStage(mulSongIdx);
+        playOriginalPhrase(mulSongIdx, beatMs);
+        speakMulLine(mulChantText(mulSongTable, mulSongIdx + 1));
+        if (mulSongIdx === 8) {
+          mulSongTimer = setTimeout(() => {
+            Confetti.launch(35);
+            stopMulSong();
+          }, beatMs);
+        } else {
+          mulSongTimer = setTimeout(stepMulSong, beatMs);
+        }
+      }
+
+      function openMulSongModal() {
+        const modal = document.getElementById('mul-song-modal');
+        const kokoEl = document.getElementById('mul-song-koko');
+        if (kokoEl && !kokoEl.innerHTML) kokoEl.innerHTML = MathKit.bearSVG('happy', 56);
+        if (window.MathKit && MathKit.VillageBGM) {
+          mulSongBgmWasOn = MathKit.VillageBGM.isEnabled();
+          if (mulSongBgmWasOn) MathKit.VillageBGM.setVolume(0.03);
+        }
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        const jr = document.getElementById('roblox-jump-ring');
+        if (jr) { jr.style.opacity = '0'; jr.style.pointerEvents = 'none'; }
+        mulSongIdx = -1;
+        renderMulSongUI();
+        updateMulSongStage(-1);
+      }
+
+      function closeMulSongModal() {
+        stopMulSong();
+        const modal = document.getElementById('mul-song-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        const jr = document.getElementById('roblox-jump-ring');
+        if (jr) { jr.style.opacity = ''; jr.style.pointerEvents = ''; }
+        if (window.MathKit && MathKit.VillageBGM && mulSongBgmWasOn) {
+          MathKit.VillageBGM.setVolume(0.28);
+        }
+      }
+
+      document.getElementById('btn-mul-song').addEventListener('click', () => { MathKit.SoundFX.click(); openMulSongModal(); });
+      document.getElementById('btn-close-mul-song').addEventListener('click', () => { MathKit.SoundFX.click(); closeMulSongModal(); });
+      document.getElementById('mul-song-modal').addEventListener('click', e => { if (e.target.id === 'mul-song-modal') closeMulSongModal(); });
+      document.getElementById('btn-mul-play').addEventListener('click', () => {
+        if (mulSongPlaying) {
+          stopMulSong();
+        } else {
+          mulSongPlaying = true;
+          mulSongIdx = -1;
+          setMulDancersActive(true);
+          stepMulSong();
+        }
+      });
+      document.getElementById('btn-mul-speed').addEventListener('click', () => {
+        MathKit.SoundFX.click();
+        mulSongSlow = !mulSongSlow;
+        renderMulSongUI();
+      });
+      document.getElementById('btn-mul-voice').addEventListener('click', () => {
+        MathKit.SoundFX.click();
+        mulSongVoice = !mulSongVoice;
+        if (!mulSongVoice && window.speechSynthesis) { try { window.speechSynthesis.cancel(); } catch (_) {} }
+        renderMulSongUI();
+      });
 
       document.getElementById('btn-compass').addEventListener('click', () => {
         const target = getNearestUnsolvedCottage();
