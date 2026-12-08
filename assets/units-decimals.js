@@ -409,7 +409,7 @@ Object.assign(window.MATH_UNITS, {
   },
 
   /* =====================================================================
-     小數＿高年級 1-1：小數乘法進階特訓（積的小數位數與大小判斷）
+     小數＿高年級 1-1：小數乘法直式特訓（末位對齊、整數相乘、除回點小數點）
      ===================================================================== */
   'dec-high-1-1': {
     id: 'dec-high-1-1',
@@ -419,77 +419,110 @@ Object.assign(window.MATH_UNITS, {
     order: 4,
     icon: '✖️',
     title: '小數＿高年級 1-1｜小數乘法進階特訓',
-    coverTitle: '小數乘法特訓營！',
-    coverDesc: '精通小數乘小數的小數點定位與「不用算秒判大小」技巧，\n拿走小數乘法王勳章！',
+    coverTitle: '小數乘法直式特訓！',
+    coverDesc: '掌握「直式對齊末位、不對齊小數點」關鍵！先當整數直接乘，\n再依放大倍數除回（小數位相加）點出小數點！',
     badgeIcon: '✖️',
     badgeName: '小數乘法王勳章',
-    summary: '整數×小數、小數×小數定位、乘數與 1 的大小關係、應用題',
+    summary: '小數×整數末位對齊、直式放大當整數乘與除回點小數點、補 0 陷阱、生活與文字素養題',
     missions: [
       {
         id: 'dh11_1',
-        chapter: '整數 × 小數',
-        prompt: '一顆蘋果重 0.35 公斤，買 4 顆一共重幾公斤？',
-        hint: '先算整數 35 × 4 = 140，再點回 2 位小數 → 1.40 ＝ 1.4 公斤！',
-        visual: { kind: 'decimal_grid', mode: 'hundredths', shaded: 35, clickable: false, caption: '1 顆蘋果 ＝ 0.35 公斤（35 格），4 顆就是 4 個 35 格！' },
+        chapter: '觀念①｜小數 × 整數（末位對齊，不對齊小數點！）',
+        prompt: '一顆蘋果重 0.35 公斤，買 4 顆一共重幾公斤？（點步驟看直式：只需對齊末位，先當 35×4 算完再除回 100 倍！）',
+        hint: '乘法直式不需對齊小數點，末位對齊當整數 35 × 4 ＝ 140，再除回 100 倍（從右往左點 2 位小數）→ 1.40 ＝ 1.4 公斤！',
+        visual: {
+          kind: 'decimal_mul_lab',
+          mode: 'align_compare',
+          a: '0.35', b: '4',
+          aDec: 2, bDec: 0,
+          intA: 35, intB: 4, intProd: 140,
+          finalStr: '1.40', cleanStr: '1.4'
+        },
         inputType: 'number',
         allowDecimal: true,
         unit: '公斤',
         answer: 1.4,
-        answerText: '1.4 公斤'
+        answerText: '1.4 公斤（35×4＝140，除回 100 倍得 1.40）'
       },
       {
         id: 'dh11_2',
-        chapter: '小數 × 小數',
-        prompt: '計算：0.6 × 0.4 ＝ ？',
-        hint: '6 × 4 = 24，兩個乘數各有 1 位小數（共 2 位小數），所以答案是 0.24！',
-        visual: { kind: 'decimal_grid', mode: 'hundredths', shaded: 24, clickable: false, hideReadout: true, caption: '橫 0.6 × 直 0.4，數數看塗色部分佔了百格板的幾格？' },
+        chapter: '直式基礎｜一位小數 × 一位小數',
+        prompt: '用直式「末位對齊」計算：1.2 × 0.4 ＝ ？（兩數各放大 10 倍，積要除回 100 倍，也就是 1＋1＝2 位小數！）',
+        hint: '末位對齊當 12 × 4 ＝ 48，被乘數與乘數各放大 10 倍（共 100 倍），積除回 100 倍從右往左數 2 位 → 0.48！',
+        visual: {
+          kind: 'decimal_mul_lab',
+          mode: 'vert_mul',
+          a: '1.2', b: '0.4',
+          aDec: 1, bDec: 1,
+          intA: 12, intB: 4, intProd: 48,
+          finalStr: '0.48'
+        },
         inputType: 'number',
         allowDecimal: true,
-        answer: 0.24,
-        answerText: '0.24'
+        answer: 0.48,
+        answerText: '0.48（12×4＝48，共 1＋1＝2 位小數）'
       },
       {
         id: 'dh11_3',
-        chapter: '小數位數陷阱',
-        prompt: '計算：0.2 × 0.3 ＝ ？（小心不要少補 0 喔！）',
-        hint: '2 × 3 = 6，但總共要有 2 位小數，前面要補一個 0 → 0.06！',
-        visual: { kind: 'decimal_grid', mode: 'hundredths', shaded: 6, clickable: false, hideReadout: true },
+        chapter: '直式關鍵｜小數位數不同，一樣末位對齊！',
+        prompt: '1.25 有 2 位小數、0.3 有 1 位小數，直式要「末位對齊」而不是對齊小數點！請問 1.25 × 0.3 ＝ ？',
+        hint: '末位 5 和 3 對齊！125 × 3 ＝ 375，共放大 100×10＝1000 倍，積除回 1000 倍（2＋1＝3 位小數）→ 0.375！',
+        visual: {
+          kind: 'decimal_mul_lab',
+          mode: 'vert_mul',
+          a: '1.25', b: '0.3',
+          aDec: 2, bDec: 1,
+          intA: 125, intB: 3, intProd: 375,
+          finalStr: '0.375'
+        },
         inputType: 'number',
         allowDecimal: true,
-        answer: 0.06,
-        answerText: '0.06'
+        answer: 0.375,
+        answerText: '0.375（125×3＝375，共 2＋1＝3 位小數）'
       },
       {
         id: 'dh11_4',
-        chapter: '好朋友速算',
-        prompt: '計算：2.5 × 0.4 ＝ ？',
-        hint: '25 × 4 = 100，總共點 2 位小數變成 1.00，也就是 1！',
-        visual: { kind: 'place_value', baseValue: 2.5, interactive: false },
+        chapter: '直式補 0 陷阱｜位數不夠前面補 0',
+        prompt: '用直式計算：0.25 × 0.3 ＝ ？（25×3＝75 只有兩位數，要從右往左點 2＋1＝3 位小數，前面不夠位要補 0 喔！）',
+        hint: '25 × 3 ＝ 75，總共要有 2＋1＝3 位小數（÷1000），往左數 3 位不夠要在前面補 0 → 0.075！',
+        visual: {
+          kind: 'decimal_mul_lab',
+          mode: 'vert_mul',
+          a: '0.25', b: '0.3',
+          aDec: 2, bDec: 1,
+          intA: 25, intB: 3, intProd: 75,
+          finalStr: '0.075'
+        },
         inputType: 'number',
         allowDecimal: true,
-        answer: 1,
-        answerText: '1'
+        answer: 0.075,
+        answerText: '0.075（75 往左點 3 位小數補 0）'
       },
       {
         id: 'dh11_5',
-        chapter: '不計算秒判大小',
-        prompt: '不用真的算出來！請問「8.4 × 0.85」的答案會比 8.4 大還是小？',
-        hint: '乘數 0.85「小於 1」，任何正數乘以小於 1 的數，結果都會變小喔！',
-        visual: { kind: 'place_value', baseValue: 8.4, interactive: false },
-        inputType: 'choice',
-        choices: [
-          { label: '比 8.4 大', value: 'gt' },
-          { label: '比 8.4 小', value: 'lt' },
-          { label: '等於 8.4', value: 'eq' }
-        ],
-        answer: 'lt',
-        answerText: '比 8.4 小（因為乘數 0.85 < 1）'
+        chapter: '直式實戰｜二位數乘法與去尾 0',
+        prompt: '直式實戰！計算：2.4 × 1.5 ＝ ？（末位對齊當 24×15 算完，再點回 1＋1＝2 位小數，末尾的 0 可省略！）',
+        hint: '當整數算 24 × 15 ＝ 360，再除回 100 倍（從右往左數 1＋1＝2 位）→ 3.60 ＝ 3.6！',
+        visual: {
+          kind: 'decimal_mul_lab',
+          mode: 'vert_mul',
+          a: '2.4', b: '1.5',
+          aDec: 1, bDec: 1,
+          intA: 24, intB: 15,
+          partials: ['120', '24'],
+          intProd: 360,
+          finalStr: '3.60', cleanStr: '3.6'
+        },
+        inputType: 'number',
+        allowDecimal: true,
+        answer: 3.6,
+        answerText: '3.6（24×15＝360 → 3.60 ＝ 3.6）'
       },
       {
         id: 'dh11_6',
-        chapter: '生活面積應用',
+        chapter: '生活面積素養｜長方形貼紙',
         prompt: '一張長方形貼紙長 1.5 公分、寬 0.8 公分，面積是多少平方公分？',
-        hint: '15 × 8 = 120，兩個數各有 1 位小數（共 2 位），點回小數點得 1.20 ＝ 1.2 平方公分！',
+        hint: '末位對齊先算 15 × 8 ＝ 120，兩個數各有 1 位小數（共 1＋1＝2 位），點回小數點得 1.20 ＝ 1.2 平方公分！',
         visual: { kind: 'story_scene', scene: 'rect_dec_area' },
         inputType: 'number',
         allowDecimal: true,
@@ -501,7 +534,7 @@ Object.assign(window.MATH_UNITS, {
         id: 'dh11_7',
         chapter: '文字素養｜文具店買貼紙',
         prompt: '一張星光貼紙賣 12.5 元，可可買了 4 張貼紙後，拿出 100 元付帳，請問老闆應該找回幾元？',
-        hint: '先算 4 張貼紙的價錢：12.5 × 4 ＝ 50 元，再算找回的錢：100 − 50 ＝ 50 元！',
+        hint: '先用小數×整數算 4 張貼紙：125 × 4 ＝ 500，點回 1 位小數得 50.0 ＝ 50 元，再算找回 100 − 50 ＝ 50 元！',
         visual: { kind: 'expr_builder', nums: ['100', '12.5', '4'], ops: ['＋', '−', '×', '÷', '(', ')'], targetVal: 50 },
         inputType: 'number',
         unit: '元',

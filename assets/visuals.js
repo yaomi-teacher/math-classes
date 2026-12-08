@@ -4570,6 +4570,214 @@
     });
   }
 
+  /* =====================================================================
+     20. 高年級小數乘法直式互動教具 (decimal_mul_lab)
+         支援 2 種模式：
+         - align_compare: 小數×整數引入（對比「加減對齊小數點 vs 乘法末位對齊」＋3步驟直式）
+         - vert_mul:      小數×小數直式（①末位對齊 → ②放大當整數乘 → ③除回10/100/1000倍點小數點）
+     ===================================================================== */
+  function renderDecimalMulLab(container, cfg, vState) {
+    const mode = cfg.mode || 'vert_mul';
+    const aStr = String(cfg.a);
+    const bStr = String(cfg.b);
+    const aDec = cfg.aDec || 0;
+    const bDec = cfg.bDec || 0;
+    const totalDec = aDec + bDec;
+    const intA = cfg.intA;
+    const intB = cfg.intB;
+    const intProd = cfg.intProd;
+    const partials = cfg.partials || null; // 例如 ['120', '24']（第二層左移 1 位）
+    const finalStr = cfg.finalStr;
+    const cleanStr = cfg.cleanStr || null;
+
+    if (typeof vState.dmStep !== 'number') vState.dmStep = 0; // 0=末位對齊, 1=放大當整數乘, 2=除回點小數點
+    const step = vState.dmStep;
+
+    const aFactor = Math.pow(10, aDec);
+    const bFactor = Math.pow(10, bDec);
+    const totalFactor = Math.pow(10, totalDec);
+
+    // 輔助：把數字字串以末位對齊畫在固定欄寬上（小數點畫在欄位邊界，不佔數字欄寬）
+    const colW = 19;
+    const rightX = 166; // 最右邊末位數字的中心 X
+
+    function drawRightAlignedNumber(str, y, opts) {
+      const o = opts || {};
+      const color = o.color || '#3E2009';
+      const dotColor = o.dotColor || '#DC2626';
+      const shiftCols = o.shiftCols || 0; // 兩位數乘法第二層部分積往左移 1 格
+      const hideDot = !!o.hideDot;
+      const highlightPadCount = o.highlightPadCount || 0; // 前面補 0 的紅色高亮個數
+      const strikeLastZero = !!o.strikeLastZero;
+
+      const dotIdx = str.indexOf('.');
+      const digits = str.replace('.', '');
+      const len = digits.length;
+      let out = '';
+
+      for (let i = 0; i < len; i++) {
+        const colFromRight = (len - 1 - i) + shiftCols;
+        const cx = rightX - colFromRight * colW;
+        const isPadZero = i < highlightPadCount;
+        const fill = isPadZero ? '#DC2626' : color;
+        out += `<text x="${cx}" y="${y}" text-anchor="middle" font-size="18" font-weight="900" font-family="ui-monospace, Menlo, monospace" fill="${fill}">${digits[i]}</text>`;
+        if (strikeLastZero && i === len - 1 && digits[i] === '0') {
+          out += `<line x1="${cx - 6}" y1="${y - 12}" x2="${cx + 6}" y2="${y + 2}" stroke="#EF4444" stroke-width="2.2" stroke-linecap="round"/>`;
+        }
+      }
+
+      if (dotIdx !== -1 && !hideDot) {
+        // 小數點在 digits 中第 dotIdx 個字元之前（也就是右邊數來 len - dotIdx 格的左邊界）
+        const colsRightOfDot = (len - dotIdx) + shiftCols;
+        const dx = rightX - colsRightOfDot * colW + colW / 2;
+        out += `<circle cx="${dx}" cy="${y - 2}" r="2.7" fill="${dotColor}"/>`;
+      }
+      return out;
+    }
+
+    // 計算垂直座標
+    const yA = 46;
+    const yB = 72;
+    const yLine1 = 82;
+    const hasPartials = Array.isArray(partials) && partials.length > 0;
+    const yP1 = 104;
+    const yP2 = 126;
+    const yLine2 = 135;
+    const yProd = hasPartials ? 158 : 108;
+    const svgH = hasPartials ? 210 : 168;
+
+    // 步驟 0/1/2 要顯示的被乘數與乘數
+    const dispA = step === 1 ? String(intA) : aStr;
+    const dispB = step === 1 ? String(intB) : bStr;
+
+    // 步驟 2（除回點小數點）要顯示的積與紅色跳躍弧線
+    let prodSvg = '';
+    if (step === 0) {
+      prodSvg = `<text x="${rightX - 18}" y="${yProd - 2}" text-anchor="middle" font-size="13" font-weight="900" fill="#94A3B8">？</text>`;
+    } else if (step === 1) {
+      if (hasPartials) {
+        prodSvg += drawRightAlignedNumber(partials[0], yP1, { color: '#64748B' });
+        prodSvg += drawRightAlignedNumber(partials[1], yP2, { color: '#64748B', shiftCols: 1 });
+        prodSvg += `<line x1="72" y1="${yLine2}" x2="${rightX + 14}" y2="${yLine2}" stroke="#78350F" stroke-width="1.8"/>`;
+      }
+      prodSvg += drawRightAlignedNumber(String(intProd), yProd, { color: '#B45309' });
+    } else {
+      if (hasPartials) {
+        prodSvg += drawRightAlignedNumber(partials[0], yP1, { color: '#94A3B8' });
+        prodSvg += drawRightAlignedNumber(partials[1], yP2, { color: '#94A3B8', shiftCols: 1 });
+        prodSvg += `<line x1="72" y1="${yLine2}" x2="${rightX + 14}" y2="${yLine2}" stroke="#78350F" stroke-width="1.8"/>`;
+      }
+      const rawDigitsLen = String(intProd).length;
+      const finalDigitsLen = finalStr.replace('.', '').length;
+      const padCount = Math.max(0, finalDigitsLen - rawDigitsLen);
+      prodSvg += drawRightAlignedNumber(finalStr, yProd, {
+        color: '#047857',
+        dotColor: '#DC2626',
+        highlightPadCount: padCount,
+        strikeLastZero: !!cleanStr
+      });
+
+      // 從最右邊邊界往左畫 totalDec 個紅色跳躍弧線
+      const startEdgeX = rightX + colW / 2;
+      const arcY = yProd + 5;
+      for (let j = 0; j < totalDec; j++) {
+        const x1 = startEdgeX - j * colW;
+        const x2 = startEdgeX - (j + 1) * colW;
+        const mx = (x1 + x2) / 2;
+        prodSvg += `<path d="M ${x1} ${arcY} Q ${mx} ${arcY + 13} ${x2} ${arcY}" fill="none" stroke="#EF4444" stroke-width="1.8" stroke-linecap="round"/>`;
+      }
+      // 落點小箭頭指向新小數點
+      const endX = startEdgeX - totalDec * colW;
+      prodSvg += `<polygon points="${endX},${arcY - 3} ${endX - 3.5},${arcY + 3.5} ${endX + 3.5},${arcY + 3.5}" fill="#EF4444"/>`;
+    }
+
+    // 右側提示標籤（放大倍數 / 小數位數）
+    let rightNotes = '';
+    const noteX = 190;
+    if (step === 0) {
+      rightNotes = `
+        <text x="${noteX}" y="${yA - 2}" font-size="11" font-weight="900" fill="#B45309">${aDec > 0 ? `${aDec} 位小數` : '整數（0 位小數）'}</text>
+        <text x="${noteX}" y="${yB - 2}" font-size="11" font-weight="900" fill="#B45309">${bDec > 0 ? `${bDec} 位小數` : '整數（0 位小數）'}</text>
+        <text x="${noteX}" y="${yLine1 + 20}" font-size="10.5" font-weight="900" fill="#0284C7">← 只需末位對齊！</text>
+      `;
+    } else if (step === 1) {
+      rightNotes = `
+        <text x="${noteX}" y="${yA - 2}" font-size="11" font-weight="900" fill="#EA580C">${aDec > 0 ? `×${aFactor} 變整數 ${intA}` : `維持整數 ${intA}`}</text>
+        <text x="${noteX}" y="${yB - 2}" font-size="11" font-weight="900" fill="#EA580C">${bDec > 0 ? `×${bFactor} 變整數 ${intB}` : `維持整數 ${intB}`}</text>
+        <text x="${noteX}" y="${yProd - 2}" font-size="11" font-weight="900" fill="#B45309">共放大 ${totalFactor} 倍</text>
+      `;
+    } else {
+      rightNotes = `
+        <text x="${noteX}" y="${yA - 2}" font-size="11" font-weight="900" fill="#64748B">${aDec} 位小數</text>
+        <text x="${noteX}" y="${yB - 2}" font-size="11" font-weight="900" fill="#64748B">${bDec} 位小數</text>
+        <text x="${noteX}" y="${yLine1 + 18}" font-size="11" font-weight="900" fill="#DC2626">積 ÷${totalFactor}</text>
+        <text x="${noteX}" y="${yLine1 + 34}" font-size="10.5" font-weight="900" fill="#047857">共 ${aDec}＋${bDec}＝${totalDec} 位小數</text>
+      `;
+    }
+
+    const footText = step === 0
+      ? '乘法直式「對齊末位」就好，不用對齊小數點！'
+      : step === 1
+        ? `先當整數乘：${intA} × ${intB} ＝ ${intProd}（放大 ${totalFactor} 倍）`
+        : (cleanStr
+            ? `✨ 除回 ${totalFactor} 倍點 ${totalDec} 位小數：${finalStr} ＝ ${cleanStr}！`
+            : `✨ 除回 ${totalFactor} 倍：從右往左數 ${aDec}＋${bDec}＝${totalDec} 位點小數點！`);
+
+    // 觀念對決橫幅（僅 mode === 'align_compare' 顯示，強調乘法與加減法差異）
+    const compareBanner = mode === 'align_compare' ? `
+      <div class="grid grid-cols-2 gap-2 max-w-[360px] sm:max-w-[480px] mx-auto text-left text-[11px] sm:text-xs font-extrabold">
+        <div class="rounded-xl bg-rose-50 border border-rose-200 px-2.5 py-1.5 text-rose-700">
+          ❌ 小數加減：才要對齊小數點
+        </div>
+        <div class="rounded-xl bg-emerald-50 border border-emerald-300 px-2.5 py-1.5 text-emerald-800">
+          ✅ 小數乘法：只需「末位對齊」！
+        </div>
+      </div>
+    ` : '';
+
+    container.innerHTML = `
+      <div class="space-y-2 text-center">
+        ${compareBanner}
+        <div class="flex flex-wrap justify-center gap-1.5">
+          <button type="button" id="dm-st-0" class="${step === 0 ? 'btn-amber-3d' : 'btn-cream'} px-3 py-1.5 rounded-full text-xs sm:text-sm font-black cursor-pointer">
+            ① 末位對齊
+          </button>
+          <button type="button" id="dm-st-1" class="${step === 1 ? 'btn-amber-3d' : 'btn-cream'} px-3 py-1.5 rounded-full text-xs sm:text-sm font-black cursor-pointer">
+            ② 當整數乘
+          </button>
+          <button type="button" id="dm-st-2" class="${step === 2 ? 'btn-amber-3d' : 'btn-cream'} px-3 py-1.5 rounded-full text-xs sm:text-sm font-black cursor-pointer">
+            ③ 除回點小數點
+          </button>
+        </div>
+        <svg viewBox="0 0 320 ${svgH}" class="w-full max-w-[360px] sm:max-w-[480px] mx-auto block select-none bg-[#FFFDF7] rounded-2xl border border-[#EEDAB6]">
+          <!-- 末位對齊藍色輔助虛線 -->
+          <line x1="${rightX}" y1="22" x2="${rightX}" y2="${yProd + 8}" stroke="#38BDF8" stroke-width="1.6" stroke-dasharray="4 3" opacity="0.85"/>
+          <text x="${rightX}" y="17" text-anchor="middle" font-size="10" font-weight="900" fill="#0284C7">末位對齊</text>
+
+          <!-- 乘號與直式橫線 -->
+          <text x="80" y="${yB}" text-anchor="middle" font-size="17" font-weight="900" fill="#78350F">×</text>
+          ${drawRightAlignedNumber(dispA, yA, { color: '#3E2009', dotColor: '#B45309' })}
+          ${drawRightAlignedNumber(dispB, yB, { color: '#3E2009', dotColor: '#B45309' })}
+          <line x1="68" y1="${yLine1}" x2="${rightX + 14}" y2="${yLine1}" stroke="#78350F" stroke-width="2.2"/>
+
+          ${prodSvg}
+          ${rightNotes}
+
+          <!-- 底部重點 -->
+          <text x="160" y="${svgH - 12}" text-anchor="middle" font-size="11" font-weight="900" fill="${step === 2 ? '#047857' : '#6B3A18'}">${footText}</text>
+        </svg>
+      </div>
+    `;
+
+    [0, 1, 2].forEach(s => {
+      container.querySelector(`#dm-st-${s}`).addEventListener('click', () => {
+        MathKit.SoundFX.click();
+        vState.dmStep = s;
+        renderDecimalMulLab(container, cfg, vState);
+      });
+    });
+  }
+
   /* 分派入口 */
   function renderVisual(container, visualCfg, vState, onChange) {
     if (!visualCfg) { container.innerHTML = ''; return; }
@@ -4600,6 +4808,7 @@
       case 'story_scene': return renderCircleScene(container, visualCfg.scene, vState);
       case 'frac_div_lab': return renderFracDivLab(container, visualCfg, vState);
       case 'frac_mul_grid': return renderFracMulGrid(container, visualCfg, vState);
+      case 'decimal_mul_lab': return renderDecimalMulLab(container, visualCfg, vState);
       default: container.innerHTML = '';
     }
   }
