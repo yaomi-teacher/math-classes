@@ -2429,6 +2429,236 @@
     });
   }
 
+  /* =====================================================================
+     16. 圓形互動實驗室 (circle_lab：圓心/圓周/半徑/直徑、滾動量圓周動畫、扇形拼長方形)
+     ===================================================================== */
+  function renderCircleLab(container, cfg, vState) {
+    const mode = cfg.mode || 'parts';
+
+    if (mode === 'parts') {
+      if (!vState.partTab) vState.partTab = cfg.defaultTab || 'all';
+      const tab = vState.partTab;
+      const showMany = tab === 'many';
+      const showCenter = tab === 'all' || tab === 'center' || tab === 'both' || tab === 'radius' || tab === 'diameter' || showMany;
+      const showCircum = tab === 'all' || tab === 'circum';
+      const showRadius = tab === 'all' || tab === 'radius' || tab === 'both';
+      const showDiam = tab === 'all' || tab === 'diameter' || tab === 'both';
+
+      const manyLines = showMany ? Array.from({ length: 8 }, (_, i) => {
+        const ang = (i * Math.PI) / 8;
+        const x1 = (110 + Math.cos(ang) * 58).toFixed(1), y1 = (78 + Math.sin(ang) * 58).toFixed(1);
+        const x2 = (110 - Math.cos(ang) * 58).toFixed(1), y2 = (78 - Math.sin(ang) * 58).toFixed(1);
+        return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#F59E0B" stroke-width="2" opacity="0.65"/>`;
+      }).join('') : '';
+
+      const nonDiamHtml = cfg.showNonDiameter ? `
+        <line x1="65" y1="44" x2="155" y2="44" stroke="#E11D48" stroke-width="2.6" stroke-dasharray="5 4"/>
+        <text x="110" y="39" text-anchor="middle" font-size="10" font-weight="900" fill="#BE123C">沒通過圓心 ✕</text>
+      ` : '';
+
+      const noteMap = {
+        all: '圓心在正中央（只有 1 個）；圓周是外圍一圈；半徑連圓心與圓周；直徑通過圓心且兩端在圓周上！',
+        center: '🎯 圓心：圓正中央唯一的那個點，圓規針尖就插在這裡！（只有 1 個）',
+        circum: '⭕ 圓周：圓最外面那一整圈封閉的曲線！',
+        radius: '📏 半徑：從「圓心」連到「圓周」的線段，同一圓內每條半徑都一樣長！',
+        diameter: '↔️ 直徑：必須「通過圓心」且兩端都在圓周上！直徑 ＝ 半徑 × 2。',
+        both: `📏 半徑${cfg.radiusLabel ? `（${cfg.radiusLabel}）` : ''} × 2 ＝ ↔️ 直徑！一條直徑剛好是兩條半徑接起來！`,
+        many: '✨ 只要通過圓心，就能畫出「無限多條」半徑和直徑，而且每一條都一樣長喔！'
+      };
+
+      const tabs = [
+        { k: 'center', l: '🎯 圓心' },
+        { k: 'circum', l: '⭕ 圓周' },
+        { k: 'radius', l: '📏 半徑' },
+        { k: 'diameter', l: '↔️ 直徑' },
+        { k: 'many', l: '✨ 看數量' }
+      ];
+
+      container.innerHTML = `
+        <div class="space-y-2.5 text-center">
+          <div class="flex flex-wrap items-center justify-center gap-1.5">
+            ${tabs.map(t => `
+              <button type="button" data-cl-tab="${t.k}"
+                class="${tab === t.k ? 'btn-amber-3d' : 'btn-cream'} px-2.5 py-1 rounded-full text-xs font-black cursor-pointer">
+                ${t.l}
+              </button>
+            `).join('')}
+          </div>
+          <svg viewBox="0 0 220 156" width="220" height="156" class="mx-auto select-none">
+            <!-- 圓盤底色 -->
+            <circle cx="110" cy="78" r="58" fill="#FFF8E6" stroke="${showCircum ? '#EA580C' : '#C89B65'}" stroke-width="${showCircum ? 5 : 3}"/>
+            ${manyLines}
+            ${nonDiamHtml}
+            ${showDiam ? `
+              <line x1="52" y1="78" x2="168" y2="78" stroke="#0284C7" stroke-width="3.8" stroke-linecap="round"/>
+              <text x="80" y="94" text-anchor="middle" font-size="11" font-weight="900" fill="#0369A1">直徑</text>
+            ` : ''}
+            ${showRadius ? `
+              <line x1="110" y1="78" x2="151" y2="37" stroke="#10B981" stroke-width="3.8" stroke-linecap="round"/>
+              <text x="148" y="64" text-anchor="middle" font-size="11" font-weight="900" fill="#047857">${cfg.radiusLabel || '半徑'}</text>
+            ` : ''}
+            ${showCenter ? `
+              <circle cx="110" cy="78" r="${tab === 'center' ? 7 : 4.8}" fill="#DC2626" stroke="#FFFFFF" stroke-width="2"/>
+              <text x="110" y="110" text-anchor="middle" font-size="10.5" font-weight="900" fill="#B91C1C">${tab === 'center' ? '圓心（唯一 1 個）' : '圓心'}</text>
+            ` : ''}
+          </svg>
+          <div class="rounded-xl bg-[#FFF8E6] border border-[#E4BE82] px-3 py-2 text-xs sm:text-sm font-bold text-[#6B3A18]">
+            ${noteMap[tab] || noteMap.all}
+          </div>
+        </div>
+      `;
+
+      container.querySelectorAll('[data-cl-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          MathKit.SoundFX.click();
+          vState.partTab = (vState.partTab === btn.dataset.clTab) ? 'all' : btn.dataset.clTab;
+          renderCircleLab(container, cfg, vState);
+        });
+      });
+      return;
+    }
+
+    if (mode === 'roll_pi') {
+      const done = !!vState.rolled;
+      const D = 68;
+      const R = D / 2;
+      const startX = 42;
+      const trackY = 92;
+      const endX = startX + D * Math.PI; // ~255.6
+
+      container.innerHTML = `
+        <div class="space-y-2.5 text-center">
+          <div class="flex items-center justify-center gap-2 flex-wrap">
+            <button type="button" id="cl-roll-btn" class="${done ? 'btn-cream' : 'btn-amber-3d'} px-4 py-1.5 rounded-full text-xs sm:text-sm font-black cursor-pointer">
+              ${done ? '↩️ 重設輪子再滾一次' : '▶ 滾動一圈量圓周！'}
+            </button>
+          </div>
+          <svg viewBox="0 0 300 124" class="w-full max-w-[320px] mx-auto block select-none">
+            <!-- 尺軌刻度（1×、2×、3× 直徑） -->
+            <line x1="${startX}" y1="${trackY}" x2="286" y2="${trackY}" stroke="#7C471E" stroke-width="3" stroke-linecap="round"/>
+            ${[0, 1, 2, 3].map(k => {
+              const tx = (startX + k * D).toFixed(1);
+              return `
+                <line x1="${tx}" y1="${trackY - 5}" x2="${tx}" y2="${trackY + 6}" stroke="#7C471E" stroke-width="2.2"/>
+                <text x="${tx}" y="${trackY + 19}" text-anchor="middle" font-size="10" font-weight="900" fill="#6B3A18">${k === 0 ? '0' : `${k}倍直徑`}</text>
+              `;
+            }).join('')}
+            <!-- 展開的金色圓周緞帶 -->
+            <line id="cl-ribbon" x1="${startX}" y1="${trackY - 2}" x2="${done ? endX.toFixed(1) : startX}" y2="${trackY - 2}"
+              stroke="#F59E0B" stroke-width="6" stroke-linecap="round"/>
+            <!-- 滾動圓輪 -->
+            <g id="cl-wheel" transform="translate(${done ? endX.toFixed(1) : startX} ${trackY - R}) rotate(${done ? 360 : 0})">
+              <circle r="${R}" fill="#FEF3C7" stroke="#D97706" stroke-width="4.5"/>
+              <line x1="${-R}" y1="0" x2="${R}" y2="0" stroke="#0284C7" stroke-width="2.5" stroke-dasharray="4 3"/>
+              <line x1="0" y1="0" x2="0" y2="${R}" stroke="#DC2626" stroke-width="3"/>
+              <circle cx="0" cy="${R - 2}" r="4" fill="#DC2626"/>
+              <circle r="3.5" fill="#7C471E"/>
+            </g>
+            <!-- 終點標記 -->
+            <g id="cl-pi-badge" opacity="${done ? 1 : 0}">
+              <rect x="${(endX - 46).toFixed(1)}" y="6" width="92" height="22" rx="11" fill="#10B981"/>
+              <text x="${endX.toFixed(1)}" y="20.5" text-anchor="middle" font-size="10.5" font-weight="900" fill="#FFFFFF">
+                ${cfg.showExactPi ? '約 3.14 倍直徑！' : '3 倍多一點！'}
+              </text>
+            </g>
+          </svg>
+          <div class="text-xs sm:text-sm font-bold text-[#6B3A18]">
+            ${done
+              ? (cfg.showExactPi ? '✨ 滾完一圈剛好落在 3.14 倍直徑處，所以「圓周長 ＝ 直徑 × 3.14」！' : '✨ 看！輪子滾完一整圈，展開的圓周長剛好超過 3 倍直徑一點點！')
+              : '點上方按鈕讓圓輪滾動一整圈，看看紅點再次著地時停在幾倍直徑！'}
+          </div>
+        </div>
+      `;
+
+      const rollBtn = container.querySelector('#cl-roll-btn');
+      const wheel = container.querySelector('#cl-wheel');
+      const ribbon = container.querySelector('#cl-ribbon');
+      const badge = container.querySelector('#cl-pi-badge');
+      let raf = null;
+
+      if (rollBtn) {
+        rollBtn.addEventListener('click', () => {
+          MathKit.SoundFX.click();
+          if (raf) cancelAnimationFrame(raf);
+          if (vState.rolled) {
+            vState.rolled = false;
+            renderCircleLab(container, cfg, vState);
+            return;
+          }
+          rollBtn.disabled = true;
+          rollBtn.textContent = '🛞 滾動測量中…';
+          const t0 = performance.now();
+          const dur = 1400;
+          const step = (ts) => {
+            if (!container.isConnected) return;
+            const rawP = Math.min(1, (ts - t0) / dur);
+            const p = 1 - Math.pow(1 - rawP, 2.2);
+            const cx = startX + (endX - startX) * p;
+            const deg = 360 * p;
+            wheel.setAttribute('transform', `translate(${cx.toFixed(1)} ${trackY - R}) rotate(${deg.toFixed(1)})`);
+            ribbon.setAttribute('x2', cx.toFixed(1));
+            if (rawP < 1) {
+              raf = requestAnimationFrame(step);
+            } else {
+              vState.rolled = true;
+              badge.setAttribute('opacity', '1');
+              renderCircleLab(container, cfg, vState);
+            }
+          };
+          raf = requestAnimationFrame(step);
+        });
+      }
+      return;
+    }
+
+    // mode === 'sector_area'（12 等分扇形剪開拼成近似長方形）
+    const unrolled = !!vState.unrolled;
+    const N = 12;
+    const wedgesCircle = Array.from({ length: N }, (_, i) => {
+      const a1 = (i * 360) / N, a2 = ((i + 1) * 360) / N;
+      const col = i % 2 === 0 ? '#FBBF24' : '#34D399';
+      return `<path d="${slicePath(140, 62, 48, a1, a2)}" fill="${col}" stroke="#7C471E" stroke-width="1.5"/>`;
+    }).join('');
+
+    const rectWedges = Array.from({ length: 6 }, (_, i) => {
+      const bx = 54 + i * 28;
+      return `
+        <polygon points="${bx},96 ${bx + 28},96 ${bx + 14},34" fill="#FBBF24" stroke="#7C471E" stroke-width="1.4"/>
+        <polygon points="${bx + 14},34 ${bx + 42},34 ${bx + 28},96" fill="#34D399" stroke="#7C471E" stroke-width="1.4"/>
+      `;
+    }).join('');
+
+    container.innerHTML = `
+      <div class="space-y-2.5 text-center">
+        <button type="button" id="cl-sector-btn" class="${unrolled ? 'btn-cream' : 'btn-amber-3d'} px-4 py-1.5 rounded-full text-xs sm:text-sm font-black cursor-pointer">
+          ${unrolled ? '↩️ 拼回原本的圓形' : '✂️ 剪開拼成近似長方形！'}
+        </button>
+        <svg viewBox="0 0 280 124" class="w-full max-w-[300px] mx-auto block select-none">
+          ${unrolled ? `
+            ${rectWedges}
+            <text x="145" y="22" text-anchor="middle" font-size="11" font-weight="900" fill="#047857">長 ≈ 半圓周（半徑 × 3.14）</text>
+            <text x="26" y="68" text-anchor="middle" font-size="11" font-weight="900" fill="#B45309">寬＝半徑</text>
+          ` : `
+            ${wedgesCircle}
+            <line x1="140" y1="62" x2="188" y2="62" stroke="#DC2626" stroke-width="3"/>
+            <text x="166" y="55" text-anchor="middle" font-size="11" font-weight="900" fill="#B91C1C">半徑 10</text>
+          `}
+        </svg>
+        <div class="rounded-xl bg-[#FFF8E6] border border-[#E4BE82] px-3 py-1.5 text-xs sm:text-sm font-bold text-[#6B3A18]">
+          ${unrolled
+            ? '✨ 長方形面積 ＝ 長 × 寬 ＝ (半徑 × 3.14) × 半徑 ＝ 半徑 × 半徑 × 3.14！'
+            : '把圓切成好多小扇形再上下交錯拼起來，會變成什麼圖形呢？點按鈕看看！'}
+        </div>
+      </div>
+    `;
+    const btn = container.querySelector('#cl-sector-btn');
+    if (btn) btn.addEventListener('click', () => {
+      MathKit.SoundFX.click();
+      vState.unrolled = !vState.unrolled;
+      renderCircleLab(container, cfg, vState);
+    });
+  }
+
   /* 分派入口 */
   function renderVisual(container, visualCfg, vState, onChange) {
     if (!visualCfg) { container.innerHTML = ''; return; }
@@ -2454,6 +2684,7 @@
       case 'order_ops': return renderOrderOps(container, visualCfg, vState);
       case 'time_day_cycle': return renderTimeDayCycle(container, visualCfg, vState);
       case 'expr_builder': return renderExprBuilder(container, visualCfg, vState);
+      case 'circle_lab': return renderCircleLab(container, visualCfg, vState);
       default: container.innerHTML = '';
     }
   }
