@@ -578,43 +578,43 @@ Object.assign(window.MATH_UNITS, {
     icon: '✖️',
     title: '分數＿高年級 2｜分數乘法特訓',
     coverTitle: '分數乘法工坊！',
-    coverDesc: '用直切 × 橫切面積網格看懂「分子×分子、分母×分母」，\n學會交叉約分與帶分數乘法，打好分數除法基礎！',
+    coverDesc: '先操作「乘整數倍→分子變倍數、分母不變」，再操作「乘單位分數→分母更細」，\n自然統整出「分子×分子、分母×分母」，打好分數除法基礎！',
     badgeIcon: '✖️',
     badgeName: '分數乘法達人勳章',
-    summary: '分數乘整數、面積網格推導分子×分子與分母×分母、交叉約分、帶分數乘法與素養題',
+    summary: '操作整數倍（分子變倍數）與單位分數（分母再細分）→ 統整分子×分子、分母×分母與約分',
     missions: [
       {
         id: 'fhm_1',
-        chapter: '分數 × 整數',
-        prompt: '一包糖果重 3/8 公斤，買 4 包一共重幾公斤？（分母不變、分子乘整數，請填最簡分數）',
-        hint: '(3/8) × 4 ＝ 12/8，分子分母同除以 4 約分成 3/2 公斤！',
-        visual: { kind: 'mixed_pie', num: 12, den: 8, hideAnswer: true },
+        chapter: '觀念①｜乘以整數倍（分子變倍數、分母不變）',
+        prompt: '請點「➕ 再複製 1 倍」操作到 ×3！觀察一條彩帶原本塗了 2/7，變成 3 倍後每格大小（分母）沒變，只有塗的格數（分子）變 3 倍。2/7 × 3 ＝ ？',
+        hint: '每份大小維持 1/7（分母不變），分子從 2 格變 3 倍：2 × 3 ＝ 6 格 → 6/7！',
+        visual: { kind: 'frac_mul_grid', mode: 'mul_int', num: 2, den: 7, mult: 3 },
         inputType: 'fraction',
         requireSimplified: true,
-        answer: '3/2',
-        answerText: '3/2 公斤（1 又 1/2 公斤）'
+        answer: '6/7',
+        answerText: '6/7（分母不變，分子 2×3＝6）'
       },
       {
         id: 'fhm_2',
-        chapter: '面積網格：分子×分子、分母×分母',
-        prompt: '點「✂️ 橫切 2 層取 1 層」！用網格觀察 1/2 × 3/4（也就是 3/4 的一半），重疊格數是「分子×分子」、總格數是「分母×分母」。答案是多少？',
-        hint: '綠色重疊 1 × 3 ＝ 3 格，全部 2 × 4 ＝ 8 格 → (1×3)/(2×4) ＝ 3/8！',
-        visual: { kind: 'frac_mul_grid', n1: 1, d1: 2, n2: 3, d2: 4 },
+        chapter: '觀念②｜乘以單位分數（分母再細分更多等份）',
+        prompt: '依序點「① 橫切 2 層」與「② 取 1 層」！把原本的 3/4 乘以單位分數 1/2，代表每份再細分成 2 等份（分母變 4×2＝8）。請問 3/4 × 1/2 ＝ ？',
+        hint: '乘以單位分數 1/2 就是把原本 4 等份再各切 2 份 → 分母變成 4×2＝8 份，其中取 3 格 ＝ 3/8！',
+        visual: { kind: 'frac_mul_grid', mode: 'mul_unit', n2: 3, d2: 4, d1: 2 },
         inputType: 'fraction',
         requireSimplified: true,
         answer: '3/8',
-        answerText: '3/8（(1×3) / (2×4)）'
+        answerText: '3/8（分母細分 4×2＝8，分子 3×1＝3）'
       },
       {
         id: 'fhm_3',
-        chapter: '真分數 × 真分數（先乘再約分）',
-        prompt: '點按鈕看面積網格！計算 2/3 × 3/5 ＝ ？（記得把結果約分成最簡分數！）',
-        hint: '分子 2 × 3 ＝ 6、分母 3 × 5 ＝ 15，得到 6/15，上下同除以 3 約分成 2/5！',
-        visual: { kind: 'frac_mul_grid', n1: 2, d1: 3, n2: 3, d2: 5 },
+        chapter: '觀念統整③｜分子×分子、分母×分母',
+        prompt: '把前兩關合起來！點「① 橫切 5 層（分母×5）」再點「② 取 4 層（分子×4）」，算算看 2/3 × 4/5 ＝ ？',
+        hint: '先乘以 1/5 讓分母細分成 3×5＝15 份，再乘以 4 倍讓分子變成 2×4＝8 格 → 統整：分子×分子、分母×分母 ＝ 8/15！',
+        visual: { kind: 'frac_mul_grid', mode: 'mul_combine', n2: 2, d2: 3, n1: 4, d1: 5 },
         inputType: 'fraction',
         requireSimplified: true,
-        answer: '2/5',
-        answerText: '2/5（6/15 約分成 2/5）'
+        answer: '8/15',
+        answerText: '8/15（(2×4)/(3×5)）'
       },
       {
         id: 'fhm_4',

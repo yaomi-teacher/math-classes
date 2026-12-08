@@ -4333,11 +4333,194 @@
   }
 
   /* =====================================================================
-     19. 高年級分數乘法面積網格教具 (frac_mul_grid：直切 × 橫切 → 分子×分子 / 分母×分母)
+     19. 高年級分數乘法互動教具 (frac_mul_grid)
+         支援 4 種模式：
+         - mul_int:     分數 × 整數（點擊增加倍數 → 觀察分母不變、只有分子變倍數）
+         - mul_unit:    分數 × 單位分數（兩步驟：先橫切細分分母 → 再取 1 層）
+         - mul_combine: 統整「分母×分母、分子×分子」（兩步驟：先橫切細分分母 → 再取 n 層倍數）
+         - default:     一鍵直切 × 橫切面積網格
      ===================================================================== */
   function renderFracMulGrid(container, cfg, vState) {
-    const n1 = cfg.n1 || 1, d1 = cfg.d1 || 2; // 橫切（取 n1 / d1 層）
-    const n2 = cfg.n2 || 3, d2 = cfg.d2 || 4; // 直切（取 n2 / d2 欄）
+    const mode = cfg.mode || 'default';
+
+    /* ---- 模式 A：乘以整數倍（只有分子變倍數、分母不變） ---- */
+    if (mode === 'mul_int') {
+      const num = cfg.num || 2;
+      const den = cfg.den || 7;
+      const maxK = cfg.mult || 3;
+      if (typeof vState.fmIntK !== 'number') vState.fmIntK = 1;
+      const k = vState.fmIntK;
+
+      const palette = ['#F59E0B', '#38BDF8', '#34D399', '#A78BFA'];
+      const bx = 22, by = 38, bw = 256, bh = 46;
+      const cw = bw / den;
+
+      let cells = '';
+      for (let i = 0; i < den; i++) {
+        const groupIdx = Math.floor(i / num);
+        const isFilled = i < num * k;
+        const fill = isFilled ? palette[groupIdx % palette.length] : '#FFFDF7';
+        cells += `<rect x="${(bx + i * cw).toFixed(1)}" y="${by}" width="${cw.toFixed(1)}" height="${bh}" fill="${fill}" stroke="#78350F" stroke-width="1.8"/>`;
+        if (isFilled) {
+          cells += `<text x="${(bx + i * cw + cw / 2).toFixed(1)}" y="${by + bh / 2 + 4}" text-anchor="middle" font-size="11" font-weight="900" fill="#FFFFFF">1/${den}</text>`;
+        }
+      }
+
+      // 標示每一倍的括弧標籤
+      let groupLabels = '';
+      for (let g = 0; g < k; g++) {
+        const gx1 = bx + g * num * cw + 2;
+        const gx2 = bx + (g + 1) * num * cw - 2;
+        const mid = (gx1 + gx2) / 2;
+        groupLabels += `
+          <line x1="${gx1.toFixed(1)}" y1="${by + bh + 8}" x2="${gx2.toFixed(1)}" y2="${by + bh + 8}" stroke="${palette[g % palette.length]}" stroke-width="2.5" stroke-linecap="round"/>
+          <text x="${mid.toFixed(1)}" y="${by + bh + 22}" text-anchor="middle" font-size="10.5" font-weight="900" fill="#78350F">第 ${g + 1} 倍</text>
+        `;
+      }
+
+      const eqText = k === 1
+        ? `原本 1 倍：${num}/${den}（整條平分 ${den} 格，塗 ${num} 格）`
+        : `${num}/${den} × ${k} ＝ (${num}×${k})/${den} ＝ ${num * k}/${den}`;
+
+      const footText = k < maxK
+        ? `點上方「＋1 倍」，觀察每格大小（分母）有沒有變？`
+        : `✨ 分母不變（仍是 ${den} 格），只有分子變 ${maxK} 倍！`;
+
+      container.innerHTML = `
+        <div class="space-y-2 text-center">
+          <div class="flex flex-wrap justify-center gap-2">
+            <button type="button" id="fm-int-add" class="${k < maxK ? 'btn-amber-3d' : 'btn-cream'} px-4 py-1.5 rounded-full text-xs sm:text-sm font-black cursor-pointer" ${k >= maxK ? 'disabled' : ''}>
+              ${k < maxK ? `➕ 再複製 1 倍（變 ×${k + 1}）` : `✅ 已操作到 ×${maxK} 倍`}
+            </button>
+            <button type="button" id="fm-int-reset" class="btn-cream px-3 py-1.5 rounded-full text-xs sm:text-sm font-black cursor-pointer">
+              ↩️ 重來（×1）
+            </button>
+          </div>
+          <svg viewBox="0 0 300 144" class="w-full max-w-[360px] sm:max-w-[480px] mx-auto block select-none bg-[#FFFDF7] rounded-2xl border border-[#EEDAB6]">
+            <text x="150" y="23" text-anchor="middle" font-size="12" font-weight="900" fill="${k === maxK ? '#047857' : '#B45309'}">${eqText}</text>
+            ${cells}
+            ${groupLabels}
+            <text x="150" y="132" text-anchor="middle" font-size="11" font-weight="900" fill="${k === maxK ? '#047857' : '#6B3A18'}">${footText}</text>
+          </svg>
+        </div>
+      `;
+      const addBtn = container.querySelector('#fm-int-add');
+      if (addBtn) {
+        addBtn.addEventListener('click', () => {
+          if (vState.fmIntK < maxK) {
+            MathKit.SoundFX.click();
+            vState.fmIntK += 1;
+            renderFracMulGrid(container, cfg, vState);
+          }
+        });
+      }
+      container.querySelector('#fm-int-reset').addEventListener('click', () => {
+        MathKit.SoundFX.click();
+        vState.fmIntK = 1;
+        renderFracMulGrid(container, cfg, vState);
+      });
+      return;
+    }
+
+    /* ---- 模式 B & C：兩段式互動（先橫切細分分母 → 再取 1 層或 n 層） ---- */
+    if (mode === 'mul_unit' || mode === 'mul_combine') {
+      const n2 = cfg.n2 || 3, d2 = cfg.d2 || 4; // 原本分數（直切 d2 欄取 n2 欄）
+      const n1 = mode === 'mul_unit' ? 1 : (cfg.n1 || 2); // 乘數分子（取幾層）
+      const d1 = cfg.d1 || 2; // 乘數分母（橫切幾層）
+      if (typeof vState.fmStep !== 'number') vState.fmStep = 0; // 0=原圖, 1=已橫切細分分母, 2=已取層數
+      const step = vState.fmStep;
+
+      const gw = 190, gh = 96, sx = 58, sy = 28;
+      const cw = gw / d2;
+      const rows = step >= 1 ? d1 : 1;
+      const ch = gh / rows;
+
+      let cells = '';
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < d2; c++) {
+          const inCol = c < n2;
+          const inRow = r < n1;
+          let fill = '#FFFDF7';
+          if (step === 0) {
+            if (inCol) fill = '#FDE68A';
+          } else if (step === 1) {
+            if (inCol) fill = '#FDE68A';
+          } else {
+            if (inCol && inRow) fill = '#34D399';
+            else if (inCol) fill = '#FEF3C7';
+            else if (inRow) fill = '#E0F2FE';
+          }
+          cells += `<rect x="${(sx + c * cw).toFixed(1)}" y="${(sy + r * ch).toFixed(1)}" width="${cw.toFixed(1)}" height="${ch.toFixed(1)}" fill="${fill}" stroke="${step >= 1 ? '#475569' : '#B45309'}" stroke-width="${step >= 1 ? 1.5 : 1.8}"/>`;
+        }
+      }
+
+      // 步驟 1 時加上紅色橫切虛線，強調「分母變多份」
+      let cutLines = '';
+      if (step === 1) {
+        for (let r = 1; r < d1; r++) {
+          const y = sy + r * ch;
+          cutLines += `<line x1="${sx - 4}" y1="${y.toFixed(1)}" x2="${sx + gw + 4}" y2="${y.toFixed(1)}" stroke="#EF4444" stroke-width="2" stroke-dasharray="4 3"/>`;
+        }
+      }
+
+      const topText = step === 0
+        ? `原本有 ${n2}/${d2}（直切 ${d2} 份取 ${n2} 份）`
+        : step === 1
+          ? `橫切 ${d1} 層 → 總共變成 ${d2}×${d1}＝${d2 * d1} 小格！`
+          : `${n2}/${d2} × ${n1}/${d1} ＝ (${n2}×${n1})/(${d2}×${d1}) ＝ ${n2 * n1}/${d2 * d1}`;
+
+      const leftText = step === 0 ? '原圖' : step === 1 ? `切 ${d1} 層` : `取 ${n1}/${d1}`;
+
+      const footText = step === 0
+        ? `先點「① 橫切 ${d1} 層」，看分母怎麼變細！`
+        : step === 1
+          ? (mode === 'mul_unit'
+              ? `每格切 ${d1} 份 → 分母變 ${d2}×${d1}＝${d2 * d1}！再點「② 取 1 層」`
+              : `分母變成 ${d2}×${d1}＝${d2 * d1}！再點「② 取 ${n1} 層（分子×${n1}）」`)
+          : (mode === 'mul_unit'
+              ? `✨ 乘以 1/${d1}：分母細分成 ${d2}×${d1}＝${d2 * d1} 份，取 ${n2} 格！`
+              : `✨ 統整：分子 ${n2}×${n1}＝${n2 * n1}，分母 ${d2}×${d1}＝${d2 * d1}！`);
+
+      const btn1Label = `① ✂️ 橫切 ${d1} 層（×1/${d1}）`;
+      const btn2Label = mode === 'mul_unit'
+        ? `② 🎯 取其中 1 層`
+        : `② 🎨 取其中 ${n1} 層（×${n1}）`;
+
+      container.innerHTML = `
+        <div class="space-y-2 text-center">
+          <div class="flex flex-wrap justify-center gap-1.5">
+            <button type="button" id="fm-st-0" class="${step === 0 ? 'btn-amber-3d' : 'btn-cream'} px-3 py-1.5 rounded-full text-xs sm:text-sm font-black cursor-pointer">
+              原圖 ${n2}/${d2}
+            </button>
+            <button type="button" id="fm-st-1" class="${step === 1 ? 'btn-amber-3d' : 'btn-cream'} px-3 py-1.5 rounded-full text-xs sm:text-sm font-black cursor-pointer">
+              ${btn1Label}
+            </button>
+            <button type="button" id="fm-st-2" class="${step === 2 ? 'btn-amber-3d' : 'btn-cream'} px-3 py-1.5 rounded-full text-xs sm:text-sm font-black cursor-pointer">
+              ${btn2Label}
+            </button>
+          </div>
+          <svg viewBox="0 0 300 152" class="w-full max-w-[360px] sm:max-w-[480px] mx-auto block select-none bg-[#FFFDF7] rounded-2xl border border-[#EEDAB6]">
+            <text x="150" y="19" text-anchor="middle" font-size="11.5" font-weight="900" fill="${step === 2 ? '#047857' : step === 1 ? '#DC2626' : '#B45309'}">${topText}</text>
+            ${cells}
+            ${cutLines}
+            <text x="${sx - 8}" y="${sy + gh / 2 + 4}" text-anchor="end" font-size="11" font-weight="900" fill="${step === 2 ? '#047857' : step === 1 ? '#DC2626' : '#94A3B8'}">${leftText}</text>
+            <text x="150" y="143" text-anchor="middle" font-size="11" font-weight="900" fill="${step === 2 ? '#047857' : '#6B3A18'}">${footText}</text>
+          </svg>
+        </div>
+      `;
+      [0, 1, 2].forEach(s => {
+        container.querySelector(`#fm-st-${s}`).addEventListener('click', () => {
+          MathKit.SoundFX.click();
+          vState.fmStep = s;
+          renderFracMulGrid(container, cfg, vState);
+        });
+      });
+      return;
+    }
+
+    /* ---- 預設模式：一鍵直切 × 橫切面積網格 ---- */
+    const n1 = cfg.n1 || 1, d1 = cfg.d1 || 2;
+    const n2 = cfg.n2 || 3, d2 = cfg.d2 || 4;
     const overlaid = !!vState.fmOverlay;
 
     const gw = 192, gh = 104, sx = 58, sy = 26;
@@ -4351,7 +4534,7 @@
         if (!overlaid) {
           if (inCol) fill = '#FDE68A';
         } else {
-          if (inCol && inRow) fill = '#34D399'; // 重疊區域（分子 × 分子）
+          if (inCol && inRow) fill = '#34D399';
           else if (inCol) fill = '#FEF3C7';
           else if (inRow) fill = '#E0F2FE';
         }
@@ -4365,16 +4548,13 @@
           ${overlaid ? `↩️ 先看原本的 ${n2}/${d2}` : `✂️ 橫切 ${d1} 層取 ${n1} 層（× ${n1}/${d1}）！`}
         </button>
         <svg viewBox="0 0 300 154" class="w-full max-w-[360px] sm:max-w-[480px] mx-auto block select-none bg-[#FFFDF7] rounded-2xl border border-[#EEDAB6]">
-          <!-- 上方直切標示（n2 / d2） -->
           <text x="${sx + gw / 2}" y="18" text-anchor="middle" font-size="11.5" font-weight="900" fill="#B45309">
             直切 ${d2} 欄取 ${n2} 欄（${n2}/${d2}）
           </text>
           ${cells}
-          <!-- 左側橫切標示（n1 / d1） -->
           <text x="${sx - 8}" y="${sy + gh / 2 + 4}" text-anchor="end" font-size="11" font-weight="900" fill="${overlaid ? '#047857' : '#94A3B8'}">
             ${overlaid ? `取 ${n1}/${d1}` : `${d1} 層`}
           </text>
-          <!-- 底部結論 -->
           <text x="150" y="146" text-anchor="middle" font-size="11" font-weight="900" fill="${overlaid ? '#047857' : '#6B3A18'}">
             ${overlaid
               ? `✨ 重疊 ${n1}×${n2}＝${n1 * n2} 格，共 ${d1}×${d2}＝${d1 * d2} 格 → (${n1}×${n2})/(${d1}×${d2})`
