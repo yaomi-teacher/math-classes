@@ -303,7 +303,7 @@ Object.assign(window.MATH_UNITS, {
         chapter: '文字素養｜園遊會披薩分裝',
         prompt: '園遊會每個大披薩平分成 6 片，班上同學一共吃了 17 片披薩。請問大家一共吃了「幾個又幾分之幾個」披薩？',
         hint: '17 ÷ 6 ＝ 2 餘 5！代表吃了 2 個完整的披薩，還多吃了 5/6 個，也就是「2 又 5/6 個」！',
-        visual: null,
+        visual: { kind: 'story_scene', scene: 'pizza_17' },
         inputType: 'choice',
         choices: [
           { label: '2 又 3/6 個', value: 'a' },

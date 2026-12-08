@@ -2473,7 +2473,13 @@
       quarter_pizza: ['▶ 動畫切出 1/4 塊', '↩️ 拼回完整披薩'],
       semi_fence: ['▶ 動畫圍一圈籬笆', '↩️ 重播圍籬笆'],
       ring_path: ['▶ 動畫分解大圓減小圓', '↩️ 放回水池重看'],
-      park_path: ['▶ 動畫抽掉步道拼合草地！', '↩️ 放回石頭步道']
+      park_path: ['▶ 動畫抽掉步道拼合草地！', '↩️ 放回石頭步道'],
+      wall_garden: ['▶ 動畫沿三邊圍籬笆！', '↩️ 重播圍籬笆'],
+      ribbon_knot: ['▶ 動畫解開蝴蝶結拉直！', '↩️ 綁回蝴蝶結'],
+      pizza_17: ['▶ 動畫每 6 片裝成 1 整個！', '↩️ 重看分裝'],
+      rect_dec_area: ['▶ 動畫看長 × 寬面積！', '↩️ 重看圖解'],
+      long_jump: ['▶ 動畫看小柴犬跳遠！', '↩️ 重播跳遠'],
+      height_grow: ['▶ 動畫長高 0.07 公尺！', '↩️ 回到去年身高']
     };
     const [playLbl, replayLbl] = btnLabels[scene] || ['▶ 播放動畫提示', '↩️ 重播動畫'];
 
@@ -2673,6 +2679,122 @@
       caption = done
         ? '✨ 抽掉寬 2 公尺步道並把左右草地靠攏合體，剩下的草地就是底 (16 − 2)、高 10 的平行四邊形！'
         : '點按鈕把中間 2 公尺石頭步道抽掉，看看左右兩塊草地拼起來會變成什麼！';
+    } else if (scene === 'wall_garden') {
+      const fLen = 78 + 136 + 78;
+      svgHtml = `
+        <svg viewBox="0 0 296 144" class="w-full max-w-[360px] sm:max-w-[460px] mx-auto block select-none bg-[#FFFDF7] rounded-2xl border border-[#EEDAB6]">
+          <!-- 上方磚牆（靠牆免圍！） -->
+          <rect x="44" y="10" width="208" height="22" rx="4" fill="#CBD5E1" stroke="#64748B" stroke-width="2"/>
+          <text x="148" y="25" text-anchor="middle" font-size="11" font-weight="900" fill="#334155">🧱 牆壁（這面 8 公尺不用圍！）</text>
+          <!-- 綠色長方形菜園 -->
+          <rect x="80" y="32" width="136" height="78" fill="#DCFCE7" stroke="#86EFAC" stroke-width="2"/>
+          <text x="148" y="75" text-anchor="middle" font-size="12" font-weight="900" fill="#166534">🥬 長方形菜園</text>
+          <!-- 三面橘色木頭籬笆（左 5 + 下 8 + 右 5） -->
+          <path id="sc-wg-fence" d="M 80 32 L 80 110 L 216 110 L 216 32" fill="none" stroke="#EA580C" stroke-width="6"
+            stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="${fLen}" stroke-dashoffset="${done ? 0 : fLen}"/>
+          <text x="54" y="74" text-anchor="middle" font-size="11.5" font-weight="900" fill="#C2410C">寬 5</text>
+          <text x="242" y="74" text-anchor="middle" font-size="11.5" font-weight="900" fill="#C2410C">寬 5</text>
+          <text x="148" y="130" text-anchor="middle" font-size="12" font-weight="900" fill="#C2410C">長 8 公尺（共圍三面：5 ＋ 8 ＋ 5）</text>
+        </svg>
+      `;
+      caption = done
+        ? '✨ 上面靠牆不用圍，只要圍「左寬 5 ＋ 下長 8 ＋ 右寬 5」這三面就好！'
+        : '點按鈕沿著菜園圍籬笆，數數看一共圍了哪幾條邊！';
+    } else if (scene === 'ribbon_knot') {
+      const blueEndX = done ? 268 : 196;
+      svgHtml = `
+        <svg viewBox="0 0 296 128" class="w-full max-w-[360px] sm:max-w-[460px] mx-auto block select-none bg-[#FFFDF7] rounded-2xl border border-[#EEDAB6]">
+          <line x1="36" y1="18" x2="36" y2="110" stroke="#CBD5E1" stroke-width="2" stroke-dasharray="4 3"/>
+          <line x1="196" y1="18" x2="196" y2="110" stroke="#CBD5E1" stroke-width="2" stroke-dasharray="4 3"/>
+          <!-- 紅彩帶（拉直） -->
+          <line x1="36" y1="42" x2="196" y2="42" stroke="#EF4444" stroke-width="8" stroke-linecap="round"/>
+          <text x="116" y="28" text-anchor="middle" font-size="11" font-weight="900" fill="#B91C1C">紅彩帶（原本就拉直）</text>
+          <!-- 藍彩帶（解開蝴蝶結會變長） -->
+          <line id="sc-rk-blue" x1="36" y1="86" x2="${blueEndX}" y2="86" stroke="#0284C7" stroke-width="8" stroke-linecap="round"/>
+          <g id="sc-rk-bows" opacity="${done ? 0 : 1}">
+            <ellipse cx="92" cy="76" rx="10" ry="6" fill="#38BDF8" stroke="#0369A1" stroke-width="2"/>
+            <ellipse cx="106" cy="76" rx="10" ry="6" fill="#38BDF8" stroke="#0369A1" stroke-width="2"/>
+            <ellipse cx="144" cy="76" rx="10" ry="6" fill="#38BDF8" stroke="#0369A1" stroke-width="2"/>
+            <ellipse cx="158" cy="76" rx="10" ry="6" fill="#38BDF8" stroke="#0369A1" stroke-width="2"/>
+          </g>
+          <text x="148" y="114" text-anchor="middle" font-size="11.5" font-weight="900" fill="#0369A1">${done ? '✨ 蝴蝶結解開拉直後，藍彩帶多出好長一段！' : '藍彩帶（中間藏了兩個大蝴蝶結）'}</text>
+        </svg>
+      `;
+      caption = fmt(done
+        ? '✨ 藍彩帶把藏在蝴蝶結裡的長度全部拉直後，變得比紅彩帶更長喔！'
+        : '點按鈕把藍彩帶上的兩個蝴蝶結解開拉直，比比看哪一條比較長！');
+    } else if (scene === 'pizza_17') {
+      const pCenters = [66, 148, 230];
+      const slicesSvg = pCenters.map((cx, pIdx) => {
+        const fillCnt = pIdx < 2 ? 6 : 5;
+        return Array.from({ length: 6 }, (_, s) => {
+          const a1 = s * 60, a2 = (s + 1) * 60;
+          const filled = s < fillCnt;
+          return `<path d="${slicePath(cx, 62, 32, a1, a2)}" fill="${filled ? '#FBBF24' : '#FFF8E6'}" stroke="#B45309" stroke-width="1.6"/>`;
+        }).join('') + `<text x="${cx}" y="110" text-anchor="middle" font-size="11" font-weight="900" fill="${pIdx < 2 ? '#047857' : '#C2410C'}" opacity="${done ? 1 : 0}">${pIdx < 2 ? '6片＝1個' : '剩5片＝5/6個'}</text>`;
+      }).join('');
+      svgHtml = `
+        <svg viewBox="0 0 296 126" class="w-full max-w-[360px] sm:max-w-[460px] mx-auto block select-none bg-[#FFFDF7] rounded-2xl border border-[#EEDAB6]">
+          ${slicesSvg}
+          <text x="148" y="20" text-anchor="middle" font-size="11.5" font-weight="900" fill="#7C471E">共 17 片披薩（每 6 片裝成 1 整個）</text>
+        </svg>
+      `;
+      caption = done
+        ? '✨ 17 片可以裝滿 2 個完整披薩（12 片），還剩下 5 片（5/6 個）！'
+        : '數數看 17 片披薩每 6 片湊成 1 整個，能湊成幾個完整披薩又多幾片？';
+    } else if (scene === 'rect_dec_area') {
+      svgHtml = `
+        <svg viewBox="0 0 296 136" class="w-full max-w-[360px] sm:max-w-[460px] mx-auto block select-none bg-[#FFFDF7] rounded-2xl border border-[#EEDAB6]">
+          <rect id="sc-rda-fill" x="78" y="34" width="150" height="80" rx="6" fill="#FDE68A" fill-opacity="${done ? 0.9 : 0.28}" stroke="#B45309" stroke-width="3"/>
+          <line x1="178" y1="34" x2="178" y2="114" stroke="#D97706" stroke-width="1.8" stroke-dasharray="4 3" opacity="${done ? 0.85 : 0.35}"/>
+          <text x="153" y="24" text-anchor="middle" font-size="12.5" font-weight="900" fill="#7C471E">長 ＝ 1.5 cm</text>
+          <text x="44" y="78" text-anchor="middle" font-size="12.5" font-weight="900" fill="#0369A1">寬 0.8</text>
+          <text id="sc-rda-txt" x="153" y="79" text-anchor="middle" font-size="13" font-weight="900" fill="#92400E" opacity="${done ? 1 : 0.45}">面積 ＝ 1.5 × 0.8</text>
+        </svg>
+      `;
+      caption = done
+        ? '✨ 長方形面積 ＝ 長 × 寬 ＝ 1.5 × 0.8，先算 15 × 8 ＝ 120 再點兩位小數！'
+        : '點按鈕把貼紙鋪滿，觀察長方形面積怎麼用「長 × 寬」計算！';
+    } else if (scene === 'long_jump') {
+      const shibaX = done ? 214 : 154;
+      svgHtml = `
+        <svg viewBox="0 0 296 124" class="w-full max-w-[360px] sm:max-w-[460px] mx-auto block select-none bg-[#FFFDF7] rounded-2xl border border-[#EEDAB6]">
+          <line x1="34" y1="88" x2="264" y2="88" stroke="#7C471E" stroke-width="3" stroke-linecap="round"/>
+          ${[1.0, 1.2, 1.4, 1.6, 1.8, 2.0].map((v, i) => {
+            const x = 44 + i * 40;
+            return `<line x1="${x}" y1="82" x2="${x}" y2="94" stroke="#7C471E" stroke-width="2"/><text x="${x}" y="110" text-anchor="middle" font-size="10" font-weight="900" fill="#6B3A18">${v.toFixed(1)}</text>`;
+          }).join('')}
+          <!-- 可可 1.4m -->
+          <circle cx="124" cy="88" r="5" fill="#F59E0B"/>
+          <text x="124" y="74" text-anchor="middle" font-size="10.5" font-weight="900" fill="#B45309">🐱 可可 1.4</text>
+          <!-- 小柴犬 +0.3m -->
+          <path id="sc-lj-arc" d="M 124 84 Q 154 34 184 84" fill="none" stroke="#10B981" stroke-width="3" stroke-dasharray="5 3" opacity="${done ? 1 : 0}"/>
+          <circle id="sc-lj-dot" cx="${done ? 184 : 124}" cy="88" r="5.5" fill="#10B981"/>
+          <text id="sc-lj-lbl" x="184" y="42" text-anchor="middle" font-size="11" font-weight="900" fill="#047857" opacity="${done ? 1 : 0}">🐕 小柴（＋0.3）</text>
+          <text x="84" y="44" text-anchor="middle" font-size="10" font-weight="800" fill="#94A3B8">🐰 小兔少 0.2（干擾資訊）</text>
+        </svg>
+      `;
+      caption = done
+        ? '✨ 題目問的是「小柴犬」：從可可的 1.4 公尺再往前多跳 0.3 公尺 → 1.4 ＋ 0.3！'
+        : '點按鈕看小柴犬比可可多跳 0.3 公尺，往數線右邊跳到哪裡！';
+    } else if (scene === 'height_grow') {
+      const barTop = done ? 34 : 58;
+      svgHtml = `
+        <svg viewBox="0 0 296 132" class="w-full max-w-[360px] sm:max-w-[460px] mx-auto block select-none bg-[#FFFDF7] rounded-2xl border border-[#EEDAB6]">
+          <rect x="64" y="58" width="52" height="54" rx="8" fill="#FDE68A" stroke="#D97706" stroke-width="2.4"/>
+          <text x="90" y="88" text-anchor="middle" font-size="12" font-weight="900" fill="#92400E">🦊 去年</text>
+          <text x="90" y="126" text-anchor="middle" font-size="11" font-weight="900" fill="#7C471E">1.28 公尺</text>
+          <!-- 今年身高柱 -->
+          <rect id="sc-hg-bar" x="172" y="${barTop}" width="52" height="${112 - barTop}" rx="8" fill="#A7F3D0" stroke="#059669" stroke-width="2.4"/>
+          <line x1="116" y1="58" x2="232" y2="58" stroke="#D97706" stroke-width="1.8" stroke-dasharray="4 3"/>
+          <text x="198" y="88" text-anchor="middle" font-size="12" font-weight="900" fill="#065F46">🦊 今年</text>
+          <text id="sc-hg-up" x="198" y="24" text-anchor="middle" font-size="11.5" font-weight="900" fill="#047857" opacity="${done ? 1 : 0}">↑ 長高 0.07 公尺</text>
+          <text x="198" y="126" text-anchor="middle" font-size="11" font-weight="900" fill="#047857">${done ? '1.28 ＋ 0.07 ＝ ？' : '今年身高 ＝ ？'}</text>
+        </svg>
+      `;
+      caption = done
+        ? '✨ 小心 7 公分是 0.07 公尺（不是 0.7）！在去年 1.28 公尺上再加 0.07 公尺！'
+        : '點按鈕看小狐狸今年比去年長高 7 公分（0.07 公尺）的變化！';
     }
 
     host.innerHTML = `
@@ -2776,6 +2898,35 @@
           if (rightEl) rightEl.setAttribute('transform', `translate(${(-24 * p2).toFixed(1)} 0)`);
           if (l0) l0.setAttribute('opacity', Math.max(0, 1 - p2 * 2).toFixed(2));
           if (l1) l1.setAttribute('opacity', p2.toFixed(2));
+        } else if (scene === 'wall_garden') {
+          const f = host.querySelector('#sc-wg-fence');
+          if (f) f.setAttribute('stroke-dashoffset', ((78 + 136 + 78) * (1 - p)).toFixed(1));
+        } else if (scene === 'ribbon_knot') {
+          const b = host.querySelector('#sc-rk-blue');
+          const bows = host.querySelector('#sc-rk-bows');
+          if (b) b.setAttribute('x2', (196 + 72 * p).toFixed(1));
+          if (bows) bows.setAttribute('opacity', Math.max(0, 1 - p * 1.8).toFixed(2));
+        } else if (scene === 'rect_dec_area') {
+          const fill = host.querySelector('#sc-rda-fill');
+          const txt = host.querySelector('#sc-rda-txt');
+          if (fill) fill.setAttribute('fill-opacity', (0.28 + 0.62 * p).toFixed(2));
+          if (txt) txt.setAttribute('opacity', (0.45 + 0.55 * p).toFixed(2));
+        } else if (scene === 'long_jump') {
+          const dot = host.querySelector('#sc-lj-dot');
+          const arc = host.querySelector('#sc-lj-arc');
+          const lbl = host.querySelector('#sc-lj-lbl');
+          if (dot) dot.setAttribute('cx', (124 + 60 * p).toFixed(1));
+          if (arc) arc.setAttribute('opacity', p.toFixed(2));
+          if (lbl) lbl.setAttribute('opacity', Math.max(0, (raw - 0.5) / 0.5).toFixed(2));
+        } else if (scene === 'height_grow') {
+          const bar = host.querySelector('#sc-hg-bar');
+          const up = host.querySelector('#sc-hg-up');
+          const topY = 58 - 24 * p;
+          if (bar) {
+            bar.setAttribute('y', topY.toFixed(1));
+            bar.setAttribute('height', (112 - topY).toFixed(1));
+          }
+          if (up) up.setAttribute('opacity', p.toFixed(2));
         }
 
         if (raw < 1) {
@@ -3959,6 +4110,7 @@
       case 'expr_builder': return renderExprBuilder(container, visualCfg, vState);
       case 'circle_lab': return renderCircleLab(container, visualCfg, vState);
       case 'decimal_div_lab': return renderDecimalDivLab(container, visualCfg, vState);
+      case 'story_scene': return renderCircleScene(container, visualCfg.scene, vState);
       default: container.innerHTML = '';
     }
   }

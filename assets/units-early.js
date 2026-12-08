@@ -260,7 +260,7 @@
         chapter: '文字素養｜打結彩帶比長短',
         prompt: '紅彩帶和藍彩帶兩端對齊一樣寬，可是藍彩帶中間打了兩個大蝴蝶結，紅彩帶拉得直直的。把蝴蝶結全部解開拉直後，哪一條彩帶其實比較長？',
         hint: '打蝴蝶結會藏住很多彩帶喔！解開拉直後，原本打結的藍彩帶會比紅彩帶更長！',
-        visual: null,
+        visual: { kind: 'story_scene', scene: 'ribbon_knot' },
         inputType: 'choice',
         choices: [
           { label: '🔴 紅彩帶比較長', value: 'red' },

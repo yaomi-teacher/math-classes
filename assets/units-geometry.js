@@ -89,7 +89,7 @@ Object.assign(window.MATH_UNITS, {
         chapter: '文字素養｜靠牆菜園圍籬笆',
         prompt: '農夫有一塊長 8 公尺、寬 5 公尺的長方形菜園，其中一面 8 公尺長的邊靠著牆壁不用圍籬笆，其餘三面要圍木頭籬笆，最少需要幾公尺？',
         hint: '靠牆那邊不用圍！只要把另外三面加起來：寬 5 ＋ 長 8 ＋ 寬 5 ＝ 18 公尺（也可以列成 5 × 2 ＋ 8）！',
-        visual: { kind: 'expr_builder', nums: ['8', '5', '2'], ops: ['＋', '−', '×', '(', ')'], targetVal: 18 },
+        visual: { kind: 'expr_builder', scene: 'wall_garden', nums: ['8', '5', '2'], ops: ['＋', '−', '×', '(', ')'], targetVal: 18 },
         inputType: 'number',
         unit: '公尺',
         answer: 18,
