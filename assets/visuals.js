@@ -858,18 +858,24 @@
       `;
     } else {
       const top = cfg.top || 6, bot = cfg.bottom || 10, h = cfg.height || 5;
-      toggleText = vState.transformed ? '↩ 還原單一梯形' : '✨ 倒拼成大平行四邊形看看！';
-      formulaTip = '梯形面積 ＝ (上底 ＋ 下底) × 高 ÷ 2';
+      const done = !!vState.transformed;
+      toggleText = done ? '↩ 還原單一梯形' : '✨ 倒拼成大平行四邊形看看！';
+      formulaTip = done
+        ? `大平行四邊形的底 ＝ 上底(${top}) ＋ 下底(${bot})，1 塊黃色梯形剛好是一半 → (${top} ＋ ${bot}) × ${h} ÷ 2`
+        : '梯形面積 ＝ (上底 ＋ 下底) × 高 ÷ 2';
       svgBody = `
         <polygon points="55,32 135,32 165,120 35,120" fill="#FDE68A" stroke="#7A3B08" stroke-width="3" stroke-linejoin="round"/>
-        ${vState.transformed ? `
-          <polygon points="135,32 265,32 245,120 165,120" fill="#BFDBFE" fill-opacity="0.75" stroke="#2563EB" stroke-width="2.5" stroke-dasharray="5 3"/>
+        ${done ? `
+          <polygon points="135,32 265,32 245,120 165,120" fill="#BFDBFE" fill-opacity="0.78" stroke="#2563EB" stroke-width="2.5" stroke-dasharray="5 3"/>
+          <!-- 倒拼藍色梯形的上、下底標示（對照為什麼要「上底 ＋ 下底」） -->
+          <text x="200" y="23" text-anchor="middle" font-size="13" font-weight="900" fill="#7A3B08">＋ 下底 = ${bot} cm</text>
+          <text x="205" y="142" text-anchor="middle" font-size="13" font-weight="900" fill="#0284C7">＋ 上底 = ${top} cm</text>
         ` : ''}
         <line x1="55" y1="32" x2="55" y2="120" stroke="#E11D48" stroke-width="2.6" stroke-dasharray="5 3"/>
         <rect x="55" y="108" width="12" height="12" fill="none" stroke="#E11D48" stroke-width="2"/>
         <text x="95" y="23" text-anchor="middle" font-size="13" font-weight="900" fill="#0284C7">上底 = ${top} cm</text>
         <text x="100" y="142" text-anchor="middle" font-size="13" font-weight="900" fill="#7A3B08">下底 = ${bot} cm</text>
-        <text x="90" y="80" font-size="13" font-weight="900" fill="#E11D48">高 = ${h} cm</text>
+        <text x="100" y="80" text-anchor="middle" font-size="13" font-weight="900" fill="#E11D48">高 = ${h} cm</text>
       `;
     }
 
