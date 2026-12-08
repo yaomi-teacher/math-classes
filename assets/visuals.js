@@ -4146,11 +4146,11 @@
           <svg viewBox="0 0 300 132" class="w-full max-w-[360px] sm:max-w-[480px] mx-auto block select-none bg-[#FFFDF7] rounded-2xl border border-[#EEDAB6]">
             ${rects}
             ${cut ? `<line x1="${sx - 8}" y1="${sy + cellH / 2}" x2="${sx + cols * cellW + 8}" y2="${sy + cellH / 2}" stroke="#DC2626" stroke-width="2.8" stroke-dasharray="6 4"/>` : ''}
-            <text x="150" y="18" text-anchor="middle" font-size="11.5" font-weight="900" fill="${cut ? '#047857' : '#7C471E'}">
-              ${cut ? '橫切一刀變 8 格（分母 4×2＝8），取上面一半（綠色 3 格）！' : '原本的 3/4 塊巧克力（平分成 4 格，塗色 3 格）'}
+            <text x="150" y="18" text-anchor="middle" font-size="11" font-weight="900" fill="${cut ? '#047857' : '#7C471E'}">
+              ${cut ? '切細變 8 格（分母 4×2＝8），取綠色 3 格！' : '原本的 3/4 塊巧克力（4 格中塗色 3 格）'}
             </text>
-            <text x="150" y="120" text-anchor="middle" font-size="12" font-weight="900" fill="${cut ? '#B91C1C' : '#6B3A18'}">
-              ${cut ? '✨ 3/4 ÷ 2 ＝ 3 / (4×2) ＝ 3/4 × 1/2 ＝ 3/8！' : '點按鈕把每格再平分成 2 份，看看分母怎麼變！'}
+            <text x="150" y="120" text-anchor="middle" font-size="11.5" font-weight="900" fill="${cut ? '#B91C1C' : '#6B3A18'}">
+              ${cut ? '✨ 3/4 ÷ 2 ＝ 3 / (4×2) ＝ 3/4 × 1/2 ＝ 3/8' : '點按鈕把每格再平分成 2 份，看看分母怎麼變！'}
             </text>
           </svg>
         </div>
@@ -4185,22 +4185,22 @@
         svgInner = `
           <text x="150" y="24" text-anchor="middle" font-size="12" font-weight="900" fill="#7C471E">① 原量：4/5（5 格中佔 4 格）</text>
           ${makeMiniBar(50, 42, 200, 48, 4, 5, false, '#FDE68A')}
-          <text x="150" y="114" text-anchor="middle" font-size="11.5" font-weight="900" fill="#6B3A18">先「÷ 2」再「× 3」，一步一步看它變成乘以多少！</text>
+          <text x="150" y="114" text-anchor="middle" font-size="11.5" font-weight="900" fill="#6B3A18">先「÷ 2」再「× 3」，一步步看它變成乘多少！</text>
         `;
       } else if (st === 1) {
         svgInner = `
-          <text x="150" y="24" text-anchor="middle" font-size="12" font-weight="900" fill="#047857">② 先 ÷ 2 ＝ × 1/2（每格切半變 10 格，取一半 4 小格）</text>
+          <text x="150" y="24" text-anchor="middle" font-size="11" font-weight="900" fill="#047857">② 先 ÷ 2 ＝ × 1/2（切細變 10 格，取一半）</text>
           ${makeMiniBar(50, 42, 200, 48, 4, 5, true, '#6EE7B7')}
-          <text x="150" y="114" text-anchor="middle" font-size="12" font-weight="900" fill="#047857">4/5 ÷ 2 ＝ 4/5 × 1/2（得到 1 份半量）</text>
+          <text x="150" y="114" text-anchor="middle" font-size="11.5" font-weight="900" fill="#047857">4/5 ÷ 2 ＝ 4/5 × 1/2（得到 1 份半量）</text>
         `;
       } else {
         svgInner = `
-          <text x="150" y="22" text-anchor="middle" font-size="12" font-weight="900" fill="#B91C1C">③ 再 × 3（把剛剛的 1/2 複製成 3 份！）</text>
+          <text x="150" y="22" text-anchor="middle" font-size="11.5" font-weight="900" fill="#B91C1C">③ 再 × 3（把剛剛的 1/2 複製成 3 份！）</text>
           ${makeMiniBar(22, 36, 78, 36, 4, 5, true, '#6EE7B7')}
           ${makeMiniBar(111, 36, 78, 36, 4, 5, true, '#6EE7B7')}
           ${makeMiniBar(200, 36, 78, 36, 4, 5, true, '#6EE7B7')}
-          <text x="150" y="96" text-anchor="middle" font-size="11.5" font-weight="900" fill="#047857">1/2 ＋ 1/2 ＋ 1/2 ＝ 3 個 1/2 ＝ 3/2</text>
-          <text x="150" y="118" text-anchor="middle" font-size="12.5" font-weight="900" fill="#B91C1C">✨ 所以「÷ 2 × 3」＝「× 1/2 × 3」＝ 直接「× 3/2」！</text>
+          <text x="150" y="96" text-anchor="middle" font-size="11" font-weight="900" fill="#047857">1/2 ＋ 1/2 ＋ 1/2 ＝ 3 個 1/2 ＝ 3/2</text>
+          <text x="150" y="118" text-anchor="middle" font-size="11.5" font-weight="900" fill="#B91C1C">✨ ÷ 2 × 3 ＝ × 1/2 × 3 ＝ 直接「× 3/2」！</text>
         `;
       }
 
