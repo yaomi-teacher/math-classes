@@ -567,18 +567,103 @@ Object.assign(window.MATH_UNITS, {
   },
 
   /* =====================================================================
-     分數＿高年級 2：分數除法與「乘以倒數」公式推導與應用
+     分數＿高年級 2：分數乘法特訓（分子×分子、分母×分母、交叉約分）
+     ===================================================================== */
+  'frac-high-mul': {
+    id: 'frac-high-mul',
+    grade: 'high',
+    gradeLabel: '高年級',
+    topic: '分數',
+    order: 2,
+    icon: '✖️',
+    title: '分數＿高年級 2｜分數乘法特訓',
+    coverTitle: '分數乘法工坊！',
+    coverDesc: '用直切 × 橫切面積網格看懂「分子×分子、分母×分母」，\n學會交叉約分與帶分數乘法，打好分數除法基礎！',
+    badgeIcon: '✖️',
+    badgeName: '分數乘法達人勳章',
+    summary: '分數乘整數、面積網格推導分子×分子與分母×分母、交叉約分、帶分數乘法與素養題',
+    missions: [
+      {
+        id: 'fhm_1',
+        chapter: '分數 × 整數',
+        prompt: '一包糖果重 3/8 公斤，買 4 包一共重幾公斤？（分母不變、分子乘整數，請填最簡分數）',
+        hint: '(3/8) × 4 ＝ 12/8，分子分母同除以 4 約分成 3/2 公斤！',
+        visual: { kind: 'mixed_pie', num: 12, den: 8, hideAnswer: true },
+        inputType: 'fraction',
+        requireSimplified: true,
+        answer: '3/2',
+        answerText: '3/2 公斤（1 又 1/2 公斤）'
+      },
+      {
+        id: 'fhm_2',
+        chapter: '面積網格：分子×分子、分母×分母',
+        prompt: '點「✂️ 橫切 2 層取 1 層」！用網格觀察 1/2 × 3/4（也就是 3/4 的一半），重疊格數是「分子×分子」、總格數是「分母×分母」。答案是多少？',
+        hint: '綠色重疊 1 × 3 ＝ 3 格，全部 2 × 4 ＝ 8 格 → (1×3)/(2×4) ＝ 3/8！',
+        visual: { kind: 'frac_mul_grid', n1: 1, d1: 2, n2: 3, d2: 4 },
+        inputType: 'fraction',
+        requireSimplified: true,
+        answer: '3/8',
+        answerText: '3/8（(1×3) / (2×4)）'
+      },
+      {
+        id: 'fhm_3',
+        chapter: '真分數 × 真分數（先乘再約分）',
+        prompt: '點按鈕看面積網格！計算 2/3 × 3/5 ＝ ？（記得把結果約分成最簡分數！）',
+        hint: '分子 2 × 3 ＝ 6、分母 3 × 5 ＝ 15，得到 6/15，上下同除以 3 約分成 2/5！',
+        visual: { kind: 'frac_mul_grid', n1: 2, d1: 3, n2: 3, d2: 5 },
+        inputType: 'fraction',
+        requireSimplified: true,
+        answer: '2/5',
+        answerText: '2/5（6/15 約分成 2/5）'
+      },
+      {
+        id: 'fhm_4',
+        chapter: '交叉約分乘法',
+        prompt: '計算 2/5 × 5/6 ＝ ？（試著先把分子的 5 和分母的 5 約掉，再填最簡分數！）',
+        hint: '分子 5 和分母 5 約成 1，分子 2 和分母 6 同除以 2 變成 1 和 3 → 1/3！',
+        visual: { kind: 'frac_mul_grid', n1: 2, d1: 5, n2: 5, d2: 6 },
+        inputType: 'fraction',
+        requireSimplified: true,
+        answer: '1/3',
+        answerText: '1/3（交叉約分更快！）'
+      },
+      {
+        id: 'fhm_5',
+        chapter: '帶分數 × 分數',
+        prompt: '先把帶分數化成假分數再相乘！請問「1 又 1/2 × 2/3」等於多少？',
+        hint: '1 又 1/2 ＝ 3/2，再算 3/2 × 2/3：分子 3 與分母 3 約掉、2 與 2 約掉 ＝ 1！',
+        visual: { kind: 'mixed_pie', num: 3, den: 2, hideAnswer: false },
+        inputType: 'number',
+        answer: 1,
+        answerText: '1（3/2 × 2/3 ＝ 1）'
+      },
+      {
+        id: 'fhm_6',
+        chapter: '文字素養｜果園藍莓分裝',
+        prompt: '果農採收了 4/5 公斤的藍莓，把其中的 1/2 送給鄰居品嘗。請問送給鄰居的藍莓重幾公斤？（先列式再填最簡分數）',
+        hint: '4/5 公斤的 1/2 就是 4/5 × 1/2 ＝ 4/10 ＝ 2/5 公斤！',
+        visual: { kind: 'expr_builder', nums: ['4/5', '1/2', '2'], ops: ['×', '＋', '−'], targetVal: 0.4 },
+        inputType: 'fraction',
+        requireSimplified: true,
+        answer: '2/5',
+        answerText: '2/5 公斤（4/5 × 1/2 ＝ 2/5）'
+      }
+    ]
+  },
+
+  /* =====================================================================
+     分數＿高年級 3：分數除法與「乘以倒數」公式推導與應用
      ===================================================================== */
   'frac-high-2': {
     id: 'frac-high-2',
     grade: 'high',
     gradeLabel: '高年級',
     topic: '分數',
-    order: 2,
+    order: 2.5,
     icon: '🚀',
-    title: '分數＿高年級 2｜分數乘除法大挑戰',
+    title: '分數＿高年級 3｜分數除法與倒數大挑戰',
     coverTitle: '分數除法與倒數基地！',
-    coverDesc: '從圖像看懂「÷2 ＝ ×1/2」、「÷2×3 ＝ ×3/2」，\n再用通分推導「除以分數 ＝ 乘以倒數」並完成實戰！',
+    coverDesc: '學會分數乘法後，從圖像看懂「÷2 ＝ ×1/2」、「÷2×3 ＝ ×3/2」，\n再用通分推導「除以分數 ＝ 乘以倒數」並完成實戰！',
     badgeIcon: '🚀',
     badgeName: '分數領航勳章',
     summary: '圖像引導 ÷2＝×1/2 與 ÷2×3＝×3/2、通分推導「除以分數＝乘以倒數」與倒數應用練習',

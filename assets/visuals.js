@@ -4332,6 +4332,64 @@
     });
   }
 
+  /* =====================================================================
+     19. 高年級分數乘法面積網格教具 (frac_mul_grid：直切 × 橫切 → 分子×分子 / 分母×分母)
+     ===================================================================== */
+  function renderFracMulGrid(container, cfg, vState) {
+    const n1 = cfg.n1 || 1, d1 = cfg.d1 || 2; // 橫切（取 n1 / d1 層）
+    const n2 = cfg.n2 || 3, d2 = cfg.d2 || 4; // 直切（取 n2 / d2 欄）
+    const overlaid = !!vState.fmOverlay;
+
+    const gw = 192, gh = 104, sx = 58, sy = 26;
+    const cw = gw / d2, ch = gh / d1;
+    let cells = '';
+    for (let r = 0; r < d1; r++) {
+      for (let c = 0; c < d2; c++) {
+        const inCol = c < n2;
+        const inRow = r < n1;
+        let fill = '#FFFDF7';
+        if (!overlaid) {
+          if (inCol) fill = '#FDE68A';
+        } else {
+          if (inCol && inRow) fill = '#34D399'; // 重疊區域（分子 × 分子）
+          else if (inCol) fill = '#FEF3C7';
+          else if (inRow) fill = '#E0F2FE';
+        }
+        cells += `<rect x="${(sx + c * cw).toFixed(1)}" y="${(sy + r * ch).toFixed(1)}" width="${cw.toFixed(1)}" height="${ch.toFixed(1)}" fill="${fill}" stroke="${overlaid ? '#475569' : '#B45309'}" stroke-width="${overlaid ? 1.5 : 1.8}"/>`;
+      }
+    }
+
+    container.innerHTML = `
+      <div class="space-y-2 text-center">
+        <button type="button" id="fm-grid-btn" class="${overlaid ? 'btn-cream' : 'btn-amber-3d'} px-4 py-1.5 rounded-full text-xs sm:text-sm font-black cursor-pointer">
+          ${overlaid ? `↩️ 先看原本的 ${n2}/${d2}` : `✂️ 橫切 ${d1} 層取 ${n1} 層（× ${n1}/${d1}）！`}
+        </button>
+        <svg viewBox="0 0 300 154" class="w-full max-w-[360px] sm:max-w-[480px] mx-auto block select-none bg-[#FFFDF7] rounded-2xl border border-[#EEDAB6]">
+          <!-- 上方直切標示（n2 / d2） -->
+          <text x="${sx + gw / 2}" y="18" text-anchor="middle" font-size="11.5" font-weight="900" fill="#B45309">
+            直切 ${d2} 欄取 ${n2} 欄（${n2}/${d2}）
+          </text>
+          ${cells}
+          <!-- 左側橫切標示（n1 / d1） -->
+          <text x="${sx - 8}" y="${sy + gh / 2 + 4}" text-anchor="end" font-size="11" font-weight="900" fill="${overlaid ? '#047857' : '#94A3B8'}">
+            ${overlaid ? `取 ${n1}/${d1}` : `${d1} 層`}
+          </text>
+          <!-- 底部結論 -->
+          <text x="150" y="146" text-anchor="middle" font-size="11.5" font-weight="900" fill="${overlaid ? '#047857' : '#6B3A18'}">
+            ${overlaid
+              ? `✨ 綠色重疊 ${n1}×${n2}＝${n1 * n2} 格，共 ${d1}×${d2}＝${d1 * d2} 格 → (${n1}×${n2}) / (${d1}×${d2})`
+              : `點上方按鈕橫切出 ${n1}/${d1}，數數看重疊幾格、全部變幾格！`}
+          </text>
+        </svg>
+      </div>
+    `;
+    container.querySelector('#fm-grid-btn').addEventListener('click', () => {
+      MathKit.SoundFX.click();
+      vState.fmOverlay = !vState.fmOverlay;
+      renderFracMulGrid(container, cfg, vState);
+    });
+  }
+
   /* 分派入口 */
   function renderVisual(container, visualCfg, vState, onChange) {
     if (!visualCfg) { container.innerHTML = ''; return; }
@@ -4361,6 +4419,7 @@
       case 'decimal_div_lab': return renderDecimalDivLab(container, visualCfg, vState);
       case 'story_scene': return renderCircleScene(container, visualCfg.scene, vState);
       case 'frac_div_lab': return renderFracDivLab(container, visualCfg, vState);
+      case 'frac_mul_grid': return renderFracMulGrid(container, visualCfg, vState);
       default: container.innerHTML = '';
     }
   }
