@@ -4779,10 +4779,10 @@
   }
 
   /* =====================================================================
-     21. 低年級台灣課綱直式加減＋錢幣換錢互動教具 (vertical_arith)
+     21. 低年級直式加減＋錢幣換錢互動教具 (vertical_arith)
          支援 3 種模式：
          - place_intro: 位值認識（百位100元/十位10元/個位1元）＋被加數/加數/和名稱介紹
-         - coin_vert:   台灣課綱直式進位/借位/連續借位 ＋ 右側錢幣換錢步驟（含慢速動畫）
+         - coin_vert:   直式進位/借位/連續借位 ＋ 右側錢幣換錢步驟（含慢速動畫）
          - pure_vert:   拿掉硬幣的純直式對齊練習（含「看進退位標示」輔助開關）
      ===================================================================== */
   function renderVerticalArith(container, cfg, vState) {
@@ -4884,7 +4884,7 @@
       return;
     }
 
-    /* ---- 輔助：繪製台灣課綱標準直式 SVG（支援百/十/個對齊、進位紅1、借位劃線寫退位與10） ---- */
+    /* ---- 輔助：繪製標準直式 SVG（支援百/十/個對齊、進位紅1、借位劃線寫退位與10） ---- */
     const aH = Math.floor(a / 100), aT = Math.floor((a % 100) / 10), aO = a % 10;
     const bH = Math.floor(b / 100), bT = Math.floor((b % 100) / 10), bO = b % 10;
     const rH = Math.floor(ans / 100), rT = Math.floor((ans % 100) / 10), rO = ans % 10;
@@ -4950,7 +4950,7 @@
             marks += `<text x="${colH}" y="${yTopMark}" text-anchor="middle" font-size="12" font-weight="900" fill="#DC2626">1</text>`;
           }
         } else {
-          // 減法借位（台灣課綱：被借位劃斜線＋上方寫退1後數字＋低位上方寫10）
+          // 減法借位（被借位劃斜線＋上方寫退1後數字＋低位上方寫10）
           if (chainBorrow) {
             // 步驟 1：百位 1 劃掉變 0，十位上方寫 10
             marks += `<line x1="${colH - 8}" y1="${yA - 16}" x2="${colH + 8}" y2="${yA + 2}" stroke="#EF4444" stroke-width="2.2" stroke-linecap="round"/>`;
@@ -5003,7 +5003,7 @@
       container.innerHTML = `
         <div class="space-y-2 text-center">
           <button type="button" id="va-guide-btn" class="${showGuide ? 'btn-amber-3d' : 'btn-cream'} px-4 py-1.5 rounded-full text-xs sm:text-sm font-black cursor-pointer">
-            ${showGuide ? '🙈 隱藏進退位記號' : '💡 看台灣課綱進退位標示'}
+            ${showGuide ? '🙈 隱藏進退位記號' : '💡 看進退位標示'}
           </button>
           ${buildVerticalSvg(160, 146)}
           <div class="text-xs sm:text-sm font-extrabold text-[#6B3A18] px-2">${tipText}</div>
@@ -5017,7 +5017,7 @@
       return;
     }
 
-    /* ---- 模式 2：左側台灣課綱直式 ＋ 右側互動錢幣換錢動畫 (coin_vert) ---- */
+    /* ---- 模式 2：左側直式 ＋ 右側互動錢幣換錢動畫 (coin_vert) ---- */
     // 計算右側要顯示的 100 / 10 / 1 錢幣狀態
     let c100 = aH, c10 = aT, c1 = aO;
     let coinNote = '';
@@ -5078,19 +5078,19 @@
       }
     }
 
-    const renderMoneyChips = () => {
-      const b100 = Array.from({ length: c100 }, () =>
+    const renderMoneyGroup = (label, hundreds, tens, ones) => {
+      const b100 = Array.from({ length: hundreds }, () =>
         `<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-rose-100 border border-rose-400 text-rose-800 text-[10px] font-black">100</span>`
       ).join('');
-      const b10 = Array.from({ length: c10 }, (_, idx) =>
+      const b10 = Array.from({ length: tens }, (_, idx) =>
         `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full ${step >= 1 && idx >= aT ? 'bg-amber-400 ring-2 ring-rose-400' : 'bg-amber-200'} border border-amber-600 text-amber-950 text-[10px] font-black">10</span>`
       ).join('');
-      const b1 = Array.from({ length: c1 }, (_, idx) =>
+      const b1 = Array.from({ length: ones }, (_, idx) =>
         `<span class="inline-flex items-center justify-center w-5 h-5 rounded-full ${step >= 1 && idx >= aO ? 'bg-sky-200 ring-2 ring-rose-400' : 'bg-orange-200'} border border-orange-500 text-orange-950 text-[10px] font-black">1</span>`
       ).join('');
       return `
         <div class="bg-[#FFFDF7] rounded-2xl border-2 border-[#EEDAB6] p-2.5 text-left space-y-1.5 flex-1">
-          <div class="text-[11px] font-black text-[#7A3B08]">💰 錢幣換錢台</div>
+          <div class="text-[11px] font-black text-[#7A3B08]">${label}</div>
           ${showHundreds ? `<div class="flex flex-wrap items-center gap-1"><span class="text-[10px] font-black text-rose-700 w-7 shrink-0">百元</span>${b100 || '<span class="text-[10px] text-slate-400 font-bold">0</span>'}</div>` : ''}
           <div class="flex flex-wrap items-center gap-1"><span class="text-[10px] font-black text-amber-800 w-7 shrink-0">十元</span>${b10 || '<span class="text-[10px] text-slate-400 font-bold">0</span>'}</div>
           <div class="flex flex-wrap items-center gap-1"><span class="text-[10px] font-black text-orange-700 w-7 shrink-0">一元</span>${b1 || '<span class="text-[10px] text-slate-400 font-bold">0</span>'}</div>
@@ -5118,7 +5118,12 @@
         </div>
         <div class="flex flex-col sm:flex-row items-stretch gap-2">
           <div class="shrink-0">${buildVerticalSvg(160, 146)}</div>
-          ${renderMoneyChips()}
+          <div class="flex-1 min-w-0 space-y-1.5 text-left">
+            <div class="text-xs font-black text-[#7A3B08]">💰 錢幣換錢台</div>
+            ${op === '+' && step === 0
+              ? renderMoneyGroup(`被加數　${a} 元`, aH, aT, aO) + renderMoneyGroup(`加數　${b} 元`, bH, bT, bO)
+              : renderMoneyGroup(op === '+' ? '合起來' : '目前的錢幣', c100, c10, c1)}
+          </div>
         </div>
         <div class="text-xs sm:text-sm font-extrabold ${step === maxStep ? 'text-emerald-700' : 'text-[#6B3A18]'} px-1">
           ${coinNote}
