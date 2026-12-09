@@ -2,6 +2,8 @@
 
 這是一個純靜態網頁的國小數學線上教育教材總站，採用統一的「可可繪本風」設計，依 **低年級／中年級／高年級** 分類，全站共收錄 **15 個原生互動闖關單元**，內建 8 大互動視覺教具、Web Audio 合成音效、提示系統、全站進度儲存與專屬勳章獎勵。
 
+維護者與 AI 工具請遵循 [AGENTS.md 的版本與自動發布準則](./AGENTS.md)。每次修改都要更新全站右下角版本號，驗證後推送至 main 並確認 GitHub Pages 部署成功。
+
 ## 線上體驗
 - 🎮 遊戲平台入口首頁（含雙模式體驗與姚老師聯絡資訊）：https://yaomi-teacher.github.io/math-classes/
 - 🏫 模式一｜可可校園 RPG 探險：https://yaomi-teacher.github.io/math-classes/campus.html
