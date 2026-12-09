@@ -143,7 +143,7 @@
     }
 
   </style>
-  <script defer src="./assets/site-version.js?v=1.1.0"></script>
+  <script defer src="./assets/site-version.js?v=1.2.0"></script>
 </head>
 <body>
   <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50 w-full h-full"></canvas>
@@ -851,6 +851,15 @@
         } catch (_) {}
       }
 
+      const westGateY = 765;
+      if (entry.get('gate') === 'west') {
+        initX = 126;
+        initY = westGateY;
+      }
+      let leavingCampus = false;
+      window.addEventListener('pageshow', event => {
+        if (event.persisted && leavingCampus) location.replace('./campus.html?gate=west');
+      });
       const player = {
         x: initX,
         y: initY,
@@ -1589,6 +1598,48 @@
 
       // 1. 烘焙並加入細緻水彩地形層
       const groundCanvas = createDetailedGroundCanvas();
+      // 分段砌牆，每側中央留出一個校門；牆身對齊可步行區域的邊界。
+      const wall = groundCanvas.getContext('2d');
+      wall.save();
+      const left = 54, right = WORLD_W - 54, top = 117, bottom = WORLD_H - 55;
+      function brickRun(x, y, length, vertical) {
+        wall.save();
+        wall.translate(x, y);
+        if (vertical) wall.rotate(Math.PI / 2);
+        wall.fillStyle = '#896d51';
+        wall.fillRect(0, -10, length, 23);
+        for (let row = 0; row < 2; row++) {
+          for (let offset = -row * 17; offset < length; offset += 34) {
+            const start = Math.max(0, offset);
+            wall.fillStyle = row ? '#c9ac86' : '#e8d0a8';
+            wall.fillRect(start, -9 + row * 10, Math.min(length, offset + 32) - start, 8);
+          }
+        }
+        wall.restore();
+      }
+      function gateSide(x, y, length, vertical, opening, name) {
+        const gap = 65;
+        brickRun(x, y, opening - gap, vertical);
+        const rest = opening + gap;
+        brickRun(x + (vertical ? 0 : rest), y + (vertical ? rest : 0), length - rest, vertical);
+        for (const end of [opening - gap, rest]) {
+          const px = x + (vertical ? 0 : end), py = y + (vertical ? end : 0);
+          wall.fillStyle = '#896d51'; wall.fillRect(px - 9, py - 14, 18, 26);
+          wall.fillStyle = '#f3dfb7'; wall.fillRect(px - 12, py - 16, 24, 8);
+        }
+        const gx = x + (vertical ? 0 : opening), gy = y + (vertical ? opening : 0);
+        const label = name === '西門' ? '← 西門・貓咪貪食蛇' : name + '・籌備中';
+        wall.font = 'bold 16px sans-serif';
+        const width = wall.measureText(label).width + 16;
+        const cx = Math.max(width / 2 + 5, Math.min(WORLD_W - width / 2 - 5, gx));
+        wall.fillStyle = '#65442e'; wall.fillRect(cx - width / 2, gy - 53, width, 24);
+        wall.fillStyle = '#fff3cf'; wall.textAlign = 'center'; wall.fillText(label, cx, gy - 36);
+      }
+      gateSide(left, top, right - left, false, WORLD_W / 2 - left, '北門');
+      gateSide(left, bottom, right - left, false, WORLD_W / 2 - left, '南門');
+      gateSide(left, top, bottom - top, true, westGateY - top, '西門');
+      gateSide(right, top, bottom - top, true, WORLD_H / 2 - top, '東門');
+      wall.restore();
       const groundSprite = new PIXI.Sprite(PIXI.Texture.from(groundCanvas));
       terrainLayer.addChild(groundSprite);
 
@@ -2184,7 +2235,7 @@
           acceptBtn.textContent = '🗺️ 看全村地圖';
           acceptBtn.className = btnCls;
           startTypewriter(textEl, PLAZA_OWL.x < LOW_MID_X
-            ? '「歡迎來到陽光果園村！先找木屋裡的夥伴解題，再往東挑戰中年級通關門吧！」'
+            ? '「歡迎來到陽光果園村！向西走出西門，可以玩貓咪貪食蛇；往東走可以挑戰中年級通關門！」'
             : '「歡迎來到可可數學村！往西逛低年級果園，往北走鐘樓學院，過石橋就能去高年級溪畔村喔！」');
         } else if (hit.kind === 'trophy') {
           portrait.textContent = '🏆';
@@ -3081,6 +3132,11 @@
         if (moving) {
           player.x += dx; player.y += dy;
           resolveCollisions();
+          if (!leavingCampus && dx < 0 && player.x <= 76 && Math.abs(player.y - westGateY) < 55) {
+            leavingCampus = true;
+            location.assign('./cat-snake.html');
+            return;
+          }
           if (dx > 0.15) player.facing = 1;
           else if (dx < -0.15) player.facing = -1;
           player.walkPhase += 0.16 + speedRatio * 0.16;
