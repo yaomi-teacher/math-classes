@@ -83,7 +83,7 @@
       background-color: #FFFBEB !important;
     }
   </style>
-  <script defer src="../assets/site-version.js?v=1.0.0"></script>
+  <script defer src="../assets/site-version.js?v=1.1.0"></script>
 </head>
 <body class="play-portal min-h-[100dvh] m-0 p-0 antialiased selection:bg-amber-200 selection:text-amber-950">
   <!-- 首頁同款滿版手繪校園背景與溫潤遮罩 -->
@@ -198,7 +198,7 @@
       const fromParam = params.get('from');
       const fromCampus = fromParam === 'campus';
       const fromList = fromParam === 'list';
-      const returnHref = fromCampus ? '../campus.html' : fromList ? '../list.html' : '../index.html';
+      const returnHref = fromCampus ? '../campus.html?resume=1' : fromList ? '../list.html#' + (window.MATH_UNITS?.[unitId]?.grade || 'mid') : '../index.html';
       const returnIcon = fromCampus ? '🏫' : fromList ? '📚' : '🏠';
       const returnShort = fromCampus ? '回校園' : fromList ? '回清單' : '回首頁';
       const returnFull = fromCampus ? '🏫 回到可可校園 RPG' : fromList ? '📚 回到分年級清單' : '🏠 回到遊戲平台首頁';

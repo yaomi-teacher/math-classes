@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="./assets/shared.css" />
-  <script defer src="./assets/site-version.js?v=1.0.0"></script>
+  <script defer src="./assets/site-version.js?v=1.1.0"></script>
 </head>
 <body class="min-h-screen m-0 p-0 antialiased selection:bg-amber-200 selection:text-amber-950">
   <div class="max-w-4xl mx-auto px-3.5 sm:px-6 py-4 sm:py-7 space-y-4 sm:space-y-5">
@@ -24,7 +24,7 @@
           <span>🏠</span>
           <span>首頁</span>
         </a>
-        <a href="./campus.html"
+        <a id="campus-link" href="./campus.html?grade=low"
           class="btn-cream inline-flex items-center gap-1 h-10 px-3.5 rounded-full text-sm sm:text-base font-extrabold shrink-0">
           <span>🏫</span>
           <span>校園 RPG</span>
@@ -213,6 +213,18 @@
         return parts.length > 1 ? parts[1] : raw;
       }
 
+      // 從具體觀察到運算，再進入多步驟應用與資優挑戰。
+      const difficultyOrder = [
+        'early-low-1', 'early-low-2', 'early-low-5', 'early-low-3', 'early-low-4',
+        'early-low-6', 'early-low-7', 'mul-low-1', 'mul-low-3', 'mul-low-2',
+        'frac-low-1', 'frac-low-2', 'dec-low-1', 'low-gifted',
+        'geo-mid-1', 'circle-mid-1', 'frac-mid-1', 'dec-mid-1', 'frac-mid-2',
+        'dec-mid-2', 'ops-mid-1', 'middle-gifted',
+        'dec-high-1', 'geo-high-1', 'frac-high-1', 'frac-high-mul', 'dec-high-1-1',
+        'frac-high-2', 'dec-high-2', 'circle-high-1', 'high-gifted'
+      ];
+      const difficulty = new Map(difficultyOrder.map((id, rank) => [id, rank]));
+
       const ALL_UNITS = [
         ...GIFTED_UNITS,
         ...Object.values(window.MATH_UNITS || {}).map(u => ({
@@ -232,7 +244,7 @@
       ].sort((a, b) => {
         const gRank = { low: 1, mid: 2, high: 3 };
         if (gRank[a.grade] !== gRank[b.grade]) return gRank[a.grade] - gRank[b.grade];
-        return a.order - b.order;
+        return (difficulty.get(a.id) ?? Infinity) - (difficulty.get(b.id) ?? Infinity) || a.order - b.order;
       });
 
       const GRADES = [
@@ -252,13 +264,9 @@
         '資優動腦':   'bg-amber-100 text-amber-900 border-amber-400'
       };
 
-      let activeGrade = 'mid';
-      try {
-        const hashGrade = location.hash.replace('#', '');
-        const savedGrade = sessionStorage.getItem('math_classes_grade');
-        if (['low', 'mid', 'high', 'all'].includes(hashGrade)) activeGrade = hashGrade;
-        else if (['low', 'mid', 'high', 'all'].includes(savedGrade)) activeGrade = savedGrade;
-      } catch (_) {}
+      const requestedGrade = location.hash.slice(1);
+      let activeGrade = GRADES.some(g => g.key === requestedGrade) ? requestedGrade : 'low';
+      let campusGrade = activeGrade === 'all' ? 'low' : activeGrade;
       let activeTopic = '全部';
 
       function getUnitProgress(unit) {
@@ -297,7 +305,7 @@
             MathKit.SoundFX.click();
             activeGrade = btn.dataset.grade;
             activeTopic = '全部';
-            try { sessionStorage.setItem('math_classes_grade', activeGrade); } catch (_) {}
+            if (activeGrade !== 'all') campusGrade = activeGrade;
             renderPage();
           });
         });
@@ -408,6 +416,7 @@
       }
 
       function renderPage() {
+        document.getElementById('campus-link').href = `./campus.html?grade=${campusGrade}`;
         renderOverall();
         renderGradeTabs();
         renderTopicsAndGrid();

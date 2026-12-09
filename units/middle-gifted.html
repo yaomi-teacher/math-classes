@@ -29,7 +29,7 @@
       background-color: #FFFBEB !important;
     }
   </style>
-  <script defer src="../assets/site-version.js?v=1.0.0"></script>
+  <script defer src="../assets/site-version.js?v=1.1.0"></script>
 </head>
 <body class="min-h-screen m-0 p-0 antialiased selection:bg-amber-200 selection:text-amber-950">
   <!-- Confetti Canvas -->
@@ -217,7 +217,7 @@
     const GIFTED_FROM = new URLSearchParams(window.location.search).get('from');
     const GIFTED_FROM_CAMPUS = GIFTED_FROM === 'campus';
     const GIFTED_FROM_LIST = GIFTED_FROM === 'list';
-    const GIFTED_RETURN_HREF = GIFTED_FROM_CAMPUS ? '../campus.html' : GIFTED_FROM_LIST ? '../list.html' : '../index.html';
+    const GIFTED_RETURN_HREF = GIFTED_FROM_CAMPUS ? '../campus.html?resume=1' : GIFTED_FROM_LIST ? '../list.html#' + (new URLSearchParams(location.search).get('grade') || 'mid') : '../index.html';
     const GIFTED_RETURN_FULL = GIFTED_FROM_CAMPUS ? '🏫 回到可可校園 RPG' : GIFTED_FROM_LIST ? '📚 回到分年級清單' : '🏠 回到遊戲平台首頁';
     if (GIFTED_FROM_CAMPUS || GIFTED_FROM_LIST) {
       const topBack = document.querySelector('header a[href="../index.html"]');

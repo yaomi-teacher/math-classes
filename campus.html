@@ -143,7 +143,7 @@
     }
 
   </style>
-  <script defer src="./assets/site-version.js?v=1.0.0"></script>
+  <script defer src="./assets/site-version.js?v=1.1.0"></script>
 </head>
 <body>
   <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50 w-full h-full"></canvas>
@@ -299,7 +299,7 @@
         </button>
         <div class="flex items-center gap-2">
           <a href="./index.html" class="btn-cream px-3.5 py-2 rounded-full text-sm font-extrabold">🏠 首頁</a>
-          <a href="./list.html" class="btn-cream px-3.5 py-2 rounded-full text-sm font-extrabold">📚 清單模式</a>
+          <a id="list-link" href="./list.html#low" class="btn-cream px-3.5 py-2 rounded-full text-sm font-extrabold">📚 清單模式</a>
         </div>
       </div>
     </div>
@@ -825,13 +825,31 @@
          3. 玩家狀態、軟碰撞與平滑鏡頭
          ===================================================================== */
       const POS_KEY = 'koko_village_pos_v1';
-      let saved = null;
-      try { saved = JSON.parse(sessionStorage.getItem(POS_KEY) || 'null'); } catch (_) {}
-
-      let initX = saved && typeof saved.x === 'number' ? Math.max(90, Math.min(WORLD_W - 90, saved.x)) : 615;
-      let initY = saved && typeof saved.y === 'number' ? Math.max(120, Math.min(WORLD_H - 100, saved.y)) : 845;
-      if (!isMidUnlocked() && initX >= LOW_MID_X - 24) { initX = 615; initY = 845; }
-      else if (!isHighUnlocked() && initX >= 1750) { initX = 1200; initY = 965; }
+      // 新玩家尚未開啟中年級木門時，校長在低年級入口迎接。
+      if (!isMidUnlocked()) Object.assign(PLAZA_OWL, { x: 615, y: 815 });
+      const entry = new URLSearchParams(location.search);
+      const gradeParam = entry.get('grade');
+      const switchGrade = ['low', 'mid', 'high'].includes(gradeParam) ? gradeParam : null;
+      function gradeAt(x, y) {
+        if (x < LOW_MID_X) return 'low';
+        return x >= getRiverCenterX(y) - 20 ? 'high' : 'mid';
+      }
+      let initX = PLAZA_OWL.x + 40, initY = PLAZA_OWL.y + 16;
+      if (switchGrade && isZoneUnlocked(switchGrade)) {
+        [initX, initY] = { low: [615, 845], mid: [1135, 981], high: [1985, 1045] }[switchGrade];
+      }
+      if (entry.has('resume') || switchGrade) {
+        try {
+          const saved = JSON.parse(sessionStorage.getItem(POS_KEY));
+          if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y)) {
+            const grade = gradeAt(saved.x, saved.y);
+            if ((!switchGrade || grade === switchGrade) && isZoneUnlocked(grade)) {
+              initX = saved.x;
+              initY = saved.y;
+            }
+          }
+        } catch (_) {}
+      }
 
       const player = {
         x: initX,
@@ -2162,10 +2180,12 @@
           speaker.textContent = '貓頭鷹校長';
           pill.textContent = '💬 村莊導覽';
           pill.className = 'px-2 py-0.5 rounded-full bg-[#6B3A18] text-white text-xs font-black';
-          prog.textContent = '荷花池廣場';
+          prog.textContent = PLAZA_OWL.x < LOW_MID_X ? '陽光果園村' : '荷花池廣場';
           acceptBtn.textContent = '🗺️ 看全村地圖';
           acceptBtn.className = btnCls;
-          startTypewriter(textEl, '「歡迎來到可可數學村！往西逛低年級果園，往北走鐘樓學院，過石橋就能去高年級溪畔村喔！」');
+          startTypewriter(textEl, PLAZA_OWL.x < LOW_MID_X
+            ? '「歡迎來到陽光果園村！先找木屋裡的夥伴解題，再往東挑戰中年級通關門吧！」'
+            : '「歡迎來到可可數學村！往西逛低年級果園，往北走鐘樓學院，過石橋就能去高年級溪畔村喔！」');
         } else if (hit.kind === 'trophy') {
           portrait.textContent = '🏆';
           speaker.textContent = '村莊榮譽涼亭';
@@ -2444,6 +2464,7 @@
       }
 
       function renderBag() {
+        document.getElementById('list-link').href = './list.html#' + bagZoneId;
         const tabMap = document.getElementById('bag-tab-map');
         const tabAch = document.getElementById('bag-tab-ach');
         const paneMap = document.getElementById('bag-pane-map');
@@ -2629,10 +2650,7 @@
 
       function openBagModal(tab = 'map') {
         bagTab = tab;
-        const nearest = getNearestUnsolvedCottage();
-        if (nearest) bagZoneId = nearest.zone;
-        else if (!isMidUnlocked()) bagZoneId = 'mid';
-        else if (!isHighUnlocked()) bagZoneId = 'high';
+        bagZoneId = gradeAt(player.x, player.y);
         syncSoundLabel();
         renderBag();
         const modal = document.getElementById('bag-modal');
@@ -3231,6 +3249,12 @@
         drawStickOverlay();
         drawMiniMap(t);
       });
+      document.getElementById('list-link').addEventListener('click', savePos);
+      if (switchGrade && !isZoneUnlocked(switchGrade)) {
+        openBagModal('map');
+        bagZoneId = switchGrade;
+        renderBag();
+      }
     })();
   </script>
 </body>
