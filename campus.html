@@ -143,7 +143,7 @@
     }
 
   </style>
-  <script defer src="./assets/site-version.js?v=1.12.10"></script>
+  <script defer src="./assets/site-version.js?v=1.12.11"></script>
 </head>
 <body>
   <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50 w-full h-full"></canvas>
@@ -344,9 +344,9 @@
     </div>
   </div>
 
-  <script src="./assets/shared-kit.js?v=1.12.10"></script>
+  <script src="./assets/shared-kit.js?v=1.12.11"></script>
   <script src="./assets/gate-puzzles.js?v=20261207f"></script>
-  <script src="./assets/stray-kittens.js?v=1.12.10"></script>
+  <script src="./assets/stray-kittens.js?v=1.12.11"></script>
   <script>
     (async function () {
       'use strict';
@@ -581,7 +581,8 @@
         },
         {
           unitId: 'dec-low-1', zone: 'mid', name: '小數量尺工坊', icon: '📏', topic: '小數', total: 7,
-          x: 995, y: 705, sprite: 'cottage_slate', scale: 0.66, badgeColor: '#5C85A6',
+          // 避開荷花池西岸，避免石板屋壓到水面／廣場橢圓
+          x: 940, y: 580, sprite: 'cottage_slate', scale: 0.66, badgeColor: '#5C85A6',
           npcType: 'panda', npcName: '量尺熊貓',
           murmurs: ['10 個 0.1 是多少？', '0.8 和 1.2 誰比較長？', '小數點要點哪裡？'],
           thanks: ['原來 10 個 0.1 是 1！', '我會看量尺了 📏'],
@@ -747,7 +748,8 @@
         { sprite: 'prop_gardenbed',  x: 1685, y: 1185, scale: 0.44, sortOffset: 6 },
         { sprite: 'prop_gardenbed',  x: 1765, y: 1210, scale: 0.44, sortOffset: 6 },
         { sprite: 'prop_gardenbed',  x: 1685, y: 1245, scale: 0.44, sortOffset: 6 },
-        { sprite: 'prop_bench_lamp', x: 1015, y: 840,  scale: 0.46, sortOffset: 6, lantern: true },
+        // 池西路燈往西南挪，離開荷花池岸
+        { sprite: 'prop_bench_lamp', x: 980, y: 900,  scale: 0.46, sortOffset: 6, lantern: true },
         // 獎盃亭北側路燈略往北移，避免擋住涼亭頂
         { sprite: 'prop_bench_lamp', x: 1435, y: 780,  scale: 0.46, sortOffset: 6, lantern: true },
         { sprite: 'prop_bench_lamp', x: 1030, y: 470,  scale: 0.45, sortOffset: 6, lantern: true },
