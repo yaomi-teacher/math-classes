@@ -143,7 +143,7 @@
     }
 
   </style>
-  <script defer src="./assets/site-version.js?v=1.12.8"></script>
+  <script defer src="./assets/site-version.js?v=1.12.9"></script>
 </head>
 <body>
   <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50 w-full h-full"></canvas>
@@ -319,24 +319,20 @@
     </div>
   </div>
 
-  <!-- 🏫 解題 modal：手機 100dvh 滿版；桌機才用校長式居中卡片。iframe 保溫不每次 blank -->
+  <!-- 🏫 解題 modal：半透明遮罩＋咖啡色內框＋右上 ✕（無金色標題列） -->
   <div id="unit-play-modal"
-    class="fixed inset-0 z-[60] hidden flex flex-col bg-[#FFFDF7] sm:items-center sm:justify-center sm:bg-[#141E28]/65 sm:backdrop-blur-sm sm:p-4"
+    class="fixed inset-0 z-[60] hidden items-center justify-center p-2.5 sm:p-4 bg-[#141E28]/65 backdrop-blur-sm"
     role="dialog" aria-modal="true" aria-labelledby="unit-play-title" hidden>
     <div id="unit-play-card"
-      class="w-full h-[100dvh] sm:h-[min(92dvh,900px)] sm:max-w-xl bg-[#FFFDF7] text-[#3E1E04] overflow-hidden flex flex-col sm:rounded-[28px] sm:border-[3px] sm:border-[#6B3A18] sm:shadow-2xl anim-pop">
-      <div class="px-3 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between gap-2 border-b-2 border-[#F1DFC0] shrink-0 safe-top"
-        style="background:linear-gradient(90deg,#FBE6B5 0%,#FFEFC4 50%,#FBE6B5 100%);">
-        <div class="flex items-center gap-2 min-w-0">
-          <span id="unit-play-emoji" class="text-2xl shrink-0" aria-hidden="true">✏️</span>
-          <h2 id="unit-play-title" class="text-base sm:text-lg font-black text-[#4A2002] leading-tight truncate">解題挑戰</h2>
-        </div>
-        <button id="btn-close-unit-play" type="button"
-          class="w-11 h-11 sm:w-10 sm:h-10 rounded-full bg-white/90 border-2 border-[#D9B077] text-[#5C3310] font-black cursor-pointer shrink-0"
-          aria-label="關閉">✕</button>
-      </div>
+      class="relative w-full max-w-xl h-[min(100dvh-20px,900px)] sm:h-[min(92dvh,900px)] bg-[#FFFDF7] text-[#3E1E04] overflow-hidden flex flex-col anim-pop"
+      style="border:7px solid #7C471E;border-radius:26px;box-shadow:0 18px 40px rgba(24,14,6,.42),0 0 0 2px #4E290D,inset 0 0 0 2px #E5BA7A;">
+      <h2 id="unit-play-title" class="sr-only">解題挑戰</h2>
+      <span id="unit-play-emoji" class="hidden" aria-hidden="true">✏️</span>
+      <button id="btn-close-unit-play" type="button"
+        class="absolute top-2.5 right-2.5 z-20 w-11 h-11 sm:w-10 sm:h-10 rounded-full bg-white/95 border-2 border-[#D9B077] text-[#5C3310] text-lg font-black cursor-pointer shadow-md"
+        aria-label="關閉">✕</button>
       <!-- 固定高度卡片＋flex-1，避免 absolute iframe 把內容區高度壓成 0 -->
-      <div class="relative flex-1 min-h-0 bg-[#FFFDF7]">
+      <div class="relative flex-1 min-h-0 bg-[#FFFDF7] rounded-[18px] overflow-hidden">
         <div id="unit-play-loading"
           class="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-[#FFFDF7] text-[#7A3B08]"
           style="display:none" aria-hidden="true">
@@ -350,9 +346,9 @@
     </div>
   </div>
 
-  <script src="./assets/shared-kit.js?v=1.12.8"></script>
+  <script src="./assets/shared-kit.js?v=1.12.9"></script>
   <script src="./assets/gate-puzzles.js?v=20261207f"></script>
-  <script src="./assets/stray-kittens.js?v=1.12.8"></script>
+  <script src="./assets/stray-kittens.js?v=1.12.9"></script>
   <script>
     (async function () {
       'use strict';
@@ -2777,7 +2773,7 @@
         closeUnitPlay();
       });
       document.getElementById('unit-play-modal').addEventListener('click', (e) => {
-        // 手機滿版時沒有外圍遮罩可點；桌機點半透明區才關閉
+        // 點半透明遮罩關閉（咖啡色內框外）
         if (e.target.id === 'unit-play-modal') {
           MathKit.SoundFX.click();
           closeUnitPlay();

@@ -581,14 +581,18 @@
         max-width: none !important;
         margin: 0 !important;
         padding: 10px 12px 14px !important;
+        /* 預留外層右上 ✕ 空間，避免壓到題目／音效鈕 */
+        padding-top: 12px !important;
+        padding-right: 52px !important;
       }
-      /* 解題主卡片改輕框，外層 modal 已是唯一邊框 */
+      /* 外層 modal 已是咖啡色唯一邊框；內頁主卡去框，避免雙框 */
       body.campus-embed .play-stage-card,
       body.campus-embed #main-card.story-card {
-        border: 2px solid #E8CAA0 !important;
-        border-radius: 18px !important;
+        border: 0 !important;
+        border-radius: 0 !important;
         box-shadow: none !important;
-        background: #FFFFFF !important;
+        background: transparent !important;
+        min-height: 0 !important;
       }
       body.campus-embed .glass-pill {
         background: #FFF8E6 !important;
