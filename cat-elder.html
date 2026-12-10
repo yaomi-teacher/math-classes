@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>貓長老・記憶寶盒｜可可數學探險學院</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&amp;display=swap">
+<link rel="stylesheet" href="./assets/shared.css">
+<link rel="stylesheet" href="./assets/gate-games.css?v=1.10.0">
+<link rel="stylesheet" href="./assets/koko-reward.css?v=1.8.0">
+<style>
+  #elder-board{
+    display:grid;
+    grid-template:repeat(3,1fr)/repeat(4,1fr);
+    gap:8px;
+    margin:14px 0;
+    aspect-ratio:4/3;
+    background:linear-gradient(160deg,#F8E7C5,#F1D7A6);
+    border:3px solid #7A3B08;
+    border-radius:18px;
+    padding:10px;
+  }
+  .elder-card{
+    min-height:56px;
+    border-radius:14px !important;
+    border:2px solid #C4955A !important;
+    background:linear-gradient(180deg,#FFF9E8,#FFE8B8) !important;
+    color:#5C3310;
+    font-size:clamp(22px,7vw,34px);
+    font-weight:900;
+    display:grid;
+    place-items:center;
+    transition:transform .12s ease, background .12s ease;
+  }
+  .elder-card.is-open,.elder-card.is-matched{transform:scale(.98)}
+  .elder-card.is-matched{opacity:.55;box-shadow:inset 0 0 0 3px #10B981}
+  .elder-face,.elder-back{pointer-events:none}
+  #costume-preview{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:8px;
+    margin:10px 0 4px;
+  }
+  .costume-card{
+    background:#FFF8E6;
+    border:2px solid #E5C48A;
+    border-radius:14px;
+    padding:8px 4px;
+    text-align:center;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:2px;
+  }
+  .costume-card strong{font-size:13px;color:#4A2002}
+  .costume-card span{font-size:11px;color:#8A5A32;line-height:1.3}
+  .costume-card.is-unlocked{border-color:#86EFAC;background:#ECFDF5}
+  #go-campus[hidden]{display:none}
+  .elder-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+  .puzzle-stage{position:relative}
+  #reward{z-index:2}
+</style>
+<script defer src="./assets/shared-kit.js"></script>
+<script defer src="./assets/stray-kittens.js?v=1.10.0"></script>
+<script defer src="./assets/site-version.js?v=1.10.0"></script>
+<script defer src="./assets/cat-elder.js?v=1.10.0"></script>
+</head>
+<body>
+<main class="story-card">
+  <header>
+    <h1>貓長老・記憶寶盒</h1>
+    <a class="btn-cream" href="./campus.html?gate=plaza">回村莊</a>
+  </header>
+  <p>翻開兩張牌，找出相同的數字或符號。全部配對成功，貓長老會送你三隻特殊裝扮小貓！</p>
+  <div class="tools">
+    <strong id="progress">配對 0 ／ 6</strong>
+    <button id="restart" type="button">重新開始</button>
+  </div>
+  <div class="puzzle-stage">
+    <div id="elder-board" class="board" aria-label="記憶寶盒翻牌區"></div>
+    <div id="reward" hidden aria-hidden="true">
+      <div class="praise">
+        <span id="koko"></span>
+        <span class="thumb">👍</span>
+        <strong>試煉通過！</strong>
+      </div>
+    </div>
+  </div>
+  <div id="costume-preview" aria-label="特殊裝扮小貓預覽"></div>
+  <div class="elder-actions">
+    <p role="status" id="message"></p>
+    <a id="go-campus" class="btn-honey" href="./campus.html?from=elder" hidden>🐾 帶小貓回村莊</a>
+  </div>
+</main>
+</body>
+</html>

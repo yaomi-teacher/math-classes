@@ -186,6 +186,85 @@
     }
   ];
 
+  // 貓長老試煉獎勵：三隻特殊裝扮小貓（通關記憶寶盒後加入跟隨隊伍）
+  const ELDER_COSTUME_KITTENS = [
+    {
+      id: 'kitten_cape',
+      zone: 'mid',
+      zoneLabel: '🏛️ 中年級・鐘樓學院區',
+      name: '披風俠',
+      breed: '披風小騎士',
+      x: 1320,
+      y: 1020,
+      coat: '#F4A261',
+      earInner: '#FBCFE8',
+      pattern: 'cape',
+      patternColor: '#DC2626',
+      eyeColor: '#1E3A5F',
+      accent: '#FBBF24',
+      rewardIcon: '🗡️',
+      rewardName: '披風小騎士徽章',
+      cryText: '喵！守護村莊！',
+      intro: '喵～我是貓長老座下的披風小騎士！',
+      question: '',
+      hint: '',
+      choices: [],
+      answer: '',
+      thanks: '喵嗚！披風飄飄，我要守護可可探險！',
+      costumeReward: true
+    },
+    {
+      id: 'kitten_crown',
+      zone: 'mid',
+      zoneLabel: '🏛️ 中年級・鐘樓學院區',
+      name: '花冠兒',
+      breed: '花冠小仙女',
+      x: 1360,
+      y: 1060,
+      coat: '#FFF7ED',
+      earInner: '#FDA4AF',
+      pattern: 'crown',
+      patternColor: '#F472B6',
+      eyeColor: '#7C3AED',
+      accent: '#F9A8D4',
+      rewardIcon: '🌸',
+      rewardName: '花冠小仙女徽章',
+      cryText: '喵～好美呀…',
+      intro: '喵～我戴著貓長老送的花冠！',
+      question: '',
+      hint: '',
+      choices: [],
+      answer: '',
+      thanks: '喵～花瓣沙沙，我要跟可可一起散步！',
+      costumeReward: true
+    },
+    {
+      id: 'kitten_wizard',
+      zone: 'mid',
+      zoneLabel: '🏛️ 中年級・鐘樓學院區',
+      name: '星帽帽',
+      breed: '魔法帽小巫師',
+      x: 1400,
+      y: 1100,
+      coat: '#C4B5FD',
+      earInner: '#DDD6FE',
+      pattern: 'wizard',
+      patternColor: '#5B21B6',
+      eyeColor: '#FBBF24',
+      accent: '#A78BFA',
+      rewardIcon: '🪄',
+      rewardName: '魔法帽小巫師徽章',
+      cryText: '喵～變變變！',
+      intro: '喵～我的尖帽子會發光喔！',
+      question: '',
+      hint: '',
+      choices: [],
+      answer: '',
+      thanks: '喵嗚！星光閃閃，我會用魔法幫可可加油！',
+      costumeReward: true
+    }
+  ];
+
   function loadRescued() {
     try {
       const arr = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
@@ -248,6 +327,30 @@
           <circle cx="-4.8" cy="-1.5" r="4.2" fill="#F472B6"/>
           <circle cx="0" cy="0" r="2.6" fill="#FDE047"/>
         </g>
+      `;
+    } else if (kit.pattern === 'cape') {
+      extra = `
+        <path d="M28 48 Q18 62 26 78 Q38 70 48 72 Q58 70 70 78 Q78 62 68 48" fill="${kit.patternColor}" stroke="#7F1D1D" stroke-width="1.8"/>
+        <circle cx="50" cy="42" r="4" fill="${kit.accent}" stroke="#92400E" stroke-width="1.4"/>
+      `;
+    } else if (kit.pattern === 'crown') {
+      extra = `
+        <g transform="translate(50 20)">
+          <circle cx="-10" cy="0" r="3.6" fill="#F472B6"/>
+          <circle cx="-5" cy="-4" r="3.6" fill="#F9A8D4"/>
+          <circle cx="0" cy="-6" r="3.8" fill="#FDE047"/>
+          <circle cx="5" cy="-4" r="3.6" fill="#F9A8D4"/>
+          <circle cx="10" cy="0" r="3.6" fill="#F472B6"/>
+        </g>
+        <path d="M34 34 Q50 28 66 34" fill="none" stroke="${kit.patternColor}" stroke-width="2.4" stroke-linecap="round"/>
+      `;
+    } else if (kit.pattern === 'wizard') {
+      extra = `
+        <path d="M38 34 L50 8 L62 34 Z" fill="${kit.patternColor}" stroke="#3B0764" stroke-width="2"/>
+        <ellipse cx="50" cy="34" rx="16" ry="4.5" fill="${kit.accent}" stroke="#3B0764" stroke-width="1.6"/>
+        <circle cx="50" cy="18" r="2.2" fill="#FDE047"/>
+        <circle cx="44" cy="26" r="1.5" fill="#FDE047"/>
+        <circle cx="56" cy="24" r="1.5" fill="#FDE047"/>
       `;
     }
     const earFill = kit.pattern === 'siamese' ? kit.patternColor : kit.coat;
@@ -411,8 +514,14 @@
     renderBody('', false);
   }
 
+  function allKittens() {
+    return STRAY_KITTENS.concat(ELDER_COSTUME_KITTENS);
+  }
+
   global.StrayKittens = {
     STRAY_KITTENS,
+    ELDER_COSTUME_KITTENS,
+    allKittens,
     loadRescued,
     isRescued,
     markRescued,

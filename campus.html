@@ -143,7 +143,7 @@
     }
 
   </style>
-  <script defer src="./assets/site-version.js?v=1.9.1"></script>
+  <script defer src="./assets/site-version.js?v=1.10.0"></script>
 </head>
 <body>
   <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50 w-full h-full"></canvas>
@@ -198,8 +198,8 @@
     <div id="walk-hint"
       class="fixed left-1/2 -translate-x-1/2 bottom-32 sm:bottom-6 z-10 pointer-events-none transition-opacity duration-700">
       <div class="village-glass px-4 py-1.5 rounded-full text-xs sm:text-sm font-extrabold whitespace-nowrap">
-        <span class="sm:hidden">🕹️ 左下搖桿逛村莊・點木屋或夥伴互動</span>
-        <span class="hidden sm:inline">⌨️ WASD / 方向鍵逛村莊・空白鍵跳躍・點木屋或小地圖直達</span>
+        <span class="sm:hidden">🕹️ 左下搖桿逛村莊・點驚嘆號跟夥伴說話</span>
+        <span class="hidden sm:inline">⌨️ WASD 逛村莊・空白鍵跳躍・點驚嘆號跟夥伴說話</span>
       </div>
     </div>
 
@@ -315,7 +315,7 @@
 
   <script src="./assets/shared-kit.js?v=20261207m"></script>
   <script src="./assets/gate-puzzles.js?v=20261207f"></script>
-  <script src="./assets/stray-kittens.js?v=1.5.1"></script>
+  <script src="./assets/stray-kittens.js?v=1.10.0"></script>
   <script>
     (async function () {
       'use strict';
@@ -353,10 +353,14 @@
       }
 
       /* =====================================================================
-         1. 手繪童話數學村莊世界定義（2560 × 1680，PixiJS v8 WebGL 引擎驅動）
+         1. 手繪童話數學村莊世界定義（3456 × 2268，由 2560×1680 放大約 1.35 倍降低密度）
          ===================================================================== */
-      const WORLD_W = 2560;
-      const WORLD_H = 1680;
+      const WORLD_W = 3456;
+      const WORLD_H = 2268;
+      const MAP_SX = WORLD_W / 2560;
+      const MAP_SY = WORLD_H / 1680;
+      const mapX = (n) => Math.round(n * MAP_SX);
+      const mapY = (n) => Math.round(n * MAP_SY);
 
       const SPRITE_URLS = {
         cottage_terracotta: './assets/village/cottage_terracotta.webp',
@@ -377,7 +381,7 @@
         prop_stone_bridge:  './assets/village/prop_stone_bridge.webp'
       };
 
-      const NPC_PORTRAIT = { bunny: '🐰', shiba: '🐕', owl: '🦉', fox: '🦊', panda: '🐼', chick: '🐥' };
+      const NPC_PORTRAIT = { bunny: '🐰', shiba: '🐕', owl: '🦉', fox: '🦊', panda: '🐼', chick: '🐥', elder_cat: '🧙' };
 
       const ZONES = [
         { id: 'low',  icon: '🌱', name: '低年級・陽光果園村', short: '🌱 低年級' },
@@ -673,15 +677,15 @@
         }
       ];
 
-      // 低↔中木籬花圃界線與通關拱門、荷花池、溪流與橋樑座標
-      const LOW_MID_X = 875;
+      // 低↔中木籬花圃界線與通關拱門、荷花池、溪流與橋樑座標（座標先以舊地圖定義，稍後統一放大）
+      let LOW_MID_X = 875;
       const LOW_MID_GATE = { x: 875, y: 845, halfH: 56 };
       const POND = { x: 1200, y: 765, rx: 175, ry: 105 };
       const BRIDGE_POND = { x1: 1146, x2: 1254, y1: 652, y2: 882 };
       const RIVER_PTS = [
         [1925, -40], [1845, 225], [1795, 535], [1838, 825], [1815, 1065], [1765, 1390], [1720, 1730]
       ];
-      const RIVER_HALF_W = 48;
+      const RIVER_HALF_W = 64;
       const RIVER_BRIDGES = [
         { x: 1802, y: 535, halfW: 72, halfH: 42 },
         { x: 1818, y: 1045, halfW: 72, halfH: 42 }
@@ -692,6 +696,15 @@
         murmurs: ['歡迎來到可可數學村！', '逛木屋幫夥伴解題吧！', '過石橋能去高年級村～']
       };
       const TROPHY_STAND = { x: 1340, y: 955 };
+
+      // 貓長老：低年級果園入口旁（不必開中年級門也能找他），過關送三隻特殊裝扮小貓
+      const CAT_ELDER = {
+        x: 760, y: 900, npcType: 'elder_cat', npcName: '貓長老',
+        murmurs: ['記憶寶盒等你來挑戰～', '配對成功就送特殊小貓！', '點我頭上的驚嘆號吧！'],
+        questAsk: '喵呵呵～想成為村莊記憶小達人嗎？來挑戰我的記憶寶盒，過關就送你三隻特殊裝扮小貓！',
+        thanks: '喵～你已通過試煉！披風俠、花冠兒和星帽帽會一直跟著你喔！',
+        href: './cat-elder.html?from=campus'
+      };
 
       // 手繪村莊地標與豐富自然景觀佈置（對齊首頁 home-bg.jpg！）
       const LANDMARK_PROPS = [
@@ -741,6 +754,32 @@
         { x: 465, y: 1500, sprite: 'tree_oak', scale: 0.72 },
         { x: 1835, y: 1525, sprite: 'tree_autumn_pine', scale: 0.78 }
       ];
+
+      // 統一放大村莊座標，讓木屋與景觀更疏朗、不再擁擠
+      (function expandVillageMap() {
+        COTTAGES.forEach((c) => { c.x = mapX(c.x); c.y = mapY(c.y); });
+        TREES.forEach((t) => { t.x = mapX(t.x); t.y = mapY(t.y); });
+        LANDMARK_PROPS.forEach((p) => { p.x = mapX(p.x); p.y = mapY(p.y); });
+        LOW_MID_X = mapX(LOW_MID_X);
+        LOW_MID_GATE.x = mapX(LOW_MID_GATE.x);
+        LOW_MID_GATE.y = mapY(LOW_MID_GATE.y);
+        LOW_MID_GATE.halfH = mapY(LOW_MID_GATE.halfH);
+        POND.x = mapX(POND.x); POND.y = mapY(POND.y);
+        POND.rx = mapX(POND.rx); POND.ry = mapY(POND.ry);
+        BRIDGE_POND.x1 = mapX(BRIDGE_POND.x1); BRIDGE_POND.x2 = mapX(BRIDGE_POND.x2);
+        BRIDGE_POND.y1 = mapY(BRIDGE_POND.y1); BRIDGE_POND.y2 = mapY(BRIDGE_POND.y2);
+        for (let i = 0; i < RIVER_PTS.length; i++) {
+          RIVER_PTS[i][0] = mapX(RIVER_PTS[i][0]);
+          RIVER_PTS[i][1] = mapY(RIVER_PTS[i][1]);
+        }
+        RIVER_BRIDGES.forEach((b) => {
+          b.x = mapX(b.x); b.y = mapY(b.y);
+          b.halfW = mapX(b.halfW); b.halfH = mapY(b.halfH);
+        });
+        PLAZA_OWL.x = mapX(PLAZA_OWL.x); PLAZA_OWL.y = mapY(PLAZA_OWL.y);
+        TROPHY_STAND.x = mapX(TROPHY_STAND.x); TROPHY_STAND.y = mapY(TROPHY_STAND.y);
+        CAT_ELDER.x = mapX(CAT_ELDER.x); CAT_ELDER.y = mapY(CAT_ELDER.y);
+      })();
 
       /* =====================================================================
          2. 進度同步與 8 大村莊成就
@@ -793,6 +832,7 @@
           { id: 'mid',       icon: '🌿', name: '鐘樓學院救星',   desc: `幫助中年級區全部 ${z2.total} 位夥伴`, unlocked: z2.done === z2.total },
           { id: 'high',      icon: '🌳', name: '溪畔星空救星',   desc: `幫助高年級區全部 ${z3.total} 位夥伴`, unlocked: z3.done === z3.total },
           { id: 'scholar',   icon: '🏅', name: '解題小達人',     desc: '全村累計幫夥伴解開 30 題以上', unlocked: totalSolved >= 30 },
+          { id: 'elder',     icon: '🧙', name: '記憶寶盒傳人',   desc: '通過貓長老試煉並收下三隻特殊小貓', unlocked: !!meta.elderTrialDone },
           { id: 'legend',    icon: '👑', name: '可可村莊英雄',   desc: `全村 ${QUEST_COTTAGES.length} 位動物夥伴全數過關`, unlocked: doneRooms.length === QUEST_COTTAGES.length }
         ];
       }
@@ -826,7 +866,7 @@
          ===================================================================== */
       const POS_KEY = 'koko_village_pos_v1';
       // 新玩家尚未開啟中年級木門時，校長在低年級入口迎接。
-      if (!isMidUnlocked()) Object.assign(PLAZA_OWL, { x: 615, y: 815 });
+      if (!isMidUnlocked()) Object.assign(PLAZA_OWL, { x: mapX(615), y: mapY(815) });
       const entry = new URLSearchParams(location.search);
       const gradeParam = entry.get('grade');
       const switchGrade = ['low', 'mid', 'high'].includes(gradeParam) ? gradeParam : null;
@@ -834,9 +874,18 @@
         if (x < LOW_MID_X) return 'low';
         return x >= getRiverCenterX(y) - 20 ? 'high' : 'mid';
       }
+      function isElderTrialDone() { return !!loadMeta().elderTrialDone; }
       let initX = PLAZA_OWL.x + 40, initY = PLAZA_OWL.y + 16;
       if (switchGrade && isZoneUnlocked(switchGrade)) {
-        [initX, initY] = { low: [615, 845], mid: [1135, 981], high: [1985, 1045] }[switchGrade];
+        [initX, initY] = {
+          low: [mapX(615), mapY(845)],
+          mid: [mapX(1135), mapY(981)],
+          high: [mapX(1985), mapY(1045)]
+        }[switchGrade];
+      }
+      if (entry.get('from') === 'elder' || entry.get('gate') === 'plaza') {
+        initX = CAT_ELDER.x + 48;
+        initY = CAT_ELDER.y + 12;
       }
       if (entry.has('resume') || switchGrade) {
         try {
@@ -851,9 +900,9 @@
         } catch (_) {}
       }
 
-      const westGateY = 765, eastGateY = WORLD_H / 2;
+      const westGateY = mapY(765), eastGateY = WORLD_H / 2;
       // 北、南校門設於果園側，初次入村也能出門遊玩。
-      const northGateX = 700, southGateX = 700;
+      const northGateX = mapX(700), southGateX = mapX(700);
       if (entry.get('gate') === 'west') {
         initX = 126;
         initY = westGateY;
@@ -872,7 +921,7 @@
         x: initX,
         y: initY,
         z: 0, vz: 0,
-        speed: 5.5,
+        speed: 6.4,
         facing: 1,
         walkPhase: 0,
         moving: false,
@@ -882,9 +931,11 @@
 
       const keys = { w: false, a: false, s: false, d: false };
       let activeInteract = null;
+      let dialogTarget = null;
       let dialogOpen = false;
       let puzzleModalOpen = false;
       let dismissedTargetKey = '';
+      let pendingDialogKey = '';
       let walkHintDismissed = false;
 
       const touchStick = {
@@ -1375,6 +1426,32 @@
           ctx.fillStyle = '#FFFFFF';
           ctx.beginPath(); ctx.arc(-7.5, -17.5, 2.1, 0, Math.PI * 2); ctx.fill();
           ctx.beginPath(); ctx.arc(7.5, -17.5, 2.1, 0, Math.PI * 2); ctx.fill();
+        } else if (type === 'elder_cat') {
+          // 貓長老：奶油毛色＋溫柔鬍鬚＋琥珀法杖
+          ctx.fillStyle = '#A78BFA'; ctx.strokeStyle = '#5B21B6'; ctx.lineWidth = 2.4;
+          roundRect2D(ctx, -14, -2, 28, 20, 10); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = '#92400E'; ctx.lineWidth = 3.2; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(18, 10); ctx.lineTo(26, -46); ctx.stroke();
+          ctx.fillStyle = '#FBBF24';
+          ctx.beginPath(); ctx.arc(26, -48, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#FFF4DF'; ctx.strokeStyle = '#6B3A18'; ctx.lineWidth = 2.4;
+          ctx.beginPath(); ctx.moveTo(-16, -24); ctx.lineTo(-20, -42); ctx.lineTo(-4, -32); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(16, -24); ctx.lineTo(20, -42); ctx.lineTo(4, -32); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#FDBA74';
+          ctx.beginPath(); ctx.moveTo(-17, -34); ctx.lineTo(-18.5, -40); ctx.lineTo(-8, -33); ctx.closePath(); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(17, -34); ctx.lineTo(18.5, -40); ctx.lineTo(8, -33); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#FFF4DF';
+          ctx.beginPath(); ctx.ellipse(0, -16, 21, 17, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#F97316';
+          ctx.beginPath(); ctx.moveTo(-20, -28); ctx.quadraticCurveTo(-6, -34, 0, -22); ctx.quadraticCurveTo(-8, -20, -20, -22); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#3B2314';
+          ctx.beginPath(); ctx.moveTo(8, -30); ctx.quadraticCurveTo(16, -34, 20, -24); ctx.quadraticCurveTo(12, -22, 8, -26); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = '#8B5E34'; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.moveTo(-16, -8); ctx.quadraticCurveTo(-22, -4, -18, 2); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(-14, -6); ctx.quadraticCurveTo(-20, -1, -16, 4); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(16, -8); ctx.quadraticCurveTo(22, -4, 18, 2); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(14, -6); ctx.quadraticCurveTo(20, -1, 16, 4); ctx.stroke();
+          drawFace(-17, -7, '#FDA4AF');
         } else {
           ctx.fillStyle = '#FDE047'; ctx.strokeStyle = '#5A2E0E'; ctx.lineWidth = 2.4;
           ctx.beginPath(); ctx.ellipse(0, 2, 17, 15, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -1385,8 +1462,8 @@
           drawFace(-17, -6, '#FB7185');
         }
 
-        // 頭頂 ! 或 ★ 標記
-        const badgeY = type === 'bunny' ? -68 : -58;
+        // 頭頂 ! 或 ★ 標記（未過關驚嘆號，點擊才開對話）
+        const badgeY = type === 'bunny' ? -68 : (type === 'elder_cat' ? -62 : -58);
         ctx.beginPath(); ctx.arc(0, badgeY, 12.5, 0, Math.PI * 2);
         ctx.fillStyle = worried ? '#F59E0B' : '#10B981'; ctx.fill();
         ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 2.4; ctx.stroke();
@@ -2003,6 +2080,29 @@
           }
           c.fillStyle = '#FDE047';
           c.beginPath(); c.arc(62, 28, 2.2, 0, Math.PI * 2); c.fill();
+        } else if (kit.pattern === 'cape') {
+          c.fillStyle = kit.patternColor;
+          c.strokeStyle = '#7F1D1D';
+          c.lineWidth = 2;
+          c.beginPath(); c.moveTo(30, 48); c.quadraticCurveTo(18, 62, 28, 78); c.quadraticCurveTo(48, 70, 68, 78); c.quadraticCurveTo(78, 62, 66, 48); c.closePath(); c.fill(); c.stroke();
+          c.fillStyle = kit.accent;
+          c.beginPath(); c.arc(48, 42, 4, 0, Math.PI * 2); c.fill();
+        } else if (kit.pattern === 'crown') {
+          c.fillStyle = '#F472B6';
+          [[38, 22], [43, 18], [48, 16], [53, 18], [58, 22]].forEach(([px, py], i) => {
+            c.beginPath(); c.arc(px, py, i === 2 ? 3.6 : 3.1, 0, Math.PI * 2); c.fill();
+          });
+          c.fillStyle = '#FDE047';
+          c.beginPath(); c.arc(48, 16, 2.2, 0, Math.PI * 2); c.fill();
+        } else if (kit.pattern === 'wizard') {
+          c.fillStyle = kit.patternColor;
+          c.strokeStyle = '#3B0764';
+          c.lineWidth = 2.2;
+          c.beginPath(); c.moveTo(36, 34); c.lineTo(48, 8); c.lineTo(60, 34); c.closePath(); c.fill(); c.stroke();
+          c.fillStyle = kit.accent;
+          c.beginPath(); c.ellipse(48, 34, 15, 4, 0, 0, Math.PI * 2); c.fill(); c.stroke();
+          c.fillStyle = '#FDE047';
+          c.beginPath(); c.arc(48, 18, 2, 0, Math.PI * 2); c.fill();
         }
 
         // 水汪汪大眼、腮紅與小嘴
@@ -2030,8 +2130,12 @@
       const rescuedIdsInit = SK_API ? SK_API.loadRescued() : [];
 
       if (SK_API) {
-        SK_API.STRAY_KITTENS.forEach((kit, idx) => {
+        const kitsForWorld = SK_API.allKittens ? SK_API.allKittens() : SK_API.STRAY_KITTENS;
+        kitsForWorld.forEach((kit, idx) => {
           const isRes = rescuedIdsInit.includes(kit.id);
+          // 特殊裝扮小貓：通過貓長老試煉後才出現並跟隨
+          if (kit.costumeReward && !isRes) return;
+
           const group = new PIXI.Container();
 
           // 未救援時的可愛小紙箱草窩
@@ -2059,7 +2163,7 @@
 
           const startPos = isRes
             ? { x: player.x - 28 * (rescuedIdsInit.indexOf(kit.id) + 1), y: player.y + 8 }
-            : { x: kit.x, y: kit.y };
+            : { x: mapX(kit.x), y: mapY(kit.y) };
           group.position.set(startPos.x, startPos.y);
           group.zIndex = startPos.y;
           depthLayer.addChild(group);
@@ -2079,6 +2183,16 @@
           });
         });
       }
+
+      // 廣場南側：貓長老（未通關頭上驚嘆號，點擊才開對話）
+      const elderDone = isElderTrialDone();
+      const elderSp = new PIXI.Sprite(createNpcTexture('elder_cat', CAT_ELDER.npcName, !elderDone));
+      elderSp.anchor.set(0.5, 0.63);
+      elderSp.position.set(CAT_ELDER.x, CAT_ELDER.y);
+      elderSp.scale.set(0.56);
+      elderSp.zIndex = CAT_ELDER.y;
+      depthLayer.addChild(elderSp);
+      const elderNpcEntry = { sprite: elderSp, baseY: CAT_ELDER.y, x: CAT_ELDER.x, y: CAT_ELDER.y, done: elderDone };
 
       function openKittenRescue(kit) {
         if (!SK_API || puzzleModalOpen) return;
@@ -2219,6 +2333,7 @@
         const textEl = document.getElementById('dlg-text');
         const acceptBtn = document.getElementById('btn-dlg-accept');
         const btnCls = 'btn-honey flex-1 px-4 py-2.5 rounded-xl text-[15px] sm:text-base font-black cursor-pointer whitespace-nowrap text-center';
+        dialogTarget = hit;
 
         if (hit.kind === 'cottage') {
           const c = hit.data;
@@ -2245,6 +2360,16 @@
           startTypewriter(textEl, PLAZA_OWL.x < LOW_MID_X
             ? '「歡迎來到陽光果園村！向西走出西門，可以玩貓咪貪食蛇；往東走可以挑戰中年級通關門！」'
             : '「歡迎來到可可數學村！往西逛低年級果園，往北走鐘樓學院，過石橋就能去高年級溪畔村喔！」');
+        } else if (hit.kind === 'cat_elder') {
+          const done = isElderTrialDone();
+          portrait.textContent = '🧙';
+          speaker.textContent = '貓長老・記憶寶盒';
+          pill.textContent = done ? '★ 已通關' : '❗ 試煉';
+          pill.className = `px-2 py-0.5 rounded-full text-white text-xs font-black ${done ? 'bg-emerald-500' : 'bg-violet-500'}`;
+          prog.textContent = done ? '特殊小貓 ×3' : '翻牌配對';
+          acceptBtn.textContent = done ? '▶ 再玩記憶寶盒！' : '▶ 挑戰記憶寶盒！';
+          acceptBtn.className = btnCls;
+          startTypewriter(textEl, done ? `「${CAT_ELDER.thanks}」` : `「${CAT_ELDER.questAsk}」`);
         } else if (hit.kind === 'trophy') {
           portrait.textContent = '🏆';
           speaker.textContent = '村莊榮譽涼亭';
@@ -2283,6 +2408,7 @@
 
       function closeRpgDialog() {
         dialogOpen = false;
+        dialogTarget = null;
         clearInterval(typeTimer); typeTimer = null;
         const dlg = document.getElementById('rpg-dialog');
         dlg.classList.add('hidden');
@@ -2397,10 +2523,13 @@
             }
           }
         }
-        // 優先偵測走失小貓（靠近即觸發救援任務！）
+        // 貓長老優先於走失小貓，避免對話中途被小貓搶走感應
+        if (!hit && Math.hypot(player.x - CAT_ELDER.x, player.y - CAT_ELDER.y) < 86) {
+          hit = { kind: 'cat_elder', key: 'plaza|elder' };
+        }
         if (!hit && kittenNodes.length) {
           for (const kn of kittenNodes) {
-            if (kn.rescued || !isZoneUnlocked(kn.kit.zone)) continue;
+            if (kn.rescued || kn.kit.costumeReward || !isZoneUnlocked(kn.kit.zone)) continue;
             const dk = Math.hypot(player.x - kn.x, player.y - kn.y);
             if (dk < 78) {
               hit = { kind: 'kitten', key: `kitten|${kn.kit.id}`, data: kn.kit };
@@ -2426,43 +2555,63 @@
           hit = { kind: 'trophy', key: 'plaza|trophy' };
         }
 
-        const prevKey = activeInteract ? activeInteract.key : '';
-        const newKey = hit ? hit.key : '';
         activeInteract = hit;
+        const newKey = hit ? hit.key : '';
         if (dismissedTargetKey && dismissedTargetKey !== newKey) dismissedTargetKey = '';
 
-        if (hit && newKey !== prevKey && newKey !== dismissedTargetKey && !force && !puzzleModalOpen) {
+        // 靠近不再自動跳對話：點驚嘆號／角色，或從遠處點選走近後再開
+        // 注意：未進入範圍時不要清掉 pendingDialogKey，否則遠距點選會失效
+        if (hit && pendingDialogKey && hit.key === pendingDialogKey && !dialogOpen && !puzzleModalOpen && !force) {
+          pendingDialogKey = '';
           player.tapTarget = null;
           resetTouchStick();
           MathKit.SoundFX.pop(3);
           if (hit.kind === 'kitten') openKittenRescue(hit.data);
           else openRpgDialog(hit);
-        } else if (!hit && dialogOpen) {
-          closeRpgDialog();
         }
+        // 對話改為點擊開啟，離開感應範圍不強制關閉（按「先逛逛」才關）
       }
 
       function executeInteract() {
-        if (!activeInteract) return;
-        if (activeInteract.kind === 'cottage') {
+        const target = dialogTarget || activeInteract;
+        if (!target) return;
+        if (target.kind === 'cottage') {
           MathKit.SoundFX.start();
           savePos();
-          window.location.href = activeInteract.data.href;
-        } else if (activeInteract.kind === 'gate_mid') {
+          window.location.href = target.data.href;
+        } else if (target.kind === 'gate_mid') {
           MathKit.SoundFX.click();
           openGatePuzzle('low_to_mid');
-        } else if (activeInteract.kind === 'gate_high') {
+        } else if (target.kind === 'gate_high') {
           MathKit.SoundFX.click();
           openGatePuzzle('mid_to_high');
-        } else if (activeInteract.kind === 'plaza_owl') {
+        } else if (target.kind === 'cat_elder') {
+          MathKit.SoundFX.start();
+          savePos();
+          window.location.href = CAT_ELDER.href;
+        } else if (target.kind === 'plaza_owl') {
           MathKit.SoundFX.click();
           closeRpgDialog();
           openBagModal('map');
-        } else if (activeInteract.kind === 'trophy') {
+        } else if (target.kind === 'trophy') {
           MathKit.SoundFX.click();
           closeRpgDialog();
           openBagModal('ach');
         }
+      }
+
+      function requestNpcDialog(hit, approachX, approachY) {
+        dismissedTargetKey = '';
+        if (hit && activeInteract && activeInteract.key === hit.key) {
+          MathKit.SoundFX.pop(3);
+          if (hit.kind === 'kitten') openKittenRescue(hit.data);
+          else openRpgDialog(hit);
+          return;
+        }
+        pendingDialogKey = hit ? hit.key : '';
+        MathKit.SoundFX.click();
+        spawnRipple(approachX, approachY, 0xFFD25A);
+        player.tapTarget = { x: approachX, y: approachY };
       }
 
       function spawnRipple(x, y, color = 0xFFD25A) {
@@ -2677,16 +2826,17 @@
           const totalKits = SK_API ? SK_API.STRAY_KITTENS.length : 0;
           document.getElementById('bag-ach-summary').textContent =
             `🏅 成就 ${unlocked}/${list.length}・🐾 已救援小貓 ${rescuedKits.length}/${totalKits}`;
-          const kittenCards = SK_API ? SK_API.STRAY_KITTENS.map(k => {
+          const kittenCards = SK_API ? (SK_API.allKittens ? SK_API.allKittens() : SK_API.STRAY_KITTENS).map(k => {
             const ok = rescuedKits.includes(k.id);
+            const lockedCostume = !!k.costumeReward && !ok;
             return `
               <div class="rounded-2xl border-2 p-2.5 flex items-center gap-2.5 ${
                 ok ? 'bg-[#FFF0F6] border-pink-300' : 'bg-stone-50 border-stone-200 opacity-70'
               }">
-                <div class="shrink-0">${ok ? SK_API.kittenPortraitSVG(k, 44) : '<div class="w-11 h-11 rounded-xl bg-white border border-stone-200 flex items-center justify-center text-xl">🐾</div>'}</div>
+                <div class="shrink-0">${ok ? SK_API.kittenPortraitSVG(k, 44) : '<div class="w-11 h-11 rounded-xl bg-white border border-stone-200 flex items-center justify-center text-xl">' + (k.costumeReward ? '🧙' : '🐾') + '</div>'}</div>
                 <div class="min-w-0">
-                  <div class="text-sm font-black text-[#4A2002] truncate">${ok ? `${k.rewardIcon} ${k.name}（${k.rewardName}）` : `走失小貓・${k.name}`}</div>
-                  <div class="text-xs text-[#7A5534] leading-snug truncate">${ok ? `${k.breed}・跟隨中 💖` : `出沒於 ${k.zoneLabel}`}</div>
+                  <div class="text-sm font-black text-[#4A2002] truncate">${ok ? `${k.rewardIcon} ${k.name}（${k.rewardName}）` : (lockedCostume ? `特殊小貓・${k.name}` : `走失小貓・${k.name}`)}</div>
+                  <div class="text-xs text-[#7A5534] leading-snug truncate">${ok ? `${k.breed}・跟隨中 💖` : (lockedCostume ? '完成貓長老記憶寶盒可解鎖' : `出沒於 ${k.zoneLabel}`)}</div>
                 </div>
               </div>
             `;
@@ -2853,6 +3003,13 @@
           mctx.beginPath(); mctx.arc(c.x * sx, c.y * sy, 3.2, 0, Math.PI * 2); mctx.fill(); mctx.stroke();
         }
 
+        // 貓長老小地圖標記
+        mctx.fillStyle = isElderTrialDone() ? '#8B5CF6' : '#F59E0B';
+        mctx.strokeStyle = '#FFFFFF'; mctx.lineWidth = 1;
+        mctx.beginPath();
+        mctx.arc(CAT_ELDER.x * sx, CAT_ELDER.y * sy, 3.4, 0, Math.PI * 2);
+        mctx.fill(); mctx.stroke();
+
         // 走失小貓粉紅閃爍雷達點
         for (const kn of kittenNodes) {
           if (kn.rescued || !isZoneUnlocked(kn.kit.zone)) continue;
@@ -2897,7 +3054,13 @@
         }
         if (e.key === 'Enter' || k === 'e') {
           if (dialogOpen) { e.preventDefault(); if (typeTimer) finishTypewriter(); else executeInteract(); }
-          else if (activeInteract) { e.preventDefault(); openRpgDialog(activeInteract); }
+          else if (activeInteract) {
+            e.preventDefault();
+            if (activeInteract.kind === 'kitten') openKittenRescue(activeInteract.data);
+            else if (activeInteract.kind === 'gate_mid') openGatePuzzle('low_to_mid');
+            else if (activeInteract.kind === 'gate_high') openGatePuzzle('mid_to_high');
+            else openRpgDialog(activeInteract);
+          }
         }
       });
 
@@ -2952,51 +3115,76 @@
           }
         }
 
-        // 點擊走失小貓可直接走近或開啟救援任務
+        // 點擊走失小貓：近距離才開救援，遠處先走近（不因路過自動彈窗）
         for (const kn of kittenNodes) {
-          if (kn.rescued || !isZoneUnlocked(kn.kit.zone)) continue;
+          if (kn.rescued || !isZoneUnlocked(kn.kit.zone) || kn.kit.costumeReward) continue;
           if (Math.hypot(wx - kn.x, wy - (kn.y - 12)) < 46) {
-            dismissedTargetKey = '';
-            MathKit.SoundFX.click();
-            spawnRipple(kn.x, kn.y, 0xF472B6);
+            const hit = { kind: 'kitten', key: `kitten|${kn.kit.id}`, data: kn.kit };
             if (Math.hypot(player.x - kn.x, player.y - kn.y) < 115) {
+              dismissedTargetKey = '';
+              MathKit.SoundFX.pop(3);
               openKittenRescue(kn.kit);
             } else {
-              player.tapTarget = { x: kn.x, y: kn.y + 24 };
+              requestNpcDialog(hit, kn.x, kn.y + 24);
             }
             return;
           }
         }
 
+        // 點擊貓長老（含驚嘆號區域）
+        if (Math.hypot(wx - CAT_ELDER.x, wy - (CAT_ELDER.y - 28)) < 64) {
+          const hit = { kind: 'cat_elder', key: 'plaza|elder' };
+          if (Math.hypot(player.x - CAT_ELDER.x, player.y - CAT_ELDER.y) < 110) {
+            dismissedTargetKey = '';
+            MathKit.SoundFX.pop(3);
+            openRpgDialog(hit);
+          } else {
+            requestNpcDialog(hit, CAT_ELDER.x + 42, CAT_ELDER.y + 10);
+          }
+          return;
+        }
+
         for (const c of COTTAGES) {
-          if (Math.abs(wx - c.x) < 92 && wy >= c.y - 125 && wy <= c.y + 115) {
-            spawnRipple(c.x + 28, c.y + 92, 0xFFD25A);
-            if (activeInteract && activeInteract.kind === 'cottage' && activeInteract.data.unitId === c.unitId) {
-              MathKit.SoundFX.pop(3); openRpgDialog(activeInteract);
-            } else {
+          const nearNpc = Math.hypot(wx - (c.x - 48), wy - (c.y + 50)) < 52;
+          const nearHouse = Math.abs(wx - c.x) < 92 && wy >= c.y - 125 && wy <= c.y + 115;
+          if (nearNpc || nearHouse) {
+            const hit = { kind: 'cottage', key: `cottage|${c.unitId}`, data: c };
+            const approachX = nearNpc ? c.x - 20 : c.x + 28;
+            const approachY = nearNpc ? c.y + 78 : c.y + 92;
+            if (Math.min(
+              Math.hypot(player.x - (c.x - 48), player.y - (c.y + 78)),
+              Math.hypot(player.x - c.x, player.y - (c.y + 74))
+            ) < 110) {
               dismissedTargetKey = '';
-              MathKit.SoundFX.click();
-              player.tapTarget = { x: c.x + 28, y: c.y + 92 };
+              MathKit.SoundFX.pop(3);
+              openRpgDialog(hit);
+            } else {
+              requestNpcDialog(hit, approachX, approachY);
             }
             return;
           }
         }
 
         if (Math.hypot(wx - PLAZA_OWL.x, wy - PLAZA_OWL.y) < 58) {
-          dismissedTargetKey = ''; MathKit.SoundFX.click();
-          spawnRipple(PLAZA_OWL.x, PLAZA_OWL.y + 10, 0xFFD25A);
-          if (activeInteract && activeInteract.kind === 'plaza_owl') openRpgDialog(activeInteract);
-          else player.tapTarget = { x: PLAZA_OWL.x + 56, y: PLAZA_OWL.y + 12 };
+          const hit = { kind: 'plaza_owl', key: 'plaza|owl' };
+          if (activeInteract && activeInteract.kind === 'plaza_owl') {
+            MathKit.SoundFX.pop(3); openRpgDialog(hit);
+          } else {
+            requestNpcDialog(hit, PLAZA_OWL.x + 56, PLAZA_OWL.y + 12);
+          }
           return;
         }
         if (Math.hypot(wx - TROPHY_STAND.x, wy - TROPHY_STAND.y) < 62) {
-          dismissedTargetKey = ''; MathKit.SoundFX.click();
-          spawnRipple(TROPHY_STAND.x, TROPHY_STAND.y + 12, 0xFFD25A);
-          if (activeInteract && activeInteract.kind === 'trophy') openRpgDialog(activeInteract);
-          else player.tapTarget = { x: TROPHY_STAND.x - 48, y: TROPHY_STAND.y + 18 };
+          const hit = { kind: 'trophy', key: 'plaza|trophy' };
+          if (activeInteract && activeInteract.kind === 'trophy') {
+            MathKit.SoundFX.pop(3); openRpgDialog(hit);
+          } else {
+            requestNpcDialog(hit, TROPHY_STAND.x - 48, TROPHY_STAND.y + 18);
+          }
           return;
         }
 
+        pendingDialogKey = '';
         if (dialogOpen && activeInteract) { dismissedTargetKey = activeInteract.key; closeRpgDialog(); }
         MathKit.SoundFX.click();
         const tx = Math.max(70, Math.min(WORLD_W - 70, wx));
@@ -3037,6 +3225,7 @@
           if (!touchStick.isDragging) {
             touchStick.isDragging = true;
             player.tapTarget = null;
+            pendingDialogKey = '';
             if (dialogOpen && activeInteract) { dismissedTargetKey = activeInteract.key; closeRpgDialog(); }
           }
           const followLimit = 64;
@@ -3130,6 +3319,7 @@
           if (dist <= 7) {
             player.x = player.tapTarget.x; player.y = player.tapTarget.y;
             player.tapTarget = null; savePos();
+            updateHudAndProximity(false);
           } else {
             dx = (tx / dist) * player.speed; dy = (ty / dist) * player.speed; speedRatio = 1;
           }
@@ -3192,7 +3382,7 @@
         let followSlot = 0;
         for (const kn of kittenNodes) {
           if (kn.rescued) {
-            const idx = Math.max(0, cocoTrail.length - 1 - (followSlot * 8 + 7));
+            const idx = Math.max(0, cocoTrail.length - 1 - (followSlot * 12 + 10));
             const target = cocoTrail[idx] || { x: player.x - 28 * (followSlot + 1), y: player.y + 6, facing: player.facing, z: 0 };
             const dxk = target.x - kn.x;
             const dyk = target.y - kn.y;
@@ -3264,6 +3454,17 @@
           }
         }
         owlSp.y = PLAZA_OWL.y + Math.sin(t * 2.8) * 2;
+        elderNpcEntry.sprite.y = elderNpcEntry.baseY + Math.sin(t * 2.6 + 1.2) * 2.2;
+        if (!elderNpcEntry.done) {
+          const pulse = 0.56 + Math.sin(t * 4.2) * 0.035;
+          elderNpcEntry.sprite.scale.set(pulse);
+        }
+        if (!bubbleTarget && Math.hypot(player.x - CAT_ELDER.x, player.y - CAT_ELDER.y) < 310) {
+          bubbleTarget = {
+            x: CAT_ELDER.x, y: CAT_ELDER.y,
+            text: CAT_ELDER.murmurs[Math.floor(t / 4.2) % CAT_ELDER.murmurs.length]
+          };
+        }
         if (!bubbleTarget && Math.hypot(player.x - PLAZA_OWL.x, player.y - PLAZA_OWL.y) < 310) {
           bubbleTarget = {
             x: PLAZA_OWL.x, y: PLAZA_OWL.y,
@@ -3300,8 +3501,17 @@
         // 地面波紋、奔跑煙塵與靠近互動暖光環
         groundFxLayer.clear();
         if (activeInteract) {
-          const gx = activeInteract.kind === 'cottage' ? activeInteract.data.x - 10 : activeInteract.kind === 'plaza_owl' ? PLAZA_OWL.x : TROPHY_STAND.x;
-          const gy = activeInteract.kind === 'cottage' ? activeInteract.data.y + 82 : activeInteract.kind === 'plaza_owl' ? PLAZA_OWL.y + 12 : TROPHY_STAND.y + 12;
+          let gx = TROPHY_STAND.x, gy = TROPHY_STAND.y + 12;
+          if (activeInteract.kind === 'cottage') {
+            gx = activeInteract.data.x - 10; gy = activeInteract.data.y + 82;
+          } else if (activeInteract.kind === 'plaza_owl') {
+            gx = PLAZA_OWL.x; gy = PLAZA_OWL.y + 12;
+          } else if (activeInteract.kind === 'cat_elder') {
+            gx = CAT_ELDER.x; gy = CAT_ELDER.y + 12;
+          } else if (activeInteract.kind === 'kitten' && activeInteract.data) {
+            const kn = kittenNodes.find(n => n.kit.id === activeInteract.data.id);
+            if (kn) { gx = kn.x; gy = kn.y + 10; }
+          }
           const glow = 0.65 + Math.sin(t * 5) * 0.3;
           groundFxLayer.ellipse(gx, gy, 74, 28)
             .fill({ color: 0xFFD25A, alpha: 0.28 * glow })
