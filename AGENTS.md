@@ -115,7 +115,7 @@ AI 自行判斷需要哪些設計原則、規格、視覺參考、原型與驗�
   - 模式一｜可可校園 RPG 探險：https://yaomi-teacher.github.io/math-classes/campus.html
   - 模式二｜分年級闖關清單：https://yaomi-teacher.github.io/math-classes/list.html
 - **核心檔案結構**：
-  - `index.html`、`assets/home-bg.jpg`：Mobile-First 滿版手繪校園背景極簡入口首頁（無頭像、超大白字標題與簡介、暖金實心與霧面玻璃雙模式大按鈕、頁尾無外框姚老師簡介與聯絡資訊）
+  - `index.html`、`assets/home-bg.jpg`：Mobile-First 滿版手繪校園背景極簡入口首頁（超大白字標題與簡介、暖金實心與霧面玻璃雙模式大按鈕；頁尾貓頭鷹校長不時冒泡泡引導，點擊後顯示姚老師簡介與聯絡資訊）
   - `campus.html`、`assets/village/*.webp`：以 **PixiJS v8 WebGL 引擎**驅動的 2.5D 手繪童話數學村莊大地圖 RPG（16 張與首頁 `home-bg.jpg` 同畫風手繪精靈、獨立鵝卵石步道、荷花池木橋廣場、三大聚落 15 棟木屋、陽光神光與風吹樹搖、即時小地圖雷達、正中央事件對話框與 Roblox 360° 動態搖桿）
   - `list.html`：Mobile-First 分年級闖關清單模式與 15 單元勳章牆
   - `assets/shared.css`、`assets/shared-kit.js`、`assets/visuals.js`：統一繪本風樣式、三花貓可可 SVG、Web Audio 音效、進度儲存與 8 種互動教具
@@ -165,7 +165,7 @@ AI 自行判斷需要哪些設計原則、規格、視覺參考、原型與驗�
 
 ## 4. 跨 AI 接續 Checkpoint
 
-- **目前基準版本**：2026-12-10 v1.10.0（RPG 點擊對話＋地圖放大＋貓長老記憶寶盒與三隻特殊裝扮小貓）
+- **目前基準版本**：2026-12-10 v1.11.0（首頁貓頭鷹校長引導認識姚老師；含 v1.10.0 RPG 點擊對話／地圖放大／貓長老）
 - **已確認 RPG 沉浸式方向（2026-12-06 使用者確認，2026-12-10 對話互動調整）**：
  - 全螢幕 `100dvh` 邊到邊校園世界，移除多層工具列與重複按鈕，全畫面僅保留左上地點牌＋右上 `🎒 背包`（收納樓層／教室傳送／成就／音效／清單總站）。
  - **Roblox 風格行動操作模式（零方向按鈕）**：

@@ -143,7 +143,7 @@
     }
 
   </style>
-  <script defer src="./assets/site-version.js?v=1.10.0"></script>
+  <script defer src="./assets/site-version.js?v=1.11.0"></script>
 </head>
 <body>
   <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50 w-full h-full"></canvas>
@@ -605,7 +605,7 @@
         },
         {
           unitId: 'frac-high-mul', zone: 'high', name: '分數乘法坊', icon: '✖️', topic: '分數', total: 6,
-          x: 2325, y: 295, sprite: 'cottage_slate', scale: 0.66, badgeColor: '#059669',
+          x: 2210, y: 295, sprite: 'cottage_slate', scale: 0.66, badgeColor: '#059669',
           npcType: 'rabbit', npcName: '乘法小兔',
           murmurs: ['分子乘分子、分母乘分母！', '先交叉約分超省力！', '3/4 的一半是多少？'],
           thanks: ['分數乘法完全精通！', '網格重疊一看就懂 ✖️'],
@@ -614,7 +614,7 @@
         },
         {
           unitId: 'frac-high-2', zone: 'high', name: '分數除法塔', icon: '🚀', topic: '分數', total: 7,
-          x: 2325, y: 545, sprite: 'cottage_bakery', scale: 0.66, badgeColor: '#E89D3C',
+          x: 2210, y: 545, sprite: 'cottage_bakery', scale: 0.66, badgeColor: '#E89D3C',
           npcType: 'chick', npcName: '挑戰小雞',
           murmurs: ['除以分數要乘倒數？', '先約分真的好快！', '通分就能推出倒數喔！'],
           thanks: ['倒數神功超厲害！', '除法塔滿分過關 🚀'],
@@ -632,7 +632,7 @@
         },
         {
           unitId: 'dec-high-1-1', zone: 'high', name: '小數乘法工坊', icon: '✖️', topic: '小數', total: 7,
-          x: 2345, y: 1045, sprite: 'cottage_slate', scale: 0.66, badgeColor: '#5C85A6',
+          x: 2220, y: 1185, sprite: 'cottage_slate', scale: 0.66, badgeColor: '#5C85A6',
           npcType: 'bunny', npcName: '飛毛腿兔',
           murmurs: ['0.4 × 0.3 是 0.12？', '乘小於 1 會變小？', '小數點要點在哪位？'],
           thanks: ['數小數位數超清楚！', '特訓成功 ✖️'],
@@ -650,7 +650,7 @@
         },
         {
           unitId: 'geo-high-1', zone: 'high', name: '幾何大師殿', icon: '🔺', topic: '幾何', total: 7,
-          x: 2345, y: 1365, sprite: 'cottage_belltower', scale: 0.72, badgeColor: '#E89D3C',
+          x: 2220, y: 1420, sprite: 'cottage_belltower', scale: 0.72, badgeColor: '#E89D3C',
           npcType: 'owl', npcName: '幾何大師',
           murmurs: ['三角形記得要 ÷2！', '梯形面積怎麼拼呀？', '斜邊不是高喔！'],
           thanks: ['割補實驗完美過關！', '頒發幾何徽章 🔺'],
@@ -668,7 +668,7 @@
         },
         {
           unitId: 'high-gifted', zone: 'high', name: '高年級資優塔', icon: '🏆', topic: '資優', total: 4,
-          x: 2435, y: 785, sprite: 'cottage_belltower', scale: 0.72, badgeColor: '#E89D3C',
+          x: 2185, y: 760, sprite: 'cottage_belltower', scale: 0.72, badgeColor: '#E89D3C',
           npcType: 'owl', npcName: '星空博士鷹',
           murmurs: ['51 根火柴能排幾個三角形？', '幾年後兩人年齡和 30 歲？', '三數密碼鎖解開了嗎？'],
           thanks: ['高年級資優 4 題全破！', '推理實力滿分 🏆'],
@@ -746,10 +746,10 @@
         // 東側溪畔與高年級樹林
         { x: 1930, y: 420, sprite: 'tree_sakura', scale: 0.62 },
         { x: 2245, y: 230, sprite: 'tree_autumn_pine', scale: 0.78 },
-        { x: 2450, y: 315, sprite: 'tree_oak', scale: 0.74 },
-        { x: 2465, y: 760, sprite: 'tree_oak', scale: 0.70 },
-        { x: 2195, y: 1185, sprite: 'tree_orange', scale: 0.64 },
-        { x: 2465, y: 1210, sprite: 'tree_autumn_pine', scale: 0.74 },
+        { x: 2360, y: 300, sprite: 'tree_oak', scale: 0.74 },
+        { x: 2380, y: 700, sprite: 'tree_oak', scale: 0.70 },
+        { x: 2100, y: 1240, sprite: 'tree_orange', scale: 0.64 },
+        { x: 2385, y: 1280, sprite: 'tree_autumn_pine', scale: 0.74 },
         { x: 185, y: 1455, sprite: 'tree_autumn_pine', scale: 0.80 },
         { x: 465, y: 1500, sprite: 'tree_oak', scale: 0.72 },
         { x: 1835, y: 1525, sprite: 'tree_autumn_pine', scale: 0.78 }
@@ -900,7 +900,8 @@
         } catch (_) {}
       }
 
-      const westGateY = mapY(765), eastGateY = WORLD_H / 2;
+      // 東門對準高年級東側淨空走道（避開資優塔與乘法工坊），方便進出找找肉球
+      const westGateY = mapY(765), eastGateY = mapY(980);
       // 北、南校門設於果園側，初次入村也能出門遊玩。
       const northGateX = mapX(700), southGateX = mapX(700);
       if (entry.get('gate') === 'west') {
@@ -1032,7 +1033,7 @@
       function getCurrentZoneInfo() {
         if (player.x < LOW_MID_X) return { icon: '🌱', name: '低年級・陽光果園村' };
         if (player.x >= getRiverCenterX(player.y) - 20) return { icon: '🌳', name: '高年級・溪畔星空村' };
-        if (Math.hypot(player.x - 1200, player.y - 875) < 250) return { icon: '🌊', name: '中年級・荷花池廣場' };
+        if (Math.hypot(player.x - POND.x, player.y - (POND.y + mapY(110))) < mapX(250)) return { icon: '🌊', name: '中年級・荷花池廣場' };
         return { icon: '🌿', name: '中年級・鐘樓學院區' };
       }
 
@@ -1160,19 +1161,21 @@
           g.restore();
         }
 
-        // 低年級果園內道路（全部匯流到 LOW_MID_GATE [875, 845]）
-        drawCobbleRoad([[400, 855], [615, 845], [875, 845], [1045, 975], [1200, 975], [1425, 975], [1665, 1045], [2025, 1045], [2345, 1145]], 48);
-        drawCobbleRoad([[400, 855], [475, 1185], [685, 1235], [615, 845], [735, 730]], 42);
-        drawCobbleRoad([[345, 495], [645, 445], [735, 730]], 38);
-        drawCobbleRoad([[345, 495], [400, 855]], 38);
-        drawCobbleRoad([[475, 1185], [365, 1485], [685, 1235]], 38);
-        // 中年級與高年級道路（全位於 LOW_MID_X 東側）
-        drawCobbleRoad([[1045, 975], [1035, 1390], [1445, 1390], [1665, 1045]], 42);
-        drawCobbleRoad([[965, 455], [1200, 455], [1555, 455], [1802, 535], [2050, 410], [2325, 650], [2065, 910], [2025, 1045]], 44);
-        drawCobbleRoad([[965, 455], [990, 845], [1045, 975]], 42);
-        drawCobbleRoad([[1200, 455], [1200, 975], [1240, 1390]], 46);
-        drawCobbleRoad([[1555, 455], [1585, 795], [1425, 975]], 40);
-        drawCobbleRoad([[2025, 1045], [2030, 1390], [2345, 1465], [2345, 1145]], 40);
+        // 步道座標以舊地圖定義，繪製前一律換算到放大後世界
+        const road = (pts, width) => drawCobbleRoad(pts.map(([x, y]) => [mapX(x), mapY(y)]), Math.round(width * MAP_SX));
+        // 低年級果園內道路（全部匯流到 LOW_MID_GATE）
+        road([[400, 855], [615, 845], [875, 845], [1045, 975], [1200, 975], [1425, 975], [1665, 1045], [2025, 1045], [2345, 980], [2520, 980]], 48);
+        road([[400, 855], [475, 1185], [685, 1235], [615, 845], [735, 730]], 42);
+        road([[345, 495], [645, 445], [735, 730]], 38);
+        road([[345, 495], [400, 855]], 38);
+        road([[475, 1185], [365, 1485], [685, 1235]], 38);
+        // 中年級與高年級道路（含通往東門・找找肉球的淨空走道）
+        road([[1045, 975], [1035, 1390], [1445, 1390], [1665, 1045]], 42);
+        road([[965, 455], [1200, 455], [1555, 455], [1802, 535], [2050, 410], [2185, 650], [2065, 910], [2025, 1045]], 44);
+        road([[965, 455], [990, 845], [1045, 975]], 42);
+        road([[1200, 455], [1200, 975], [1240, 1390]], 46);
+        road([[1555, 455], [1585, 795], [1425, 975]], 40);
+        road([[2025, 1045], [2030, 1390], [2220, 1420], [2220, 1185], [2345, 980]], 40);
 
         // 2b. 低年級 ↔ 中年級貫穿南北的木頭花圃圍籬界線（在 LOW_MID_GATE 留出通關大門！）
         g.save();
@@ -1703,7 +1706,7 @@
         wall.restore();
       }
       function gateSide(x, y, length, vertical, opening, name) {
-        const gap = 65;
+        const gap = name === '東門' ? 92 : 72;
         brickRun(x, y, opening - gap, vertical);
         const rest = opening + gap;
         brickRun(x + (vertical ? 0 : rest), y + (vertical ? rest : 0), length - rest, vertical);
@@ -1713,10 +1716,12 @@
           wall.fillStyle = '#f3dfb7'; wall.fillRect(px - 12, py - 16, 24, 8);
         }
         const gx = x + (vertical ? 0 : opening), gy = y + (vertical ? opening : 0);
-        const label = name === '西門' ? '← 西門・貓咪貪食蛇' : name === '北門' ? '↑ 北門・數獨樂園' : name === '南門' ? '↓ 南門・貓咪消消樂' : '東門・找找肉球 →';
+        const label = name === '西門' ? '← 西門・貓咪貪食蛇' : name === '北門' ? '↑ 北門・數獨樂園' : name === '南門' ? '↓ 南門・貓咪消消樂' : '← 東門・找找肉球';
         wall.font = 'bold 16px sans-serif';
         const width = wall.measureText(label).width + 16;
-        const cx = Math.max(width / 2 + 5, Math.min(WORLD_W - width / 2 - 5, gx));
+        // 東門招牌往內縮，避免貼牆被裁切或被木屋挡住
+        const rawCx = name === '東門' ? gx - width / 2 - 18 : gx;
+        const cx = Math.max(width / 2 + 8, Math.min(WORLD_W - width / 2 - 8, rawCx));
         wall.fillStyle = '#65442e'; wall.fillRect(cx - width / 2, gy - 53, width, 24);
         wall.fillStyle = '#fff3cf'; wall.textAlign = 'center'; wall.fillText(label, cx, gy - 36);
       }
@@ -1731,7 +1736,7 @@
       // 2. 放置手繪木拱橋（跨荷花池）與兩座手繪石拱橋（跨東側小溪）
       const pondBridgeSprite = new PIXI.Sprite(TEX.prop_wood_bridge);
       pondBridgeSprite.anchor.set(0.5, 0.5);
-      pondBridgeSprite.position.set(1200, 770);
+      pondBridgeSprite.position.set(POND.x, POND.y + mapY(5));
       pondBridgeSprite.scale.set(0.84, 1.15);
       pondBridgeSprite.rotation = 0.72; // 巧妙調整俯角銜接南北木道！
       // 其實為了垂直筆直跨越池塘更自然，繪製精緻手繪質感垂直木橋＋雙側精靈石拱橋：
@@ -3335,7 +3340,7 @@
             location.assign('./cat-snake.html');
             return;
           }
-          if (!leavingCampus && dx > 0 && player.x >= WORLD_W - 76 && Math.abs(player.y - eastGateY) < 55) {
+          if (!leavingCampus && dx > 0 && player.x >= WORLD_W - 90 && Math.abs(player.y - eastGateY) < 78) {
             leavingCampus = 'east';
             location.assign('./find-paws.html');
             return;

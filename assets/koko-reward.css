@@ -3,6 +3,28 @@
 #reward[hidden]{display:none}
 .praise{position:relative;text-align:center;padding:10px 22px 14px;border:3px solid #ad7543;border-radius:26px;background:#fff6df;color:#714221;box-shadow:0 5px 16px #67452f40;animation:koko-hop .62s ease-out both}
 .praise svg{display:block;margin:auto}
-.praise .thumb{position:absolute;right:14px;bottom:42px;font-size:36px;transform:rotate(-12deg)}
+.praise .thumb{
+  position:absolute;
+  right:8px;
+  bottom:34px;
+  width:46px;
+  height:46px;
+  transform:rotate(-8deg);
+  line-height:0;
+  filter:drop-shadow(0 3px 4px rgba(107,58,24,.22));
+  animation:paw-wiggle .7s ease-out .12s both;
+}
+.praise .thumb img,.praise .thumb svg{
+  width:100%;
+  height:100%;
+  display:block;
+}
 @keyframes koko-hop{0%{opacity:0;transform:translateY(35px) scale(.7)}65%{opacity:1;transform:translateY(-10px) scale(1.06)}100%{transform:none}}
-@media(prefers-reduced-motion:reduce){.praise{animation:none}}
+@keyframes paw-wiggle{
+  0%{opacity:0;transform:rotate(-8deg) scale(.55) translateY(12px)}
+  70%{opacity:1;transform:rotate(-14deg) scale(1.12) translateY(-2px)}
+  100%{opacity:1;transform:rotate(-8deg) scale(1) translateY(0)}
+}
+@media(prefers-reduced-motion:reduce){
+  .praise,.praise .thumb{animation:none}
+}

@@ -41,19 +41,90 @@
     .mode-btn:active {
       transform: scale(0.985);
     }
+
+    /* 貓頭鷹校長：呼吸起伏＋可點熱區 */
+    .owl-principal {
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      animation: owl-bob 2.8s ease-in-out infinite;
+    }
+    .owl-principal:focus-visible {
+      outline: 3px solid #FFD25A;
+      outline-offset: 4px;
+      border-radius: 20px;
+    }
+    @keyframes owl-bob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .owl-bubble {
+      position: absolute;
+      left: 50%;
+      bottom: calc(100% + 10px);
+      transform: translateX(-50%) scale(0.92);
+      min-width: 148px;
+      max-width: min(220px, 72vw);
+      padding: 10px 14px;
+      border-radius: 18px;
+      background: #FFFDF7;
+      border: 2.5px solid #6B3A18;
+      color: #3E1E04;
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1.35;
+      text-align: center;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease, transform 0.28s ease;
+      z-index: 2;
+    }
+    .owl-bubble.is-on {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+      pointer-events: auto;
+    }
+    .owl-bubble::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      bottom: -9px;
+      width: 14px;
+      height: 14px;
+      background: #FFFDF7;
+      border-right: 2.5px solid #6B3A18;
+      border-bottom: 2.5px solid #6B3A18;
+      transform: translateX(-50%) rotate(45deg);
+    }
+
+    .teacher-modal[hidden] { display: none !important; }
+    .teacher-modal {
+      animation: modal-fade 0.2s ease;
+    }
+    @keyframes modal-fade {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .teacher-card {
+      animation: pop-in 0.22s ease;
+    }
+    @keyframes pop-in {
+      from { transform: translateY(12px) scale(0.96); opacity: 0; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
   </style>
-  <script defer src="./assets/site-version.js?v=1.10.0"></script>
+  <script defer src="./assets/site-version.js?v=1.11.0"></script>
 </head>
 <body class="min-h-[100dvh] m-0 p-0 bg-[#1B222C] text-white antialiased selection:bg-amber-300 selection:text-stone-900">
   <!-- 滿版手繪校園世界背景與溫潤深色遮罩 -->
   <div class="fixed inset-0 hero-bg" aria-hidden="true"></div>
   <div class="fixed inset-0 hero-scrim" aria-hidden="true"></div>
 
-  <!-- 主內容（單屏居中、極簡清爽、無頭像與多餘外框） -->
+  <!-- 主內容（單屏居中、極簡清爽） -->
   <div class="relative z-10 max-w-md sm:max-w-lg mx-auto min-h-[100dvh] px-6 py-8 sm:py-12 flex flex-col justify-between gap-8">
 
     <div class="my-auto space-y-7 sm:space-y-8">
-      <!-- 標題與一句簡介 -->
       <header class="text-center space-y-3">
         <h1 class="text-[38px] sm:text-[52px] font-black tracking-wide text-white leading-tight title-glow">
           可可數學探險學院
@@ -63,7 +134,6 @@
         </p>
       </header>
 
-      <!-- 兩個遊戲模式大按鈕（主按鈕暖金實心、副按鈕半透明毛玻璃） -->
       <main aria-label="選擇遊戲方式" class="space-y-4">
         <a href="./campus.html"
           class="mode-btn block w-full text-center rounded-[24px] py-5 px-5 bg-[#FFD25A] hover:bg-[#FFC93C] text-[#2B1808] shadow-[0_12px_30px_rgba(0,0,0,0.28)] space-y-1">
@@ -79,29 +149,158 @@
       </main>
     </div>
 
-    <!-- 頁尾：極簡無外框、無頭像的姚老師簡介與聯絡方式 -->
-    <footer aria-label="關於姚老師與聯絡資訊" class="text-center space-y-1.5 pt-2 soft-shadow">
-      <p class="text-[15px] text-white/90 font-medium leading-relaxed">
-        我是姚老師！用遊戲與教學，陪國小孩子快樂思考、輕鬆愛上數學。
-      </p>
-      <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[15px]">
-        <a href="mailto:yaomi7301@gmail.com"
-          class="font-bold text-[#FFE082] underline decoration-[#FFE082]/70 underline-offset-4 hover:text-white break-all">
-          聯絡姚老師：yaomi7301@gmail.com
-        </a>
-        <button id="btn-copy-email" type="button"
-          class="text-sm font-extrabold text-white/85 hover:text-white cursor-pointer">
-          📋 複製
+    <!-- 頁尾：貓頭鷹校長＋泡泡引導認識姚老師 -->
+    <footer class="pt-1 pb-[max(4px,env(safe-area-inset-bottom))]">
+      <div class="relative mx-auto w-max">
+        <div id="owl-bubble" class="owl-bubble" role="status" aria-live="polite"></div>
+        <button id="btn-owl-principal" type="button"
+          class="owl-principal relative flex flex-col items-center gap-1 cursor-pointer bg-transparent border-0 p-1"
+          aria-haspopup="dialog" aria-controls="teacher-modal"
+          aria-label="貓頭鷹校長，點我認識姚老師">
+          <span class="relative block w-[88px] h-[96px] sm:w-[100px] sm:h-[108px]" aria-hidden="true">
+            <!-- 手繪風貓頭鷹校長 SVG -->
+            <svg viewBox="0 0 100 110" width="100%" height="100%" class="drop-shadow-[0_8px_16px_rgba(0,0,0,0.35)]">
+              <ellipse cx="50" cy="98" rx="28" ry="8" fill="rgba(20,26,36,0.35)"/>
+              <ellipse cx="50" cy="72" rx="28" ry="30" fill="#9A6334" stroke="#542D0F" stroke-width="3"/>
+              <ellipse cx="50" cy="82" rx="16" ry="15" fill="#FEF3C7"/>
+              <path d="M50 18 L76 34 L50 42 L24 34 Z" fill="#3B2314"/>
+              <circle cx="38" cy="58" r="12" fill="#FFFFFF" stroke="#542D0F" stroke-width="2.4"/>
+              <circle cx="62" cy="58" r="12" fill="#FFFFFF" stroke="#542D0F" stroke-width="2.4"/>
+              <circle cx="38" cy="58" r="5.2" fill="#2B1808"/>
+              <circle cx="62" cy="58" r="5.2" fill="#2B1808"/>
+              <circle cx="36.2" cy="56.2" r="1.7" fill="#FFFFFF"/>
+              <circle cx="60.2" cy="56.2" r="1.7" fill="#FFFFFF"/>
+              <path d="M45 68 L55 68 L50 74 Z" fill="#F59E0B"/>
+              <path d="M42 78 Q50 84 58 78" fill="none" stroke="#5C3310" stroke-width="2.2" stroke-linecap="round"/>
+              <ellipse cx="28" cy="78" rx="5" ry="3" fill="#FDBA74" opacity="0.7"/>
+              <ellipse cx="72" cy="78" rx="5" ry="3" fill="#FDBA74" opacity="0.7"/>
+            </svg>
+          </span>
+          <span class="px-2.5 py-0.5 rounded-full bg-[#6B3A18]/92 border border-[#FFD25A]/70 text-[13px] sm:text-sm font-black text-white soft-shadow">
+            🦉 貓頭鷹校長
+          </span>
         </button>
       </div>
+      <p class="mt-2 text-center text-[13px] sm:text-sm font-bold text-white/80 soft-shadow">
+        點校長，認識姚老師
+      </p>
     </footer>
+  </div>
+
+  <!-- 姚老師介紹與聯絡資訊對話層 -->
+  <div id="teacher-modal" class="teacher-modal fixed inset-0 z-40 hidden items-end sm:items-center justify-center p-0 sm:p-4 bg-[#141E28]/65 backdrop-blur-sm"
+    role="dialog" aria-modal="true" aria-labelledby="teacher-title" hidden>
+    <div class="teacher-card w-full max-w-md rounded-t-[28px] sm:rounded-[28px] border-t-[3px] sm:border-[3px] border-[#6B3A18] bg-[#FFFDF7] text-[#3E1E04] shadow-2xl overflow-hidden">
+      <div class="px-4 py-3.5 flex items-center justify-between gap-2 border-b-2 border-[#F1DFC0]"
+        style="background:linear-gradient(90deg,#FBE6B5 0%,#FFEFC4 50%,#FBE6B5 100%);">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="text-2xl" aria-hidden="true">🦉</span>
+          <div class="min-w-0">
+            <h2 id="teacher-title" class="text-base sm:text-lg font-black text-[#4A2002] leading-tight truncate">貓頭鷹校長介紹</h2>
+            <p class="text-xs font-bold text-[#8A5A32]">來認識這所學院的姚老師吧！</p>
+          </div>
+        </div>
+        <button id="btn-close-teacher" type="button"
+          class="w-10 h-10 rounded-full bg-white/90 border-2 border-[#D9B077] text-[#5C3310] font-black cursor-pointer shrink-0"
+          aria-label="關閉">✕</button>
+      </div>
+
+      <div class="p-4 sm:p-5 space-y-4">
+        <div class="rounded-2xl bg-[#FFF8E6] border-2 border-[#F0D5A3] p-3.5 space-y-2">
+          <p class="text-[15px] sm:text-base font-black text-[#4A2002] leading-relaxed">
+            咕咕～我是貓頭鷹校長！
+          </p>
+          <p class="text-[15px] sm:text-base font-bold text-[#6E4420] leading-relaxed">
+            這所學院的主人是姚老師。她用遊戲陪國小孩子快樂思考、輕鬆愛上數學。
+          </p>
+        </div>
+
+        <div class="rounded-2xl bg-white border-2 border-[#EEDAB6] p-3.5 space-y-2.5">
+          <div class="text-sm font-black text-[#7A3B08]">✉️ 聯絡姚老師</div>
+          <a href="mailto:yaomi7301@gmail.com"
+            class="block text-[15px] sm:text-base font-black text-[#B45309] underline decoration-[#F0D5A3] underline-offset-4 break-all">
+            yaomi7301@gmail.com
+          </a>
+          <button id="btn-copy-email" type="button"
+            class="w-full min-h-[48px] rounded-xl bg-[#FFD25A] hover:bg-[#FFC93C] text-[#2B1808] text-[15px] font-black cursor-pointer border-0">
+            📋 複製信箱
+          </button>
+        </div>
+
+        <p class="text-sm font-bold text-[#8A5A32] text-center leading-relaxed">
+          選上面的模式，就能跟可可一起探險囉！
+        </p>
+      </div>
+    </div>
   </div>
 
   <script>
     (function () {
       'use strict';
 
+      const bubbles = [
+        '咕咕～我是貓頭鷹校長！',
+        '想認識姚老師嗎？',
+        '點我看看喔！',
+        '姚老師會陪你學數學～'
+      ];
+
+      const owlBtn = document.getElementById('btn-owl-principal');
+      const bubbleEl = document.getElementById('owl-bubble');
+      const modal = document.getElementById('teacher-modal');
+      const closeBtn = document.getElementById('btn-close-teacher');
       const copyBtn = document.getElementById('btn-copy-email');
+
+      let bubbleIdx = 0;
+      let bubbleTimer = null;
+      let hideTimer = null;
+      let modalOpen = false;
+
+      function showBubble() {
+        if (modalOpen) return;
+        bubbleEl.textContent = bubbles[bubbleIdx % bubbles.length];
+        bubbleIdx += 1;
+        bubbleEl.classList.add('is-on');
+        clearTimeout(hideTimer);
+        hideTimer = setTimeout(() => {
+          bubbleEl.classList.remove('is-on');
+        }, 3200);
+      }
+
+      function startBubbleLoop() {
+        clearInterval(bubbleTimer);
+        // 進場稍等一下再冒第一句，之後不定時輪播
+        setTimeout(showBubble, 900);
+        bubbleTimer = setInterval(showBubble, 5200);
+      }
+
+      function openTeacherModal() {
+        modalOpen = true;
+        bubbleEl.classList.remove('is-on');
+        modal.hidden = false;
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        closeBtn.focus();
+      }
+
+      function closeTeacherModal() {
+        modalOpen = false;
+        modal.hidden = true;
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        owlBtn.focus();
+      }
+
+      owlBtn.addEventListener('click', openTeacherModal);
+      bubbleEl.addEventListener('click', openTeacherModal);
+      closeBtn.addEventListener('click', closeTeacherModal);
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeTeacherModal();
+      });
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modalOpen) closeTeacherModal();
+      });
+
       copyBtn.addEventListener('click', async () => {
         const email = 'yaomi7301@gmail.com';
         try {
@@ -116,12 +315,14 @@
             ta.remove();
           }
           copyBtn.textContent = '✓ 已複製';
-          setTimeout(() => { copyBtn.textContent = '📋 複製'; }, 2200);
+          setTimeout(() => { copyBtn.textContent = '📋 複製信箱'; }, 2200);
         } catch (_) {
           copyBtn.textContent = '請點信箱寄信';
-          setTimeout(() => { copyBtn.textContent = '📋 複製'; }, 2200);
+          setTimeout(() => { copyBtn.textContent = '📋 複製信箱'; }, 2200);
         }
       });
+
+      startBubbleLoop();
     })();
   </script>
 </body>
