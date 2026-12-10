@@ -18,7 +18,7 @@
     })();
   </script>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="../assets/shared.css" />
+  <link rel="stylesheet" href="../assets/shared.css?v=1.12.21" />
   <style>
     #main-card.story-card {
       border: 7px solid #7C471E;
@@ -59,7 +59,7 @@
       background-color: #FFFBEB !important;
     }
   </style>
-  <script defer src="../assets/site-version.js?v=1.12.20"></script>
+  <script defer src="../assets/site-version.js?v=1.12.21"></script>
 </head>
 <body class="min-h-screen m-0 p-0 antialiased selection:bg-amber-200 selection:text-amber-950">
   <!-- Confetti Canvas -->
@@ -119,18 +119,16 @@
   </div>
 
   <!-- Stage Map & Badge Showcase Modal -->
-  <div id="map-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-[#3E1E04]/50 backdrop-blur-sm">
-    <div class="story-card max-w-xl w-full max-h-[86vh] overflow-y-auto p-5 sm:p-6 space-y-4 anim-pop">
-      <div class="flex items-center justify-between gap-2 border-b-2 border-[#F3E1C0] pb-3">
-        <div class="flex items-center gap-2">
-          <span class="text-2xl">🗺️</span>
-          <div>
-            <h2 class="text-lg font-extrabold text-[#7A3B08]">探險地圖與徽章櫃</h2>
-            <p class="text-sm text-[#8A5A32]">點關卡就能直接練習！</p>
-          </div>
+  <div id="map-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 sm:p-5 bg-[#141E28]/65 backdrop-blur-sm">
+    <div class="yaomi-modal-card max-w-xl w-full anim-pop">
+      <div class="yaomi-modal-bar">
+        <div class="min-w-0">
+          <h2 class="yaomi-modal-title">探險地圖與徽章櫃</h2>
+          <p class="text-sm text-[#8A5A32]">點關卡就能直接練習</p>
         </div>
-        <button id="btn-close-map" type="button" class="btn-cream w-10 h-10 rounded-full text-base font-extrabold cursor-pointer">✕</button>
+        <button id="btn-close-map" type="button" class="yaomi-modal-x" aria-label="關閉">✕</button>
       </div>
+      <div class="overflow-y-auto max-h-[min(86dvh,760px)] p-5 sm:p-6 space-y-4">
 
       <div id="map-list" class="space-y-2.5"></div>
 
@@ -143,12 +141,18 @@
           🔄 重新開始
         </button>
       </div>
+      </div>
     </div>
   </div>
 
   <!-- Chapter Badge Popup Modal -->
-  <div id="badge-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-[#3E1E04]/50 backdrop-blur-sm">
-    <div class="story-card max-w-sm w-full p-6 text-center space-y-4 anim-pop">
+  <div id="badge-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-5 bg-[#141E28]/65 backdrop-blur-sm">
+    <div class="yaomi-modal-card max-w-sm w-full anim-pop">
+      <div class="yaomi-modal-bar">
+        <div class="yaomi-modal-title">過關獎勵</div>
+        <button id="btn-bm-x" type="button" class="yaomi-modal-x" aria-label="關閉">✕</button>
+      </div>
+      <div class="p-6 text-center space-y-4">
       <div id="bm-icon" class="text-6xl anim-bear-float">🏅</div>
       <div class="space-y-1">
         <p class="text-xs font-extrabold tracking-wider text-amber-600">章節過關獎勵！</p>
@@ -161,6 +165,7 @@
       <button id="btn-bm-continue" type="button" class="btn-amber-3d w-full py-3 rounded-full text-base font-extrabold cursor-pointer">
         繼續下一關！
       </button>
+      </div>
     </div>
   </div>
 
@@ -669,6 +674,8 @@
           goToMission(state.missionIdx + 1);
         }
       };
+      const xBtn = document.getElementById('btn-bm-x');
+      if (xBtn) xBtn.onclick = btn.onclick;
       const modal = document.getElementById('badge-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -1843,7 +1850,7 @@
       render();
     }
   </script>
-  <script src="../assets/shared-kit.js?v=1.12.20"></script>
+  <script src="../assets/shared-kit.js?v=1.12.21"></script>
   <script>
     const giftedEmbed = new URLSearchParams(location.search).get('embed') === '1' && window.parent && window.parent !== window;
     if (!giftedEmbed && window.MathKit && MathKit.VillageBGM) {

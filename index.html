@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="./assets/shared.css?v=1.12.21" />
   <style>
     body {
       font-family: 'Noto Sans TC', system-ui, -apple-system, sans-serif;
@@ -137,7 +138,7 @@
       to { transform: translateY(0) scale(1); opacity: 1; }
     }
   </style>
-  <script defer src="./assets/site-version.js?v=1.12.20"></script>
+  <script defer src="./assets/site-version.js?v=1.12.21"></script>
 </head>
 <body class="min-h-[100dvh] m-0 p-0 bg-[#1B222C] text-white antialiased selection:bg-amber-300 selection:text-stone-900">
   <!-- 滿版手繪校園世界背景與溫潤深色遮罩 -->
@@ -211,24 +212,14 @@
   </div>
 
   <!-- 姚老師介紹與聯絡資訊對話層 -->
-  <div id="teacher-modal" class="teacher-modal fixed inset-0 z-40 hidden items-end sm:items-center justify-center p-0 sm:p-4 bg-[#141E28]/65 backdrop-blur-sm"
+  <div id="teacher-modal" class="teacher-modal fixed inset-0 z-40 hidden items-center justify-center p-5 bg-[#141E28]/65 backdrop-blur-sm"
     role="dialog" aria-modal="true" aria-labelledby="teacher-title" hidden>
-    <div class="teacher-card w-full max-w-md rounded-t-[28px] sm:rounded-[28px] border-t-[3px] sm:border-[3px] border-[#6B3A18] bg-[#FFFDF7] text-[#3E1E04] shadow-2xl overflow-hidden">
-      <div class="px-4 py-3.5 flex items-center justify-between gap-2 border-b-2 border-[#F1DFC0]"
-        style="background:linear-gradient(90deg,#FBE6B5 0%,#FFEFC4 50%,#FBE6B5 100%);">
-        <div class="flex items-center gap-2 min-w-0">
-          <span class="text-2xl" aria-hidden="true">🦉</span>
-          <div class="min-w-0">
-            <h2 id="teacher-title" class="text-base sm:text-lg font-black text-[#4A2002] leading-tight truncate">貓頭鷹校長介紹</h2>
-            <p class="text-xs font-bold text-[#8A5A32]">來認識這所學院的姚老師吧！</p>
-          </div>
-        </div>
-        <button id="btn-close-teacher" type="button"
-          class="w-10 h-10 rounded-full bg-white/90 border-2 border-[#D9B077] text-[#5C3310] font-black cursor-pointer shrink-0"
-          aria-label="關閉">✕</button>
+    <div class="teacher-card yaomi-modal-card w-full max-w-md">
+      <div class="yaomi-modal-bar">
+        <h2 id="teacher-title" class="yaomi-modal-title">貓頭鷹校長介紹</h2>
+        <button id="btn-close-teacher" type="button" class="yaomi-modal-x" aria-label="關閉">✕</button>
       </div>
-
-      <div class="p-4 sm:p-5 space-y-4">
+      <div class="overflow-y-auto max-h-[min(86dvh,640px)] p-4 sm:p-5 space-y-4">
         <div class="rounded-2xl bg-[#FFF8E6] border-2 border-[#F0D5A3] p-3.5 space-y-2">
           <p class="text-[15px] sm:text-base font-black text-[#4A2002] leading-relaxed">
             咕咕～我是貓頭鷹校長！

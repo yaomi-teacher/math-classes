@@ -383,13 +383,9 @@
     function render() {
       container.innerHTML = `
         <div class="space-y-3">
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <div class="inline-block px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-black">${cfg.badge}</div>
-              <h3 class="text-xl font-black text-[#4A2002] mt-1">🧠 ${cfg.title}</h3>
-            </div>
-            <button type="button" data-pz-close="1"
-              class="btn-cream w-9 h-9 rounded-full text-base font-black cursor-pointer shrink-0">✕</button>
+          <div>
+            <div class="inline-block px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-black">${cfg.badge}</div>
+            <h3 class="text-xl font-black text-[#4A2002] mt-1">🧠 ${cfg.title}</h3>
           </div>
           <p class="text-sm font-bold text-[#6E533B] leading-snug">${cfg.rule}</p>
 

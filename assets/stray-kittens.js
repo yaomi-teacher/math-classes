@@ -402,18 +402,12 @@
 
     const renderBody = (feedbackMsg, feedbackOk) => {
       overlay.innerHTML = `
-        <div class="w-full max-w-md rounded-[26px] border-[7px] border-[#7C471E] bg-[#FFFDF7] shadow-2xl overflow-hidden"
-          style="box-shadow: 0 20px 44px rgba(24,14,6,0.48), 0 0 0 2px #4E290D, inset 0 0 0 2px #E5BA7A;">
-          <!-- 村莊原木頂欄 -->
-          <div class="px-4 py-2.5 flex items-center justify-between gap-2"
-            style="background:linear-gradient(90deg,#FBE6B5 0%,#FFEFC4 50%,#FBE6B5 100%);border-bottom:2px solid #DFBA80;">
-            <div class="text-xs sm:text-sm font-black text-[#5C3310] truncate">
-              🐾 發現走失小貓・${kit.zoneLabel}
-            </div>
-            <button type="button" id="kr-close" class="w-8 h-8 rounded-full bg-white/85 border border-[#D9B077] text-[#5C3310] font-black cursor-pointer shrink-0">✕</button>
+        <div class="yaomi-modal-card w-full max-w-md">
+          <div class="yaomi-modal-bar">
+            <div class="yaomi-modal-title">🐾 發現走失小貓・${kit.zoneLabel}</div>
+            <button type="button" id="kr-close" class="yaomi-modal-x" aria-label="關閉">✕</button>
           </div>
-
-          <div class="p-4 sm:p-5 space-y-3.5">
+          <div class="overflow-y-auto max-h-[min(86dvh,720px)] p-4 sm:p-5 space-y-3.5">
             <!-- 小貓頭像與呼救 -->
             <div class="flex items-center gap-3 bg-[#FFF8E6] border-2 border-[#F0D5A3] rounded-2xl p-3">
               ${kittenPortraitSVG(kit, 64)}

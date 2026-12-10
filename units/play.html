@@ -19,7 +19,7 @@
     })();
   </script>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="../assets/shared.css?v=20261207k" />
+  <link rel="stylesheet" href="../assets/shared.css?v=1.12.21" />
   <style>
     body.play-portal {
       background: #1B222C;
@@ -124,7 +124,7 @@
       background-color: #FFFBEB !important;
     }
   </style>
-  <script defer src="../assets/site-version.js?v=1.12.20"></script>
+  <script defer src="../assets/site-version.js?v=1.12.21"></script>
 </head>
 <body class="play-portal min-h-[100dvh] m-0 p-0 antialiased selection:bg-amber-200 selection:text-amber-950">
   <!-- 首頁同款滿版手繪校園背景與溫潤遮罩 -->
@@ -181,18 +181,16 @@
   </div>
 
   <!-- 題目目錄彈窗 -->
-  <div id="map-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-[#141E28]/60 backdrop-blur-sm">
-    <div class="play-stage-card max-w-lg w-full max-h-[85vh] overflow-y-auto p-5 sm:p-6 space-y-4 anim-pop">
-      <div class="flex items-center justify-between gap-2 border-b-2 border-[#F3E1C0] pb-3">
-        <div class="flex items-center gap-2">
-          <span class="text-2xl">🗺️</span>
-          <div>
-            <h2 id="map-unit-title" class="text-lg font-extrabold text-[#7A3B08]">題目目錄</h2>
-            <p class="text-sm text-[#8A5A32]">點題目就能直接練習！</p>
-          </div>
+  <div id="map-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 sm:p-5 bg-[#141E28]/65 backdrop-blur-sm">
+    <div class="yaomi-modal-card max-w-lg w-full anim-pop">
+      <div class="yaomi-modal-bar">
+        <div class="min-w-0">
+          <h2 id="map-unit-title" class="yaomi-modal-title">題目目錄</h2>
+          <p class="text-sm text-[#8A5A32]">點題目就能直接練習</p>
         </div>
-        <button id="btn-close-map" type="button" class="btn-cream w-10 h-10 rounded-full text-base font-extrabold cursor-pointer">✕</button>
+        <button id="btn-close-map" type="button" class="yaomi-modal-x" aria-label="關閉">✕</button>
       </div>
+      <div class="overflow-y-auto max-h-[min(85dvh,760px)] p-5 sm:p-6 space-y-4">
       <div id="map-list" class="space-y-2"></div>
       <div class="flex items-center justify-between pt-3 border-t-2 border-[#F3E1C0] flex-wrap gap-2">
         <a href="../index.html" class="btn-cream px-4 py-2 rounded-full text-sm font-extrabold">🏠 回首頁</a>
@@ -200,10 +198,11 @@
           🔄 重新開始
         </button>
       </div>
+      </div>
     </div>
   </div>
 
-  <script src="../assets/shared-kit.js?v=1.12.20"></script>
+  <script src="../assets/shared-kit.js?v=1.12.21"></script>
   <script src="../assets/zhuyin-low.js?v=20261208u"></script>
   <script src="../assets/visuals.js?v=20261210a"></script>
   <script src="../assets/units-early.js?v=20261208k"></script>

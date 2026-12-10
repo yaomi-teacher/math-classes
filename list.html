@@ -10,8 +10,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="./assets/shared.css" />
-  <script defer src="./assets/site-version.js?v=1.12.20"></script>
+  <link rel="stylesheet" href="./assets/shared.css?v=1.12.21" />
+  <script defer src="./assets/site-version.js?v=1.12.21"></script>
 </head>
 <body class="min-h-screen m-0 p-0 antialiased selection:bg-amber-200 selection:text-amber-950">
   <div class="max-w-4xl mx-auto px-3.5 sm:px-6 py-4 sm:py-7 space-y-4 sm:space-y-5">
@@ -90,24 +90,23 @@
   </div>
 
   <!-- 勳章收藏牆彈窗 -->
-  <div id="badge-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-3 sm:p-4 bg-[#3E1E04]/50 backdrop-blur-sm">
-    <div class="story-card max-w-2xl w-full max-h-[86vh] overflow-y-auto p-4 sm:p-6 space-y-4 anim-pop">
-      <div class="flex items-center justify-between gap-2 border-b-2 border-[#F3E1C0] pb-3">
-        <div class="flex items-center gap-2">
-          <span class="text-2xl">🏆</span>
-          <div>
-            <h2 class="text-lg font-black text-[#7A3B08]">可可數學勳章牆</h2>
-            <p class="text-sm text-[#8A5A32] font-bold">完成單元就能點亮勳章！</p>
-          </div>
+  <div id="badge-modal" class="fixed inset-0 z-40 hidden items-center justify-center p-4 sm:p-5 bg-[#141E28]/65 backdrop-blur-sm">
+    <div class="yaomi-modal-card max-w-2xl w-full anim-pop">
+      <div class="yaomi-modal-bar">
+        <div class="min-w-0">
+          <h2 class="yaomi-modal-title">可可數學勳章牆</h2>
+          <p class="text-sm font-bold text-[#8A5A32]">完成單元就能點亮勳章</p>
         </div>
-        <button id="btn-close-badges" type="button" class="btn-cream w-10 h-10 rounded-full text-base font-black cursor-pointer">✕</button>
+        <button id="btn-close-badges" type="button" class="yaomi-modal-x" aria-label="關閉">✕</button>
       </div>
+      <div class="overflow-y-auto max-h-[min(86dvh,760px)] p-4 sm:p-6 space-y-4">
       <div id="badge-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
       <div class="flex items-center justify-between pt-3 border-t-2 border-[#F3E1C0] flex-wrap gap-2">
         <span id="badge-summary" class="text-sm font-extrabold text-[#7A3B08]"></span>
         <button id="btn-clear-progress" type="button" class="px-4 py-2 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-600 border-2 border-rose-200 text-sm font-extrabold cursor-pointer">
           🔄 清除紀錄
         </button>
+      </div>
       </div>
     </div>
   </div>
