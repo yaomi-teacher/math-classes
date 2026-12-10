@@ -83,7 +83,7 @@
       background-color: #FFFBEB !important;
     }
   </style>
-  <script defer src="../assets/site-version.js?v=1.11.1"></script>
+  <script defer src="../assets/site-version.js?v=1.12.0"></script>
 </head>
 <body class="play-portal min-h-[100dvh] m-0 p-0 antialiased selection:bg-amber-200 selection:text-amber-950">
   <!-- 首頁同款滿版手繪校園背景與溫潤遮罩 -->
@@ -198,20 +198,78 @@
       const fromParam = params.get('from');
       const fromCampus = fromParam === 'campus';
       const fromList = fromParam === 'list';
+      const isEmbed = params.get('embed') === '1' && window.parent && window.parent !== window;
       const returnHref = fromCampus ? '../campus.html?resume=1' : fromList ? '../list.html#' + (window.MATH_UNITS?.[unitId]?.grade || 'mid') : '../index.html';
       const returnIcon = fromCampus ? '🏫' : fromList ? '📚' : '🏠';
       const returnShort = fromCampus ? '回校園' : fromList ? '回清單' : '回首頁';
       const returnFull = fromCampus ? '🏫 回到可可校園 RPG' : fromList ? '📚 回到分年級清單' : '🏠 回到遊戲平台首頁';
 
+      function goBackToHost(done) {
+        if (isEmbed) {
+          try {
+            window.parent.postMessage({ type: done ? 'yaomi-unit-done' : 'yaomi-close-unit' }, '*');
+          } catch (_) {}
+          return true;
+        }
+        return false;
+      }
+
+      if (isEmbed) {
+        document.body.classList.add('play-embed');
+        // 嵌入校園時加深背景，讓解題卡片更突出
+        const style = document.createElement('style');
+        style.textContent = `
+          body.play-embed .play-hero-scrim {
+            background: rgba(7, 10, 15, 0.88) !important;
+          }
+          body.play-embed > img[aria-hidden="true"] { display: none !important; }
+        `;
+        document.head.appendChild(style);
+      }
+
       const topBackLink = document.querySelector('header a[href="../index.html"]');
-      if (topBackLink && (fromCampus || fromList)) {
-        topBackLink.setAttribute('href', returnHref);
-        topBackLink.innerHTML = `<span>${returnIcon}</span><span>${returnShort}</span>`;
+      if (topBackLink && (fromCampus || fromList || isEmbed)) {
+        if (isEmbed && fromCampus) {
+          topBackLink.setAttribute('href', '#');
+          topBackLink.innerHTML = `<span>${returnIcon}</span><span>${returnShort}</span>`;
+          topBackLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            goBackToHost(false);
+          });
+        } else {
+          topBackLink.setAttribute('href', returnHref);
+          topBackLink.innerHTML = `<span>${returnIcon}</span><span>${returnShort}</span>`;
+        }
       }
       const modalBackLink = document.querySelector('#map-modal a[href="../index.html"]');
-      if (modalBackLink && (fromCampus || fromList)) {
-        modalBackLink.setAttribute('href', returnHref);
-        modalBackLink.textContent = returnFull;
+      if (modalBackLink && (fromCampus || fromList || isEmbed)) {
+        if (isEmbed && fromCampus) {
+          modalBackLink.setAttribute('href', '#');
+          modalBackLink.textContent = returnFull;
+          modalBackLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            goBackToHost(false);
+          });
+        } else {
+          modalBackLink.setAttribute('href', returnHref);
+          modalBackLink.textContent = returnFull;
+        }
+      }
+
+      // 嵌入校園時：任何「回校園」連結都改為關閉覆蓋層，避免整頁重載
+      if (isEmbed && fromCampus) {
+        document.addEventListener('click', (e) => {
+          const a = e.target.closest && e.target.closest('a');
+          if (!a) return;
+          const href = a.getAttribute('href') || '';
+          if (href.indexOf('campus.html') !== -1 || href === '#') {
+            // 僅攔截回校園／關閉用途的 #，避免誤傷題內錨點（目前無其他 #）
+            if (href === '#' || href.indexOf('campus.html') !== -1) {
+              e.preventDefault();
+              goBackToHost(false);
+            }
+          }
+        }, true);
       }
 
       const UNIT = (window.MATH_UNITS && window.MATH_UNITS[unitId]) || window.MATH_UNITS['frac-low-2'];
