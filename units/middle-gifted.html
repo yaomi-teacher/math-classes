@@ -29,7 +29,7 @@
       background-color: #FFFBEB !important;
     }
   </style>
-  <script defer src="../assets/site-version.js?v=1.12.2"></script>
+  <script defer src="../assets/site-version.js?v=1.12.3"></script>
 </head>
 <body class="min-h-screen m-0 p-0 antialiased selection:bg-amber-200 selection:text-amber-950">
   <!-- Confetti Canvas -->
@@ -228,9 +228,7 @@
     }
     if (GIFTED_EMBED) {
       document.body.classList.add('play-embed');
-      const st = document.createElement('style');
-      st.textContent = 'body.play-embed{background:#070A0F!important}';
-      document.head.appendChild(st);
+      if (window.MathKit && MathKit.bindCampusEmbed) MathKit.bindCampusEmbed();
       document.addEventListener('click', (e) => {
         const a = e.target.closest && e.target.closest('a');
         if (!a) return;
@@ -245,8 +243,8 @@
       const topBack = document.querySelector('header a[href="../index.html"]');
       if (topBack) {
         if (GIFTED_EMBED && GIFTED_FROM_CAMPUS) {
-          topBack.setAttribute('href', '#');
-          topBack.innerHTML = '<span>🏫</span><span>回校園</span>';
+          topBack.hidden = true;
+          topBack.setAttribute('aria-hidden', 'true');
         } else {
           topBack.setAttribute('href', GIFTED_RETURN_HREF);
           topBack.innerHTML = GIFTED_FROM_CAMPUS ? '<span>🏫</span><span>回校園</span>' : '<span>📚</span><span>回清單</span>';

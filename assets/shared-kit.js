@@ -531,6 +531,59 @@
     };
   })();
 
+  /* 校園 iframe 嵌入：藏重複離開鈕，改由外層校長式卡片 ✕ 關閉 */
+  function bindCampusEmbed() {
+    if (document.documentElement.classList.contains('campus-embed')) return true;
+    const params = new URLSearchParams(window.location.search);
+    const isEmbed = params.get('embed') === '1' && window.parent && window.parent !== window;
+    if (!isEmbed) return false;
+    document.documentElement.classList.add('campus-embed');
+    if (document.body) document.body.classList.add('campus-embed');
+    const style = document.createElement('style');
+    style.textContent = `
+      html.campus-embed, body.campus-embed {
+        background: #FFFDF7 !important;
+        background-image: none !important;
+        min-height: 100% !important;
+        margin: 0 !important;
+      }
+      body.campus-embed main.story-card,
+      body.campus-embed > main {
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 !important;
+        border: 0 !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        min-height: 100% !important;
+      }
+      body.campus-embed header a[href*="campus.html"],
+      body.campus-embed a[data-embed-hide],
+      body.campus-embed #go-campus {
+        display: none !important;
+      }
+      body.campus-embed.play-embed .play-hero-scrim,
+      body.campus-embed.play-embed > img[aria-hidden="true"] {
+        display: none !important;
+      }
+    `;
+    document.head.appendChild(style);
+    document.querySelectorAll('header a[href*="campus.html"]').forEach((a) => {
+      a.setAttribute('data-embed-hide', '1');
+      a.setAttribute('hidden', '');
+    });
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest && e.target.closest('a');
+      if (!a) return;
+      const href = a.getAttribute('href') || '';
+      if (href.indexOf('campus.html') !== -1 || href === '#') {
+        e.preventDefault();
+        try { window.parent.postMessage({ type: 'yaomi-close-unit' }, '*'); } catch (_) {}
+      }
+    }, true);
+    return true;
+  }
+
   global.MathKit = {
     bearSVG,
     SoundFX,
@@ -541,7 +594,18 @@
     parseMathAnswer,
     checkMathMatch,
     gcd,
-    formatFractions
+    formatFractions,
+    bindCampusEmbed
   };
+
+  function autoBindCampusEmbed() {
+    if (!document.body) return;
+    bindCampusEmbed();
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', autoBindCampusEmbed);
+  } else {
+    autoBindCampusEmbed();
+  }
 })(window);
 

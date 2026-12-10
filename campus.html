@@ -143,7 +143,7 @@
     }
 
   </style>
-  <script defer src="./assets/site-version.js?v=1.12.2"></script>
+  <script defer src="./assets/site-version.js?v=1.12.3"></script>
 </head>
 <body>
   <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50 w-full h-full"></canvas>
@@ -311,35 +311,44 @@
     </div>
   </div>
 
-  <!-- 🧠 區域通關動腦小遊戲彈窗（深色不透明遮罩，答題視窗更醒目） -->
+  <!-- 🧠 區域通關動腦小遊戲：比照首頁校長——半透明遮罩＋奶油卡片 -->
   <div id="gate-puzzle-modal"
-    class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-[#070A0F]">
+    class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4 bg-[#141E28]/65 backdrop-blur-sm">
     <div id="gate-puzzle-card"
-      class="bg-[#FFFDF7] border-[3px] border-[#6B3A18] rounded-3xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-4 sm:p-5 shadow-2xl anim-pop">
+      class="bg-[#FFFDF7] border-t-[3px] sm:border-[3px] border-[#6B3A18] rounded-t-[28px] sm:rounded-[28px] max-w-md w-full max-h-[90dvh] overflow-y-auto p-4 sm:p-5 shadow-2xl anim-pop">
     </div>
   </div>
 
-  <!-- 🏫 解題覆蓋層：深色不透明背景＋iframe，避免整頁卸載 Pixi 造成進出卡頓 -->
+  <!-- 🏫 解題覆蓋層：比照首頁貓頭鷹校長——半透明遮罩＋奶油卡片＋圓形 ✕ -->
   <div id="unit-play-modal"
-    class="fixed inset-0 z-[60] hidden flex-col bg-[#070A0F]"
-    role="dialog" aria-modal="true" aria-label="解題視窗" hidden>
-    <div class="flex items-center justify-between gap-2 px-3 py-2.5 shrink-0 border-b border-white/10">
-      <div class="text-sm sm:text-base font-black text-white/95">✏️ 解題中・校園還在後面等你</div>
-      <button id="btn-close-unit-play" type="button"
-        class="min-h-[44px] px-3.5 rounded-full bg-[#FFD25A] text-[#2B1808] text-sm font-black cursor-pointer border-0">
-        ✕ 回校園
-      </button>
-    </div>
-    <div class="flex-1 min-h-0 p-0 sm:p-3">
-      <iframe id="unit-play-frame" title="解題頁面"
-        class="w-full h-full border-0 rounded-none sm:rounded-2xl bg-[#FFFDF7] shadow-2xl"
-        allow="autoplay"></iframe>
+    class="fixed inset-0 z-[60] hidden items-end sm:items-center justify-center p-0 sm:p-4 bg-[#141E28]/65 backdrop-blur-sm"
+    role="dialog" aria-modal="true" aria-labelledby="unit-play-title" hidden>
+    <div id="unit-play-card"
+      class="w-full max-w-lg sm:max-w-xl rounded-t-[28px] sm:rounded-[28px] border-t-[3px] sm:border-[3px] border-[#6B3A18] bg-[#FFFDF7] text-[#3E1E04] shadow-2xl overflow-hidden flex flex-col max-h-[92dvh] anim-pop">
+      <div class="px-4 py-3.5 flex items-center justify-between gap-2 border-b-2 border-[#F1DFC0] shrink-0"
+        style="background:linear-gradient(90deg,#FBE6B5 0%,#FFEFC4 50%,#FBE6B5 100%);">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="unit-play-emoji" class="text-2xl shrink-0" aria-hidden="true">✏️</span>
+          <div class="min-w-0">
+            <h2 id="unit-play-title" class="text-base sm:text-lg font-black text-[#4A2002] leading-tight truncate">解題挑戰</h2>
+            <p class="text-xs font-bold text-[#8A5A32]">校園還在後面等你喔</p>
+          </div>
+        </div>
+        <button id="btn-close-unit-play" type="button"
+          class="w-10 h-10 rounded-full bg-white/90 border-2 border-[#D9B077] text-[#5C3310] font-black cursor-pointer shrink-0"
+          aria-label="關閉">✕</button>
+      </div>
+      <div class="flex-1 min-h-0 bg-[#FFFDF7]">
+        <iframe id="unit-play-frame" title="解題頁面"
+          class="w-full h-full min-h-[62dvh] sm:min-h-[68dvh] border-0 bg-[#FFFDF7]"
+          allow="autoplay"></iframe>
+      </div>
     </div>
   </div>
 
-  <script src="./assets/shared-kit.js?v=20261207m"></script>
+  <script src="./assets/shared-kit.js?v=1.12.3"></script>
   <script src="./assets/gate-puzzles.js?v=20261207f"></script>
-  <script src="./assets/stray-kittens.js?v=1.12.2"></script>
+  <script src="./assets/stray-kittens.js?v=1.12.3"></script>
   <script>
     (async function () {
       'use strict';
@@ -940,32 +949,41 @@
       }
       let leavingCampus = false;
       const leaveReadyAt = Date.now() + 450;
-      // 四個校門：走近出口就直接進小遊戲，不必點擊；容差對齊門洞寬度
+      let insideOuterGate = false;
+      // 四個校門：走近就以校長式卡片開啟小遊戲（不必整頁跳轉）
       const OUTER_GATES = [
-        { id: 'west', href: './cat-snake.html', edge: 'w', x: 0, y: westGateY, half: 88, depth: 102 },
-        { id: 'east', href: './find-paws.html', edge: 'e', x: WORLD_W, y: eastGateY, half: 100, depth: 118 },
-        { id: 'north', href: './sudoku.html', edge: 'n', x: northGateX, y: 0, half: 88, depth: 168 },
-        { id: 'south', href: './cat-match.html', edge: 's', x: southGateX, y: WORLD_H, half: 88, depth: 108 }
+        { id: 'west', href: './cat-snake.html', title: '西門・貓咪貪食蛇', emoji: '🐍', edge: 'w', x: 0, y: westGateY, half: 88, depth: 102 },
+        { id: 'east', href: './find-paws.html', title: '東門・找找肉球', emoji: '🐾', edge: 'e', x: WORLD_W, y: eastGateY, half: 100, depth: 118 },
+        { id: 'north', href: './sudoku.html', title: '北門・數獨樂園', emoji: '🔢', edge: 'n', x: northGateX, y: 0, half: 88, depth: 168 },
+        { id: 'south', href: './cat-match.html', title: '南門・貓咪消消樂', emoji: '😺', edge: 's', x: southGateX, y: WORLD_H, half: 88, depth: 108 }
       ];
-      function atOuterGate(gate, x = player.x, y = player.y) {
-        if (gate.edge === 'w') return x <= gate.depth && Math.abs(y - gate.y) <= gate.half;
-        if (gate.edge === 'e') return x >= WORLD_W - gate.depth && Math.abs(y - gate.y) <= gate.half;
-        if (gate.edge === 'n') return y <= gate.depth && Math.abs(x - gate.x) <= gate.half;
-        return y >= WORLD_H - gate.depth && Math.abs(x - gate.x) <= gate.half;
+      function atOuterGate(gate, x, y) {
+        const px = x == null ? player.x : x;
+        const py = y == null ? player.y : y;
+        if (gate.edge === 'w') return px <= gate.depth && Math.abs(py - gate.y) <= gate.half;
+        if (gate.edge === 'e') return px >= WORLD_W - gate.depth && Math.abs(py - gate.y) <= gate.half;
+        if (gate.edge === 'n') return py <= gate.depth && Math.abs(px - gate.x) <= gate.half;
+        return py >= WORLD_H - gate.depth && Math.abs(px - gate.x) <= gate.half;
       }
       function findOuterGateAt(x, y) {
         for (const g of OUTER_GATES) if (atOuterGate(g, x, y)) return g;
         return null;
       }
       function leaveCampusVia(gate) {
-        if (!gate || leavingCampus || Date.now() < leaveReadyAt) return false;
-        leavingCampus = gate.id;
+        if (!gate || puzzleModalOpen || Date.now() < leaveReadyAt) return false;
+        if (insideOuterGate) return false;
+        insideOuterGate = true;
         savePos();
-        location.assign(gate.href);
+        openUnitPlay(gate.href, { title: gate.title, emoji: gate.emoji });
         return true;
       }
       function tryLeaveCampus() {
-        return leaveCampusVia(findOuterGateAt(player.x, player.y));
+        const g = findOuterGateAt(player.x, player.y);
+        if (!g) {
+          insideOuterGate = false;
+          return false;
+        }
+        return leaveCampusVia(g);
       }
       window.addEventListener('pageshow', event => {
         if (event.persisted && leavingCampus) location.replace('./campus.html?gate=' + leavingCampus);
@@ -2653,7 +2671,7 @@
         // 對話改為點擊開啟，離開感應範圍不強制關閉（按「先逛逛」才關）
       }
 
-      function openUnitPlay(href) {
+      function openUnitPlay(href, meta) {
         if (!href) return;
         closeRpgDialog();
         closeBagModal();
@@ -2667,6 +2685,10 @@
 
         const modal = document.getElementById('unit-play-modal');
         const frame = document.getElementById('unit-play-frame');
+        const titleEl = document.getElementById('unit-play-title');
+        const emojiEl = document.getElementById('unit-play-emoji');
+        if (titleEl) titleEl.textContent = (meta && meta.title) || '解題挑戰';
+        if (emojiEl) emojiEl.textContent = (meta && meta.emoji) || '✏️';
         const url = new URL(href, window.location.href);
         url.searchParams.set('embed', '1');
         if (!url.searchParams.get('from')) url.searchParams.set('from', 'campus');
@@ -2692,6 +2714,9 @@
             ne.sprite.texture = createNpcTexture(c.npcType, c.npcName, !done);
           }
         }
+        if (typeof elderSp !== 'undefined' && elderSp) {
+          try { elderSp.texture = createNpcTexture('elder_cat', CAT_ELDER.npcName, !isElderTrialDone()); } catch (_) {}
+        }
         checkNewAchievements();
         updateHudAndProximity(true);
       }
@@ -2715,6 +2740,12 @@
         MathKit.SoundFX.click();
         closeUnitPlay();
       });
+      document.getElementById('unit-play-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'unit-play-modal') {
+          MathKit.SoundFX.click();
+          closeUnitPlay();
+        }
+      });
       window.addEventListener('message', (ev) => {
         if (!ev || !ev.data) return;
         if (ev.data.type === 'yaomi-close-unit' || ev.data.type === 'yaomi-unit-done') {
@@ -2727,7 +2758,10 @@
         if (!target) return;
         if (target.kind === 'cottage') {
           MathKit.SoundFX.start();
-          openUnitPlay(target.data.href);
+          openUnitPlay(target.data.href, {
+            title: `${target.data.icon || '✏️'} ${target.data.name}`,
+            emoji: target.data.icon || '✏️'
+          });
         } else if (target.kind === 'gate_mid') {
           MathKit.SoundFX.click();
           openGatePuzzle('low_to_mid');
@@ -2736,7 +2770,7 @@
           openGatePuzzle('mid_to_high');
         } else if (target.kind === 'cat_elder') {
           MathKit.SoundFX.start();
-          openUnitPlay(CAT_ELDER.href);
+          openUnitPlay(CAT_ELDER.href, { title: '貓長老・記憶寶盒', emoji: '🧙' });
         } else if (target.kind === 'plaza_owl') {
           MathKit.SoundFX.click();
           closeRpgDialog();

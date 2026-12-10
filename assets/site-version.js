@@ -1,6 +1,6 @@
 // 每次發布前依 AGENTS.md 遞增版本號。
 (() => {
-  const version = '1.12.2';
+  const version = '1.12.3';
   const badge = document.createElement('small');
   badge.id = 'site-version';
   badge.textContent = 'v' + version;

@@ -83,7 +83,7 @@
       background-color: #FFFBEB !important;
     }
   </style>
-  <script defer src="../assets/site-version.js?v=1.12.2"></script>
+  <script defer src="../assets/site-version.js?v=1.12.3"></script>
 </head>
 <body class="play-portal min-h-[100dvh] m-0 p-0 antialiased selection:bg-amber-200 selection:text-amber-950">
   <!-- 首頁同款滿版手繪校園背景與溫潤遮罩 -->
@@ -216,26 +216,15 @@
 
       if (isEmbed) {
         document.body.classList.add('play-embed');
-        // 嵌入校園時加深背景，讓解題卡片更突出
-        const style = document.createElement('style');
-        style.textContent = `
-          body.play-embed .play-hero-scrim {
-            background: rgba(7, 10, 15, 0.88) !important;
-          }
-          body.play-embed > img[aria-hidden="true"] { display: none !important; }
-        `;
-        document.head.appendChild(style);
+        if (MathKit.bindCampusEmbed) MathKit.bindCampusEmbed();
       }
 
       const topBackLink = document.querySelector('header a[href="../index.html"]');
       if (topBackLink && (fromCampus || fromList || isEmbed)) {
         if (isEmbed && fromCampus) {
-          topBackLink.setAttribute('href', '#');
-          topBackLink.innerHTML = `<span>${returnIcon}</span><span>${returnShort}</span>`;
-          topBackLink.addEventListener('click', (e) => {
-            e.preventDefault();
-            goBackToHost(false);
-          });
+          // 外層校長式卡片已有 ✕，內頁不再重複「回校園」
+          topBackLink.hidden = true;
+          topBackLink.setAttribute('aria-hidden', 'true');
         } else {
           topBackLink.setAttribute('href', returnHref);
           topBackLink.innerHTML = `<span>${returnIcon}</span><span>${returnShort}</span>`;

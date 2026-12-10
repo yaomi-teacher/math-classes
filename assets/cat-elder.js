@@ -10,6 +10,7 @@
   const reward = document.querySelector('#reward');
   const restart = document.querySelector('#restart');
   const goCampus = document.querySelector('#go-campus');
+  const isEmbed = !!(window.MathKit && MathKit.bindCampusEmbed && MathKit.bindCampusEmbed());
 
   document.querySelector('#koko').innerHTML = MathKit.bearSVG('cheer', 110);
 
@@ -160,9 +161,11 @@
     grantCostumeKittens();
     if (window.MathKit) MathKit.SoundFX.victory();
     reward.hidden = false;
-    goCampus.hidden = false;
+    if (!isEmbed) goCampus.hidden = false;
     restart.textContent = '再玩一局';
-    message.textContent = '通關！貓長老送你三隻特殊裝扮小貓囉！';
+    message.textContent = isEmbed
+      ? '通關！點右上角 ✕ 就能帶小貓回村莊囉！'
+      : '通關！貓長老送你三隻特殊裝扮小貓囉！';
     showCostumePreview(true);
   }
 
@@ -175,7 +178,9 @@
   buildBoard();
 
   if (loadMeta().elderTrialDone) {
-    message.textContent = '你已經通過試煉啦！再玩一局複習，或帶回三隻小貓去村莊散步。';
-    goCampus.hidden = false;
+    message.textContent = isEmbed
+      ? '你已經通過試煉啦！再玩一局複習，或點右上角 ✕ 回村莊。'
+      : '你已經通過試煉啦！再玩一局複習，或帶回三隻小貓去村莊散步。';
+    if (!isEmbed) goCampus.hidden = false;
   }
 })();
