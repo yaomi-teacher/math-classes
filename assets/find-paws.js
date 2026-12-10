@@ -37,7 +37,7 @@
     cells.forEach((cell,i)=>{
       const letter = 'ABCDEF'[regions[i]];
       cell.style.backgroundColor = colors[regions[i]];
-      cell.innerHTML = '<sup>'+letter+'</sup>'+['','<img class="cross" src="assets/berry-cross.svg" alt="">','<img src="assets/round-white-paw.svg" alt="">'][marks[i]];
+      cell.innerHTML = '<sup>'+letter+'</sup>'+['','<img class="cross" src="assets/berry-cross.svg" alt="">','<img src="assets/cream-paw.svg" alt="">'][marks[i]];
       cell.classList.toggle('clash',conflicts.has(i));
       cell.setAttribute('aria-label',`第 ${Math.floor(i/6)+1} 行第 ${i%6+1} 列，${letter} 區，${['空白','排除','貓掌'][marks[i]]}${conflicts.has(i)?'，位置衝突':''}`);
     });
