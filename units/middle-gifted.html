@@ -53,7 +53,7 @@
       background-color: #FFFBEB !important;
     }
   </style>
-  <script defer src="../assets/site-version.js?v=1.12.15"></script>
+  <script defer src="../assets/site-version.js?v=1.12.16"></script>
 </head>
 <body class="min-h-screen m-0 p-0 antialiased selection:bg-amber-200 selection:text-amber-950">
   <!-- Confetti Canvas -->
@@ -1827,11 +1827,17 @@
       }
     });
 
-    // Initial load & render
+    // Initial load：校園彈窗直接進題，不先停在「開始探險」
     loadGiftedProgress();
-    render();
+    if (GIFTED_EMBED) {
+      const firstUnsolved = MISSIONS.findIndex(m => !state.solved[m.id]);
+      goToMission(firstUnsolved >= 0 ? firstUnsolved : 0);
+      try { window.parent.postMessage({ type: 'yaomi-play-ready' }, '*'); } catch (_) {}
+    } else {
+      render();
+    }
   </script>
-  <script src="../assets/shared-kit.js?v=1.12.15"></script>
+  <script src="../assets/shared-kit.js?v=1.12.16"></script>
   <script>
     if (window.MathKit && MathKit.VillageBGM) {
       MathKit.VillageBGM.setVolume(0.16);

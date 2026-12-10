@@ -121,7 +121,7 @@
       background-color: #FFFBEB !important;
     }
   </style>
-  <script defer src="../assets/site-version.js?v=1.12.15"></script>
+  <script defer src="../assets/site-version.js?v=1.12.16"></script>
 </head>
 <body class="play-portal min-h-[100dvh] m-0 p-0 antialiased selection:bg-amber-200 selection:text-amber-950">
   <!-- 首頁同款滿版手繪校園背景與溫潤遮罩 -->
@@ -200,7 +200,7 @@
     </div>
   </div>
 
-  <script src="../assets/shared-kit.js?v=1.12.15"></script>
+  <script src="../assets/shared-kit.js?v=1.12.16"></script>
   <script src="../assets/zhuyin-low.js?v=20261208u"></script>
   <script src="../assets/visuals.js?v=20261210a"></script>
   <script src="../assets/units-early.js?v=20261208k"></script>
@@ -298,44 +298,17 @@
         }, true);
       }
 
-      const UNIT = (window.MATH_UNITS && window.MATH_UNITS[unitId]) || window.MATH_UNITS['frac-low-2'];
-      const IS_LOW_GRADE = UNIT.grade === 'low';
-      window.ZH_LOW_ACTIVE = IS_LOW_GRADE;
-      if (IS_LOW_GRADE) document.body.classList.add('grade-low');
+      let UNIT = null;
+      let IS_LOW_GRADE = false;
+      let MISSIONS = [];
+      let state = null;
       const fmt = (s) => {
         let out = MathKit.formatFractions(s);
         if (IS_LOW_GRADE && window.ZhuyinLow) out = window.ZhuyinLow.annotate(out);
         return out;
       };
-      const MISSIONS = UNIT.missions;
       const Confetti = MathKit.createConfetti('confetti-canvas');
-
-      document.title = `${UNIT.title}｜可可數學探險學院`;
-      document.getElementById('hud-total').textContent = MISSIONS.length;
       document.getElementById('btn-sound').textContent = MathKit.SoundFX.isEnabled() ? '🔊' : '🔇';
-
-      // 載入已存進度
-      const saved = MathKit.ProgressStore.getUnit(UNIT.id);
-      const state = {
-        screen: 'cover', // 'cover' | 'mission' | 'victory'
-        missionIdx: 0,
-        solved: {},
-        score: saved.score || 0,
-        combo: 0,
-        bearMood: 'happy',
-        feedbackMsg: '',
-        feedbackType: '',
-        showHint: false,
-        vState: {},
-        activeInputId: null,
-        animateEnter: false,
-        animateCheer: false
-      };
-
-      (saved.solvedIds || []).forEach(id => {
-        const m = MISSIONS.find(x => x.id === id);
-        if (m) state.solved[id] = m.answerText || String(m.answer || '');
-      });
 
       function solvedCount() { return Object.keys(state.solved).length; }
 
@@ -370,6 +343,44 @@
         state.animateEnter = true;
         state.animateCheer = false;
         render();
+      }
+
+      function beginUnit(nextId) {
+        UNIT = (window.MATH_UNITS && window.MATH_UNITS[nextId]) || window.MATH_UNITS['frac-low-2'];
+        IS_LOW_GRADE = UNIT.grade === 'low';
+        window.ZH_LOW_ACTIVE = IS_LOW_GRADE;
+        document.body.classList.toggle('grade-low', IS_LOW_GRADE);
+        MISSIONS = UNIT.missions;
+        document.title = `${UNIT.title}｜可可數學探險學院`;
+        const totalEl = document.getElementById('hud-total');
+        if (totalEl) totalEl.textContent = MISSIONS.length;
+        const saved = MathKit.ProgressStore.getUnit(UNIT.id);
+        state = {
+          screen: 'cover',
+          missionIdx: 0,
+          solved: {},
+          score: saved.score || 0,
+          combo: 0,
+          bearMood: 'happy',
+          feedbackMsg: '',
+          feedbackType: '',
+          showHint: false,
+          vState: {},
+          activeInputId: null,
+          animateEnter: false,
+          animateCheer: false
+        };
+        (saved.solvedIds || []).forEach(id => {
+          const m = MISSIONS.find(x => x.id === id);
+          if (m) state.solved[id] = m.answerText || String(m.answer || '');
+        });
+        // 校園彈窗不再停在「開始探險」封面，直接進第一題未完成的題目
+        if (isEmbed) {
+          const firstUnsolved = MISSIONS.findIndex(m => !state.solved[m.id]);
+          goToMission(firstUnsolved >= 0 ? firstUnsolved : 0);
+        } else {
+          render();
+        }
       }
 
       function markCorrect(m, anchorEl) {
@@ -1020,7 +1031,14 @@
         }
       });
 
-      render();
+      beginUnit(unitId);
+      window.addEventListener('message', (ev) => {
+        const data = ev.data || {};
+        if (data.type === 'yaomi-open-unit' && data.unit) beginUnit(data.unit);
+      });
+      if (isEmbed) {
+        try { window.parent.postMessage({ type: 'yaomi-play-ready' }, '*'); } catch (_) {}
+      }
     })();
   </script>
 </body>
