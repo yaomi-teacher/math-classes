@@ -143,7 +143,7 @@
     }
 
   </style>
-  <script defer src="./assets/site-version.js?v=1.12.0"></script>
+  <script defer src="./assets/site-version.js?v=1.12.1"></script>
 </head>
 <body>
   <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50 w-full h-full"></canvas>
@@ -333,7 +333,7 @@
 
   <script src="./assets/shared-kit.js?v=20261207m"></script>
   <script src="./assets/gate-puzzles.js?v=20261207f"></script>
-  <script src="./assets/stray-kittens.js?v=1.12.0"></script>
+  <script src="./assets/stray-kittens.js?v=1.12.1"></script>
   <script>
     (async function () {
       'use strict';
@@ -1734,10 +1734,11 @@
           wall.fillStyle = '#f3dfb7'; wall.fillRect(px - 12, py - 16, 24, 8);
         }
         const gx = x + (vertical ? 0 : opening), gy = y + (vertical ? opening : 0);
-        const label = name === '西門' ? '← 西門・貓咪貪食蛇' : name === '北門' ? '↑ 北門・數獨樂園' : name === '南門' ? '↓ 南門・貓咪消消樂' : '← 東門・找找肉球';
+        // 箭頭一律指向「出村方向」：西←、東→、北↑、南↓
+        const label = name === '西門' ? '← 西門・貓咪貪食蛇' : name === '北門' ? '↑ 北門・數獨樂園' : name === '南門' ? '↓ 南門・貓咪消消樂' : '東門・找找肉球 →';
         wall.font = 'bold 16px sans-serif';
         const width = wall.measureText(label).width + 16;
-        // 東門招牌往內縮，避免貼牆被裁切或被木屋挡住
+        // 東門招牌往村內縮一點，避免貼牆被裁切，但箭頭仍朝東指出村
         const rawCx = name === '東門' ? gx - width / 2 - 18 : gx;
         const cx = Math.max(width / 2 + 8, Math.min(WORLD_W - width / 2 - 8, rawCx));
         wall.fillStyle = '#65442e'; wall.fillRect(cx - width / 2, gy - 53, width, 24);
