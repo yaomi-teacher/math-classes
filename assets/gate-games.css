@@ -7,14 +7,14 @@ a,button{font:inherit;color:inherit;background:#fff8e6;border:2px solid #d9b382;
 .board{display:grid;margin:12px 0;border:3px solid #ba91a8;aspect-ratio:1;background:#85532e}
 .board button{min-width:0;border-radius:0;padding:0;line-height:1}
 .board button:focus-visible,button:focus-visible{outline:3px solid #7c390b;outline-offset:-3px}
-#sudoku{grid-template-columns:repeat(9,1fr);grid-template-rows:repeat(9,1fr);border:4px solid #ba91a8;border-radius:18px;overflow:hidden;background:#faecdf}
+#sudoku{grid-template-columns:repeat(var(--size,4),1fr);grid-template-rows:repeat(var(--size,4),1fr);border:4px solid #ba91a8;border-radius:18px;overflow:hidden;background:#faecdf}
 #sudoku button{border:0;border-right:1px solid #dcc4cf;border-bottom:1px solid #dcc4cf;border-radius:5px;color:#216d73;font-size:clamp(16px,5vw,26px)}
 #sudoku .given{color:#623e57;background:#fae5d9;font-weight:800}
-#sudoku button:nth-child(3n):not(:nth-child(9n)){border-right:3px solid #ba91a8}
-#sudoku button:nth-child(n+19):nth-child(-n+27),#sudoku button:nth-child(n+46):nth-child(-n+54){border-bottom:3px solid #ba91a8}
+#sudoku button.box-right{border-right:3px solid #ba91a8}
+#sudoku button.box-bottom{border-bottom:3px solid #ba91a8}
 #sudoku .conflict{color:#992926;text-decoration:underline}
 .board button[aria-pressed=true]{box-shadow:inset 0 0 0 3px #28737a;background:#c5eee1}
-#digits{display:grid;grid-template-columns:repeat(9,1fr);gap:2px;margin-bottom:10px}
+#digits{display:grid;grid-template-columns:repeat(var(--size,4),1fr);gap:2px;margin-bottom:10px}
 #digits button{padding:8px 0}
 #cats{grid-template:repeat(8,1fr)/repeat(8,1fr);gap:2px;background:#d9c6ae;border-color:#ad8d67;border-radius:9px;overflow:hidden}
 #cats button{border:0;font-size:clamp(20px,6vw,32px)}

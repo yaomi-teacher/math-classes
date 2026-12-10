@@ -1,17 +1,38 @@
 (() => {
   // 此題有唯一解。數字置換及轉置保留九宮格結構與唯一解。
-  const template = '530070000600195000098000060800060003400803001700020006060000280000419005000080079';
+  const advanced = '530070000600195000098000060800060003400803001700020006060000280000419005000080079';
   const board = document.querySelector('#sudoku'), status = document.querySelector('#message');
   let clues, values, selected;
-  const cells = Array.from({length:81}, (_, i) => {
-    const cell = document.createElement('button');
-    cell.onclick = () => { selected = i; render(); };
-    board.append(cell);
-    return cell;
-  });
+  const level = document.querySelector('#level');
+  const keypad = document.querySelector('#digits');
+  let size, box, cells;
+  function setLevel() {
+    size = Number(level.value);
+    box = Math.sqrt(size);
+    board.replaceChildren();
+    keypad.replaceChildren();
+    board.style.setProperty('--size', size);
+    keypad.style.setProperty('--size', size);
+    document.querySelector('#rules').textContent =
+      `每一橫列、每一直行和每個 ${box}×${box} 粗框裡，都要填入 1～${size} 各一次。`;
+    cells = Array.from({length:size*size}, (_, i) => {
+      const cell = document.createElement('button');
+      const row = Math.floor(i/size), col = i%size;
+      cell.classList.toggle('box-right', (col+1)%box===0 && col<size-1);
+      cell.classList.toggle('box-bottom', (row+1)%box===0 && row<size-1);
+      cell.onclick = () => { selected = i; render(); };
+      board.append(cell);
+      return cell;
+    });
+    for(let n=1;n<=size;n++) {
+      const key=document.createElement('button');key.textContent=n;key.onclick=()=>fill(n);
+      keypad.append(key);
+    }
+    newGame();
+  }
   function peers(i,j) {
-    const r=Math.floor(i/9), s=Math.floor(j/9), c=i%9, d=j%9;
-    return r===s || c===d || (Math.floor(r/3)===Math.floor(s/3) && Math.floor(c/3)===Math.floor(d/3));
+    const r=Math.floor(i/size), s=Math.floor(j/size), c=i%size, d=j%size;
+    return r===s || c===d || (Math.floor(r/box)===Math.floor(s/box) && Math.floor(c/box)===Math.floor(d/box));
   }
   function render() {
     let invalid = false;
@@ -20,27 +41,26 @@
       const clash = value && values.some((other,j)=>j!==i && value===other && peers(i,j));
       if (clash) invalid=true;
       cell.textContent=value || '';
-      cell.className=[clues[i]?'given':'',clash?'conflict':''].join(' ');
+      cell.classList.toggle('given', Boolean(clues[i]));
+      cell.classList.toggle('conflict', Boolean(clash));
       cell.setAttribute('aria-pressed',i===selected);
-      cell.setAttribute('aria-label',`第 ${Math.floor(i/9)+1} 列第 ${i%9+1} 格，${clues[i]?'題目數字 ':''}${value || '空白'}`);
+      cell.setAttribute('aria-label',`第 ${Math.floor(i/size)+1} 列第 ${i%size+1} 格，${clues[i]?'題目數字 ':''}${value || '空白'}`);
     });
-    status.textContent=invalid?'有重複數字，請檢查有底線的格子。':values.every(Boolean)?'完成了！每一行、列和九宮格都正確。':clues[selected]?'這是題目數字，請選空格。':'選一格，再點數字或用鍵盤輸入。';
+    status.textContent=invalid?'有重複數字，請檢查有底線的格子。':values.every(Boolean)?'完成了！每一行、列和粗框都正確。':clues[selected]?'這是題目數字，請選空格。':'選一格，再點數字或用鍵盤輸入。';
   }
-  function fill(n) { if (!clues[selected]) { values[selected]=n; render(); } }
+  function fill(n) { if (n <= size && !clues[selected]) { values[selected]=n; render(); } }
   function newGame() {
-    const digits=[0,1,2,3,4,5,6,7,8,9];
-    for(let i=9;i>1;i--) {
+    const template = size === 4 ? '1030340021404021' : advanced;
+    const digits=Array.from({length:size+1},(_,n)=>n);
+    for(let i=size;i>1;i--) {
       const j=1+Math.floor(Math.random()*i);
       [digits[i],digits[j]]=[digits[j],digits[i]];
     }
     const transpose=Math.random()<0.5;
-    clues=Array.from(template,(_,i)=>digits[template[transpose?(i%9)*9+Math.floor(i/9):i]]);
+    clues=Array.from(template,(_,i)=>digits[template[transpose?(i%size)*size+Math.floor(i/size):i]]);
     values=clues.slice();selected=clues.indexOf(0);render();
   }
-  for(let n=1;n<=9;n++) {
-    const key=document.createElement('button');key.textContent=n;key.onclick=()=>fill(n);
-    document.querySelector('#digits').append(key);
-  }
+  level.onchange=setLevel;
   document.querySelector('#erase').onclick=()=>fill(0);
   document.querySelector('#new').onclick=newGame;
   document.addEventListener('keydown',e=>{
@@ -48,5 +68,6 @@
     if(/^[1-9]$/.test(e.key)) fill(Number(e.key));
     if(['Backspace','Delete','0'].includes(e.key)){e.preventDefault();fill(0);}
   });
-  newGame();
+  level.value='4';
+  setLevel();
 })();

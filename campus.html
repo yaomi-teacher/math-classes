@@ -143,7 +143,7 @@
     }
 
   </style>
-  <script defer src="./assets/site-version.js?v=1.6.0"></script>
+  <script defer src="./assets/site-version.js?v=1.7.0"></script>
 </head>
 <body>
   <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50 w-full h-full"></canvas>
@@ -1636,7 +1636,7 @@
           wall.fillStyle = '#f3dfb7'; wall.fillRect(px - 12, py - 16, 24, 8);
         }
         const gx = x + (vertical ? 0 : opening), gy = y + (vertical ? opening : 0);
-        const label = name === '西門' ? '← 西門・貓咪貪食蛇' : name === '北門' ? '↑ 北門・九宮數獨' : name === '南門' ? '↓ 南門・貓咪消消樂' : '東門・找找肉球 →';
+        const label = name === '西門' ? '← 西門・貓咪貪食蛇' : name === '北門' ? '↑ 北門・數獨樂園' : name === '南門' ? '↓ 南門・貓咪消消樂' : '東門・找找肉球 →';
         wall.font = 'bold 16px sans-serif';
         const width = wall.measureText(label).width + 16;
         const cx = Math.max(width / 2 + 5, Math.min(WORLD_W - width / 2 - 5, gx));
