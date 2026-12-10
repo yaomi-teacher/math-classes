@@ -1,5 +1,9 @@
 (() => {
   const width=8;
+  const targetScore=300;
+  const reward=document.querySelector('#reward');
+  const restart=document.querySelector('#restart');
+  document.querySelector('#koko').innerHTML=MathKit.bearSVG('cheer',110);
   const colors=['#ffdfaa','#ffc6cc','#d0eac0','#c5e4fa','#e2d1f0','#fff0af'];
   const board=document.querySelector('#cats'), status=document.querySelector('#message');
   let tiles=[], selected=-1, score=0, busy=false;
@@ -47,10 +51,10 @@
       cell.setAttribute('aria-label',`第 ${Math.floor(i/width)+1} 列第 ${i%width+1} 格，${gameKittens[kind].name}`);
       cell.setAttribute('aria-pressed',selected===i);cell.classList.toggle('matched',removed.has(i));
     });
-    document.querySelector('#score').textContent='得分 '+score;
+    document.querySelector('#score').textContent='得分 '+score+' ／ 目標 '+targetScore+' 分';
   }
   async function choose(i){
-    if(busy)return;
+    if(busy || score>=targetScore)return;
     if(selected===i){selected=-1;render();return;}
     if(selected<0 || Math.abs(i%width-selected%width)+Math.abs(Math.floor(i/width)-Math.floor(selected/width))!==1){
       selected=i;render();return;
@@ -58,7 +62,7 @@
     const before=selected;selected=-1;swap(before,i);
     let removed=matches();
     if(!removed.size){swap(before,i);status.textContent='沒有連成三隻，試試其他位置。';render();return;}
-    busy=true;document.querySelector('#restart').disabled=true;
+    busy=true;restart.disabled=true;
     let chain=0;
     while(removed.size){
       chain++;score+=removed.size*10;render(removed);
@@ -73,10 +77,19 @@
       }
       removed=matches();
     }
-    if(!playable()){deal();status.textContent='沒有可交換的組合了，已重新排列。';}
-    render();busy=false;document.querySelector('#restart').disabled=false;
+    if(score>=targetScore){
+      reward.hidden=false;
+      cells.forEach(cell=>{cell.disabled=true;});
+      restart.textContent='再玩一局';
+      status.textContent=`通關了！這一局得到 ${score} 分，可可為你比讚！`;
+    } else if(!playable()){deal();status.textContent='沒有可交換的組合了，已重新排列。';}
+    render();busy=false;restart.disabled=false;
   }
-  function start(){score=0;selected=-1;deal();render();status.textContent='選一隻貓咪，再選旁邊的一隻。';}
+  function start(){
+    reward.hidden=true;
+    restart.textContent='重新開始';
+    cells.forEach(cell=>{cell.disabled=false;});
+    score=0;selected=-1;deal();render();status.textContent='選一隻貓咪，再選旁邊的一隻。';}
   document.querySelector('#restart').onclick=start;
   start();
 })();
