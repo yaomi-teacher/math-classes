@@ -143,7 +143,7 @@
     }
 
   </style>
-  <script defer src="./assets/site-version.js?v=1.3.0"></script>
+  <script defer src="./assets/site-version.js?v=1.4.0"></script>
 </head>
 <body>
   <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50 w-full h-full"></canvas>
@@ -851,12 +851,14 @@
         } catch (_) {}
       }
 
-      const westGateY = 765;
+      const westGateY = 765, eastGateY = WORLD_H / 2;
       // 北、南校門設於果園側，初次入村也能出門遊玩。
       const northGateX = 700, southGateX = 700;
       if (entry.get('gate') === 'west') {
         initX = 126;
         initY = westGateY;
+      } else if (entry.get('gate') === 'east' && isHighUnlocked()) {
+        initX = WORLD_W - 126; initY = eastGateY;
       } else if (entry.get('gate') === 'north') {
         initX = northGateX; initY = 195;
       } else if (entry.get('gate') === 'south') {
@@ -1634,7 +1636,7 @@
           wall.fillStyle = '#f3dfb7'; wall.fillRect(px - 12, py - 16, 24, 8);
         }
         const gx = x + (vertical ? 0 : opening), gy = y + (vertical ? opening : 0);
-        const label = name === '西門' ? '← 西門・貓咪貪食蛇' : name === '北門' ? '↑ 北門・九宮數獨' : name === '南門' ? '↓ 南門・貓咪消消樂' : name + '・籌備中';
+        const label = name === '西門' ? '← 西門・貓咪貪食蛇' : name === '北門' ? '↑ 北門・九宮數獨' : name === '南門' ? '↓ 南門・貓咪消消樂' : '東門・貓咪數獨 →';
         wall.font = 'bold 16px sans-serif';
         const width = wall.measureText(label).width + 16;
         const cx = Math.max(width / 2 + 5, Math.min(WORLD_W - width / 2 - 5, gx));
@@ -1644,7 +1646,7 @@
       gateSide(left, top, right - left, false, northGateX - left, '北門');
       gateSide(left, bottom, right - left, false, southGateX - left, '南門');
       gateSide(left, top, bottom - top, true, westGateY - top, '西門');
-      gateSide(right, top, bottom - top, true, WORLD_H / 2 - top, '東門');
+      gateSide(right, top, bottom - top, true, eastGateY - top, '東門');
       wall.restore();
       const groundSprite = new PIXI.Sprite(PIXI.Texture.from(groundCanvas));
       terrainLayer.addChild(groundSprite);
@@ -3141,6 +3143,11 @@
           if (!leavingCampus && dx < 0 && player.x <= 76 && Math.abs(player.y - westGateY) < 55) {
             leavingCampus = 'west';
             location.assign('./cat-snake.html');
+            return;
+          }
+          if (!leavingCampus && dx > 0 && player.x >= WORLD_W - 76 && Math.abs(player.y - eastGateY) < 55) {
+            leavingCampus = 'east';
+            location.assign('./cat-sudoku.html');
             return;
           }
           if (!leavingCampus && dy < 0 && player.y <= 140 && Math.abs(player.x - northGateX) < 55) {

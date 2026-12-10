@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>貓咪數獨｜可可數學探險學院</title>
+<link rel="stylesheet" href="assets/gate-games.css?v=1.3.0">
+<script defer src="assets/site-version.js?v=1.4.0"></script><script defer src="assets/cat-sudoku.js?v=1.4.0"></script>
+<style>
+#cat-grid{grid-template:repeat(9,1fr)/repeat(9,1fr);gap:1px;background:#fff8ed;border:3px solid #776446;border-radius:8px;overflow:hidden}
+#cat-grid button{position:relative;border:0;color:#44392d;font-size:clamp(18px,6vw,32px);font-weight:800}
+#cat-grid sup{position:absolute;top:2px;left:3px;font:600 9px system-ui}
+#cat-grid .clash{box-shadow:inset 0 0 0 3px #961e30}
+</style></head>
+<body><main><header><h1>貓咪數獨</h1><a href="campus.html?gate=east">回校園</a></header>
+<p>放入 9 隻貓咪：每行、每列、每種顏色各一隻。上下、左右和斜角都不能相鄰。相同字母代表同一色區。</p>
+<div class="tools"><strong id="count"></strong><button id="next">換一題</button></div>
+<div class="board" id="cat-grid" aria-label="九乘九貓咪數獨"></div>
+<p>點一下標記 ×，再點放貓咪，第三下清空。</p><p role="status" id="message"></p>
+</main></body></html>
