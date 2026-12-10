@@ -1,0 +1,8 @@
+.puzzle-stage{position:relative}
+#reward{position:absolute;inset:0;pointer-events:none;display:grid;place-items:center}
+#reward[hidden]{display:none}
+.praise{position:relative;text-align:center;padding:10px 22px 14px;border:3px solid #ad7543;border-radius:26px;background:#fff6df;color:#714221;box-shadow:0 5px 16px #67452f40;animation:koko-hop .62s ease-out both}
+.praise svg{display:block;margin:auto}
+.praise .thumb{position:absolute;right:14px;bottom:42px;font-size:36px;transform:rotate(-12deg)}
+@keyframes koko-hop{0%{opacity:0;transform:translateY(35px) scale(.7)}65%{opacity:1;transform:translateY(-10px) scale(1.06)}100%{transform:none}}
+@media(prefers-reduced-motion:reduce){.praise{animation:none}}

@@ -5,21 +5,14 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@900&amp;family=Noto+Sans+TC:wght@500;700;900&amp;display=swap">
 <link rel="stylesheet" href="./assets/shared.css">
 <link rel="stylesheet" href="./assets/gate-games.css?v=1.7.0">
-<script defer src="assets/site-version.js?v=1.7.0"></script><script defer src="assets/shared-kit.js"></script><script defer src="assets/find-paws.js?v=1.6.0"></script>
+<script defer src="assets/site-version.js?v=1.8.0"></script><script defer src="assets/shared-kit.js"></script><script defer src="assets/find-paws.js?v=1.6.0"></script>
+<link rel="stylesheet" href="./assets/koko-reward.css?v=1.8.0">
 <style>
 #cat-grid{grid-template:repeat(6,1fr)/repeat(6,1fr);gap:2px;background:#f8e2db;border:4px solid #bd93ab;border-radius:24px;overflow:hidden}
 #cat-grid button{position:relative;border:0;border-radius:11px;color:#634657;font-size:clamp(18px,6vw,32px);font-weight:800}
 #cat-grid sup{position:absolute;top:2px;left:3px;font-size:10px}
 #cat-grid .clash{box-shadow:inset 0 0 0 3px #961e30}
 #cat-grid img{width:79%;height:79%} #cat-grid img.cross{width:54%;height:54%}
-.puzzle-stage{position:relative}
-#reward{position:absolute;inset:0;pointer-events:none;display:grid;place-items:center}
-#reward[hidden]{display:none}
-.praise{position:relative;text-align:center;padding:10px 22px 14px;border:3px solid #ad7543;border-radius:26px;background:#fff6df;color:#714221;box-shadow:0 5px 16px #67452f40;animation:koko-hop .62s ease-out both}
-.praise svg{display:block;margin:auto}
-.praise .thumb{position:absolute;right:14px;bottom:42px;font-size:36px;transform:rotate(-12deg)}
-@keyframes koko-hop{0%{opacity:0;transform:translateY(35px) scale(.7)}65%{opacity:1;transform:translateY(-10px) scale(1.06)}100%{transform:none}}
-@media(prefers-reduced-motion:reduce){.praise{animation:none}}
 </style></head>
 <body><main class="story-card"><header><h1>找找肉球</h1><a class="btn-cream" href="campus.html?gate=east">回校園</a></header>
 <p>找出 6 個貓掌的位置。每行、每列、每種顏色各放一個貓掌。上下、左右和斜角都不能相鄰。相同字母代表同一色區。</p>

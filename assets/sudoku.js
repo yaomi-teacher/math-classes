@@ -2,6 +2,10 @@
   // 此題有唯一解。數字置換及轉置保留九宮格結構與唯一解。
   const advanced = '530070000600195000098000060800060003400803001700020006060000280000419005000080079';
   const board = document.querySelector('#sudoku'), status = document.querySelector('#message');
+  const reward = document.querySelector('#reward');
+  document.querySelector('#koko').innerHTML = MathKit.bearSVG('cheer', 110);
+  let celebrated = false;
+  let rewardTimer;
   let clues, values, selected;
   const level = document.querySelector('#level');
   const keypad = document.querySelector('#digits');
@@ -46,10 +50,20 @@
       cell.setAttribute('aria-pressed',i===selected);
       cell.setAttribute('aria-label',`第 ${Math.floor(i/size)+1} 列第 ${i%size+1} 格，${clues[i]?'題目數字 ':''}${value || '空白'}`);
     });
-    status.textContent=invalid?'有重複數字，請檢查有底線的格子。':values.every(Boolean)?'完成了！每一行、列和粗框都正確。':clues[selected]?'這是題目數字，請選空格。':'選一格，再點數字或用鍵盤輸入。';
+    const solved = !invalid && values.every(Boolean);
+    if (solved && !celebrated) {
+      celebrated = true;
+      reward.hidden = false;
+      rewardTimer = setTimeout(() => { reward.hidden = true; }, 2600);
+    } else if (!solved) {
+      reward.hidden = true;
+    }
+    status.textContent=invalid?'有重複數字，請檢查有底線的格子。':solved?'完成了！可可說：你好棒！每一行、列和粗框都正確。':clues[selected]?'這是題目數字，請選空格。':'選一格，再點數字或用鍵盤輸入。';
   }
   function fill(n) { if (n <= size && !clues[selected]) { values[selected]=n; render(); } }
   function newGame() {
+    clearTimeout(rewardTimer);
+    celebrated = false;
     const template = size === 4 ? '1030340021404021' : advanced;
     const digits=Array.from({length:size+1},(_,n)=>n);
     for(let i=size;i>1;i--) {
