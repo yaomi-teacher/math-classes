@@ -591,7 +591,17 @@
         max-width: none !important;
         margin: 0 !important;
         box-sizing: border-box !important;
-        padding: 8px 14px 16px !important;
+        padding: 6px 12px 12px !important;
+      }
+      html.campus-embed header,
+      body.campus-embed header {
+        display: none !important;
+      }
+      html.campus-embed .relative.z-10 > main,
+      body.campus-embed .relative.z-10 > main,
+      html.campus-embed .max-w-2xl > main,
+      body.campus-embed .max-w-2xl > main {
+        margin-top: 0 !important;
       }
       /* 外層 modal 已是咖啡色唯一邊框；內頁主卡去框，避免雙框 */
       html.campus-embed .play-stage-card,
@@ -619,7 +629,6 @@
         background: #F3E6C8 !important;
         border-color: #E0C08A !important;
         backdrop-filter: none !important;
-        margin-top: 10px !important;
       }
     `;
     document.head.appendChild(style);

@@ -143,7 +143,7 @@
     }
 
   </style>
-  <script defer src="./assets/site-version.js?v=1.12.16"></script>
+  <script defer src="./assets/site-version.js?v=1.12.17"></script>
 </head>
 <body>
   <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50 w-full h-full"></canvas>
@@ -319,15 +319,16 @@
 
   <!-- 🏫 解題 modal：半透明遮罩＋咖啡色內框＋右上 ✕（無金色標題列） -->
   <div id="unit-play-modal"
-    class="fixed inset-0 z-[60] hidden items-center justify-center p-2.5 sm:p-4 bg-[#141E28]/65 backdrop-blur-sm"
+    class="fixed inset-0 z-[60] hidden items-center justify-center p-4 sm:p-5 bg-[#141E28]/65 backdrop-blur-sm"
     role="dialog" aria-modal="true" aria-labelledby="unit-play-title" hidden>
     <div id="unit-play-card"
-      class="relative w-full max-w-xl h-[min(100dvh-20px,900px)] sm:h-[min(92dvh,900px)] bg-[#FFFDF7] text-[#3E1E04] overflow-hidden flex flex-col anim-pop"
-      style="border:7px solid #7C471E;border-radius:26px;box-shadow:0 18px 40px rgba(24,14,6,.42);">
+      class="relative w-full max-w-xl h-[min(100dvh-56px,900px)] sm:h-[min(92dvh,900px)] bg-[#FFFDF7] text-[#3E1E04] flex flex-col anim-pop"
+      style="border:7px solid #7C471E;border-radius:26px;box-shadow:0 18px 40px rgba(24,14,6,.42);overflow:visible;">
       <h2 id="unit-play-title" class="sr-only">解題挑戰</h2>
       <span id="unit-play-emoji" class="hidden" aria-hidden="true">✏️</span>
       <button id="btn-close-unit-play" type="button"
-        class="absolute top-2.5 right-2.5 z-20 w-11 h-11 sm:w-10 sm:h-10 rounded-full bg-white/95 border-2 border-[#D9B077] text-[#5C3310] text-lg font-black cursor-pointer shadow-md"
+        class="absolute z-20 w-11 h-11 rounded-full bg-white border-2 border-[#7C471E] text-[#5C3310] text-lg font-black cursor-pointer shadow-md"
+        style="top:-16px;right:-16px;"
         aria-label="關閉">✕</button>
       <!-- 固定高度卡片＋flex-1，避免 absolute iframe 把內容區高度壓成 0 -->
       <div class="relative flex-1 min-h-0 bg-[#FFFDF7] rounded-[18px] overflow-hidden">
@@ -344,9 +345,9 @@
     </div>
   </div>
 
-  <script src="./assets/shared-kit.js?v=1.12.16"></script>
+  <script src="./assets/shared-kit.js?v=1.12.17"></script>
   <script src="./assets/gate-puzzles.js?v=20261207f"></script>
-  <script src="./assets/stray-kittens.js?v=1.12.16"></script>
+  <script src="./assets/stray-kittens.js?v=1.12.17"></script>
   <script>
     (async function () {
       'use strict';
@@ -355,7 +356,7 @@
       const Confetti = MathKit.createConfetti('confetti-canvas');
 
       // 進村莊時先把解題頁腳本載進隱藏 iframe，按「幫忙解題」才不用等整頁重抓
-      const PLAY_SHELL = './units/play.html?embed=1&from=campus&warm=1&v=1.12.16';
+      const PLAY_SHELL = './units/play.html?embed=1&from=campus&warm=1&v=1.12.17';
       let unitPlayReady = false;
       const earlyFrame = document.getElementById('unit-play-frame');
       if (earlyFrame) earlyFrame.src = PLAY_SHELL;
@@ -2718,7 +2719,7 @@
 
         const url = new URL(href, window.location.href);
         url.searchParams.set('embed', '1');
-        url.searchParams.set('v', '1.12.16');
+        url.searchParams.set('v', '1.12.17');
         if (!url.searchParams.get('from')) url.searchParams.set('from', 'campus');
         const nextSrc = url.pathname + url.search + url.hash;
 
