@@ -1,6 +1,11 @@
 // 每次發布前依 AGENTS.md 遞增版本號。
 (() => {
-  const version = '1.12.3';
+  const version = '1.12.4';
+  // 校園 modal 內嵌頁不顯示版本角標，避免「框中框」干擾
+  try {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('embed') === '1' && window.parent && window.parent !== window) return;
+  } catch (_) {}
   const badge = document.createElement('small');
   badge.id = 'site-version';
   badge.textContent = 'v' + version;

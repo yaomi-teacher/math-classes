@@ -83,7 +83,7 @@
       background-color: #FFFBEB !important;
     }
   </style>
-  <script defer src="../assets/site-version.js?v=1.12.3"></script>
+  <script defer src="../assets/site-version.js?v=1.12.4"></script>
 </head>
 <body class="play-portal min-h-[100dvh] m-0 p-0 antialiased selection:bg-amber-200 selection:text-amber-950">
   <!-- 首頁同款滿版手繪校園背景與溫潤遮罩 -->
@@ -215,16 +215,15 @@
       }
 
       if (isEmbed) {
-        document.body.classList.add('play-embed');
+        document.body.classList.add('play-embed', 'campus-embed');
         if (MathKit.bindCampusEmbed) MathKit.bindCampusEmbed();
       }
 
       const topBackLink = document.querySelector('header a[href="../index.html"]');
       if (topBackLink && (fromCampus || fromList || isEmbed)) {
-        if (isEmbed && fromCampus) {
-          // 外層校長式卡片已有 ✕，內頁不再重複「回校園」
-          topBackLink.hidden = true;
-          topBackLink.setAttribute('aria-hidden', 'true');
+        if (isEmbed) {
+          // 單層 modal：關閉只靠外層 ✕，內頁不放回站／回校園
+          topBackLink.remove();
         } else {
           topBackLink.setAttribute('href', returnHref);
           topBackLink.innerHTML = `<span>${returnIcon}</span><span>${returnShort}</span>`;

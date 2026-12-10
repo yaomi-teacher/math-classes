@@ -541,11 +541,13 @@
     if (document.body) document.body.classList.add('campus-embed');
     const style = document.createElement('style');
     style.textContent = `
+      /* 嵌入校園 modal：內容鋪平，避免「框中框／內嵌網頁」感 */
       html.campus-embed, body.campus-embed {
         background: #FFFDF7 !important;
         background-image: none !important;
         min-height: 100% !important;
         margin: 0 !important;
+        overflow-x: hidden !important;
       }
       body.campus-embed main.story-card,
       body.campus-embed > main {
@@ -556,15 +558,50 @@
         box-shadow: none !important;
         border-radius: 0 !important;
         min-height: 100% !important;
+        background: transparent !important;
       }
       body.campus-embed header a[href*="campus.html"],
+      body.campus-embed header a[href*="index.html"],
       body.campus-embed a[data-embed-hide],
-      body.campus-embed #go-campus {
+      body.campus-embed #go-campus,
+      html.campus-embed #site-version,
+      body.campus-embed #site-version {
         display: none !important;
       }
-      body.campus-embed.play-embed .play-hero-scrim,
-      body.campus-embed.play-embed > img[aria-hidden="true"] {
+      body.campus-embed .play-hero-bg,
+      body.campus-embed .play-hero-scrim,
+      body.campus-embed > img[aria-hidden="true"] {
         display: none !important;
+      }
+      body.campus-embed.play-portal,
+      body.campus-embed.play-embed {
+        background: #FFFDF7 !important;
+      }
+      body.campus-embed .relative.z-10 {
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 10px 12px 14px !important;
+      }
+      /* 解題主卡片改輕框，外層 modal 已是唯一邊框 */
+      body.campus-embed .play-stage-card,
+      body.campus-embed #main-card.story-card {
+        border: 2px solid #E8CAA0 !important;
+        border-radius: 18px !important;
+        box-shadow: none !important;
+        background: #FFFFFF !important;
+      }
+      body.campus-embed .glass-pill {
+        background: #FFF8E6 !important;
+        color: #5C3310 !important;
+        border: 2px solid #E0C08A !important;
+        box-shadow: none !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+      body.campus-embed .play-progress-track {
+        background: #F3E6C8 !important;
+        border-color: #E0C08A !important;
+        backdrop-filter: none !important;
       }
     `;
     document.head.appendChild(style);
