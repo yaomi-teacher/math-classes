@@ -143,7 +143,7 @@
     }
 
   </style>
-  <script defer src="./assets/site-version.js?v=1.12.1"></script>
+  <script defer src="./assets/site-version.js?v=1.12.2"></script>
 </head>
 <body>
   <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50 w-full h-full"></canvas>
@@ -240,14 +240,20 @@
           </div>
         </div>
         <p id="dlg-text" class="text-base sm:text-lg font-extrabold text-[#3E1E04] leading-relaxed min-h-[2.8em]"></p>
-        <div class="flex items-center gap-2.5 pt-0.5">
-          <button id="btn-dlg-dismiss" type="button"
-            class="btn-cream px-5 py-2.5 rounded-xl text-[15px] font-extrabold cursor-pointer whitespace-nowrap shrink-0">
-            先逛逛
-          </button>
-          <button id="btn-dlg-accept" type="button"
-            class="btn-honey flex-1 px-4 py-2.5 rounded-xl text-[15px] sm:text-base font-black cursor-pointer whitespace-nowrap text-center">
-            ▶ 幫忙解題！
+        <div class="flex flex-col gap-2 pt-0.5">
+          <div class="flex items-center gap-2.5">
+            <button id="btn-dlg-dismiss" type="button"
+              class="btn-cream px-5 py-2.5 rounded-xl text-[15px] font-extrabold cursor-pointer whitespace-nowrap shrink-0">
+              先逛逛
+            </button>
+            <button id="btn-dlg-accept" type="button"
+              class="btn-honey flex-1 px-4 py-2.5 rounded-xl text-[15px] sm:text-base font-black cursor-pointer whitespace-nowrap text-center">
+              ▶ 幫忙解題！
+            </button>
+          </div>
+          <button id="btn-dlg-extra" type="button" hidden
+            class="w-full px-4 py-2.5 rounded-xl text-[15px] font-extrabold cursor-pointer whitespace-nowrap text-center border-2 border-rose-200 bg-rose-50 text-rose-700">
+            🔄 重新開始冒險
           </button>
         </div>
       </div>
@@ -333,7 +339,7 @@
 
   <script src="./assets/shared-kit.js?v=20261207m"></script>
   <script src="./assets/gate-puzzles.js?v=20261207f"></script>
-  <script src="./assets/stray-kittens.js?v=1.12.1"></script>
+  <script src="./assets/stray-kittens.js?v=1.12.2"></script>
   <script>
     (async function () {
       'use strict';
@@ -933,6 +939,34 @@
         initX = southGateX; initY = WORLD_H - 125;
       }
       let leavingCampus = false;
+      const leaveReadyAt = Date.now() + 450;
+      // 四個校門：走近出口就直接進小遊戲，不必點擊；容差對齊門洞寬度
+      const OUTER_GATES = [
+        { id: 'west', href: './cat-snake.html', edge: 'w', x: 0, y: westGateY, half: 88, depth: 102 },
+        { id: 'east', href: './find-paws.html', edge: 'e', x: WORLD_W, y: eastGateY, half: 100, depth: 118 },
+        { id: 'north', href: './sudoku.html', edge: 'n', x: northGateX, y: 0, half: 88, depth: 168 },
+        { id: 'south', href: './cat-match.html', edge: 's', x: southGateX, y: WORLD_H, half: 88, depth: 108 }
+      ];
+      function atOuterGate(gate, x = player.x, y = player.y) {
+        if (gate.edge === 'w') return x <= gate.depth && Math.abs(y - gate.y) <= gate.half;
+        if (gate.edge === 'e') return x >= WORLD_W - gate.depth && Math.abs(y - gate.y) <= gate.half;
+        if (gate.edge === 'n') return y <= gate.depth && Math.abs(x - gate.x) <= gate.half;
+        return y >= WORLD_H - gate.depth && Math.abs(x - gate.x) <= gate.half;
+      }
+      function findOuterGateAt(x, y) {
+        for (const g of OUTER_GATES) if (atOuterGate(g, x, y)) return g;
+        return null;
+      }
+      function leaveCampusVia(gate) {
+        if (!gate || leavingCampus || Date.now() < leaveReadyAt) return false;
+        leavingCampus = gate.id;
+        savePos();
+        location.assign(gate.href);
+        return true;
+      }
+      function tryLeaveCampus() {
+        return leaveCampusVia(findOuterGateAt(player.x, player.y));
+      }
       window.addEventListener('pageshow', event => {
         if (event.persisted && leavingCampus) location.replace('./campus.html?gate=' + leavingCampus);
       });
@@ -1865,21 +1899,29 @@
       });
 
       function refreshGateVisuals() {
+        // 關卡解開後整組關卡門／告示牌都隱藏，只留可通行缺口
         const midOk = isMidUnlocked();
         const highOk = isHighUnlocked();
+        lowMidPostsG.visible = !midOk;
         lowMidBarG.visible = !midOk;
-        lowMidSign.texture = createGateSignSprite(
-          '🌿 中年級・鐘樓大門',
-          midOk ? '✅ 已破關開放通行' : '🔒 解開 4×4 數獨即可進入',
-          midOk
-        );
+        lowMidSign.visible = !midOk;
+        if (!midOk) {
+          lowMidSign.texture = createGateSignSprite(
+            '🌿 中年級・鐘樓大門',
+            '🔒 解開 4×4 數獨即可進入',
+            false
+          );
+        }
         highGateBars.forEach(bg => { bg.visible = !highOk; });
-        const highTex = createGateSignSprite(
-          '🌳 高年級・星空石橋',
-          highOk ? '✅ 已破關開放通行' : '🔒 解開 3×3 魔方陣即可過橋',
-          highOk
-        );
-        highGateSigns.forEach(sg => { sg.texture = highTex; });
+        highGateSigns.forEach(sg => { sg.visible = !highOk; });
+        if (!highOk) {
+          const highTex = createGateSignSprite(
+            '🌳 高年級・星空石橋',
+            '🔒 解開 3×3 魔方陣即可過橋',
+            false
+          );
+          highGateSigns.forEach(sg => { sg.texture = highTex; });
+        }
       }
       refreshGateVisuals();
 
@@ -2356,8 +2398,10 @@
         const prog = document.getElementById('dlg-progress');
         const textEl = document.getElementById('dlg-text');
         const acceptBtn = document.getElementById('btn-dlg-accept');
+        const extraBtn = document.getElementById('btn-dlg-extra');
         const btnCls = 'btn-honey flex-1 px-4 py-2.5 rounded-xl text-[15px] sm:text-base font-black cursor-pointer whitespace-nowrap text-center';
         dialogTarget = hit;
+        extraBtn.hidden = true;
 
         if (hit.kind === 'cottage') {
           const c = hit.data;
@@ -2381,9 +2425,11 @@
           prog.textContent = PLAZA_OWL.x < LOW_MID_X ? '陽光果園村' : '荷花池廣場';
           acceptBtn.textContent = '🗺️ 看全村地圖';
           acceptBtn.className = btnCls;
+          extraBtn.hidden = false;
+          extraBtn.textContent = '🔄 重新開始冒險';
           startTypewriter(textEl, PLAZA_OWL.x < LOW_MID_X
             ? '「歡迎來到陽光果園村！向西走出西門，可以玩貓咪貪食蛇；往東走可以挑戰中年級通關門！」'
-            : '「歡迎來到可可數學村！往西逛低年級果園，往北走鐘樓學院，過石橋就能去高年級溪畔村喔！」');
+            : '「歡迎來到可可數學村！想重新冒險，也可以跟我說一聲喔！」');
         } else if (hit.kind === 'cat_elder') {
           const done = isElderTrialDone();
           portrait.textContent = '🧙';
@@ -2582,6 +2628,17 @@
         activeInteract = hit;
         const newKey = hit ? hit.key : '';
         if (dismissedTargetKey && dismissedTargetKey !== newKey) dismissedTargetKey = '';
+
+        // 年級通關關卡：走近就直接開題（解開後 hit 不會再出現）
+        if (hit && (hit.kind === 'gate_mid' || hit.kind === 'gate_high')
+          && !dialogOpen && !puzzleModalOpen && !force
+          && dismissedTargetKey !== hit.key) {
+          player.tapTarget = null;
+          resetTouchStick();
+          if (hit.kind === 'gate_mid') openGatePuzzle('low_to_mid');
+          else openGatePuzzle('mid_to_high');
+          return;
+        }
 
         // 靠近不再自動跳對話：點驚嘆號／角色，或從遠處點選走近後再開
         // 注意：未進入範圍時不要清掉 pendingDialogKey，否則遠距點選會失效
@@ -3002,6 +3059,17 @@
         else { spawnRipple(tx, ty, 0xFFD25A); player.tapTarget = { x: tx, y: ty }; }
       });
 
+      function resetEntireAdventure() {
+        try { MathKit.ProgressStore.clearAll(); } catch (_) {}
+        try { localStorage.removeItem(META_KEY); } catch (_) {}
+        try {
+          if (window.StrayKittens && typeof StrayKittens.clearRescued === 'function') StrayKittens.clearRescued();
+          else localStorage.removeItem('yaomi_campus_kittens_v1');
+        } catch (_) {}
+        try { sessionStorage.removeItem(POS_KEY); } catch (_) {}
+        location.replace('./campus.html');
+      }
+
       document.getElementById('btn-dlg-dismiss').addEventListener('click', () => {
         MathKit.SoundFX.click();
         if (activeInteract) dismissedTargetKey = activeInteract.key;
@@ -3010,6 +3078,14 @@
       document.getElementById('btn-dlg-accept').addEventListener('click', () => {
         if (typeTimer) { finishTypewriter(); return; }
         executeInteract();
+      });
+      document.getElementById('btn-dlg-extra').addEventListener('click', () => {
+        MathKit.SoundFX.click();
+        if (!(dialogTarget && dialogTarget.kind === 'plaza_owl')) return;
+        const ok = window.confirm('確定要清除全部進度，從頭開始冒險嗎？');
+        if (!ok) return;
+        closeRpgDialog();
+        resetEntireAdventure();
       });
 
       /* =====================================================================
@@ -3059,17 +3135,19 @@
         mctx.fillStyle = '#8DB955';
         mctx.fillRect(LOW_MID_X * sx, 0, mw - LOW_MID_X * sx, mh);
 
-        // 低↔中木籬界線與通關大門標記
+        // 低↔中木籬界線；通關關卡點只在尚未解開時顯示
         mctx.strokeStyle = '#6B3A18';
         mctx.lineWidth = 2;
         mctx.beginPath();
         mctx.moveTo(LOW_MID_X * sx, 0);
         mctx.lineTo(LOW_MID_X * sx, mh);
         mctx.stroke();
-        mctx.fillStyle = isMidUnlocked() ? '#10B981' : '#F59E0B';
-        mctx.beginPath();
-        mctx.arc(LOW_MID_GATE.x * sx, LOW_MID_GATE.y * sy, 3.6, 0, Math.PI * 2);
-        mctx.fill();
+        if (!isMidUnlocked()) {
+          mctx.fillStyle = '#F59E0B';
+          mctx.beginPath();
+          mctx.arc(LOW_MID_GATE.x * sx, LOW_MID_GATE.y * sy, 3.6, 0, Math.PI * 2);
+          mctx.fill();
+        }
 
         mctx.fillStyle = '#74C2DC';
         mctx.beginPath(); mctx.ellipse(POND.x * sx, POND.y * sy, POND.rx * sx, POND.ry * sy, 0, 0, Math.PI * 2); mctx.fill();
@@ -3079,13 +3157,15 @@
         RIVER_PTS.forEach(([x, y], i) => i === 0 ? mctx.moveTo(x * sx, y * sy) : mctx.lineTo(x * sx, y * sy));
         mctx.stroke();
 
-        // 中↔高石橋通關門標記
-        RIVER_BRIDGES.forEach(b => {
-          mctx.fillStyle = isHighUnlocked() ? '#10B981' : '#38BDF8';
-          mctx.beginPath();
-          mctx.arc((b.x - 16) * sx, b.y * sy, 3.2, 0, Math.PI * 2);
-          mctx.fill();
-        });
+        // 中↔高石橋關卡點：解開後不再顯示
+        if (!isHighUnlocked()) {
+          RIVER_BRIDGES.forEach(b => {
+            mctx.fillStyle = '#38BDF8';
+            mctx.beginPath();
+            mctx.arc((b.x - 16) * sx, b.y * sy, 3.2, 0, Math.PI * 2);
+            mctx.fill();
+          });
+        }
 
         for (const c of COTTAGES) {
           const done = isRoomDone(c.unitId, c.total);
@@ -3181,6 +3261,27 @@
 
         if (Math.hypot(wx - player.x, wy - (player.y - 16 - player.z)) < 38) {
           triggerJump(); return;
+        }
+
+        // 點四個校門出口：已在門口就直接出發，遠處先走過去再自動觸發
+        for (const g of OUTER_GATES) {
+          const nearLabel = (g.edge === 'w' && wx < 140 && Math.abs(wy - g.y) < g.half + 24)
+            || (g.edge === 'e' && wx > WORLD_W - 160 && Math.abs(wy - g.y) < g.half + 24)
+            || (g.edge === 'n' && wy < 200 && Math.abs(wx - g.x) < g.half + 24)
+            || (g.edge === 's' && wy > WORLD_H - 150 && Math.abs(wx - g.x) < g.half + 24);
+          if (!nearLabel) continue;
+          MathKit.SoundFX.click();
+          const approach = g.edge === 'w' ? { x: 72, y: g.y }
+            : g.edge === 'e' ? { x: WORLD_W - 78, y: g.y }
+            : g.edge === 'n' ? { x: g.x, y: 138 }
+            : { x: g.x, y: WORLD_H - 72 };
+          spawnRipple(approach.x, approach.y, 0xFFD25A);
+          if (atOuterGate(g) || Math.hypot(player.x - approach.x, player.y - approach.y) < 120) {
+            leaveCampusVia(g);
+          } else {
+            player.tapTarget = approach;
+          }
+          return;
         }
 
         // 點擊尚未解鎖的通關門可直接走過去或開啟挑戰
@@ -3426,26 +3527,8 @@
         if (moving) {
           player.x += dx; player.y += dy;
           resolveCollisions();
-          if (!leavingCampus && dx < 0 && player.x <= 76 && Math.abs(player.y - westGateY) < 55) {
-            leavingCampus = 'west';
-            location.assign('./cat-snake.html');
-            return;
-          }
-          if (!leavingCampus && dx > 0 && player.x >= WORLD_W - 90 && Math.abs(player.y - eastGateY) < 78) {
-            leavingCampus = 'east';
-            location.assign('./find-paws.html');
-            return;
-          }
-          if (!leavingCampus && dy < 0 && player.y <= 140 && Math.abs(player.x - northGateX) < 55) {
-            leavingCampus = 'north';
-            location.assign('./sudoku.html');
-            return;
-          }
-          if (!leavingCampus && dy > 0 && player.y >= WORLD_H - 76 && Math.abs(player.x - southGateX) < 55) {
-            leavingCampus = 'south';
-            location.assign('./cat-match.html');
-            return;
-          }
+          // 走進四個校門出口區就直接觸發，不必點擊或對準方向
+          if (tryLeaveCampus()) return;
           if (dx > 0.15) player.facing = 1;
           else if (dx < -0.15) player.facing = -1;
           player.walkPhase += 0.16 + speedRatio * 0.16;

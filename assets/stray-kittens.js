@@ -294,6 +294,10 @@
     return false;
   }
 
+  function clearRescued() {
+    try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+  }
+
   // 每隻小貓專屬手繪風格 SVG 大頭像
   function kittenPortraitSVG(kit, size, { framed = true } = {}) {
     const s = size || 68;
@@ -525,6 +529,7 @@
     loadRescued,
     isRescued,
     markRescued,
+    clearRescued,
     kittenPortraitSVG,
     openRescueModal
   };
