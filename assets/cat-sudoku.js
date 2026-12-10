@@ -22,10 +22,10 @@
   });
   function render() {
     const regions = puzzles[puzzle];
-    const cats = marks.flatMap((mark,i) => mark===2 ? [i] : []);
+    const paws = marks.flatMap((mark,i) => mark===2 ? [i] : []);
     const conflicts = new Set();
-    for (const a of cats) {
-      for (const b of cats) {
+    for (const a of paws) {
+      for (const b of paws) {
         if (a>=b) continue;
         const rows = Math.abs(Math.floor(a/6)-Math.floor(b/6));
         const cols = Math.abs(a%6-b%6);
@@ -37,13 +37,13 @@
     cells.forEach((cell,i)=>{
       const letter = 'ABCDEF'[regions[i]];
       cell.style.backgroundColor = colors[regions[i]];
-      cell.innerHTML = '<sup>'+letter+'</sup>'+['','×',`<img src="${gameKittens[regions[i]].src}" alt="">`][marks[i]];
+      cell.innerHTML = '<sup>'+letter+'</sup>'+['','<img class="cross" src="assets/berry-cross.svg" alt="">','<img src="assets/pink-paw.svg" alt="">'][marks[i]];
       cell.classList.toggle('clash',conflicts.has(i));
-      cell.setAttribute('aria-label',`第 ${Math.floor(i/6)+1} 行第 ${i%6+1} 列，${letter} 區，${['空白','排除','貓咪'][marks[i]]}${conflicts.has(i)?'，位置衝突':''}`);
+      cell.setAttribute('aria-label',`第 ${Math.floor(i/6)+1} 行第 ${i%6+1} 列，${letter} 區，${['空白','排除','貓掌'][marks[i]]}${conflicts.has(i)?'，位置衝突':''}`);
     });
-    document.querySelector('#count').textContent = `貓咪 ${cats.length} / 6`;
-    document.querySelector('#message').textContent = conflicts.size ? '紅框裡的貓咪位置有衝突，請再看看。' :
-      cats.length===6 ? '完成了！六隻貓咪都找到自己的位置了。' : '';
+    document.querySelector('#count').textContent = `貓掌 ${paws.length} / 6`;
+    document.querySelector('#message').textContent = conflicts.size ? '紅框裡的貓掌位置有衝突，請再看看。' :
+      paws.length===6 ? '完成了！六個肉球都找到了。' : '';
   }
   document.querySelector('#next').onclick = () => {
     puzzle = (puzzle+1)%puzzles.length;
