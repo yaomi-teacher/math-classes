@@ -13,9 +13,9 @@
   function setLevel() {
     size = Number(level.value);
     box = Math.sqrt(size);
-    board.replaceChildren();
+    const rows = board.tBodies[0];
+    rows.replaceChildren();
     keypad.replaceChildren();
-    board.style.setProperty('--size', size);
     keypad.style.setProperty('--size', size);
     document.querySelector('#rules').textContent =
       `每一橫列、每一直行和每個 ${box}×${box} 粗框裡，都要填入 1～${size} 各一次。`;
@@ -25,7 +25,8 @@
       cell.classList.toggle('box-right', (col+1)%box===0 && col<size-1);
       cell.classList.toggle('box-bottom', (row+1)%box===0 && row<size-1);
       cell.onclick = () => { selected = i; render(); };
-      board.append(cell);
+      if (col === 0) rows.insertRow();
+      rows.rows[row].insertCell().append(cell);
       return cell;
     });
     for(let n=1;n<=size;n++) {
