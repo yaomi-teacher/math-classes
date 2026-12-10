@@ -48,14 +48,12 @@
       min-height: 0 !important;
     }
     html.campus-embed .relative.z-10 {
+      width: 100% !important;
       max-width: none !important;
       margin: 0 !important;
-      padding: 12px 14px 16px !important;
-    }
-    /* 只讓第一排工具按鈕列避開右上 ✕，下方進度條與題目區維持左右對稱 */
-    html.campus-embed header > div:first-child {
-      padding-right: 52px !important;
-      min-height: 40px;
+      box-sizing: border-box !important;
+      /* 左右同寬，✕ 浮在右上角，不再把整頁往左推 */
+      padding: 8px 14px 16px !important;
     }
     .play-hero-scrim {
       background: linear-gradient(
@@ -120,7 +118,7 @@
       background-color: #FFFBEB !important;
     }
   </style>
-  <script defer src="../assets/site-version.js?v=1.12.13"></script>
+  <script defer src="../assets/site-version.js?v=1.12.14"></script>
 </head>
 <body class="play-portal min-h-[100dvh] m-0 p-0 antialiased selection:bg-amber-200 selection:text-amber-950">
   <!-- 首頁同款滿版手繪校園背景與溫潤遮罩 -->
@@ -199,7 +197,7 @@
     </div>
   </div>
 
-  <script src="../assets/shared-kit.js?v=1.12.13"></script>
+  <script src="../assets/shared-kit.js?v=1.12.14"></script>
   <script src="../assets/zhuyin-low.js?v=20261208u"></script>
   <script src="../assets/visuals.js?v=20261210a"></script>
   <script src="../assets/units-early.js?v=20261208k"></script>

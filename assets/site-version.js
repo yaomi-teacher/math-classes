@@ -1,6 +1,6 @@
 // 每次發布前依 AGENTS.md 遞增版本號。
 (() => {
-  const version = '1.12.13';
+  const version = '1.12.14';
   // 校園 modal 內嵌頁不顯示版本角標，避免「框中框」干擾
   try {
     const params = new URLSearchParams(window.location.search);
