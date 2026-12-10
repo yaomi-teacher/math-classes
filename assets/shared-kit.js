@@ -531,15 +531,18 @@
     };
   })();
 
-  /* 校園 iframe 嵌入：藏重複離開鈕，改由外層校長式卡片 ✕ 關閉 */
+  /* 校園 iframe 嵌入：藏重複離開鈕，改由外層咖啡色框 ✕ 關閉 */
   function bindCampusEmbed() {
-    if (document.documentElement.classList.contains('campus-embed')) return true;
     const params = new URLSearchParams(window.location.search);
     const isEmbed = params.get('embed') === '1' && window.parent && window.parent !== window;
     if (!isEmbed) return false;
+    // 注意：play.html 會提早加 campus-embed class 擋背景圖，不可用該 class 當「已綁定」判斷，否則去雙框 CSS 永遠不會注入
     document.documentElement.classList.add('campus-embed');
     if (document.body) document.body.classList.add('campus-embed');
+    if (document.documentElement.dataset.campusEmbedBound === '1') return true;
+    document.documentElement.dataset.campusEmbedBound = '1';
     const style = document.createElement('style');
+    style.setAttribute('data-campus-embed-style', '1');
     style.textContent = `
       /* 嵌入校園 modal：內容鋪平，避免「框中框／內嵌網頁」感 */
       html.campus-embed, body.campus-embed {
@@ -550,14 +553,17 @@
         overflow-x: hidden !important;
       }
       body.campus-embed main.story-card,
-      body.campus-embed > main {
+      body.campus-embed > main,
+      html.campus-embed main.story-card,
+      html.campus-embed main.play-stage-card,
+      html.campus-embed #main-card {
         width: 100% !important;
         max-width: none !important;
         margin: 0 !important;
         border: 0 !important;
         box-shadow: none !important;
         border-radius: 0 !important;
-        min-height: 100% !important;
+        min-height: 0 !important;
         background: transparent !important;
       }
       body.campus-embed header a[href*="campus.html"],
@@ -577,7 +583,8 @@
       body.campus-embed.play-embed {
         background: #FFFDF7 !important;
       }
-      body.campus-embed .relative.z-10 {
+      body.campus-embed .relative.z-10,
+      html.campus-embed .relative.z-10 {
         max-width: none !important;
         margin: 0 !important;
         padding: 10px 12px 14px !important;
@@ -586,9 +593,14 @@
         padding-right: 52px !important;
       }
       /* 外層 modal 已是咖啡色唯一邊框；內頁主卡去框，避免雙框 */
+      html.campus-embed .play-stage-card,
+      html.campus-embed #main-card.story-card,
+      html.campus-embed #main-card,
       body.campus-embed .play-stage-card,
-      body.campus-embed #main-card.story-card {
+      body.campus-embed #main-card.story-card,
+      body.campus-embed #main-card {
         border: 0 !important;
+        border-width: 0 !important;
         border-radius: 0 !important;
         box-shadow: none !important;
         background: transparent !important;

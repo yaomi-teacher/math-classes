@@ -38,6 +38,21 @@
       display: none !important;
       background: none !important;
     }
+    /* 提早去內框：外層 modal 已是唯一咖啡色邊框（不等 shared-kit 注入） */
+    html.campus-embed .play-stage-card,
+    html.campus-embed #main-card {
+      border: 0 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      background: transparent !important;
+      min-height: 0 !important;
+    }
+    html.campus-embed .relative.z-10 {
+      max-width: none !important;
+      margin: 0 !important;
+      padding: 10px 12px 14px !important;
+      padding-right: 52px !important;
+    }
     .play-hero-scrim {
       background: linear-gradient(
         180deg,
@@ -101,7 +116,7 @@
       background-color: #FFFBEB !important;
     }
   </style>
-  <script defer src="../assets/site-version.js?v=1.12.11"></script>
+  <script defer src="../assets/site-version.js?v=1.12.12"></script>
 </head>
 <body class="play-portal min-h-[100dvh] m-0 p-0 antialiased selection:bg-amber-200 selection:text-amber-950">
   <!-- 首頁同款滿版手繪校園背景與溫潤遮罩 -->
