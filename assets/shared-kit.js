@@ -619,6 +619,7 @@
         background: #F3E6C8 !important;
         border-color: #E0C08A !important;
         backdrop-filter: none !important;
+        margin-top: 10px !important;
       }
     `;
     document.head.appendChild(style);
