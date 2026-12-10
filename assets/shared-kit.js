@@ -584,13 +584,23 @@
         background: #FFFDF7 !important;
       }
       body.campus-embed .relative.z-10,
-      html.campus-embed .relative.z-10 {
+      html.campus-embed .relative.z-10,
+      body.campus-embed > .max-w-2xl,
+      html.campus-embed > body > .max-w-2xl {
         max-width: none !important;
         margin: 0 !important;
-        padding: 10px 12px 14px !important;
-        /* 預留外層右上 ✕ 空間，避免壓到題目／音效鈕 */
-        padding-top: 12px !important;
+        padding: 12px 14px 16px !important;
+      }
+      /* 只讓頂部第一排避開外層右上 ✕，下方進度條、題目與鍵盤保持左右對稱置中 */
+      html.campus-embed header > div:first-child,
+      body.campus-embed header > div:first-child {
         padding-right: 52px !important;
+        min-height: 40px;
+      }
+      body.campus-embed > main > header,
+      html.campus-embed > body > main > header {
+        padding-right: 52px !important;
+        min-height: 44px;
       }
       /* 外層 modal 已是咖啡色唯一邊框；內頁主卡去框，避免雙框 */
       html.campus-embed .play-stage-card,

@@ -40,13 +40,22 @@
       background: transparent !important;
       min-height: 0 !important;
     }
+    html.campus-embed .max-w-2xl {
+      max-width: none !important;
+      margin: 0 !important;
+      padding: 12px 14px 16px !important;
+    }
+    html.campus-embed header > div:first-child {
+      padding-right: 52px !important;
+      min-height: 40px;
+    }
     .ans-box-active {
       border-color: #F59E0B !important;
       box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.35);
       background-color: #FFFBEB !important;
     }
   </style>
-  <script defer src="../assets/site-version.js?v=1.12.12"></script>
+  <script defer src="../assets/site-version.js?v=1.12.13"></script>
 </head>
 <body class="min-h-screen m-0 p-0 antialiased selection:bg-amber-200 selection:text-amber-950">
   <!-- Confetti Canvas -->
@@ -1824,7 +1833,7 @@
     loadGiftedProgress();
     render();
   </script>
-  <script src="../assets/shared-kit.js?v=20261207m"></script>
+  <script src="../assets/shared-kit.js?v=1.12.13"></script>
   <script>
     if (window.MathKit && MathKit.VillageBGM) {
       MathKit.VillageBGM.setVolume(0.16);
