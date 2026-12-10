@@ -1,0 +1,21 @@
+*{box-sizing:border-box}
+body{margin:0;background:#fcf6e7;color:#453725;font:600 16px/1.5 system-ui,sans-serif}
+main{width:min(94%,490px);margin:16px auto 36px}
+header,.tools{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+h1{font-size:clamp(22px,6vw,32px);margin:0}
+a,button{font:inherit;color:inherit;background:#fffaf0;border:1px solid #ba996c;border-radius:10px;padding:7px 10px;cursor:pointer;text-decoration:none}
+.board{display:grid;margin:12px 0;border:3px solid #76664d;aspect-ratio:1;background:#76664d}
+.board button{min-width:0;border-radius:0;padding:0;line-height:1}
+.board button:focus-visible,button:focus-visible{outline:3px solid #7c390b;outline-offset:-3px}
+#sudoku{grid-template-columns:repeat(9,1fr);grid-template-rows:repeat(9,1fr)}
+#sudoku button{border:0;border-right:1px solid #c9c3ae;border-bottom:1px solid #c9c3ae;color:#186269;font-size:clamp(16px,5vw,26px)}
+#sudoku .given{color:#473d32;background:#ede7d6;font-weight:800}
+#sudoku button:nth-child(3n):not(:nth-child(9n)){border-right:3px solid #76664d}
+#sudoku button:nth-child(n+19):nth-child(-n+27),#sudoku button:nth-child(n+46):nth-child(-n+54){border-bottom:3px solid #76664d}
+#sudoku .conflict{color:#992926;text-decoration:underline}
+.board button[aria-pressed=true]{box-shadow:inset 0 0 0 3px #28737a;background:#c5eee1}
+#digits{display:grid;grid-template-columns:repeat(9,1fr);gap:2px;margin-bottom:10px}
+#digits button{padding:8px 0}
+#cats{grid-template:repeat(8,1fr)/repeat(8,1fr);gap:2px;background:#d9c6ae;border-color:#ad8d67;border-radius:9px;overflow:hidden}
+#cats button{border:0;font-size:clamp(20px,6vw,32px)}
+#cats .matched{opacity:.35;transition:opacity .16s}
