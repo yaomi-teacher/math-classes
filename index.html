@@ -60,20 +60,22 @@
 
     .owl-bubble {
       position: absolute;
-      left: 50%;
-      bottom: calc(100% + 10px);
-      transform: translateX(-50%) scale(0.92);
-      min-width: 148px;
-      max-width: min(220px, 72vw);
-      padding: 10px 14px;
-      border-radius: 18px;
+      left: calc(100% + 8px);
+      top: 8px;
+      bottom: auto;
+      transform: translateX(6px) scale(0.94);
+      width: max-content;
+      max-width: min(190px, 46vw);
+      padding: 9px 12px;
+      border-radius: 16px;
       background: #FFFDF7;
       border: 2.5px solid #6B3A18;
       color: #3E1E04;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 800;
       line-height: 1.35;
-      text-align: center;
+      text-align: left;
+      white-space: nowrap;
       box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
       opacity: 0;
       pointer-events: none;
@@ -82,20 +84,41 @@
     }
     .owl-bubble.is-on {
       opacity: 1;
-      transform: translateX(-50%) scale(1);
-      pointer-events: auto;
+      transform: translateX(0) scale(1);
     }
     .owl-bubble::after {
       content: '';
       position: absolute;
-      left: 50%;
-      bottom: -9px;
-      width: 14px;
-      height: 14px;
+      left: -7px;
+      top: 18px;
+      width: 12px;
+      height: 12px;
       background: #FFFDF7;
-      border-right: 2.5px solid #6B3A18;
+      border-left: 2.5px solid #6B3A18;
       border-bottom: 2.5px solid #6B3A18;
-      transform: translateX(-50%) rotate(45deg);
+      transform: rotate(45deg);
+    }
+    @media (max-width: 420px) {
+      .owl-bubble {
+        left: 50%;
+        right: auto;
+        top: auto;
+        bottom: calc(100% + 8px);
+        transform: translateX(-50%) scale(0.94);
+        max-width: min(200px, 78vw);
+        text-align: center;
+        white-space: normal;
+      }
+      .owl-bubble.is-on { transform: translateX(-50%) scale(1); }
+      .owl-bubble::after {
+        left: 50%;
+        top: auto;
+        bottom: -7px;
+        border-left: 0;
+        border-right: 2.5px solid #6B3A18;
+        border-bottom: 2.5px solid #6B3A18;
+        transform: translateX(-50%) rotate(45deg);
+      }
     }
 
     .teacher-modal[hidden] { display: none !important; }
@@ -114,7 +137,7 @@
       to { transform: translateY(0) scale(1); opacity: 1; }
     }
   </style>
-  <script defer src="./assets/site-version.js?v=1.11.0"></script>
+  <script defer src="./assets/site-version.js?v=1.11.1"></script>
 </head>
 <body class="min-h-[100dvh] m-0 p-0 bg-[#1B222C] text-white antialiased selection:bg-amber-300 selection:text-stone-900">
   <!-- 滿版手繪校園世界背景與溫潤深色遮罩 -->
@@ -122,9 +145,9 @@
   <div class="fixed inset-0 hero-scrim" aria-hidden="true"></div>
 
   <!-- 主內容（單屏居中、極簡清爽） -->
-  <div class="relative z-10 max-w-md sm:max-w-lg mx-auto min-h-[100dvh] px-6 py-8 sm:py-12 flex flex-col justify-between gap-8">
+  <div class="relative z-10 max-w-md sm:max-w-lg mx-auto min-h-[100dvh] px-6 py-8 sm:py-12 flex flex-col justify-between gap-6 sm:gap-10">
 
-    <div class="my-auto space-y-7 sm:space-y-8">
+    <div class="my-auto space-y-7 sm:space-y-8 pb-2">
       <header class="text-center space-y-3">
         <h1 class="text-[38px] sm:text-[52px] font-black tracking-wide text-white leading-tight title-glow">
           可可數學探險學院
@@ -239,10 +262,10 @@
       'use strict';
 
       const bubbles = [
-        '咕咕～我是貓頭鷹校長！',
+        '咕咕～我是貓頭鷹校長',
         '想認識姚老師嗎？',
         '點我看看喔！',
-        '姚老師會陪你學數學～'
+        '姚老師陪你學數學'
       ];
 
       const owlBtn = document.getElementById('btn-owl-principal');
@@ -292,7 +315,7 @@
       }
 
       owlBtn.addEventListener('click', openTeacherModal);
-      bubbleEl.addEventListener('click', openTeacherModal);
+      // 泡泡僅展示引導，不攔截上方模式按鈕點擊
       closeBtn.addEventListener('click', closeTeacherModal);
       modal.addEventListener('click', (e) => {
         if (e.target === modal) closeTeacherModal();
