@@ -59,7 +59,7 @@
       background-color: #FFFBEB !important;
     }
   </style>
-  <script defer src="../assets/site-version.js?v=1.12.17"></script>
+  <script defer src="../assets/site-version.js?v=1.12.18"></script>
 </head>
 <body class="min-h-screen m-0 p-0 antialiased selection:bg-amber-200 selection:text-amber-950">
   <!-- Confetti Canvas -->
@@ -1843,9 +1843,10 @@
       render();
     }
   </script>
-  <script src="../assets/shared-kit.js?v=1.12.17"></script>
+  <script src="../assets/shared-kit.js?v=1.12.18"></script>
   <script>
-    if (window.MathKit && MathKit.VillageBGM) {
+    const giftedEmbed = new URLSearchParams(location.search).get('embed') === '1' && window.parent && window.parent !== window;
+    if (!giftedEmbed && window.MathKit && MathKit.VillageBGM) {
       MathKit.VillageBGM.setVolume(0.16);
       MathKit.VillageBGM.armAutoStart();
     }

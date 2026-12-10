@@ -124,7 +124,7 @@
       background-color: #FFFBEB !important;
     }
   </style>
-  <script defer src="../assets/site-version.js?v=1.12.17"></script>
+  <script defer src="../assets/site-version.js?v=1.12.18"></script>
 </head>
 <body class="play-portal min-h-[100dvh] m-0 p-0 antialiased selection:bg-amber-200 selection:text-amber-950">
   <!-- 首頁同款滿版手繪校園背景與溫潤遮罩 -->
@@ -203,7 +203,7 @@
     </div>
   </div>
 
-  <script src="../assets/shared-kit.js?v=1.12.17"></script>
+  <script src="../assets/shared-kit.js?v=1.12.18"></script>
   <script src="../assets/zhuyin-low.js?v=20261208u"></script>
   <script src="../assets/visuals.js?v=20261210a"></script>
   <script src="../assets/units-early.js?v=20261208k"></script>
@@ -217,8 +217,9 @@
     (function () {
       'use strict';
 
-      // 答題頁同步續播柔和版村莊背景音樂（與 RPG 村莊共享開關與旋律進度）
-      if (window.MathKit && MathKit.VillageBGM) {
+      // 嵌入校園時不要再播一份：村莊頁已經有背景音樂，iframe 再開會疊在一起
+      const embedEarly = new URLSearchParams(window.location.search).get('embed') === '1' && window.parent && window.parent !== window;
+      if (!embedEarly && window.MathKit && MathKit.VillageBGM) {
         const bgmBtn = document.getElementById('btn-bgm');
         const syncBgm = () => {
           if (bgmBtn) bgmBtn.textContent = MathKit.VillageBGM.isEnabled() ? '🎵' : '🔇';
