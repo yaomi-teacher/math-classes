@@ -143,7 +143,7 @@
     }
 
   </style>
-  <script defer src="./assets/site-version.js?v=1.12.18"></script>
+  <script defer src="./assets/site-version.js?v=1.12.19"></script>
 </head>
 <body>
   <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50 w-full h-full"></canvas>
@@ -345,9 +345,9 @@
     </div>
   </div>
 
-  <script src="./assets/shared-kit.js?v=1.12.18"></script>
+  <script src="./assets/shared-kit.js?v=1.12.19"></script>
   <script src="./assets/gate-puzzles.js?v=20261207f"></script>
-  <script src="./assets/stray-kittens.js?v=1.12.18"></script>
+  <script src="./assets/stray-kittens.js?v=1.12.19"></script>
   <script>
     (async function () {
       'use strict';
@@ -356,7 +356,7 @@
       const Confetti = MathKit.createConfetti('confetti-canvas');
 
       // 進村莊時先把解題頁腳本載進隱藏 iframe，按「幫忙解題」才不用等整頁重抓
-      const PLAY_SHELL = './units/play.html?embed=1&from=campus&warm=1&v=1.12.18';
+      const PLAY_SHELL = './units/play.html?embed=1&from=campus&warm=1&v=1.12.19';
       let unitPlayReady = false;
       const earlyFrame = document.getElementById('unit-play-frame');
       if (earlyFrame) earlyFrame.src = PLAY_SHELL;
@@ -780,7 +780,8 @@
         { x: 980, y: 560, sprite: 'tree_sakura', scale: 0.64 },
         { x: 560, y: 530, sprite: 'tree_oak', scale: 0.66 },
         { x: 220, y: 940, sprite: 'tree_autumn_pine', scale: 0.76 },
-        { x: 515, y: 1050, sprite: 'tree_orange', scale: 0.65 },
+        // 果樹改放到乘法屋後側，避免樹冠蓋住門口的糖果小兔
+        { x: 650, y: 780, sprite: 'tree_orange', scale: 0.65 },
         { x: 855, y: 1045, sprite: 'tree_oak', scale: 0.60 },
         // 北側森林與鐘樓周邊
         { x: 195, y: 245, sprite: 'tree_autumn_pine', scale: 0.82 },
@@ -2719,7 +2720,7 @@
 
         const url = new URL(href, window.location.href);
         url.searchParams.set('embed', '1');
-        url.searchParams.set('v', '1.12.18');
+        url.searchParams.set('v', '1.12.19');
         if (!url.searchParams.get('from')) url.searchParams.set('from', 'campus');
         const nextSrc = url.pathname + url.search + url.hash;
 
