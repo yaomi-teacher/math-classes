@@ -143,7 +143,7 @@
     }
 
   </style>
-  <script defer src="./assets/site-version.js?v=1.12.6"></script>
+  <script defer src="./assets/site-version.js?v=1.12.7"></script>
 </head>
 <body>
   <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50 w-full h-full"></canvas>
@@ -324,7 +324,7 @@
     class="fixed inset-0 z-[60] hidden flex flex-col bg-[#FFFDF7] sm:items-center sm:justify-center sm:bg-[#141E28]/65 sm:backdrop-blur-sm sm:p-4"
     role="dialog" aria-modal="true" aria-labelledby="unit-play-title" hidden>
     <div id="unit-play-card"
-      class="w-full h-[100dvh] sm:h-auto sm:max-h-[min(92dvh,900px)] sm:max-w-xl bg-[#FFFDF7] text-[#3E1E04] overflow-hidden flex flex-col sm:rounded-[28px] sm:border-[3px] sm:border-[#6B3A18] sm:shadow-2xl anim-pop">
+      class="w-full h-[100dvh] sm:h-[min(92dvh,900px)] sm:max-w-xl bg-[#FFFDF7] text-[#3E1E04] overflow-hidden flex flex-col sm:rounded-[28px] sm:border-[3px] sm:border-[#6B3A18] sm:shadow-2xl anim-pop">
       <div class="px-3 sm:px-4 py-2.5 sm:py-3 flex items-center justify-between gap-2 border-b-2 border-[#F1DFC0] shrink-0 safe-top"
         style="background:linear-gradient(90deg,#FBE6B5 0%,#FFEFC4 50%,#FBE6B5 100%);">
         <div class="flex items-center gap-2 min-w-0">
@@ -335,9 +335,11 @@
           class="w-11 h-11 sm:w-10 sm:h-10 rounded-full bg-white/90 border-2 border-[#D9B077] text-[#5C3310] font-black cursor-pointer shrink-0"
           aria-label="關閉">✕</button>
       </div>
+      <!-- 固定高度卡片＋flex-1，避免 absolute iframe 把內容區高度壓成 0 -->
       <div class="relative flex-1 min-h-0 bg-[#FFFDF7]">
         <div id="unit-play-loading"
-          class="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-[#FFFDF7] text-[#7A3B08]">
+          class="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-[#FFFDF7] text-[#7A3B08]"
+          style="display:none" aria-hidden="true">
           <div class="w-10 h-10 rounded-full border-[3px] border-[#E8CAA0] border-t-[#D97706] animate-spin" aria-hidden="true"></div>
           <div class="text-base font-black">載入題目中…</div>
         </div>
@@ -348,9 +350,9 @@
     </div>
   </div>
 
-  <script src="./assets/shared-kit.js?v=1.12.6"></script>
+  <script src="./assets/shared-kit.js?v=1.12.7"></script>
   <script src="./assets/gate-puzzles.js?v=20261207f"></script>
-  <script src="./assets/stray-kittens.js?v=1.12.6"></script>
+  <script src="./assets/stray-kittens.js?v=1.12.7"></script>
   <script>
     (async function () {
       'use strict';
@@ -2790,7 +2792,7 @@
         if (target.kind === 'cottage') {
           MathKit.SoundFX.start();
           openUnitPlay(target.data.href, {
-            title: `${target.data.icon || '✏️'} ${target.data.name}`,
+            title: target.data.name || '解題挑戰',
             emoji: target.data.icon || '✏️'
           });
         } else if (target.kind === 'gate_mid') {
