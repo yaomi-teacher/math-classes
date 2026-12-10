@@ -6,16 +6,16 @@
 <title>貓咪貪食蛇｜可可數學探險學院</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&amp;display=swap">
 <link rel="stylesheet" href="./assets/shared.css">
-<link rel="stylesheet" href="./assets/gate-games.css?v=1.5.0">
-<script src="./assets/stray-kittens.js?v=20261207q"></script>
-<script src="./assets/game-kittens.js?v=1.5.0"></script>
-<script defer src="./assets/site-version.js?v=1.5.0"></script>
+<link rel="stylesheet" href="./assets/gate-games.css?v=1.5.1">
+<script src="./assets/stray-kittens.js?v=1.5.1"></script>
+<script src="./assets/game-kittens.js?v=1.5.1"></script>
+<script defer src="./assets/site-version.js?v=1.5.1"></script>
 
 </head>
 <body><main class="story-card">
 <header><h1>貓咪貪食蛇</h1><a class="btn-cream" href="./campus.html?gate=west">回校園西門</a></header>
-<p>帶貓咪吃魚，尾巴會越來越長。小心別撞到邊界或自己的尾巴！</p>
-<div class="bar"><strong id="score">小魚 0 條</strong><button id="start">開始遊戲</button></div>
+<p>帶貓咪抓小老鼠，尾巴會越來越長。小心別撞到邊界或自己的尾巴！</p>
+<div class="bar"><strong id="score">小老鼠 0 隻</strong><button id="start">開始遊戲</button></div>
 <canvas width="480" height="480" aria-label="貓咪貪食蛇棋盤"></canvas>
 <nav aria-label="移動方向">
 <button data-dir="Left" aria-label="向左">←</button><button data-dir="Up" aria-label="向上">↑</button><button data-dir="Down" aria-label="向下">↓</button><button data-dir="Right" aria-label="向右">→</button>
@@ -29,10 +29,13 @@ const directions = {Left:[-1,0], Right:[1,0], Up:[0,-1], Down:[0,1]};
 const leadCat = new Image();
 leadCat.onload = () => draw();
 leadCat.src = gameKittens[0].src;
-let snake, fish, heading, next, timer;
+const meadowMouse = new Image();
+meadowMouse.onload = () => draw();
+meadowMouse.src = './assets/meadow-mouse.svg';
+let snake, mouse, heading, next, timer;
 function reset() {
   snake = [[6,8],[5,8],[4,8]];
-  fish = [9,8];
+  mouse = [9,8];
   heading = next = directions.Right;
   draw();
 }
@@ -41,18 +44,20 @@ function draw() {
     ctx.fillStyle = (x+y)%2 ? '#d6e4a9' : '#e2edbb';
     ctx.fillRect(x*cell,y*cell,cell,cell);
   }
-  ctx.font = '25px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  if (fish) ctx.fillText('🐟',(fish[0]+0.5)*cell,(fish[1]+0.5)*cell);
+  if (mouse && meadowMouse.naturalWidth) ctx.drawImage(meadowMouse,mouse[0]*cell,mouse[1]*cell,cell,cell);
   snake.forEach(([x,y],i)=>{
+    if (!i) return;
     const cx=(x+0.5)*cell, cy=(y+0.5)*cell;
-    if (!i) {
-      if (leadCat.naturalWidth) ctx.drawImage(leadCat,cx-cell/2,cy-cell/2,cell,cell);
-      return;
-    }
     ctx.fillStyle=i%2 ? '#d18a49' : '#e9aa67';
     ctx.beginPath();ctx.arc(cx,cy,cell*0.43,0,Math.PI*2);ctx.fill();
   });
-  document.querySelector('#score').textContent = '小魚 '+(snake.length-3)+' 條';
+  if (leadCat.naturalWidth) {
+    const [x,y]=snake[0], head=cell*1.45;
+    const left=Math.max(0,Math.min(board.width-head,(x+0.5)*cell-head/2));
+    const top=Math.max(0,Math.min(board.height-head,(y+0.5)*cell-head/2));
+    ctx.drawImage(leadCat,left,top,head,head);
+  }
+  document.querySelector('#score').textContent = '小老鼠 '+(snake.length-3)+' 隻';
 }
 function stop(text) {
   clearInterval(timer);timer=null;start.disabled=false;start.textContent='再玩一次';message.textContent=text;
@@ -60,9 +65,9 @@ function stop(text) {
 function tick() {
   heading=next;
   const x=snake[0][0]+heading[0], y=snake[0][1]+heading[1];
-  const eat=x===fish[0] && y===fish[1];
+  const eat=x===mouse[0] && y===mouse[1];
   if (x<0 || y<0 || x>=size || y>=size || snake.some(([a,b],i)=>a===x && b===y && (eat || i<snake.length-1))) {
-    stop('撞到了！這次吃了 '+(snake.length-3)+' 條魚。');return;
+    stop('撞到了！這次抓到 '+(snake.length-3)+' 隻小老鼠。');return;
   }
   if (!eat) snake.pop();
   snake.unshift([x,y]);
@@ -70,8 +75,8 @@ function tick() {
     const free=[];
     for(let row=0;row<size;row++) for(let col=0;col<size;col++)
       if(!snake.some(([a,b])=>a===col && b===row)) free.push([col,row]);
-    fish=free[Math.floor(Math.random()*free.length)];
-    if(!fish) stop('整個草地都走遍了！');
+    mouse=free[Math.floor(Math.random()*free.length)];
+    if(!mouse) stop('整個草地都走遍了！');
   }
   draw();
 }
@@ -80,7 +85,7 @@ function turn(key) {
   if(timer && dir && (dir[0]!==-heading[0] || dir[1]!==-heading[1])) next=dir;
 }
 start.onclick=()=>{
-  reset();start.disabled=true;start.textContent='遊戲中';message.textContent='去吃小魚吧！';
+  reset();start.disabled=true;start.textContent='遊戲中';message.textContent='去抓小老鼠吧！';
   timer=setInterval(tick,245);
 };
 document.querySelectorAll('[data-dir]').forEach(btn=>btn.onclick=()=>turn(btn.dataset.dir));

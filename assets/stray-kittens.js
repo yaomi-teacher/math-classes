@@ -216,7 +216,7 @@
   }
 
   // 每隻小貓專屬手繪風格 SVG 大頭像
-  function kittenPortraitSVG(kit, size) {
+  function kittenPortraitSVG(kit, size, { framed = true } = {}) {
     const s = size || 68;
     let extra = '';
     if (kit.pattern === 'tabby') {
@@ -253,13 +253,13 @@
     const earFill = kit.pattern === 'siamese' ? kit.patternColor : kit.coat;
     const eyeFill = kit.eyeColor || '#2B1808';
     return `
-      <svg viewBox="0 0 100 100" width="${s}" height="${s}" class="select-none shrink-0" aria-hidden="true">
-        <circle cx="50" cy="52" r="42" fill="#FFF7E2" stroke="#D9B077" stroke-width="3"/>
-        <polygon points="24,42 29,18 46,32" fill="${earFill}" stroke="#4E290D" stroke-width="3" stroke-linejoin="round"/>
-        <polygon points="76,42 71,18 54,32" fill="${earFill}" stroke="#4E290D" stroke-width="3" stroke-linejoin="round"/>
+      <svg viewBox="${framed ? '0 0 100 100' : '14 14 72 74'}" width="${s}" height="${s}" class="select-none shrink-0" aria-hidden="true">
+        ${framed ? '<circle cx="50" cy="52" r="42" fill="#FFF7E2" stroke="#D9B077" stroke-width="3"/>' : ''}
+        <polygon points="24,42 29,18 46,32" fill="${earFill}" stroke="#4E290D" stroke-width="${framed ? 3 : 4.3}" stroke-linejoin="round"/>
+        <polygon points="76,42 71,18 54,32" fill="${earFill}" stroke="#4E290D" stroke-width="${framed ? 3 : 4.3}" stroke-linejoin="round"/>
         <polygon points="28,37 31,24 41,32" fill="${kit.earInner}"/>
         <polygon points="72,37 69,24 59,32" fill="${kit.earInner}"/>
-        <ellipse cx="50" cy="54" rx="28" ry="23" fill="${kit.coat}" stroke="#4E290D" stroke-width="3"/>
+        <ellipse cx="50" cy="54" rx="28" ry="23" fill="${kit.coat}" stroke="#4E290D" stroke-width="${framed ? 3 : 4.3}"/>
         ${extra}
         <circle cx="39" cy="52" r="4.3" fill="${eyeFill}"/>
         <circle cx="61" cy="52" r="4.3" fill="${eyeFill}"/>
