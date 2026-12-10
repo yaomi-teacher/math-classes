@@ -143,7 +143,7 @@
     }
 
   </style>
-  <script defer src="./assets/site-version.js?v=1.12.7"></script>
+  <script defer src="./assets/site-version.js?v=1.12.8"></script>
 </head>
 <body>
   <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50 w-full h-full"></canvas>
@@ -350,9 +350,9 @@
     </div>
   </div>
 
-  <script src="./assets/shared-kit.js?v=1.12.7"></script>
+  <script src="./assets/shared-kit.js?v=1.12.8"></script>
   <script src="./assets/gate-puzzles.js?v=20261207f"></script>
-  <script src="./assets/stray-kittens.js?v=1.12.7"></script>
+  <script src="./assets/stray-kittens.js?v=1.12.8"></script>
   <script>
     (async function () {
       'use strict';
@@ -559,7 +559,8 @@
         },
         {
           unitId: 'ops-mid-1', zone: 'mid', name: '四則運算屋', icon: '🧮', topic: '四則運算', total: 7,
-          x: 1385, y: 970, sprite: 'cottage_slate', scale: 0.66, badgeColor: '#4F7CAC',
+          // 避開中央榮譽獎盃亭（原 1385,970 會直接壓住涼亭）
+          x: 1220, y: 1175, sprite: 'cottage_slate', scale: 0.66, badgeColor: '#4F7CAC',
           npcType: 'owl', npcName: '算式貓頭鷹',
           murmurs: ['先乘除還是先加減？', '連減加括號要變號喔！', '數字搬家記得帶符號！'],
           thanks: ['四則運算規則全都懂了！', '可可是算式小大師 🧮'],
@@ -705,7 +706,8 @@
         },
         {
           unitId: 'high-gifted', zone: 'high', name: '高年級資優塔', icon: '🏆', topic: '資優', total: 4,
-          x: 2185, y: 760, sprite: 'cottage_belltower', scale: 0.72, badgeColor: '#E89D3C',
+          // 與小數點觀星塔／分數除法塔拉開距離，避免三塔貼太近
+          x: 2300, y: 780, sprite: 'cottage_belltower', scale: 0.72, badgeColor: '#E89D3C',
           npcType: 'owl', npcName: '星空博士鷹',
           murmurs: ['51 根火柴能排幾個三角形？', '幾年後兩人年齡和 30 歲？', '三數密碼鎖解開了嗎？'],
           thanks: ['高年級資優 4 題全破！', '推理實力滿分 🏆'],
@@ -747,11 +749,13 @@
       const LANDMARK_PROPS = [
         { sprite: 'prop_playground', x: 315, y: 1175, scale: 0.88, sortOffset: 10 },
         { sprite: 'prop_greenhouse', x: 1885, y: 1320, scale: 0.62, sortOffset: 10 },
-        { sprite: 'prop_gardenbed',  x: 1585, y: 1110, scale: 0.44, sortOffset: 6 },
-        { sprite: 'prop_gardenbed',  x: 1680, y: 1148, scale: 0.44, sortOffset: 6 },
-        { sprite: 'prop_gardenbed',  x: 1585, y: 1190, scale: 0.44, sortOffset: 6 },
+        // 菜圃往東南挪，避免壓到圓形探索屋
+        { sprite: 'prop_gardenbed',  x: 1685, y: 1185, scale: 0.44, sortOffset: 6 },
+        { sprite: 'prop_gardenbed',  x: 1765, y: 1210, scale: 0.44, sortOffset: 6 },
+        { sprite: 'prop_gardenbed',  x: 1685, y: 1245, scale: 0.44, sortOffset: 6 },
         { sprite: 'prop_bench_lamp', x: 1015, y: 840,  scale: 0.46, sortOffset: 6, lantern: true },
-        { sprite: 'prop_bench_lamp', x: 1410, y: 830,  scale: 0.46, sortOffset: 6, lantern: true },
+        // 獎盃亭北側路燈略往北移，避免擋住涼亭頂
+        { sprite: 'prop_bench_lamp', x: 1435, y: 780,  scale: 0.46, sortOffset: 6, lantern: true },
         { sprite: 'prop_bench_lamp', x: 1030, y: 470,  scale: 0.45, sortOffset: 6, lantern: true },
         { sprite: 'prop_bench_lamp', x: 1385, y: 470,  scale: 0.45, sortOffset: 6, lantern: true },
         { sprite: 'prop_bench_lamp', x: 560,  y: 865,  scale: 0.45, sortOffset: 6, lantern: true },
