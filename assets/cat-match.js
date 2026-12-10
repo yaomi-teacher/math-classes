@@ -1,10 +1,9 @@
 (() => {
-  const width=8, icons=['😺','😻','😼','😿','🙀','😽'];
+  const width=8;
   const colors=['#ffdfaa','#ffc6cc','#d0eac0','#c5e4fa','#e2d1f0','#fff0af'];
-  const names=['笑臉貓','愛心貓','得意貓','淚眼貓','驚訝貓','親親貓'];
   const board=document.querySelector('#cats'), status=document.querySelector('#message');
   let tiles=[], selected=-1, score=0, busy=false;
-  const randomCat=()=>Math.floor(Math.random()*icons.length);
+  const randomCat=()=>Math.floor(Math.random()*gameKittens.length);
   const cells=Array.from({length:64},(_,i)=>{
     const cell=document.createElement('button');
     cell.onclick=()=>choose(i);board.append(cell);return cell;
@@ -44,8 +43,8 @@
   }
   function render(removed=new Set()){
     cells.forEach((cell,i)=>{
-      const kind=tiles[i];cell.textContent=icons[kind];cell.style.backgroundColor=colors[kind];
-      cell.setAttribute('aria-label',`第 ${Math.floor(i/width)+1} 列第 ${i%width+1} 格，${names[kind]}`);
+      const kind=tiles[i];cell.innerHTML=`<img src="${gameKittens[kind].src}" alt="">`;cell.style.backgroundColor=colors[kind];
+      cell.setAttribute('aria-label',`第 ${Math.floor(i/width)+1} 列第 ${i%width+1} 格，${gameKittens[kind].name}`);
       cell.setAttribute('aria-pressed',selected===i);cell.classList.toggle('matched',removed.has(i));
     });
     document.querySelector('#score').textContent='得分 '+score;
