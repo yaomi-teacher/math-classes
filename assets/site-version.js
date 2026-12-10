@@ -1,6 +1,6 @@
 // 每次發布前依 AGENTS.md 遞增版本號。
 (() => {
-  const version = '1.12.5';
+  const version = '1.12.6';
   // 校園 modal 內嵌頁不顯示版本角標，避免「框中框」干擾
   try {
     const params = new URLSearchParams(window.location.search);
@@ -16,7 +16,7 @@
     bottom: max(2px, env(safe-area-inset-bottom));
     z-index: 2147483647;
     padding: 1px 5px;
-    border-radius: 5px;
+    border-radius: 0;
     background: #fffaf0;
     color: #674423;
     font: 600 11px/1.4 system-ui, sans-serif;
