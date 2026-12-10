@@ -143,7 +143,7 @@
     }
 
   </style>
-  <script defer src="./assets/site-version.js?v=1.12.9"></script>
+  <script defer src="./assets/site-version.js?v=1.12.10"></script>
 </head>
 <body>
   <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50 w-full h-full"></canvas>
@@ -240,20 +240,18 @@
           </div>
         </div>
         <p id="dlg-text" class="text-base sm:text-lg font-extrabold text-[#3E1E04] leading-relaxed min-h-[2.8em]"></p>
-        <div class="flex flex-col gap-2 pt-0.5">
-          <div class="flex items-center gap-2.5">
-            <button id="btn-dlg-dismiss" type="button"
-              class="btn-cream px-5 py-2.5 rounded-xl text-[15px] font-extrabold cursor-pointer whitespace-nowrap shrink-0">
-              先逛逛
-            </button>
-            <button id="btn-dlg-accept" type="button"
-              class="btn-honey flex-1 px-4 py-2.5 rounded-xl text-[15px] sm:text-base font-black cursor-pointer whitespace-nowrap text-center">
-              ▶ 幫忙解題！
-            </button>
-          </div>
+        <div class="flex items-stretch gap-2 pt-0.5">
+          <button id="btn-dlg-dismiss" type="button"
+            class="btn-cream flex-1 min-w-0 px-2 py-2.5 rounded-xl text-sm sm:text-[15px] font-extrabold cursor-pointer whitespace-nowrap text-center">
+            先逛逛
+          </button>
+          <button id="btn-dlg-accept" type="button"
+            class="btn-honey flex-1 min-w-0 px-2 py-2.5 rounded-xl text-sm sm:text-[15px] font-black cursor-pointer whitespace-nowrap text-center">
+            幫忙解題
+          </button>
           <button id="btn-dlg-extra" type="button" hidden
-            class="w-full px-4 py-2.5 rounded-xl text-[15px] font-extrabold cursor-pointer whitespace-nowrap text-center border-2 border-rose-200 bg-rose-50 text-rose-700">
-            🔄 重新開始冒險
+            class="flex-1 min-w-0 px-2 py-2.5 rounded-xl text-sm sm:text-[15px] font-extrabold cursor-pointer whitespace-nowrap text-center border-2 border-rose-200 bg-rose-50 text-rose-700">
+            重新開始
           </button>
         </div>
       </div>
@@ -346,9 +344,9 @@
     </div>
   </div>
 
-  <script src="./assets/shared-kit.js?v=1.12.9"></script>
+  <script src="./assets/shared-kit.js?v=1.12.10"></script>
   <script src="./assets/gate-puzzles.js?v=20261207f"></script>
-  <script src="./assets/stray-kittens.js?v=1.12.9"></script>
+  <script src="./assets/stray-kittens.js?v=1.12.10"></script>
   <script>
     (async function () {
       'use strict';
@@ -2421,7 +2419,7 @@
         const textEl = document.getElementById('dlg-text');
         const acceptBtn = document.getElementById('btn-dlg-accept');
         const extraBtn = document.getElementById('btn-dlg-extra');
-        const btnCls = 'btn-honey flex-1 px-4 py-2.5 rounded-xl text-[15px] sm:text-base font-black cursor-pointer whitespace-nowrap text-center';
+        const btnCls = 'btn-honey flex-1 min-w-0 px-2 py-2.5 rounded-xl text-sm sm:text-[15px] font-black cursor-pointer whitespace-nowrap text-center';
         dialogTarget = hit;
         extraBtn.hidden = true;
 
@@ -2434,7 +2432,7 @@
           pill.textContent = done ? '★ 已完成' : '❗ 求助';
           pill.className = `px-2 py-0.5 rounded-full text-white text-xs font-black ${done ? 'bg-emerald-500' : 'bg-amber-500'}`;
           prog.textContent = `${solved}/${c.total} 題`;
-          acceptBtn.textContent = done ? '▶ 再玩一次！' : '▶ 進屋幫忙解題！';
+          acceptBtn.textContent = done ? '再玩一次' : '幫忙解題';
           acceptBtn.className = btnCls;
           startTypewriter(textEl, done
             ? `「謝謝可可幫忙！想再進來挑戰一次隨時找我喔！」`
@@ -2445,10 +2443,10 @@
           pill.textContent = '💬 村莊導覽';
           pill.className = 'px-2 py-0.5 rounded-full bg-[#6B3A18] text-white text-xs font-black';
           prog.textContent = PLAZA_OWL.x < LOW_MID_X ? '陽光果園村' : '荷花池廣場';
-          acceptBtn.textContent = '🗺️ 看全村地圖';
+          acceptBtn.textContent = '看地圖';
           acceptBtn.className = btnCls;
           extraBtn.hidden = false;
-          extraBtn.textContent = '🔄 重新開始冒險';
+          extraBtn.textContent = '重新開始';
           startTypewriter(textEl, PLAZA_OWL.x < LOW_MID_X
             ? '「歡迎來到陽光果園村！向西走出西門，可以玩貓咪貪食蛇；往東走可以挑戰中年級通關門！」'
             : '「歡迎來到可可數學村！想重新冒險，也可以跟我說一聲喔！」');
@@ -2459,7 +2457,7 @@
           pill.textContent = done ? '★ 已通關' : '❗ 試煉';
           pill.className = `px-2 py-0.5 rounded-full text-white text-xs font-black ${done ? 'bg-emerald-500' : 'bg-violet-500'}`;
           prog.textContent = done ? '特殊小貓 ×3' : '翻牌配對';
-          acceptBtn.textContent = done ? '▶ 再玩記憶寶盒！' : '▶ 挑戰記憶寶盒！';
+          acceptBtn.textContent = done ? '再玩一次' : '挑戰寶盒';
           acceptBtn.className = btnCls;
           startTypewriter(textEl, done ? `「${CAT_ELDER.thanks}」` : `「${CAT_ELDER.questAsk}」`);
         } else if (hit.kind === 'trophy') {
@@ -2468,7 +2466,7 @@
           pill.textContent = '🏆 成就榜';
           pill.className = 'px-2 py-0.5 rounded-full bg-amber-500 text-white text-xs font-black';
           prog.textContent = '';
-          acceptBtn.textContent = '▶ 看村莊成就';
+          acceptBtn.textContent = '看成就';
           acceptBtn.className = btnCls;
           startTypewriter(textEl, '看看可可已經在村莊裡解鎖多少榮譽成就囉！');
         } else if (hit.kind === 'gate_mid') {
@@ -2477,7 +2475,7 @@
           pill.textContent = '🔒 動腦通關';
           pill.className = 'px-2 py-0.5 rounded-full bg-amber-500 text-white text-xs font-black';
           prog.textContent = '4×4 果園小數獨';
-          acceptBtn.textContent = '🧠 開始挑戰破關！';
+          acceptBtn.textContent = '開始挑戰';
           acceptBtn.className = btnCls;
           startTypewriter(textEl, '「想從低年級進入中年級・鐘樓學院區，先幫我解開 4×4 果園小數獨，大門就會立刻打開喔！」');
         } else if (hit.kind === 'gate_high') {
@@ -2486,7 +2484,7 @@
           pill.textContent = '🔒 動腦通關';
           pill.className = 'px-2 py-0.5 rounded-full bg-sky-600 text-white text-xs font-black';
           prog.textContent = '3×3 星空魔方陣';
-          acceptBtn.textContent = '🧠 開始挑戰破關！';
+          acceptBtn.textContent = '開始挑戰';
           acceptBtn.className = btnCls;
           startTypewriter(textEl, '「前方是高年級・溪畔星空村！解開 3×3 星空魔方陣（每排和都是 15），就能開放石橋通行喔！」');
         }
