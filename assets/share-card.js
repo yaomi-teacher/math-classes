@@ -8,14 +8,14 @@
   const KITTEN_KEY = 'yaomi_campus_kittens_v1';
 
   const ANIMAL_META = [
-    { id: 'rabbit',   name: '小白兔',   badge: '晨露兔兔之友', rare: false, sprite: './assets/wilds/wild_rabbit.webp' },
-    { id: 'deer',     name: '梅花鹿',   badge: '竹影小鹿之友', rare: false, sprite: './assets/wilds/wild_deer.webp' },
-    { id: 'fox',      name: '赤狐',     badge: '微風赤狐之友', rare: false, sprite: './assets/wilds/wild_fox.webp' },
-    { id: 'bear',     name: '森林黑熊', badge: '深林黑熊之友', rare: false, sprite: './assets/wilds/wild_bear.webp' },
-    { id: 'elephant', name: '草原大象', badge: '溪畔巨象夥伴', rare: true,  sprite: './assets/wilds/wild_elephant.webp' },
-    { id: 'leopard',  name: '花豹',     badge: '疾風花豹夥伴', rare: true,  sprite: './assets/wilds/wild_leopard.webp' },
-    { id: 'tiger',    name: '老虎',     badge: '岩丘猛虎夥伴', rare: true,  sprite: './assets/wilds/wild_tiger.webp' },
-    { id: 'lion',     name: '獅子',     badge: '黃金獅王夥伴', rare: true,  sprite: './assets/wilds/wild_lion.webp' }
+    { id: 'rabbit',   name: '小白兔',   badge: '晨露兔兔之友', rare: false, sprite: './assets/wilds/wild_rabbit.svg?v=1.16.0' },
+    { id: 'deer',     name: '梅花鹿',   badge: '竹影小鹿之友', rare: false, sprite: './assets/wilds/wild_deer.svg?v=1.16.0' },
+    { id: 'fox',      name: '赤狐',     badge: '微風赤狐之友', rare: false, sprite: './assets/wilds/wild_fox.svg?v=1.16.0' },
+    { id: 'bear',     name: '森林黑熊', badge: '深林黑熊之友', rare: false, sprite: './assets/wilds/wild_bear.svg?v=1.16.0' },
+    { id: 'elephant', name: '草原大象', badge: '溪畔巨象夥伴', rare: true,  sprite: './assets/wilds/wild_elephant.svg?v=1.16.0' },
+    { id: 'leopard',  name: '花豹',     badge: '疾風花豹夥伴', rare: true,  sprite: './assets/wilds/wild_leopard.svg?v=1.16.0' },
+    { id: 'tiger',    name: '老虎',     badge: '岩丘猛虎夥伴', rare: true,  sprite: './assets/wilds/wild_tiger.svg?v=1.16.0' },
+    { id: 'lion',     name: '獅子',     badge: '黃金獅王夥伴', rare: true,  sprite: './assets/wilds/wild_lion.svg?v=1.16.0' }
   ];
 
   function readStats() {

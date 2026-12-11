@@ -16,7 +16,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.min.js"></script>
-  <link rel="stylesheet" href="./assets/shared.css?v=1.15.0" />
+  <link rel="stylesheet" href="./assets/shared.css?v=1.16.0" />
   <style>
     html, body {
       width: 100%; height: 100dvh; margin: 0; padding: 0;
@@ -116,7 +116,7 @@
       .anim-wild-cheer, .anim-dizzy { animation: none !important; }
     }
   </style>
-  <script defer src="./assets/site-version.js?v=1.15.0"></script>
+  <script defer src="./assets/site-version.js?v=1.16.0"></script>
 </head>
 <body>
   <div id="world-viewport">
@@ -268,9 +268,9 @@
     </div>
   </div>
 
-  <script src="./assets/shared-kit.js?v=1.15.0"></script>
-  <script src="./assets/wild-companions.js?v=1.15.0"></script>
-  <script src="./assets/share-card.js?v=1.15.0"></script>
+  <script src="./assets/shared-kit.js?v=1.16.0"></script>
+  <script src="./assets/wild-companions.js?v=1.16.0"></script>
+  <script src="./assets/share-card.js?v=1.16.0"></script>
   <script>
     (async () => {
       'use strict';
@@ -550,11 +550,15 @@
         tree_willow: './assets/village/tree_willow.webp',
         prop_stone_bridge: './assets/village/prop_stone_bridge.webp'
       };
-      for (const a of ANIMALS) assetMap['animal_' + a.id] = a.sprite;
       const TEX = {};
-      await Promise.all(Object.entries(assetMap).map(async ([k, url]) => {
-        try { TEX[k] = await PIXI.Assets.load(url); } catch (_) {}
-      }));
+      await Promise.all([
+        ...Object.entries(assetMap).map(async ([k, url]) => {
+          try { TEX[k] = await PIXI.Assets.load(url); } catch (_) {}
+        }),
+        ...ANIMALS.map(async (a) => {
+          TEX['animal_' + a.id] = await WC.loadSvgTexture(a.sprite, 384);
+        })
+      ]);
 
       // 2. 離屏繪製手繪水彩大原野地形（4 大生態區＋中央石牆村莊＋環狀步道＋東側小溪）
       const bgC = document.createElement('canvas');
@@ -1024,7 +1028,7 @@
         document.getElementById('mg-title').textContent = `${animal.name}・${animal.gameName}`;
         const url = new URL(animal.game, window.location.href);
         url.searchParams.set('embed', '1');
-        url.searchParams.set('v', '1.15.0');
+        url.searchParams.set('v', '1.16.0');
         if (fromDex) url.searchParams.set('replay', '1');
         document.getElementById('mg-frame').src = url.pathname + url.search;
         const m = document.getElementById('minigame-modal');

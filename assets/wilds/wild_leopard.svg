@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="256" height="256">
+  <!-- 靈巧長花豹尾巴 -->
+  <path d="M80 90 Q106 86 104 60 Q103 48 94 50" fill="none" stroke="#4E290D" stroke-width="9.5" stroke-linecap="round"/>
+  <path d="M80 90 Q106 86 104 60 Q103 48 94 50" fill="none" stroke="#F5B841" stroke-width="4.5" stroke-linecap="round"/>
+  <circle cx="101" cy="70" r="2.2" fill="#5C2D0C"/>
+  <circle cx="98" cy="56" r="2.2" fill="#5C2D0C"/>
+  <!-- 小腳與身體 -->
+  <ellipse cx="44" cy="105" rx="9" ry="5.8" fill="#F5B841" stroke="#4E290D" stroke-width="3.2"/>
+  <ellipse cx="72" cy="105" rx="9" ry="5.8" fill="#F5B841" stroke="#4E290D" stroke-width="3.2"/>
+  <ellipse cx="58" cy="87" rx="23" ry="19" fill="#F5B841" stroke="#4E290D" stroke-width="3.2"/>
+  <ellipse cx="58" cy="90" rx="13" ry="12" fill="#FEF3C7"/>
+  <!-- 身體花豹斑點 -->
+  <circle cx="42" cy="84" r="3.2" fill="#5C2D0C"/>
+  <circle cx="45" cy="94" r="2.4" fill="#5C2D0C"/>
+  <circle cx="74" cy="84" r="3.2" fill="#5C2D0C"/>
+  <circle cx="71" cy="94" r="2.4" fill="#5C2D0C"/>
+  <!-- 疾風翡翠領巾＋星星徽章 -->
+  <path d="M39 72 Q58 84 77 72 L58 87 Z" fill="#10B981" stroke="#4E290D" stroke-width="2.6" stroke-linejoin="round"/>
+  <circle cx="58" cy="81" r="3.4" fill="#FDE047" stroke="#4E290D" stroke-width="1.6"/>
+  <!-- 圓圓貓科耳朵 -->
+  <circle cx="35" cy="34" r="9.5" fill="#F5B841" stroke="#4E290D" stroke-width="3.2"/>
+  <circle cx="35" cy="34" r="4.6" fill="#FDE68A"/>
+  <circle cx="81" cy="34" r="9.5" fill="#F5B841" stroke="#4E290D" stroke-width="3.2"/>
+  <circle cx="81" cy="34" r="4.6" fill="#FDE68A"/>
+  <!-- 圓胖臉與星點花紋 -->
+  <ellipse cx="58" cy="54" rx="28" ry="22" fill="#F5B841" stroke="#4E290D" stroke-width="3.2"/>
+  <circle cx="44" cy="39" r="3" fill="#5C2D0C"/>
+  <circle cx="58" cy="36" r="3.3" fill="#5C2D0C"/>
+  <circle cx="72" cy="39" r="3" fill="#5C2D0C"/>
+  <circle cx="36" cy="48" r="2.5" fill="#5C2D0C"/>
+  <circle cx="80" cy="48" r="2.5" fill="#5C2D0C"/>
+  <!-- 奶油嘴部與眼睛腮紅 -->
+  <ellipse cx="58" cy="63" rx="13" ry="8.5" fill="#FEF3C7"/>
+  <circle cx="46" cy="53" r="4.4" fill="#2B1808"/>
+  <circle cx="70" cy="53" r="4.4" fill="#2B1808"/>
+  <circle cx="44.5" cy="51.4" r="1.6" fill="#FFFFFF"/>
+  <circle cx="68.5" cy="51.4" r="1.6" fill="#FFFFFF"/>
+  <ellipse cx="38" cy="60" rx="4.8" ry="2.8" fill="#FDA4AF" opacity="0.72"/>
+  <ellipse cx="78" cy="60" rx="4.8" ry="2.8" fill="#FDA4AF" opacity="0.72"/>
+  <polygon points="54,58 62,58 58,62" fill="#5C2D0C"/>
+  <path d="M51 64.5 Q54.5 68 58 64 Q61.5 68 65 64.5" fill="none" stroke="#4E290D" stroke-width="2.4" stroke-linecap="round"/>
+</svg>

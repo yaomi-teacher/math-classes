@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="256" height="256">
+  <!-- 蓬鬆小白尾巴 -->
+  <circle cx="88" cy="92" r="10" fill="#FFFDF7" stroke="#4E290D" stroke-width="3.2"/>
+  <!-- 胖圓身體與小腳 -->
+  <ellipse cx="45" cy="105" rx="9" ry="6" fill="#FFFDF7" stroke="#4E290D" stroke-width="3.2"/>
+  <ellipse cx="73" cy="105" rx="9" ry="6" fill="#FFFDF7" stroke="#4E290D" stroke-width="3.2"/>
+  <ellipse cx="59" cy="87" rx="24" ry="20" fill="#FFFDF7" stroke="#4E290D" stroke-width="3.2"/>
+  <ellipse cx="59" cy="91" rx="14" ry="12" fill="#FFF3E0"/>
+  <!-- 小綠領巾 -->
+  <path d="M40 72 Q59 84 78 72 L59 87 Z" fill="#34D399" stroke="#4E290D" stroke-width="2.8" stroke-linejoin="round"/>
+  <!-- 小手 -->
+  <ellipse cx="38" cy="86" rx="6.5" ry="5" fill="#FFFDF7" stroke="#4E290D" stroke-width="2.8" transform="rotate(-18 38 86)"/>
+  <ellipse cx="80" cy="86" rx="6.5" ry="5" fill="#FFFDF7" stroke="#4E290D" stroke-width="2.8" transform="rotate(18 80 86)"/>
+  <!-- 長長兔耳朵 -->
+  <ellipse cx="44" cy="24" rx="9.5" ry="20" fill="#FFFDF7" stroke="#4E290D" stroke-width="3.2" transform="rotate(-10 44 24)"/>
+  <ellipse cx="44" cy="25" rx="4.8" ry="13.5" fill="#FBCFE8" transform="rotate(-10 44 25)"/>
+  <ellipse cx="74" cy="24" rx="9.5" ry="20" fill="#FFFDF7" stroke="#4E290D" stroke-width="3.2" transform="rotate(10 74 24)"/>
+  <ellipse cx="74" cy="25" rx="4.8" ry="13.5" fill="#FBCFE8" transform="rotate(10 74 25)"/>
+  <!-- 圓胖臉 -->
+  <ellipse cx="59" cy="56" rx="28" ry="23" fill="#FFFDF7" stroke="#4E290D" stroke-width="3.2"/>
+  <!-- 眼睛與亮點 -->
+  <circle cx="47" cy="54" r="4.4" fill="#2B1808"/>
+  <circle cx="71" cy="54" r="4.4" fill="#2B1808"/>
+  <circle cx="45.5" cy="52.4" r="1.6" fill="#FFFFFF"/>
+  <circle cx="69.5" cy="52.4" r="1.6" fill="#FFFFFF"/>
+  <!-- 粉嫩腮紅 -->
+  <ellipse cx="38" cy="61" rx="5.2" ry="3" fill="#FDA4AF" opacity="0.75"/>
+  <ellipse cx="80" cy="61" rx="5.2" ry="3" fill="#FDA4AF" opacity="0.75"/>
+  <!-- 粉紅小鼻與呆萌微笑 -->
+  <ellipse cx="59" cy="59" rx="3.4" ry="2.3" fill="#F472B6"/>
+  <path d="M52 64 Q55.5 68 59 63.5 Q62.5 68 66 64" fill="none" stroke="#4E290D" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

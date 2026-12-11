@@ -17,7 +17,7 @@
       rarity: 'normal',
       reqSolved: 0,
       biome: '北・晨露花田',
-      sprite: './assets/wilds/wild_rabbit.webp',
+      sprite: './assets/wilds/wild_rabbit.svg?v=1.16.0',
       game: './find-paws.html?wild=rabbit&mode=normal',
       gameName: '找找肉球・入門',
       gameRule: '棋盤已先幫你放好 2 個肉球線索，找出剩下的 4 個肉球就收服成功！',
@@ -37,7 +37,7 @@
       rarity: 'normal',
       reqSolved: 0,
       biome: '南・竹影果林',
-      sprite: './assets/wilds/wild_deer.webp',
+      sprite: './assets/wilds/wild_deer.svg?v=1.16.0',
       game: './cat-match.html?wild=deer&mode=normal',
       gameName: '貓咪消消樂・入門',
       gameRule: '在貓咪消消樂拿到 120 分就能收服梅花鹿！',
@@ -57,7 +57,7 @@
       rarity: 'normal',
       reqSolved: 0,
       biome: '西・微風森林',
-      sprite: './assets/wilds/wild_fox.webp',
+      sprite: './assets/wilds/wild_fox.svg?v=1.16.0',
       game: './cat-snake.html?wild=fox&mode=normal',
       gameName: '貓咪貪食蛇・入門',
       gameRule: '控制貪食蛇抓到 6 隻小老鼠就能收服赤狐！',
@@ -77,7 +77,7 @@
       rarity: 'normal',
       reqSolved: 0,
       biome: '西南・深林營地',
-      sprite: './assets/wilds/wild_bear.webp',
+      sprite: './assets/wilds/wild_bear.svg?v=1.16.0',
       game: './sudoku.html?wild=bear&mode=normal',
       gameName: '數獨樂園・4×4',
       gameRule: '解開一盤 4×4 入門數獨就能收服森林黑熊！',
@@ -99,7 +99,7 @@
       rarity: 'rare',
       reqSolved: 10,
       biome: '東南・溪畔原野',
-      sprite: './assets/wilds/wild_elephant.webp',
+      sprite: './assets/wilds/wild_elephant.svg?v=1.16.0',
       game: './find-paws.html?wild=elephant&mode=hard',
       gameName: '找找肉球・限時進階',
       gameRule: '限時 90 秒內完整找出全部 6 個肉球，收服稀有草原大象！',
@@ -119,7 +119,7 @@
       rarity: 'rare',
       reqSolved: 20,
       biome: '東・黃金草原',
-      sprite: './assets/wilds/wild_leopard.webp',
+      sprite: './assets/wilds/wild_leopard.svg?v=1.16.0',
       game: './cat-snake.html?wild=leopard&mode=hard',
       gameName: '貓咪貪食蛇・疾風進階',
       gameRule: '在較快速度的貪食蛇抓到 12 隻小老鼠，收服稀有花豹！',
@@ -139,7 +139,7 @@
       rarity: 'rare',
       reqSolved: 35,
       biome: '東北・岩丘密林',
-      sprite: './assets/wilds/wild_tiger.webp',
+      sprite: './assets/wilds/wild_tiger.svg?v=1.16.0',
       game: './cat-match.html?wild=tiger&mode=hard',
       gameName: '貓咪消消樂・猛虎進階',
       gameRule: '在貓咪消消樂奪下 260 分，收服稀有老虎！',
@@ -159,7 +159,7 @@
       rarity: 'rare',
       reqSolved: 50,
       biome: '東・王者高台',
-      sprite: './assets/wilds/wild_lion.webp',
+      sprite: './assets/wilds/wild_lion.svg?v=1.16.0',
       game: './sudoku.html?wild=lion&mode=hard',
       gameName: '數獨樂園・6×6 王者',
       gameRule: '解開一盤 6×6 進階數獨，收服最稀有的黃金獅子！',
@@ -493,6 +493,23 @@
     });
   }
 
+  // 將向量 SVG 繪製到指定解析度離屏 Canvas 供 PixiJS 使用（跨瀏覽器銳利無鋸齒）
+  function loadSvgTexture(url, size = 384) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement('canvas');
+        c.width = size;
+        c.height = size;
+        const g = c.getContext('2d');
+        g.drawImage(img, 0, 0, size, size);
+        resolve(global.PIXI ? global.PIXI.Texture.from(c) : null);
+      };
+      img.onerror = () => resolve(null);
+      img.src = url;
+    });
+  }
+
   global.WildCompanions = {
     WILD_ANIMALS,
     MAX_FOLLOWING,
@@ -505,6 +522,7 @@
     getTotalMathSolved,
     isQualified,
     clearAll,
+    loadSvgTexture,
     computeAchievements,
     computeAnimalMedals,
     consumeNewlyUnlockedAchievements,
