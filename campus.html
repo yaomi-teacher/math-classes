@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.min.js"></script>
-  <link rel="stylesheet" href="./assets/shared.css?v=1.12.22" />
+  <link rel="stylesheet" href="./assets/shared.css?v=1.12.23" />
   <style>
     html, body {
       height: 100dvh;
@@ -71,6 +71,149 @@
     }
     .btn-honey:hover { background: #FFC93C; }
     .btn-honey:active { transform: translateY(2px); box-shadow: 0 2px 0 #C78A1F; }
+
+    /* 底部對話：背景模糊，角色在左下，話在下方。手機滿寬，桌機角色與對話並排 */
+    #rpg-dialog {
+      align-items: flex-end;
+      justify-content: stretch;
+      padding: 0 10px max(14px, env(safe-area-inset-bottom));
+      background: rgba(20, 28, 36, 0.46);
+      backdrop-filter: blur(7px);
+      -webkit-backdrop-filter: blur(7px);
+      pointer-events: auto;
+    }
+    .dlg-sheet {
+      position: relative;
+      width: 100%;
+      pointer-events: auto;
+      padding-top: 118px;
+    }
+    #dlg-portrait {
+      position: absolute;
+      left: 0;
+      top: 0;
+      z-index: 2;
+      width: 132px;
+      height: 132px;
+      border-radius: 32px;
+      background: #FFF7E4;
+      border: 5px solid #7C471E;
+      box-shadow: 0 12px 24px rgba(24, 14, 6, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 76px;
+      line-height: 1;
+    }
+    .dlg-panel {
+      position: relative;
+      background: #FFFDF7;
+      color: #3E1E04;
+      border: 6px solid #7C471E;
+      border-radius: 26px;
+      box-shadow: 0 18px 40px rgba(24, 14, 6, 0.38);
+      padding: 14px 14px 14px;
+    }
+    .dlg-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 40px;
+    }
+    #dlg-speaker {
+      font-size: 16px;
+      font-weight: 900;
+      line-height: 1.35;
+      color: #4A2002;
+    }
+    .dlg-x {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      border: 1px solid #D9B077;
+      background: rgba(255, 255, 255, 0.94);
+      color: #5C3310;
+      font-size: 18px;
+      font-weight: 900;
+      line-height: 1;
+      cursor: pointer;
+      flex: none;
+    }
+    .dlg-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    #dlg-progress { font-size: 14px; font-weight: 800; color: #7A5534; }
+    #dlg-text {
+      margin: 12px 0 0;
+      font-size: 17px;
+      font-weight: 800;
+      line-height: 1.55;
+      min-height: 3.1em;
+      color: #3E1E04;
+    }
+    .dlg-actions {
+      display: flex;
+      align-items: stretch;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .dlg-choice {
+      flex: 1;
+      min-height: 52px;
+      padding: 0 10px;
+      border-radius: 16px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    #btn-dlg-accept.dlg-choice,
+    #btn-dlg-extra.dlg-choice { flex: 1.2; }
+    @media (min-width: 768px) {
+      #rpg-dialog {
+        justify-content: center;
+        padding: 0 40px 48px;
+      }
+      .dlg-sheet {
+        display: flex;
+        align-items: flex-end;
+        gap: 18px;
+        width: min(860px, 100%);
+        padding-top: 0;
+      }
+      #dlg-portrait {
+        position: relative;
+        left: auto;
+        top: auto;
+        width: 188px;
+        height: 188px;
+        border-radius: 36px;
+        font-size: 108px;
+        margin-bottom: 8px;
+      }
+      .dlg-panel {
+        flex: 1;
+        min-width: 0;
+        border-width: 7px;
+        border-radius: 30px;
+        padding: 22px 26px 20px;
+      }
+      .dlg-head, .dlg-meta { padding-left: 0; min-height: 0; }
+      #dlg-speaker { font-size: 22px; }
+      #dlg-text { font-size: 20px; line-height: 1.6; margin-top: 14px; }
+      .dlg-actions { justify-content: flex-end; margin-top: 18px; }
+      .dlg-choice,
+      #btn-dlg-accept.dlg-choice,
+      #btn-dlg-extra.dlg-choice {
+        flex: 0 0 auto;
+        min-width: 168px;
+        min-height: 56px;
+        padding: 0 28px;
+        font-size: 18px;
+      }
+    }
 
     .compass-pill {
       background: rgba(255, 253, 245, 0.94);
@@ -134,7 +277,7 @@
     }
 
   </style>
-  <script defer src="./assets/site-version.js?v=1.12.22"></script>
+  <script defer src="./assets/site-version.js?v=1.12.23"></script>
 </head>
 <body>
   <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50 w-full h-full"></canvas>
@@ -211,42 +354,26 @@
       </div>
     </div>
 
-    <!-- 暖木繪本 RPG 事件對話框（畫面正中央置中，絕不遮擋底部虛擬搖桿與跳躍環！） -->
-    <div id="rpg-dialog"
-      class="hidden fixed inset-0 z-30 items-center justify-center p-4 pointer-events-none">
-      <div class="yaomi-modal-card pointer-events-auto w-full max-w-sm sm:max-w-md anim-pop">
-        <div class="yaomi-modal-bar">
-          <span id="dlg-speaker" class="yaomi-modal-title">貓頭鷹校長</span>
-          <button id="btn-dlg-x" type="button" class="yaomi-modal-x" aria-label="關閉">✕</button>
-        </div>
-        <div class="p-4 sm:p-5 space-y-3">
-        <div class="flex items-center gap-3">
-          <div id="dlg-portrait"
-            class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-[#FFF3D1] border-2 border-[#6B3A18] flex items-center justify-center text-3xl shrink-0 shadow-sm">
-            🦉
+    <!-- 底部對話：模糊背景，角色在左下，話在下方 -->
+    <div id="rpg-dialog" class="hidden fixed inset-0 z-40"
+      role="dialog" aria-modal="true" aria-labelledby="dlg-speaker">
+      <div class="dlg-sheet">
+        <div id="dlg-portrait" aria-hidden="true">🦉</div>
+        <div class="dlg-panel">
+          <div class="dlg-head">
+            <span id="dlg-speaker">貓頭鷹校長</span>
+            <button id="btn-dlg-x" type="button" class="dlg-x" aria-label="關閉">✕</button>
           </div>
-          <div class="min-w-0 flex-1">
-            <div class="flex items-center gap-2">
-              <span id="dlg-status-pill" class="px-2 py-0.5 rounded-full bg-amber-500 text-white text-xs font-black">❗ 求助</span>
-              <span id="dlg-progress" class="text-xs font-extrabold text-[#7A5534] tabular-nums"></span>
-            </div>
+          <div class="dlg-meta">
+            <span id="dlg-status-pill" class="px-2.5 py-0.5 rounded-full bg-amber-500 text-white text-sm font-black">❗ 求助</span>
+            <span id="dlg-progress" class="tabular-nums"></span>
           </div>
-        </div>
-        <p id="dlg-text" class="text-base sm:text-lg font-extrabold text-[#3E1E04] leading-relaxed min-h-[2.8em]"></p>
-        <div id="dlg-actions" class="flex items-stretch gap-2 pt-0.5">
-          <button id="btn-dlg-dismiss" type="button"
-            class="btn-cream flex-1 min-w-0 px-2 py-2.5 rounded-xl text-sm sm:text-[15px] font-extrabold cursor-pointer whitespace-nowrap text-center">
-            先逛逛
-          </button>
-          <button id="btn-dlg-accept" type="button"
-            class="btn-honey flex-1 min-w-0 px-2 py-2.5 rounded-xl text-sm sm:text-[15px] font-black cursor-pointer whitespace-nowrap text-center">
-            幫忙解題
-          </button>
-          <button id="btn-dlg-extra" type="button" hidden
-            class="flex-1 min-w-0 px-2 py-2.5 rounded-xl text-sm sm:text-[15px] font-extrabold cursor-pointer whitespace-nowrap text-center border-2 border-rose-200 bg-rose-50 text-rose-700">
-            重新挑戰
-          </button>
-        </div>
+          <p id="dlg-text"></p>
+          <div id="dlg-actions" class="dlg-actions">
+            <button id="btn-dlg-dismiss" type="button" class="dlg-choice btn-cream">先逛逛</button>
+            <button id="btn-dlg-accept" type="button" class="dlg-choice btn-honey">幫忙解題</button>
+            <button id="btn-dlg-extra" type="button" class="dlg-choice btn-honey" hidden>重新挑戰</button>
+          </div>
         </div>
       </div>
     </div>
@@ -350,9 +477,9 @@
     </div>
   </div>
 
-  <script src="./assets/shared-kit.js?v=1.12.22"></script>
-  <script src="./assets/gate-puzzles.js?v=1.12.22"></script>
-  <script src="./assets/stray-kittens.js?v=1.12.22"></script>
+  <script src="./assets/shared-kit.js?v=1.12.23"></script>
+  <script src="./assets/gate-puzzles.js?v=1.12.23"></script>
+  <script src="./assets/stray-kittens.js?v=1.12.23"></script>
   <script>
     (async function () {
       'use strict';
@@ -362,7 +489,7 @@
       const Confetti = MathKit.createConfetti('confetti-canvas');
 
       // 進村莊時先把解題頁腳本載進隱藏 iframe，按「幫忙解題」才不用等整頁重抓
-      const PLAY_SHELL = './units/play.html?embed=1&from=campus&warm=1&v=1.12.22';
+      const PLAY_SHELL = './units/play.html?embed=1&from=campus&warm=1&v=1.12.23';
       let unitPlayReady = false;
       const earlyFrame = document.getElementById('unit-play-frame');
       if (earlyFrame) earlyFrame.src = PLAY_SHELL;
@@ -2446,13 +2573,14 @@
         const extraBtn = document.getElementById('btn-dlg-extra');
         const dismissBtn = document.getElementById('btn-dlg-dismiss');
         const actions = document.getElementById('dlg-actions');
-        const btnCls = 'btn-honey flex-1 min-w-0 px-2 py-2.5 rounded-xl text-sm sm:text-[15px] font-black cursor-pointer whitespace-nowrap text-center';
-        const dismissCls = 'btn-cream flex-1 min-w-0 px-2 py-2.5 rounded-xl text-sm sm:text-[15px] font-extrabold cursor-pointer whitespace-nowrap text-center';
+        const btnCls = 'dlg-choice btn-honey';
+        const dismissCls = 'dlg-choice btn-cream';
         dialogTarget = hit;
         acceptBtn.hidden = false;
         extraBtn.hidden = true;
         dismissBtn.className = dismissCls;
-        actions.className = 'flex items-stretch gap-2 pt-0.5';
+        extraBtn.className = btnCls;
+        actions.className = 'dlg-actions';
 
         if (hit.kind === 'cottage') {
           const c = hit.data;
@@ -2461,7 +2589,7 @@
           portrait.textContent = NPC_PORTRAIT[c.npcType] || '🐾';
           speaker.textContent = `${c.npcName}・${c.name}`;
           pill.textContent = done ? '★ 已完成' : '❗ 求助';
-          pill.className = `px-2 py-0.5 rounded-full text-white text-xs font-black ${done ? 'bg-emerald-500' : 'bg-amber-500'}`;
+          pill.className = `px-2.5 py-0.5 rounded-full text-white text-sm font-black ${done ? 'bg-emerald-500' : 'bg-amber-500'}`;
           prog.textContent = `${solved}/${c.total} 題`;
           acceptBtn.textContent = done ? '再玩一次' : '幫忙解題';
           acceptBtn.className = btnCls;
@@ -2472,15 +2600,12 @@
           portrait.textContent = '🦉';
           speaker.textContent = '貓頭鷹校長';
           pill.textContent = '💬 村莊導覽';
-          pill.className = 'px-2 py-0.5 rounded-full bg-[#6B3A18] text-white text-xs font-black';
+          pill.className = 'px-2.5 py-0.5 rounded-full bg-[#6B3A18] text-white text-sm font-black';
           prog.textContent = PLAZA_OWL.x < LOW_MID_X ? '陽光果園村' : '荷花池廣場';
           acceptBtn.hidden = true;
           extraBtn.hidden = false;
           extraBtn.textContent = '重新挑戰';
-          const centeredBtn = 'min-w-[8rem] px-5 py-2.5 rounded-xl text-[15px] font-black cursor-pointer whitespace-nowrap text-center';
-          dismissBtn.className = `btn-cream ${centeredBtn}`;
-          extraBtn.className = `btn-honey ${centeredBtn}`;
-          actions.className = 'flex items-center justify-center gap-3 pt-1';
+          extraBtn.className = btnCls;
           startTypewriter(textEl, PLAZA_OWL.x < LOW_MID_X
             ? '「歡迎來到陽光果園村！向西走出西門，可以玩貓咪貪食蛇；往東走可以挑戰中年級通關門！」'
             : '「歡迎來到可可數學村！想重新冒險，也可以跟我說一聲喔！」');
@@ -2489,7 +2614,7 @@
           portrait.textContent = '🧙';
           speaker.textContent = '貓長老・記憶寶盒';
           pill.textContent = done ? '★ 已通關' : '❗ 試煉';
-          pill.className = `px-2 py-0.5 rounded-full text-white text-xs font-black ${done ? 'bg-emerald-500' : 'bg-violet-500'}`;
+          pill.className = `px-2.5 py-0.5 rounded-full text-white text-sm font-black ${done ? 'bg-emerald-500' : 'bg-violet-500'}`;
           prog.textContent = done ? '特殊小貓 ×3' : '翻牌配對';
           acceptBtn.textContent = done ? '再玩一次' : '挑戰寶盒';
           acceptBtn.className = btnCls;
@@ -2498,7 +2623,7 @@
           portrait.textContent = '🏆';
           speaker.textContent = '村莊榮譽涼亭';
           pill.textContent = '🏆 成就榜';
-          pill.className = 'px-2 py-0.5 rounded-full bg-amber-500 text-white text-xs font-black';
+          pill.className = 'px-2.5 py-0.5 rounded-full bg-amber-500 text-white text-sm font-black';
           prog.textContent = '';
           acceptBtn.textContent = '看成就';
           acceptBtn.className = btnCls;
@@ -2507,7 +2632,7 @@
           portrait.textContent = '🦉';
           speaker.textContent = '中年級・鐘樓通關門';
           pill.textContent = '🔒 動腦通關';
-          pill.className = 'px-2 py-0.5 rounded-full bg-amber-500 text-white text-xs font-black';
+          pill.className = 'px-2.5 py-0.5 rounded-full bg-amber-500 text-white text-sm font-black';
           prog.textContent = '4×4 果園小數獨';
           acceptBtn.textContent = '開始挑戰';
           acceptBtn.className = btnCls;
@@ -2516,7 +2641,7 @@
           portrait.textContent = '🦉';
           speaker.textContent = '高年級・星空石橋關卡';
           pill.textContent = '🔒 動腦通關';
-          pill.className = 'px-2 py-0.5 rounded-full bg-sky-600 text-white text-xs font-black';
+          pill.className = 'px-2.5 py-0.5 rounded-full bg-sky-600 text-white text-sm font-black';
           prog.textContent = '3×3 星空魔方陣';
           acceptBtn.textContent = '開始挑戰';
           acceptBtn.className = btnCls;
@@ -2526,6 +2651,11 @@
         dialogOpen = true;
         dlg.classList.remove('hidden');
         dlg.classList.add('flex');
+        keys.w = keys.a = keys.s = keys.d = false;
+        player.tapTarget = null;
+        resetTouchStick();
+        const jr = document.getElementById('roblox-jump-ring');
+        if (jr) { jr.style.opacity = '0'; jr.style.pointerEvents = 'none'; }
         const h = document.getElementById('walk-hint');
         if (h) h.style.opacity = '0';
       }
@@ -2537,6 +2667,8 @@
         const dlg = document.getElementById('rpg-dialog');
         dlg.classList.add('hidden');
         dlg.classList.remove('flex');
+        const jr = document.getElementById('roblox-jump-ring');
+        if (jr && !puzzleModalOpen) { jr.style.opacity = ''; jr.style.pointerEvents = ''; }
       }
 
       function openGatePuzzle(puzzleId) {
@@ -2738,7 +2870,7 @@
 
         const url = new URL(href, window.location.href);
         url.searchParams.set('embed', '1');
-        url.searchParams.set('v', '1.12.22');
+        url.searchParams.set('v', '1.12.23');
         if (!url.searchParams.get('from')) url.searchParams.set('from', 'campus');
         const nextSrc = url.pathname + url.search + url.hash;
 
@@ -3230,6 +3362,9 @@
       };
       document.getElementById('btn-dlg-dismiss').addEventListener('click', dismissDialog);
       document.getElementById('btn-dlg-x').addEventListener('click', dismissDialog);
+      document.getElementById('rpg-dialog').addEventListener('click', (e) => {
+        if (e.target.id === 'rpg-dialog') dismissDialog();
+      });
       document.getElementById('btn-close-gate').addEventListener('click', () => {
         MathKit.SoundFX.click();
         closeGatePuzzle();
@@ -3550,7 +3685,7 @@
       }
 
       app.canvas.addEventListener('pointerdown', (e) => {
-        if (puzzleModalOpen) return;
+        if (puzzleModalOpen || dialogOpen) return;
         if (!document.getElementById('bag-modal').classList.contains('hidden')) return;
         if (e.button !== undefined && e.button !== 0) return;
         if (touchStick.active) return;
@@ -3650,12 +3785,16 @@
           if (player.z <= 0) { player.z = 0; player.vz = 0; spawnDust(player.x, player.y, 2); }
         }
 
-        // 移動輸入
+        // 對話中停住，讓孩子先選接受或取消
         let dx = 0, dy = 0, speedRatio = 0;
-        if (keys.a) dx -= 1;
-        if (keys.d) dx += 1;
-        if (keys.w) dy -= 1;
-        if (keys.s) dy += 1;
+        if (dialogOpen) {
+          keys.w = keys.a = keys.s = keys.d = false;
+          player.tapTarget = null;
+          if (touchStick.active) resetTouchStick();
+        } else if (keys.a) dx -= 1;
+        if (!dialogOpen && keys.d) dx += 1;
+        if (!dialogOpen && keys.w) dy -= 1;
+        if (!dialogOpen && keys.s) dy += 1;
 
         if (dx !== 0 || dy !== 0) {
           player.tapTarget = null;
@@ -3663,12 +3802,12 @@
           dx = (dx / len) * player.speed;
           dy = (dy / len) * player.speed;
           speedRatio = 1;
-        } else if (touchStick.active && touchStick.isDragging && (touchStick.dx !== 0 || touchStick.dy !== 0)) {
+        } else if (!dialogOpen && touchStick.active && touchStick.isDragging && (touchStick.dx !== 0 || touchStick.dy !== 0)) {
           player.tapTarget = null;
           dx = touchStick.dx * player.speed;
           dy = touchStick.dy * player.speed;
           speedRatio = Math.min(1, Math.hypot(touchStick.dx, touchStick.dy));
-        } else if (player.tapTarget) {
+        } else if (!dialogOpen && player.tapTarget) {
           const tx = player.tapTarget.x - player.x;
           const ty = player.tapTarget.y - player.y;
           const dist = Math.hypot(tx, ty);
