@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.min.js"></script>
-  <link rel="stylesheet" href="./assets/shared.css?v=1.12.26" />
+  <link rel="stylesheet" href="./assets/shared.css?v=1.12.27" />
   <style>
     html, body {
       height: 100dvh;
@@ -273,7 +273,7 @@
     }
 
   </style>
-  <script defer src="./assets/site-version.js?v=1.12.26"></script>
+  <script defer src="./assets/site-version.js?v=1.12.27"></script>
 </head>
 <body>
   <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50 w-full h-full"></canvas>
@@ -473,9 +473,9 @@
     </div>
   </div>
 
-  <script src="./assets/shared-kit.js?v=1.12.26"></script>
-  <script src="./assets/gate-puzzles.js?v=1.12.26"></script>
-  <script src="./assets/stray-kittens.js?v=1.12.26"></script>
+  <script src="./assets/shared-kit.js?v=1.12.27"></script>
+  <script src="./assets/gate-puzzles.js?v=1.12.27"></script>
+  <script src="./assets/stray-kittens.js?v=1.12.27"></script>
   <script>
     (async function () {
       'use strict';
@@ -485,7 +485,7 @@
       const Confetti = MathKit.createConfetti('confetti-canvas');
 
       // 進村莊時先把解題頁腳本載進隱藏 iframe，按「幫忙解題」才不用等整頁重抓
-      const PLAY_SHELL = './units/play.html?embed=1&from=campus&warm=1&v=1.12.26';
+      const PLAY_SHELL = './units/play.html?embed=1&from=campus&warm=1&v=1.12.27';
       let unitPlayReady = false;
       const earlyFrame = document.getElementById('unit-play-frame');
       if (earlyFrame) earlyFrame.src = PLAY_SHELL;
@@ -2719,8 +2719,27 @@
         updateHudAndProximity(true);
       }
 
-      document.getElementById('gate-puzzle-modal').addEventListener('click', (e) => {
-        if (e.target.id === 'gate-puzzle-modal') closeGatePuzzle();
+      let ghostClickGuardUntil = 0;
+      window.addEventListener('pointerdown', () => { ghostClickGuardUntil = 0; }, true);
+      window.addEventListener('keydown', () => { ghostClickGuardUntil = 0; }, true);
+      window.addEventListener('click', (e) => {
+        if (performance.now() < ghostClickGuardUntil) {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          ghostClickGuardUntil = 0;
+        }
+      }, true);
+
+      let gateBackdropDown = false;
+      const gateModalEl = document.getElementById('gate-puzzle-modal');
+      gateModalEl.addEventListener('pointerdown', (e) => {
+        gateBackdropDown = (e.target.id === 'gate-puzzle-modal');
+      });
+      gateModalEl.addEventListener('click', (e) => {
+        if (e.target.id === 'gate-puzzle-modal' && gateBackdropDown) {
+          gateBackdropDown = false;
+          closeGatePuzzle();
+        }
       });
 
       function getNearestUnsolvedCottage() {
@@ -2866,7 +2885,7 @@
 
         const url = new URL(href, window.location.href);
         url.searchParams.set('embed', '1');
-        url.searchParams.set('v', '1.12.26');
+        url.searchParams.set('v', '1.12.27');
         if (!url.searchParams.get('from')) url.searchParams.set('from', 'campus');
         const nextSrc = url.pathname + url.search + url.hash;
 
@@ -3359,8 +3378,16 @@
       };
       document.getElementById('btn-dlg-dismiss').addEventListener('click', dismissDialog);
       document.getElementById('btn-dlg-x').addEventListener('click', dismissDialog);
-      document.getElementById('rpg-dialog').addEventListener('click', (e) => {
-        if (e.target.id === 'rpg-dialog') dismissDialog();
+      let dlgBackdropDown = false;
+      const rpgDialogEl = document.getElementById('rpg-dialog');
+      rpgDialogEl.addEventListener('pointerdown', (e) => {
+        dlgBackdropDown = (e.target.id === 'rpg-dialog');
+      });
+      rpgDialogEl.addEventListener('click', (e) => {
+        if (e.target.id === 'rpg-dialog' && dlgBackdropDown) {
+          dlgBackdropDown = false;
+          dismissDialog();
+        }
       });
       document.getElementById('btn-close-gate').addEventListener('click', () => {
         MathKit.SoundFX.click();
@@ -3785,8 +3812,14 @@
         const wasDrag = touchStick.isDragging;
         try { app.canvas.releasePointerCapture(e.pointerId); } catch (_) {}
         resetTouchStick();
-        if (!canceled && !wasDrag) handleWorldTap(e.clientX, e.clientY);
-        else savePos();
+        if (!canceled && !wasDrag) {
+          const hadOverlay = dialogOpen || puzzleModalOpen;
+          handleWorldTap(e.clientX, e.clientY);
+          // 觸控在 pointerup 開啟全螢幕彈窗後，瀏覽器會補發一次 click；攔掉該次避免立刻把剛開的對話關掉或誤觸按鈕
+          if (!hadOverlay && (dialogOpen || puzzleModalOpen)) {
+            ghostClickGuardUntil = performance.now() + 450;
+          }
+        } else savePos();
       }
       app.canvas.addEventListener('pointerup', e => finishPointer(e, false));
       app.canvas.addEventListener('pointercancel', e => finishPointer(e, true));
