@@ -3,6 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="description" content="城外大原野｜在手繪奇幻原野收服 8 隻野生動物、挑戰數學與益智小遊戲！" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="城外大原野｜可可數學探險學院" />
+  <meta property="og:description" content="出城探險收服 8 隻手繪野生動物，贏得小遊戲與專屬勳章！" />
+  <meta property="og:image" content="https://yaomi-teacher.github.io/math-classes/assets/og-share.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
   <title>城外大原野｜可可數學探險學院</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐱</text></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -10,7 +16,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.min.js"></script>
-  <link rel="stylesheet" href="./assets/shared.css?v=1.14.0" />
+  <link rel="stylesheet" href="./assets/shared.css?v=1.15.0" />
   <style>
     html, body {
       width: 100%; height: 100dvh; margin: 0; padding: 0;
@@ -110,7 +116,7 @@
       .anim-wild-cheer, .anim-dizzy { animation: none !important; }
     }
   </style>
-  <script defer src="./assets/site-version.js?v=1.14.0"></script>
+  <script defer src="./assets/site-version.js?v=1.15.0"></script>
 </head>
 <body>
   <div id="world-viewport">
@@ -225,9 +231,14 @@
           <p id="cap-thanks" class="text-[15px] sm:text-base font-bold text-[#6E4420] leading-relaxed"></p>
           <div id="cap-medals" class="flex flex-col items-center gap-1.5 w-full pt-1"></div>
         </div>
-        <button id="cap-done" type="button" class="btn-green-3d w-full py-3 rounded-full text-base font-black cursor-pointer">
-          帶著新夥伴繼續探險！
-        </button>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <button id="cap-share" type="button" class="btn-honey w-full py-3 rounded-full text-base font-black cursor-pointer">
+            分享探險戰績卡
+          </button>
+          <button id="cap-done" type="button" class="btn-green-3d w-full py-3 rounded-full text-base font-black cursor-pointer">
+            帶著夥伴繼續探險
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -246,16 +257,20 @@
       <div class="overflow-y-auto px-4 pb-4 space-y-4">
         <div id="wild-pokedex-slot"></div>
         <div id="wild-badges-slot" class="hidden"></div>
-        <div class="grid grid-cols-2 gap-2.5 pt-1 border-t border-[#EEDAB6]">
-          <button id="btn-bag-sound" type="button" class="btn-cream py-2.5 px-3 rounded-full text-sm font-black cursor-pointer">音效：開</button>
-          <a id="bag-back-campus" href="./campus.html?gate=west" class="btn-amber-3d py-2.5 px-3 rounded-full text-sm font-black text-center">返回可可校園</a>
+        <div class="space-y-2.5 pt-1 border-t border-[#EEDAB6]">
+          <button id="btn-wbag-share" type="button" class="btn-honey w-full py-2.5 px-3 rounded-full text-sm font-black cursor-pointer">分享探險戰績卡</button>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button id="btn-bag-sound" type="button" class="btn-cream py-2.5 px-3 rounded-full text-sm font-black cursor-pointer">音效：開</button>
+            <a id="bag-back-campus" href="./campus.html?gate=west" class="btn-amber-3d py-2.5 px-3 rounded-full text-sm font-black text-center">返回可可校園</a>
+          </div>
         </div>
       </div>
     </div>
   </div>
 
-  <script src="./assets/shared-kit.js?v=1.14.0"></script>
-  <script src="./assets/wild-companions.js?v=1.14.0"></script>
+  <script src="./assets/shared-kit.js?v=1.15.0"></script>
+  <script src="./assets/wild-companions.js?v=1.15.0"></script>
+  <script src="./assets/share-card.js?v=1.15.0"></script>
   <script>
     (async () => {
       'use strict';
@@ -1009,7 +1024,7 @@
         document.getElementById('mg-title').textContent = `${animal.name}・${animal.gameName}`;
         const url = new URL(animal.game, window.location.href);
         url.searchParams.set('embed', '1');
-        url.searchParams.set('v', '1.14.0');
+        url.searchParams.set('v', '1.15.0');
         if (fromDex) url.searchParams.set('replay', '1');
         document.getElementById('mg-frame').src = url.pathname + url.search;
         const m = document.getElementById('minigame-modal');
@@ -1213,6 +1228,14 @@
       document.getElementById('mg-close').addEventListener('click', () => { if (MathKit.SoundFX) MathKit.SoundFX.click(); closeMinigameModal(); });
       document.getElementById('cap-close').addEventListener('click', () => { if (MathKit.SoundFX) MathKit.SoundFX.click(); closeCaptureCelebration(); });
       document.getElementById('cap-done').addEventListener('click', () => { if (MathKit.SoundFX) MathKit.SoundFX.click(); closeCaptureCelebration(); });
+      document.getElementById('cap-share').addEventListener('click', () => {
+        if (MathKit.SoundFX) MathKit.SoundFX.click();
+        if (window.YaomiShare) window.YaomiShare.openModal({ source: '城外收服慶祝' });
+      });
+      document.getElementById('btn-wbag-share').addEventListener('click', () => {
+        if (MathKit.SoundFX) MathKit.SoundFX.click();
+        if (window.YaomiShare) window.YaomiShare.openModal({ source: '原野背包' });
+      });
 
       let wbagTab = 'dex';
       function renderWildBag() {
