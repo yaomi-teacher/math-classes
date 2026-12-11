@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.min.js"></script>
-  <link rel="stylesheet" href="./assets/shared.css?v=1.12.29" />
+  <link rel="stylesheet" href="./assets/shared.css?v=1.12.30" />
   <style>
     html, body {
       height: 100dvh;
@@ -286,7 +286,7 @@
     }
 
   </style>
-  <script defer src="./assets/site-version.js?v=1.12.29"></script>
+  <script defer src="./assets/site-version.js?v=1.12.30"></script>
 </head>
 <body>
   <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50 w-full h-full"></canvas>
@@ -486,9 +486,9 @@
     </div>
   </div>
 
-  <script src="./assets/shared-kit.js?v=1.12.29"></script>
-  <script src="./assets/gate-puzzles.js?v=1.12.29"></script>
-  <script src="./assets/stray-kittens.js?v=1.12.29"></script>
+  <script src="./assets/shared-kit.js?v=1.12.30"></script>
+  <script src="./assets/gate-puzzles.js?v=1.12.30"></script>
+  <script src="./assets/stray-kittens.js?v=1.12.30"></script>
   <script>
     (async function () {
       'use strict';
@@ -498,7 +498,7 @@
       const Confetti = MathKit.createConfetti('confetti-canvas');
 
       // 進村莊時先把解題頁腳本載進隱藏 iframe，按「幫忙解題」才不用等整頁重抓
-      const PLAY_SHELL = './units/play.html?embed=1&from=campus&warm=1&v=1.12.29';
+      const PLAY_SHELL = './units/play.html?embed=1&from=campus&warm=1&v=1.12.30';
       let unitPlayReady = false;
       const earlyFrame = document.getElementById('unit-play-frame');
       if (earlyFrame) earlyFrame.src = PLAY_SHELL;
@@ -1158,7 +1158,9 @@
         walkPhase: 0,
         moving: false,
         lastDustAt: 0,
-        tapTarget: null
+        tapTarget: null,
+        tapPath: [],
+        tapStuckFrames: 0
       };
 
       const keys = { w: false, a: false, s: false, d: false };
@@ -1259,6 +1261,238 @@
             else player.y += dy >= 0 ? penY : -penY;
           }
         }
+      }
+
+      const NAV_CELL = 32;
+      const NAV_COLS = Math.ceil(WORLD_W / NAV_CELL);
+      const NAV_ROWS = Math.ceil(WORLD_H / NAV_CELL);
+      const NAV_TOTAL = NAV_COLS * NAV_ROWS;
+      const NAV_DIRS = [
+        [1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1],
+        [1, 1, 1.4142], [1, -1, 1.4142], [-1, 1, 1.4142], [-1, -1, 1.4142]
+      ];
+      const navGridCache = {};
+
+      function isPointWalkable(x, y) {
+        if (x < 68 || x > WORLD_W - 68 || y < 134 || y > WORLD_H - 68) return false;
+        const midOpen = isMidUnlocked();
+        const inLowMidGateY = Math.abs(y - LOW_MID_GATE.y) <= LOW_MID_GATE.halfH - 12;
+        if (!inLowMidGateY || !midOpen) {
+          if (!midOpen && x > LOW_MID_X - 24) return false;
+          if (Math.abs(x - LOW_MID_X) < 26) return false;
+        }
+        const onPondBridge = x >= BRIDGE_POND.x1 + 14 && x <= BRIDGE_POND.x2 - 14;
+        if (!onPondBridge) {
+          const dx = (x - POND.x) / (POND.rx + 16);
+          const dy = (y - POND.y) / (POND.ry + 14);
+          if (dx * dx + dy * dy < 1) return false;
+        }
+        const rx = getRiverCenterX(y);
+        const onRiverBridge = RIVER_BRIDGES.some(b => Math.abs(y - b.y) <= b.halfH - 10);
+        if (!isHighUnlocked()) {
+          if (x > rx - RIVER_HALF_W - 14) return false;
+        } else if (!onRiverBridge) {
+          if (Math.abs(x - rx) < RIVER_HALF_W + 16) return false;
+        }
+        for (const c of COTTAGES) {
+          if (Math.abs(x - c.x) < 78 && Math.abs(y - (c.y + 4)) < 46) return false;
+        }
+        return true;
+      }
+
+      function isSegmentClear(x1, y1, x2, y2) {
+        const dist = Math.hypot(x2 - x1, y2 - y1);
+        const steps = Math.max(1, Math.ceil(dist / 14));
+        for (let i = 1; i <= steps; i++) {
+          const t = i / steps;
+          if (!isPointWalkable(x1 + (x2 - x1) * t, y1 + (y2 - y1) * t)) return false;
+        }
+        return true;
+      }
+
+      function getNavGrid() {
+        const key = (isMidUnlocked() ? 1 : 0) | (isHighUnlocked() ? 2 : 0);
+        if (navGridCache[key]) return navGridCache[key];
+        const grid = new Uint8Array(NAV_TOTAL);
+        for (let r = 0; r < NAV_ROWS; r++) {
+          const cy = r * NAV_CELL + NAV_CELL * 0.5;
+          for (let c = 0; c < NAV_COLS; c++) {
+            const cx = c * NAV_CELL + NAV_CELL * 0.5;
+            if (isPointWalkable(cx, cy)) grid[r * NAV_COLS + c] = 1;
+          }
+        }
+        navGridCache[key] = grid;
+        return grid;
+      }
+
+      function findNearestWalkableCell(grid, col, row, maxRadius = 12) {
+        const c0 = Math.max(0, Math.min(NAV_COLS - 1, col));
+        const r0 = Math.max(0, Math.min(NAV_ROWS - 1, row));
+        if (grid[r0 * NAV_COLS + c0]) return r0 * NAV_COLS + c0;
+        let bestIdx = -1;
+        let bestD2 = Infinity;
+        for (let rad = 1; rad <= maxRadius; rad++) {
+          const rMin = Math.max(0, r0 - rad), rMax = Math.min(NAV_ROWS - 1, r0 + rad);
+          const cMin = Math.max(0, c0 - rad), cMax = Math.min(NAV_COLS - 1, c0 + rad);
+          for (let r = rMin; r <= rMax; r++) {
+            for (let c = cMin; c <= cMax; c++) {
+              if (r !== rMin && r !== rMax && c !== cMin && c !== cMax) continue;
+              const idx = r * NAV_COLS + c;
+              if (!grid[idx]) continue;
+              const d2 = (c - c0) * (c - c0) + (r - r0) * (r - r0);
+              if (d2 < bestD2) { bestD2 = d2; bestIdx = idx; }
+            }
+          }
+          if (bestIdx !== -1) return bestIdx;
+        }
+        return -1;
+      }
+
+      function findWalkPath(sx, sy, rawGx, rawGy) {
+        const gx = Math.max(70, Math.min(WORLD_W - 70, rawGx));
+        const gy = Math.max(136, Math.min(WORLD_H - 70, rawGy));
+        if (isPointWalkable(gx, gy) && isSegmentClear(sx, sy, gx, gy)) {
+          return [{ x: gx, y: gy }];
+        }
+        const grid = getNavGrid();
+        const startIdx = findNearestWalkableCell(grid, Math.floor(sx / NAV_CELL), Math.floor(sy / NAV_CELL), 6);
+        const goalIdx = findNearestWalkableCell(grid, Math.floor(gx / NAV_CELL), Math.floor(gy / NAV_CELL), 16);
+        if (startIdx < 0 || goalIdx < 0) return [{ x: gx, y: gy }];
+        if (startIdx === goalIdx) {
+          return isPointWalkable(gx, gy) ? [{ x: gx, y: gy }] : [{
+            x: (goalIdx % NAV_COLS) * NAV_CELL + NAV_CELL * 0.5,
+            y: Math.floor(goalIdx / NAV_COLS) * NAV_CELL + NAV_CELL * 0.5
+          }];
+        }
+
+        const gc = goalIdx % NAV_COLS;
+        const gr = Math.floor(goalIdx / NAV_COLS);
+        const gScore = new Float32Array(NAV_TOTAL);
+        gScore.fill(1e9);
+        const cameFrom = new Int32Array(NAV_TOTAL);
+        cameFrom.fill(-1);
+        const closed = new Uint8Array(NAV_TOTAL);
+
+        const heapIdx = [];
+        const heapF = [];
+        function heapPush(idx, f) {
+          let i = heapIdx.length;
+          heapIdx.push(idx);
+          heapF.push(f);
+          while (i > 0) {
+            const p = (i - 1) >> 1;
+            if (heapF[p] <= f) break;
+            heapIdx[i] = heapIdx[p]; heapF[i] = heapF[p];
+            i = p;
+          }
+          heapIdx[i] = idx; heapF[i] = f;
+        }
+        function heapPop() {
+          const top = heapIdx[0];
+          const lastIdx = heapIdx.pop();
+          const lastF = heapF.pop();
+          if (heapIdx.length > 0) {
+            let i = 0;
+            const n = heapIdx.length;
+            while (true) {
+              let s = i;
+              const l = (i << 1) + 1, r = l + 1;
+              if (l < n && heapF[l] < lastF && (r >= n || heapF[l] <= heapF[r])) s = l;
+              else if (r < n && heapF[r] < lastF) s = r;
+              if (s === i) break;
+              heapIdx[i] = heapIdx[s]; heapF[i] = heapF[s];
+              i = s;
+            }
+            heapIdx[i] = lastIdx; heapF[i] = lastF;
+          }
+          return top;
+        }
+
+        const sc = startIdx % NAV_COLS;
+        const sr = Math.floor(startIdx / NAV_COLS);
+        gScore[startIdx] = 0;
+        heapPush(startIdx, Math.hypot(gc - sc, gr - sr));
+
+        let bestIdx = startIdx;
+        let bestGoalDist = Math.hypot(gc - sc, gr - sr);
+        let reachedGoal = false;
+
+        while (heapIdx.length > 0) {
+          const cur = heapPop();
+          if (closed[cur]) continue;
+          closed[cur] = 1;
+          if (cur === goalIdx) { reachedGoal = true; bestIdx = cur; break; }
+          const cc = cur % NAV_COLS;
+          const cr = Math.floor(cur / NAV_COLS);
+          const hd = Math.hypot(gc - cc, gr - cr);
+          if (hd < bestGoalDist) { bestGoalDist = hd; bestIdx = cur; }
+          const curG = gScore[cur];
+
+          for (let d = 0; d < 8; d++) {
+            const dc = NAV_DIRS[d][0], dr = NAV_DIRS[d][1];
+            const nc = cc + dc, nr = cr + dr;
+            if (nc < 0 || nc >= NAV_COLS || nr < 0 || nr >= NAV_ROWS) continue;
+            const nIdx = nr * NAV_COLS + nc;
+            if (!grid[nIdx] || closed[nIdx]) continue;
+            if (dc !== 0 && dr !== 0) {
+              if (!grid[cr * NAV_COLS + nc] || !grid[nr * NAV_COLS + cc]) continue;
+            }
+            const ng = curG + NAV_DIRS[d][2];
+            if (ng < gScore[nIdx]) {
+              gScore[nIdx] = ng;
+              cameFrom[nIdx] = cur;
+              heapPush(nIdx, ng + Math.hypot(gc - nc, gr - nr));
+            }
+          }
+        }
+
+        if (bestIdx === startIdx && !reachedGoal) return [];
+
+        const rawPts = [];
+        for (let cur = bestIdx; cur !== -1; cur = cameFrom[cur]) {
+          rawPts.push({
+            x: (cur % NAV_COLS) * NAV_CELL + NAV_CELL * 0.5,
+            y: Math.floor(cur / NAV_COLS) * NAV_CELL + NAV_CELL * 0.5
+          });
+        }
+        rawPts.reverse();
+        if (reachedGoal && isPointWalkable(gx, gy)) {
+          rawPts[rawPts.length - 1] = { x: gx, y: gy };
+        }
+
+        const waypoints = [];
+        let anchorX = sx, anchorY = sy;
+        let i = 0;
+        while (i < rawPts.length) {
+          let furthest = i;
+          for (let j = rawPts.length - 1; j > i; j--) {
+            if (isSegmentClear(anchorX, anchorY, rawPts[j].x, rawPts[j].y)) {
+              furthest = j;
+              break;
+            }
+          }
+          const pt = rawPts[furthest];
+          if (Math.hypot(pt.x - anchorX, pt.y - anchorY) > 6 || furthest === rawPts.length - 1) {
+            waypoints.push(pt);
+            anchorX = pt.x;
+            anchorY = pt.y;
+          }
+          i = furthest + 1;
+        }
+        return waypoints;
+      }
+
+      function setTapTarget(x, y) {
+        const path = findWalkPath(player.x, player.y, x, y);
+        player.tapPath = path;
+        player.tapTarget = path.length ? path[0] : null;
+        player.tapStuckFrames = 0;
+      }
+
+      function clearTapTarget() {
+        player.tapPath = [];
+        player.tapTarget = null;
+        player.tapStuckFrames = 0;
       }
 
       function getCurrentZoneInfo() {
@@ -2497,7 +2731,7 @@
       function openKittenRescue(kit) {
         if (!SK_API || puzzleModalOpen) return;
         puzzleModalOpen = true;
-        player.tapTarget = null;
+        clearTapTarget();
         resetTouchStick();
         closeRpgDialog();
         const jr = document.getElementById('roblox-jump-ring');
@@ -2732,7 +2966,7 @@
         dlg.classList.remove('hidden');
         dlg.classList.add('flex');
         keys.w = keys.a = keys.s = keys.d = false;
-        player.tapTarget = null;
+        clearTapTarget();
         resetTouchStick();
         const jr = document.getElementById('roblox-jump-ring');
         if (jr) { jr.style.opacity = '0'; jr.style.pointerEvents = 'none'; }
@@ -2755,7 +2989,7 @@
         if (!window.GatePuzzles) return;
         closeRpgDialog();
         closeBagModal();
-        player.tapTarget = null;
+        clearTapTarget();
         resetTouchStick();
         puzzleModalOpen = true;
         const modal = document.getElementById('gate-puzzle-modal');
@@ -2918,7 +3152,7 @@
         if (hit && (hit.kind === 'gate_mid' || hit.kind === 'gate_high')
           && !dialogOpen && !puzzleModalOpen && !force
           && dismissedTargetKey !== hit.key) {
-          player.tapTarget = null;
+          clearTapTarget();
           resetTouchStick();
           if (hit.kind === 'gate_mid') openGatePuzzle('low_to_mid');
           else openGatePuzzle('mid_to_high');
@@ -2929,7 +3163,7 @@
         // 注意：未進入範圍時不要清掉 pendingDialogKey，否則遠距點選會失效
         if (hit && pendingDialogKey && hit.key === pendingDialogKey && !dialogOpen && !puzzleModalOpen && !force) {
           pendingDialogKey = '';
-          player.tapTarget = null;
+          clearTapTarget();
           resetTouchStick();
           MathKit.SoundFX.pop(3);
           openRpgDialog(hit);
@@ -2955,7 +3189,7 @@
           try { closeGatePuzzle(); } catch (_) {}
         }
         savePos();
-        player.tapTarget = null;
+        clearTapTarget();
         resetTouchStick();
         puzzleModalOpen = true;
 
@@ -2968,7 +3202,7 @@
 
         const url = new URL(href, window.location.href);
         url.searchParams.set('embed', '1');
-        url.searchParams.set('v', '1.12.29');
+        url.searchParams.set('v', '1.12.30');
         if (!url.searchParams.get('from')) url.searchParams.set('from', 'campus');
         const nextSrc = url.pathname + url.search + url.hash;
 
@@ -3144,7 +3378,7 @@
         pendingDialogKey = hit ? hit.key : '';
         MathKit.SoundFX.click();
         spawnRipple(approachX, approachY, 0xFFD25A);
-        player.tapTarget = { x: approachX, y: approachY };
+        setTapTarget(approachX, approachY);
       }
 
       function spawnRipple(x, y, color = 0xFFD25A) {
@@ -3185,7 +3419,7 @@
 
       function teleportTo(x, y, facing = 1) {
         player.x = x; player.y = y; player.facing = facing;
-        player.tapTarget = null;
+        clearTapTarget();
         resetTouchStick();
         dismissedTargetKey = '';
         closeRpgDialog();
@@ -3424,7 +3658,7 @@
         if (!target) {
           if (!isMidUnlocked()) {
             MathKit.SoundFX.click();
-            player.tapTarget = { x: LOW_MID_GATE.x - 42, y: LOW_MID_GATE.y };
+            setTapTarget(LOW_MID_GATE.x - 42, LOW_MID_GATE.y);
             spawnRipple(LOW_MID_GATE.x - 42, LOW_MID_GATE.y, 0xFFD25A);
             return;
           }
@@ -3432,7 +3666,7 @@
             MathKit.SoundFX.click();
             const b = RIVER_BRIDGES[1];
             if (Math.hypot(b.x - 80 - player.x, b.y - player.y) > 780) teleportTo(b.x - 80, b.y, 1);
-            else { player.tapTarget = { x: b.x - 80, y: b.y }; spawnRipple(b.x - 80, b.y, 0x38BDF8); }
+            else { setTapTarget(b.x - 80, b.y); spawnRipple(b.x - 80, b.y, 0x38BDF8); }
             return;
           }
           openBagModal('ach'); return;
@@ -3442,7 +3676,7 @@
         closeRpgDialog();
         const tx = target.x + 28, ty = target.y + 92;
         if (Math.hypot(tx - player.x, ty - player.y) > 780) teleportTo(tx, ty, -1);
-        else { spawnRipple(tx, ty, 0xFFD25A); player.tapTarget = { x: tx, y: ty }; }
+        else { spawnRipple(tx, ty, 0xFFD25A); setTapTarget(tx, ty); }
       });
 
       function resetEntireAdventure() {
@@ -3778,7 +4012,7 @@
           if (atOuterGate(g) || Math.hypot(player.x - approach.x, player.y - approach.y) < 120) {
             leaveCampusVia(g);
           } else {
-            player.tapTarget = approach;
+            setTapTarget(approach.x, approach.y);
           }
           return;
         }
@@ -3791,7 +4025,7 @@
           if (Math.hypot(player.x - (LOW_MID_GATE.x - 24), player.y - LOW_MID_GATE.y) < 120) {
             openGatePuzzle('low_to_mid');
           } else {
-            player.tapTarget = { x: LOW_MID_GATE.x - 36, y: LOW_MID_GATE.y };
+            setTapTarget(LOW_MID_GATE.x - 36, LOW_MID_GATE.y);
           }
           return;
         }
@@ -3804,7 +4038,7 @@
               if (Math.hypot(player.x - (b.x - 62), player.y - b.y) < 130) {
                 openGatePuzzle('mid_to_high');
               } else {
-                player.tapTarget = { x: b.x - 74, y: b.y };
+                setTapTarget(b.x - 74, b.y);
               }
               return;
             }
@@ -3834,7 +4068,7 @@
         const tx = Math.max(70, Math.min(WORLD_W - 70, wx));
         const ty = Math.max(135, Math.min(WORLD_H - 70, wy));
         spawnRipple(tx, ty, 0xFFD25A);
-        player.tapTarget = { x: tx, y: ty };
+        setTapTarget(tx, ty);
       }
 
       app.canvas.addEventListener('pointerdown', (e) => {
@@ -3871,7 +4105,7 @@
         if (dist >= slop) {
           if (!touchStick.isDragging) {
             touchStick.isDragging = true;
-            player.tapTarget = null;
+            clearTapTarget();
             pendingDialogKey = '';
             if (dialogOpen && activeInteract) { dismissedTargetKey = activeInteract.key; closeRpgDialog(); }
           }
@@ -3951,7 +4185,7 @@
         let dx = 0, dy = 0, speedRatio = 0;
         if (dialogOpen) {
           keys.w = keys.a = keys.s = keys.d = false;
-          player.tapTarget = null;
+          clearTapTarget();
           if (touchStick.active) resetTouchStick();
         } else if (keys.a) dx -= 1;
         if (!dialogOpen && keys.d) dx += 1;
@@ -3959,23 +4193,30 @@
         if (!dialogOpen && keys.s) dy += 1;
 
         if (dx !== 0 || dy !== 0) {
-          player.tapTarget = null;
+          clearTapTarget();
           const len = Math.hypot(dx, dy);
           dx = (dx / len) * player.speed;
           dy = (dy / len) * player.speed;
           speedRatio = 1;
         } else if (!dialogOpen && touchStick.active && touchStick.isDragging && (touchStick.dx !== 0 || touchStick.dy !== 0)) {
-          player.tapTarget = null;
+          clearTapTarget();
           dx = touchStick.dx * player.speed;
           dy = touchStick.dy * player.speed;
           speedRatio = Math.min(1, Math.hypot(touchStick.dx, touchStick.dy));
         } else if (!dialogOpen && player.tapTarget) {
-          const tx = player.tapTarget.x - player.x;
-          const ty = player.tapTarget.y - player.y;
-          const dist = Math.hypot(tx, ty);
-          if (dist <= 7) {
+          let tx = player.tapTarget.x - player.x;
+          let ty = player.tapTarget.y - player.y;
+          let dist = Math.hypot(tx, ty);
+          while (dist <= 8 && player.tapPath.length > 1) {
+            player.tapPath.shift();
+            player.tapTarget = player.tapPath[0];
+            tx = player.tapTarget.x - player.x;
+            ty = player.tapTarget.y - player.y;
+            dist = Math.hypot(tx, ty);
+          }
+          if (dist <= 8) {
             player.x = player.tapTarget.x; player.y = player.tapTarget.y;
-            player.tapTarget = null; savePos();
+            clearTapTarget(); savePos();
             updateHudAndProximity(false);
           } else {
             dx = (tx / dist) * player.speed; dy = (ty / dist) * player.speed; speedRatio = 1;
@@ -3985,8 +4226,17 @@
         const moving = dx !== 0 || dy !== 0;
         player.moving = moving;
         if (moving) {
+          const prevX = player.x, prevY = player.y;
           player.x += dx; player.y += dy;
           resolveCollisions();
+          if (player.tapTarget && !keys.w && !keys.a && !keys.s && !keys.d && !(touchStick.active && touchStick.isDragging)) {
+            if (Math.hypot(player.x - prevX, player.y - prevY) < 0.8) {
+              player.tapStuckFrames++;
+              if (player.tapStuckFrames >= 12) clearTapTarget();
+            } else {
+              player.tapStuckFrames = 0;
+            }
+          }
           // 走進四個校門出口區就直接觸發，不必點擊或對準方向
           if (tryLeaveCampus()) return;
           if (dx > 0.15) player.facing = 1;
