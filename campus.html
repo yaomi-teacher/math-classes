@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.min.js"></script>
-  <link rel="stylesheet" href="./assets/shared.css?v=1.12.21" />
+  <link rel="stylesheet" href="./assets/shared.css?v=1.12.22" />
   <style>
     html, body {
       height: 100dvh;
@@ -134,7 +134,7 @@
     }
 
   </style>
-  <script defer src="./assets/site-version.js?v=1.12.21"></script>
+  <script defer src="./assets/site-version.js?v=1.12.22"></script>
 </head>
 <body>
   <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50 w-full h-full"></canvas>
@@ -319,9 +319,20 @@
     <div id="unit-play-card"
       class="yaomi-modal-card w-full max-w-xl h-[min(100dvh-56px,900px)] sm:h-[min(92dvh,900px)] flex flex-col anim-pop">
       <div class="yaomi-modal-bar">
-        <div class="flex items-center gap-1.5 min-w-0">
-          <span id="unit-play-emoji" aria-hidden="true">✏️</span>
-          <h2 id="unit-play-title" class="yaomi-modal-title">解題挑戰</h2>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span id="unit-play-emoji" aria-hidden="true">✏️</span>
+            <h2 id="unit-play-title" class="yaomi-modal-title">解題挑戰</h2>
+          </div>
+          <p id="unit-play-sub" class="text-sm font-bold text-[#8A5A32] truncate" hidden></p>
+        </div>
+        <div id="unit-play-nav" hidden
+          class="inline-flex items-center rounded-full bg-[#6B3A18] text-[#FFE8A3] text-sm font-black shrink-0 tabular-nums overflow-hidden">
+          <button id="unit-play-prev" type="button" aria-label="上一題"
+            class="px-2.5 min-h-[40px] hover:bg-white/10 cursor-pointer disabled:opacity-35">‹</button>
+          <span id="unit-play-progress" class="px-1 select-none">1 / 1</span>
+          <button id="unit-play-next" type="button" aria-label="下一題"
+            class="px-2.5 min-h-[40px] hover:bg-white/10 cursor-pointer">›</button>
         </div>
         <button id="btn-close-unit-play" type="button" class="yaomi-modal-x" aria-label="關閉">✕</button>
       </div>
@@ -339,9 +350,9 @@
     </div>
   </div>
 
-  <script src="./assets/shared-kit.js?v=1.12.21"></script>
-  <script src="./assets/gate-puzzles.js?v=1.12.21"></script>
-  <script src="./assets/stray-kittens.js?v=1.12.21"></script>
+  <script src="./assets/shared-kit.js?v=1.12.22"></script>
+  <script src="./assets/gate-puzzles.js?v=1.12.22"></script>
+  <script src="./assets/stray-kittens.js?v=1.12.22"></script>
   <script>
     (async function () {
       'use strict';
@@ -351,7 +362,7 @@
       const Confetti = MathKit.createConfetti('confetti-canvas');
 
       // 進村莊時先把解題頁腳本載進隱藏 iframe，按「幫忙解題」才不用等整頁重抓
-      const PLAY_SHELL = './units/play.html?embed=1&from=campus&warm=1&v=1.12.21';
+      const PLAY_SHELL = './units/play.html?embed=1&from=campus&warm=1&v=1.12.22';
       let unitPlayReady = false;
       const earlyFrame = document.getElementById('unit-play-frame');
       if (earlyFrame) earlyFrame.src = PLAY_SHELL;
@@ -2723,10 +2734,11 @@
         const emojiEl = document.getElementById('unit-play-emoji');
         if (titleEl) titleEl.textContent = (meta && meta.title) || '解題挑戰';
         if (emojiEl) emojiEl.textContent = (meta && meta.emoji) || '✏️';
+        applyMissionHud({ visible: false });
 
         const url = new URL(href, window.location.href);
         url.searchParams.set('embed', '1');
-        url.searchParams.set('v', '1.12.21');
+        url.searchParams.set('v', '1.12.22');
         if (!url.searchParams.get('from')) url.searchParams.set('from', 'campus');
         const nextSrc = url.pathname + url.search + url.hash;
 
@@ -2816,10 +2828,47 @@
           closeUnitPlay();
         }
       });
+      function applyMissionHud(data) {
+        const sub = document.getElementById('unit-play-sub');
+        const nav = document.getElementById('unit-play-nav');
+        const prog = document.getElementById('unit-play-progress');
+        const prev = document.getElementById('unit-play-prev');
+        const next = document.getElementById('unit-play-next');
+        if (!data || !data.visible) {
+          if (sub) { sub.textContent = ''; sub.hidden = true; }
+          if (nav) nav.hidden = true;
+          return;
+        }
+        const bits = [data.zone, data.chapter].filter(Boolean);
+        if (sub) {
+          sub.textContent = bits.join(' · ');
+          sub.hidden = bits.length === 0;
+        }
+        if (nav) nav.hidden = false;
+        if (prog) prog.textContent = `${data.index} / ${data.total}`;
+        if (prev) prev.disabled = !!data.isFirst;
+        if (next) {
+          next.textContent = data.isLast ? '🏆' : '›';
+          next.setAttribute('aria-label', data.isLast ? '完成' : '下一題');
+        }
+      }
+
+      function navMission(dir) {
+        if (!unitPlayFrame || !unitPlayFrame.contentWindow) return;
+        MathKit.SoundFX.click();
+        unitPlayFrame.contentWindow.postMessage({ type: 'yaomi-mission-nav', dir }, '*');
+      }
+      document.getElementById('unit-play-prev').addEventListener('click', () => navMission(-1));
+      document.getElementById('unit-play-next').addEventListener('click', () => navMission(1));
+
       window.addEventListener('message', (ev) => {
         if (!ev || !ev.data) return;
         if (ev.data.type === 'yaomi-close-unit' || ev.data.type === 'yaomi-unit-done') {
           closeUnitPlay();
+          return;
+        }
+        if (ev.data.type === 'yaomi-mission-hud' && unitPlayFrame && ev.source === unitPlayFrame.contentWindow) {
+          applyMissionHud(ev.data);
         }
       });
 

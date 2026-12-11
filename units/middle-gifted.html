@@ -18,7 +18,7 @@
     })();
   </script>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="../assets/shared.css?v=1.12.21" />
+  <link rel="stylesheet" href="../assets/shared.css?v=1.12.22" />
   <style>
     #main-card.story-card {
       border: 7px solid #7C471E;
@@ -59,7 +59,7 @@
       background-color: #FFFBEB !important;
     }
   </style>
-  <script defer src="../assets/site-version.js?v=1.12.21"></script>
+  <script defer src="../assets/site-version.js?v=1.12.22"></script>
 </head>
 <body class="min-h-screen m-0 p-0 antialiased selection:bg-amber-200 selection:text-amber-950">
   <!-- Confetti Canvas -->
@@ -691,6 +691,28 @@
     /* =====================================================================
        7. MAIN RENDER DISPATCHER
        ===================================================================== */
+    function postGiftedHud() {
+      if (!GIFTED_EMBED || !window.parent) return;
+      if (!state || state.screen !== 'mission' || !MISSIONS[state.missionIdx]) {
+        try { window.parent.postMessage({ type: 'yaomi-mission-hud', visible: false }, '*'); } catch (_) {}
+        return;
+      }
+      const m = MISSIONS[state.missionIdx];
+      const ch = getChapter(m.chapter);
+      try {
+        window.parent.postMessage({
+          type: 'yaomi-mission-hud',
+          visible: true,
+          zone: '中年級資優',
+          chapter: ch ? `${ch.badgeIcon} ${ch.name}` : '',
+          index: state.missionIdx + 1,
+          total: MISSIONS.length,
+          isFirst: state.missionIdx === 0,
+          isLast: state.missionIdx === MISSIONS.length - 1
+        }, '*');
+      } catch (_) {}
+    }
+
     function render() {
       updateHUD();
       const card = document.getElementById('main-card');
@@ -701,6 +723,7 @@
       } else {
         renderMission(card, MISSIONS[state.missionIdx]);
       }
+      postGiftedHud();
     }
 
     /* ---------- COVER SCREEN (Faithful to 可可烘焙屋開張！) ---------- */
@@ -882,12 +905,13 @@
               ${bearSVG(state.bearMood, 60)}
             </div>
             <div class="min-w-0 flex-1 space-y-1">
+              ${GIFTED_EMBED ? '' : `
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="px-2.5 py-0.5 rounded-full bg-[#7A3B08] text-white text-xs font-extrabold">
                   第 ${state.missionIdx + 1} / ${MISSIONS.length} 題
                 </span>
                 <span class="text-sm font-extrabold text-amber-700">${ch.badgeIcon} ${ch.name}</span>
-              </div>
+              </div>`}
               <p class="text-base sm:text-lg font-extrabold text-[#5C3310] leading-relaxed pt-0.5">${m.prompt}</p>
             </div>
           </div>
@@ -1840,6 +1864,16 @@
       }
     });
 
+    window.addEventListener('message', (ev) => {
+      const data = ev.data || {};
+      if (!GIFTED_EMBED || data.type !== 'yaomi-mission-nav' || !state || state.screen !== 'mission') return;
+      if (data.dir < 0 && state.missionIdx > 0) goToMission(state.missionIdx - 1);
+      else if (data.dir > 0) {
+        if (state.missionIdx < MISSIONS.length - 1) goToMission(state.missionIdx + 1);
+        else showVictoryScreen();
+      }
+    });
+
     // Initial load：校園彈窗直接進題，不先停在「開始探險」
     loadGiftedProgress();
     if (GIFTED_EMBED) {
@@ -1850,7 +1884,7 @@
       render();
     }
   </script>
-  <script src="../assets/shared-kit.js?v=1.12.21"></script>
+  <script src="../assets/shared-kit.js?v=1.12.22"></script>
   <script>
     const giftedEmbed = new URLSearchParams(location.search).get('embed') === '1' && window.parent && window.parent !== window;
     if (!giftedEmbed && window.MathKit && MathKit.VillageBGM) {

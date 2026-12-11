@@ -19,7 +19,7 @@
     })();
   </script>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="../assets/shared.css?v=1.12.21" />
+  <link rel="stylesheet" href="../assets/shared.css?v=1.12.22" />
   <style>
     body.play-portal {
       background: #1B222C;
@@ -124,7 +124,7 @@
       background-color: #FFFBEB !important;
     }
   </style>
-  <script defer src="../assets/site-version.js?v=1.12.21"></script>
+  <script defer src="../assets/site-version.js?v=1.12.22"></script>
 </head>
 <body class="play-portal min-h-[100dvh] m-0 p-0 antialiased selection:bg-amber-200 selection:text-amber-950">
   <!-- 首頁同款滿版手繪校園背景與溫潤遮罩 -->
@@ -202,7 +202,7 @@
     </div>
   </div>
 
-  <script src="../assets/shared-kit.js?v=1.12.21"></script>
+  <script src="../assets/shared-kit.js?v=1.12.22"></script>
   <script src="../assets/zhuyin-low.js?v=20261208u"></script>
   <script src="../assets/visuals.js?v=20261210a"></script>
   <script src="../assets/units-early.js?v=20261208k"></script>
@@ -441,12 +441,35 @@
         render();
       }
 
+      function postMissionHud() {
+        if (!isEmbed || !window.parent) return;
+        if (!state || state.screen !== 'mission' || !MISSIONS[state.missionIdx]) {
+          try { window.parent.postMessage({ type: 'yaomi-mission-hud', visible: false }, '*'); } catch (_) {}
+          return;
+        }
+        const m = MISSIONS[state.missionIdx];
+        const vs = getUnitVillageScene();
+        try {
+          window.parent.postMessage({
+            type: 'yaomi-mission-hud',
+            visible: true,
+            zone: vs.zone,
+            chapter: m.chapter || '',
+            index: state.missionIdx + 1,
+            total: MISSIONS.length,
+            isFirst: state.missionIdx === 0,
+            isLast: state.missionIdx === MISSIONS.length - 1
+          }, '*');
+        } catch (_) {}
+      }
+
       function render() {
         updateHUD();
         const card = document.getElementById('main-card');
         if (state.screen === 'cover') renderCover(card);
         else if (state.screen === 'victory') renderVictory(card);
         else renderMission(card, MISSIONS[state.missionIdx]);
+        postMissionHud();
       }
 
       function getUnitVillageScene() {
@@ -720,23 +743,25 @@
         state.animateEnter = false;
         state.animateCheer = false;
 
-        card.innerHTML = `
-          <div class="space-y-3 sm:space-y-4 ${enterCls}">
-            <!-- 村莊木屋屋簷招牌列（整合切題箭頭，無多餘底部按鈕） -->
+        const roofBar = isEmbed ? '' : `
+            <!-- 村莊木屋屋簷招牌列（獨立頁才顯示；校園彈窗已併進外層標題） -->
             <div class="village-roof-bar -mx-3.5 -mt-4 sm:-mx-7 sm:-mt-6 px-3.5 sm:px-6 py-2 flex items-center justify-between gap-2">
               <button id="btn-roof-cover" type="button" title="回到單元封面" class="flex items-center gap-2 min-w-0 text-left cursor-pointer hover:opacity-85">
                 <img src="${vs.cottage}" alt="" class="w-9 h-9 object-contain shrink-0 drop-shadow-sm select-none" />
                 <div class="min-w-0 leading-tight">
-                  <div class="text-[11px] font-extrabold text-[#9A5B25] truncate">${vs.zone}</div>
+                  <div class="text-sm font-extrabold text-[#9A5B25] truncate">${vs.zone}</div>
                   <div class="text-sm font-black text-[#5C3310] truncate">${UNIT.icon} ${fmt(m.chapter)}</div>
                 </div>
               </button>
-              <div class="inline-flex items-center rounded-full bg-[#6B3A18] text-[#FFE8A3] text-xs font-black shrink-0 tabular-nums shadow-sm overflow-hidden">
+              <div class="inline-flex items-center rounded-full bg-[#6B3A18] text-[#FFE8A3] text-sm font-black shrink-0 tabular-nums shadow-sm overflow-hidden">
                 <button id="btn-roof-prev" type="button" aria-label="上一題" ${isFirst ? 'disabled' : ''} class="px-2 py-1.5 hover:bg-white/10 cursor-pointer ${isFirst ? 'opacity-35 cursor-default' : ''}">‹</button>
                 <span class="px-1.5 select-none">${state.missionIdx + 1} / ${MISSIONS.length}</span>
                 <button id="btn-roof-next" type="button" aria-label="下一題" class="px-2 py-1.5 hover:bg-white/10 cursor-pointer">${isLast ? '🏆' : '›'}</button>
               </div>
-            </div>
+            </div>`;
+        card.innerHTML = `
+          <div class="space-y-3 sm:space-y-4 ${enterCls}">
+            ${roofBar}
 
             <!-- 可可題目導引（手機直式清晰大字） -->
             <div class="flex items-start gap-3 bg-[#FFF9E8] border-2 border-[#F2D9AA] rounded-2xl p-3.5 sm:p-4">
@@ -1038,6 +1063,13 @@
       window.addEventListener('message', (ev) => {
         const data = ev.data || {};
         if (data.type === 'yaomi-open-unit' && data.unit) beginUnit(data.unit);
+        else if (data.type === 'yaomi-mission-nav' && state && state.screen === 'mission') {
+          if (data.dir < 0 && state.missionIdx > 0) goToMission(state.missionIdx - 1);
+          else if (data.dir > 0) {
+            if (state.missionIdx < MISSIONS.length - 1) goToMission(state.missionIdx + 1);
+            else showVictory();
+          }
+        }
       });
       if (isEmbed) {
         try { window.parent.postMessage({ type: 'yaomi-play-ready' }, '*'); } catch (_) {}
