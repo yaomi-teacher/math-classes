@@ -18,7 +18,7 @@
     })();
   </script>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="../assets/shared.css?v=1.12.30" />
+  <link rel="stylesheet" href="../assets/shared.css?v=1.12.31" />
   <style>
     #main-card.story-card {
       border: 7px solid #7C471E;
@@ -59,7 +59,7 @@
       background-color: #FFFBEB !important;
     }
   </style>
-  <script defer src="../assets/site-version.js?v=1.12.30"></script>
+  <script defer src="../assets/site-version.js?v=1.12.31"></script>
 </head>
 <body class="min-h-screen m-0 p-0 antialiased selection:bg-amber-200 selection:text-amber-950">
   <!-- Confetti Canvas -->
@@ -952,8 +952,8 @@
           ${isSolved ? `
             <div class="text-center pt-1">
               <button id="btn-go-next-mission" type="button"
-                class="btn-green-3d px-9 py-3 rounded-full text-lg font-black cursor-pointer">
-                ${state.missionIdx === MISSIONS.length - 1 ? '🏆 領取數學大師勳章！' : '下一題出發 →'}
+                class="btn-green-3d px-8 py-3 rounded-full text-base font-black cursor-pointer whitespace-nowrap">
+                ${state.missionIdx === MISSIONS.length - 1 ? '領取勳章' : '下一題'}
               </button>
             </div>
           ` : ''}
@@ -1884,7 +1884,7 @@
       render();
     }
   </script>
-  <script src="../assets/shared-kit.js?v=1.12.30"></script>
+  <script src="../assets/shared-kit.js?v=1.12.31"></script>
   <script>
     const giftedEmbed = new URLSearchParams(location.search).get('embed') === '1' && window.parent && window.parent !== window;
     if (!giftedEmbed && window.MathKit && MathKit.VillageBGM) {

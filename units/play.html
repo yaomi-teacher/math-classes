@@ -19,7 +19,7 @@
     })();
   </script>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="../assets/shared.css?v=1.12.30" />
+  <link rel="stylesheet" href="../assets/shared.css?v=1.12.31" />
   <style>
     body.play-portal {
       background: #1B222C;
@@ -124,7 +124,7 @@
       background-color: #FFFBEB !important;
     }
   </style>
-  <script defer src="../assets/site-version.js?v=1.12.30"></script>
+  <script defer src="../assets/site-version.js?v=1.12.31"></script>
 </head>
 <body class="play-portal min-h-[100dvh] m-0 p-0 antialiased selection:bg-amber-200 selection:text-amber-950">
   <!-- 首頁同款滿版手繪校園背景與溫潤遮罩 -->
@@ -202,7 +202,7 @@
     </div>
   </div>
 
-  <script src="../assets/shared-kit.js?v=1.12.30"></script>
+  <script src="../assets/shared-kit.js?v=1.12.31"></script>
   <script src="../assets/zhuyin-low.js?v=20261208u"></script>
   <script src="../assets/visuals.js?v=20261210a"></script>
   <script src="../assets/units-early.js?v=20261208k"></script>
@@ -798,12 +798,12 @@
             </div>
 
             ${isSolved ? `
-              <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
-                <button id="btn-retry-one" type="button" class="btn-cream px-5 py-3 rounded-full text-base font-extrabold cursor-pointer">
-                  🔄 重新挑戰這題
+              <div class="grid grid-cols-2 gap-2.5 pt-1">
+                <button id="btn-retry-one" type="button" class="btn-cream px-4 py-3 rounded-full text-base font-extrabold cursor-pointer whitespace-nowrap">
+                  再練一次
                 </button>
-                <button id="btn-go-next" type="button" class="btn-green-3d px-8 py-3 rounded-full text-lg font-black cursor-pointer">
-                  ${state.missionIdx === MISSIONS.length - 1 ? `🏆 領取「${UNIT.badgeName}」！` : '下一題出發 →'}
+                <button id="btn-go-next" type="button" class="btn-green-3d px-4 py-3 rounded-full text-base font-black cursor-pointer whitespace-nowrap">
+                  ${state.missionIdx === MISSIONS.length - 1 ? '領取勳章' : '下一題'}
                 </button>
               </div>
             ` : ''}
