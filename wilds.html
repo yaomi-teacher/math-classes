@@ -1,0 +1,1580 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>城外大原野｜可可數學探險學院</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐱</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.min.js"></script>
+  <link rel="stylesheet" href="./assets/shared.css?v=1.13.0" />
+  <style>
+    html, body {
+      width: 100%; height: 100dvh; margin: 0; padding: 0;
+      overflow: hidden; background: #6A9A49;
+      overscroll-behavior: none; user-select: none; -webkit-user-select: none;
+      font-family: 'Noto Sans TC', system-ui, sans-serif;
+    }
+    #world-viewport {
+      position: fixed; inset: 0; width: 100vw; height: 100dvh;
+      overflow: hidden; touch-action: none; background: #7EB356;
+    }
+    #world-viewport canvas.pixi-stage {
+      position: absolute; inset: 0; width: 100% !important; height: 100% !important;
+      display: block; touch-action: none;
+    }
+    .hud-pill {
+      background: rgba(25, 36, 28, 0.72);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(255, 245, 220, 0.36);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25);
+      color: #FFFDF7;
+    }
+    #minimap-box {
+      background: rgba(24, 34, 24, 0.78);
+      border: 2px solid rgba(255, 245, 215, 0.55);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    #roblox-jump-ring {
+      position: fixed;
+      right: max(18px, env(safe-area-inset-right));
+      bottom: max(22px, env(safe-area-inset-bottom));
+      width: 68px; height: 68px; border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.24);
+      border: 2.5px solid rgba(255, 255, 255, 0.65);
+      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.22);
+      color: #FFFFFF; font-size: 26px; font-weight: 900;
+      display: flex; align-items: center; justify-content: center;
+      z-index: 25; touch-action: none; transition: transform 0.1s ease, opacity 0.2s ease;
+    }
+    #roblox-jump-ring:active { transform: scale(0.92); background: rgba(255, 255, 255, 0.38); }
+    @media (hover: hover) and (pointer: fine) {
+      #roblox-jump-ring { display: none !important; }
+    }
+    .dlg-backdrop {
+      position: fixed; inset: 0; z-index: 40;
+      background: rgba(20, 30, 40, 0.52);
+      backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+      display: flex; align-items: flex-end; justify-content: center;
+      padding: 16px 14px max(18px, env(safe-area-inset-bottom));
+    }
+    .dlg-backdrop.hidden { display: none !important; }
+    .dlg-panel {
+      position: relative; width: 100%; max-width: 520px;
+      background: #FFFDF7; border: 4px solid #7A3B08; border-radius: 26px;
+      box-shadow: 0 18px 46px rgba(20, 14, 6, 0.42);
+      padding: 18px 18px 16px;
+    }
+    .dlg-portrait-float {
+      position: absolute; top: -54px; left: 10px;
+      width: 96px; height: 96px; object-fit: contain;
+      filter: drop-shadow(0 6px 10px rgba(45, 24, 6, 0.32));
+      pointer-events: none; user-select: none;
+    }
+    .dlg-actions {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px;
+    }
+    .dlg-choice {
+      min-height: 48px; border-radius: 9999px; font-size: 16px; font-weight: 900;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .btn-honey {
+      background: linear-gradient(180deg, #FFD86B 0%, #FBBF24 100%);
+      border: 2.5px solid #8A4A10; color: #3D1F05;
+      box-shadow: 0 4px 0 #8A4A10;
+    }
+    .btn-honey:active { transform: translateY(2px); box-shadow: 0 2px 0 #8A4A10; }
+    .btn-danger-3d {
+      background: linear-gradient(180deg, #FB7185 0%, #E11D48 100%);
+      border: 2.5px solid #881337; color: #FFFFFF;
+      box-shadow: 0 4px 0 #881337;
+    }
+    .btn-danger-3d:active { transform: translateY(2px); box-shadow: 0 2px 0 #881337; }
+    @keyframes wildBounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      45% { transform: translateY(-10px) scale(1.05); }
+    }
+    .anim-wild-cheer { animation: wildBounce 0.72s ease-in-out infinite; }
+    @keyframes dizzySpin {
+      0%, 100% { transform: rotate(-6deg) translateY(0); }
+      50% { transform: rotate(6deg) translateY(-4px); }
+    }
+    .anim-dizzy { animation: dizzySpin 0.55s ease-in-out infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      .anim-wild-cheer, .anim-dizzy { animation: none !important; }
+    }
+  </style>
+  <script defer src="./assets/site-version.js?v=1.13.0"></script>
+</head>
+<body>
+  <div id="world-viewport">
+    <!-- 頂部 HUD：左側地點牌＋返城鈕，右側雷達小地圖＋背包 -->
+    <div class="fixed top-0 left-0 right-0 z-20 px-3 pt-[max(10px,env(safe-area-inset-top))] flex items-start justify-between gap-2 pointer-events-none">
+      <div class="flex flex-col gap-1.5 items-start pointer-events-auto">
+        <div id="zone-pill" class="hud-pill rounded-full px-3.5 py-1.5 flex items-center gap-2 text-sm sm:text-[15px] font-black">
+          <span id="zone-name">城外大原野</span>
+          <span id="dex-count" class="px-2 py-0.5 rounded-full bg-amber-400 text-[#3B1D04] text-xs font-black tabular-nums">0 / 8</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <a id="btn-back-campus" href="./campus.html?gate=west"
+            class="hud-pill rounded-full px-3 py-1.5 text-sm font-extrabold hover:bg-black/75 transition">
+            回可可校園
+          </a>
+          <button id="btn-bgm-toggle" type="button" aria-label="切換背景音樂"
+            class="hud-pill rounded-full w-9 h-9 flex items-center justify-center text-sm font-black cursor-pointer">
+            ♪
+          </button>
+        </div>
+      </div>
+
+      <div class="flex flex-col items-end gap-1.5 pointer-events-auto">
+        <div id="minimap-box" class="w-[104px] sm:w-[126px] cursor-pointer" title="點開動物夥伴圖鑑與背包">
+          <canvas id="minimap-canvas" width="126" height="82" class="block w-full h-auto"></canvas>
+          <div class="bg-[#213022] px-2 py-1 text-[12px] font-black text-[#FFE8A3] flex items-center justify-between">
+            <span>夥伴圖鑑</span>
+            <span id="bag-follow-count" class="tabular-nums">0/5</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 底部提示條（手機避開右下跳躍環，不重疊） -->
+    <div id="wild-hint" class="fixed left-1/2 -translate-x-1/2 bottom-[98px] sm:bottom-5 z-10 pointer-events-none transition-opacity duration-500">
+      <div class="hud-pill rounded-full px-4 py-1.5 text-xs sm:text-sm font-extrabold whitespace-nowrap">
+        靠近野生動物，贏小遊戲就能收服！
+      </div>
+    </div>
+
+    <!-- 右手跳躍環（觸控裝置） -->
+    <button id="roblox-jump-ring" type="button" aria-label="跳躍">↑</button>
+  </div>
+
+  <!-- 1. 動物遭遇對話框（有資格：選擇接受挑戰或先逃開） -->
+  <div id="encounter-dialog" class="dlg-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="dlg-panel">
+      <img id="enc-portrait" class="dlg-portrait-float" alt="" />
+      <div class="pl-[96px] min-h-[42px] flex items-center justify-between gap-2">
+        <div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span id="enc-name" class="text-lg font-black text-[#4A2002]"></span>
+            <span id="enc-rarity" class="px-2 py-0.5 rounded-full text-xs font-black"></span>
+          </div>
+          <div id="enc-game-label" class="text-xs font-extrabold text-[#8A5A32]"></div>
+        </div>
+        <button id="enc-close" type="button" class="w-9 h-9 rounded-full border border-[#DFC59A] bg-[#FFF8E6] text-[#5C3310] font-black cursor-pointer shrink-0">✕</button>
+      </div>
+      <p id="enc-text" class="mt-3 text-[15px] sm:text-base font-bold text-[#4A2002] leading-relaxed"></p>
+      <div class="dlg-actions">
+        <button id="enc-flee" type="button" class="dlg-choice btn-cream">先逃開</button>
+        <button id="enc-fight" type="button" class="dlg-choice btn-honey">接受挑戰</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. 資格不足・緊張逃跑挑戰彈窗（跑不掉會受傷傳送回城！） -->
+  <div id="escape-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#141E28]/70 backdrop-blur-sm" role="dialog" aria-modal="true">
+    <div class="yaomi-modal-card w-full max-w-md relative overflow-hidden">
+      <div class="yaomi-modal-bar">
+        <div class="yaomi-modal-title">危險！遇到稀有動物</div>
+      </div>
+      <div id="escape-body" class="p-4 sm:p-5 space-y-3.5 text-center"></div>
+    </div>
+  </div>
+
+  <!-- 3. 小遊戲挑戰彈窗（咖啡色框＋✕） -->
+  <div id="minigame-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-2 sm:p-4 bg-[#141E28]/70 backdrop-blur-sm" role="dialog" aria-modal="true">
+    <div class="yaomi-modal-card w-full max-w-xl h-[min(90dvh,760px)] flex flex-col overflow-hidden">
+      <div class="yaomi-modal-bar shrink-0">
+        <div id="mg-title" class="yaomi-modal-title truncate">小遊戲挑戰</div>
+        <button id="mg-close" type="button" class="yaomi-modal-x" aria-label="關閉">✕</button>
+      </div>
+      <iframe id="mg-frame" title="收服小遊戲" class="w-full flex-1 border-0 bg-[#FFFDF7]"></iframe>
+    </div>
+  </div>
+
+  <!-- 4. 收服成功慶祝彈窗（含煙火特效） -->
+  <div id="capture-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#141E28]/65 backdrop-blur-sm" role="dialog" aria-modal="true">
+    <div class="yaomi-modal-card w-full max-w-md relative z-10">
+      <div class="yaomi-modal-bar">
+        <div id="cap-bar-title" class="yaomi-modal-title">收服成功！</div>
+        <button id="cap-close" type="button" class="yaomi-modal-x" aria-label="關閉">✕</button>
+      </div>
+      <div class="p-5 space-y-3.5 text-center">
+        <div class="bg-[#FFF8E6] border-2 border-[#F0D5A3] rounded-2xl p-5 flex flex-col items-center gap-2.5">
+          <img id="cap-img" alt="" class="w-32 h-32 object-contain anim-wild-cheer select-none" />
+          <div class="flex items-center gap-1.5 justify-center flex-wrap">
+            <span id="cap-name" class="text-xl font-black text-[#4A2002]"></span>
+            <span id="cap-badge" class="px-2.5 py-0.5 rounded-full text-xs font-black"></span>
+          </div>
+          <p id="cap-thanks" class="text-[15px] sm:text-base font-bold text-[#6E4420] leading-relaxed"></p>
+        </div>
+        <button id="cap-done" type="button" class="btn-green-3d w-full py-3 rounded-full text-base font-black cursor-pointer">
+          帶著新夥伴繼續探險！
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. 背包與動物夥伴圖鑑彈窗 -->
+  <div id="bag-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-[#141E28]/65 backdrop-blur-sm" role="dialog" aria-modal="true">
+    <div class="yaomi-modal-card w-full max-w-lg max-h-[88dvh] flex flex-col overflow-hidden">
+      <div class="yaomi-modal-bar shrink-0">
+        <div class="yaomi-modal-title">動物夥伴圖鑑與背包</div>
+        <button id="bag-close" type="button" class="yaomi-modal-x" aria-label="關閉">✕</button>
+      </div>
+      <div class="overflow-y-auto p-4 space-y-4">
+        <div id="wild-pokedex-slot"></div>
+        <div class="grid grid-cols-2 gap-2.5 pt-1 border-t border-[#EEDAB6]">
+          <button id="btn-bag-sound" type="button" class="btn-cream py-2.5 px-3 rounded-full text-sm font-black cursor-pointer">音效：開</button>
+          <a id="bag-back-campus" href="./campus.html?gate=west" class="btn-amber-3d py-2.5 px-3 rounded-full text-sm font-black text-center">返回可可校園</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./assets/shared-kit.js?v=1.13.0"></script>
+  <script src="./assets/wild-companions.js?v=1.13.0"></script>
+  <script>
+    (async () => {
+      'use strict';
+
+      const WC = window.WildCompanions;
+      const ANIMALS = WC.WILD_ANIMALS;
+      const WORLD_W = 3456;
+      const WORLD_H = 2268;
+
+      // 中央城牆（可可數學村）範圍與四座返城大門
+      const WALL = { x1: 1120, y1: 820, x2: 1820, y2: 1380 };
+      const RETURN_GATES = [
+        { id: 'west',  label: '西門・回可可校園', x: WALL.x1, y: 1100, spawnX: WALL.x1 - 92, spawnY: 1100, dir: 'w' },
+        { id: 'east',  label: '東門・回可可校園', x: WALL.x2, y: 1100, spawnX: WALL.x2 + 92, spawnY: 1100, dir: 'e' },
+        { id: 'north', label: '北門・回可可校園', x: 1470, y: WALL.y1, spawnX: 1470, spawnY: WALL.y1 - 88, dir: 'n' },
+        { id: 'south', label: '南門・回可可校園', x: 1470, y: WALL.y2, spawnX: 1470, spawnY: WALL.y2 + 94, dir: 's' }
+      ];
+
+      const params = new URLSearchParams(location.search);
+      const fromGateId = ['west', 'east', 'north', 'south'].includes(params.get('from')) ? params.get('from') : 'west';
+      const entryGate = RETURN_GATES.find(g => g.id === fromGateId) || RETURN_GATES[0];
+
+      document.getElementById('btn-back-campus').href = `./campus.html?gate=${fromGateId}`;
+      document.getElementById('bag-back-campus').href = `./campus.html?gate=${fromGateId}`;
+
+      if (window.YaomiAnalytics) {
+        window.YaomiAnalytics.track('原野-進入原野', { 入口城門: fromGateId });
+      }
+
+      // 溪流座標（右側黃金草原與高台之間）
+      const STREAM_PTS = [
+        [2180, -40], [2130, 380], [2175, 860], [2145, 1340], [2200, 1820], [2250, 2320]
+      ];
+      const STREAM_HALF_W = 54;
+      const STREAM_BRIDGES = [
+        { y: 620, halfH: 64 },
+        { y: 1580, halfH: 64 }
+      ];
+      function getStreamX(y) {
+        for (let i = 0; i < STREAM_PTS.length - 1; i++) {
+          const [x1, y1] = STREAM_PTS[i];
+          const [x2, y2] = STREAM_PTS[i + 1];
+          if (y >= y1 && y <= y2) return x1 + (x2 - x1) * ((y - y1) / (y2 - y1 || 1));
+        }
+        return STREAM_PTS[0][0];
+      }
+
+      // 玩家狀態
+      const player = {
+        x: entryGate.spawnX,
+        y: entryGate.spawnY,
+        z: 0, vz: 0,
+        speed: 6.5,
+        facing: fromGateId === 'west' ? -1 : 1,
+        walkPhase: 0,
+        moving: false,
+        invulnUntil: Date.now() + 2000,
+        gateReadyAt: Date.now() + 1600,
+        tapTarget: null,
+        tapPath: [],
+        tapStuckFrames: 0,
+        lastDustAt: 0
+      };
+      const trail = [];
+      for (let i = 0; i < 160; i++) trail.push({ x: player.x - player.facing * Math.min(i * 2.6, 220), y: player.y + 6, facing: player.facing });
+
+      let modalLocked = false;
+      let activeEncounter = null;
+      let activeChallengeAnimal = null;
+      let escapeTimerId = null;
+      let stopCaptureFireworks = () => {};
+
+      function nearestGateId(x, y) {
+        let best = RETURN_GATES[0], bestD = Infinity;
+        for (const g of RETURN_GATES) {
+          const d = Math.hypot(x - g.x, y - g.y);
+          if (d < bestD) { bestD = d; best = g; }
+        }
+        return best.id;
+      }
+
+      // 碰撞與輕量 A* 尋路
+      function resolveCollisions() {
+        player.x = Math.max(64, Math.min(WORLD_W - 64, player.x));
+        player.y = Math.max(110, Math.min(WORLD_H - 64, player.y));
+
+        // 中央城牆
+        const pad = 22;
+        if (player.x > WALL.x1 - pad && player.x < WALL.x2 + pad && player.y > WALL.y1 - pad && player.y < WALL.y2 + pad) {
+          const dl = Math.abs(player.x - (WALL.x1 - pad));
+          const dr = Math.abs((WALL.x2 + pad) - player.x);
+          const dt = Math.abs(player.y - (WALL.y1 - pad));
+          const db = Math.abs((WALL.y2 + pad) - player.y);
+          const m = Math.min(dl, dr, dt, db);
+          if (m === dl) player.x = WALL.x1 - pad;
+          else if (m === dr) player.x = WALL.x2 + pad;
+          else if (m === dt) player.y = WALL.y1 - pad;
+          else player.y = WALL.y2 + pad;
+        }
+
+        // 東側小溪（石橋處可通行）
+        const sx = getStreamX(player.y);
+        const onBridge = STREAM_BRIDGES.some(b => Math.abs(player.y - b.y) <= b.halfH - 6);
+        if (!onBridge) {
+          const dx = player.x - sx;
+          if (Math.abs(dx) < STREAM_HALF_W + 10) {
+            player.x = sx + (dx >= 0 ? STREAM_HALF_W + 11 : -(STREAM_HALF_W + 11));
+          }
+        }
+      }
+
+      const NAV_CELL = 36;
+      const NAV_COLS = Math.ceil(WORLD_W / NAV_CELL);
+      const NAV_ROWS = Math.ceil(WORLD_H / NAV_CELL);
+      const NAV_TOTAL = NAV_COLS * NAV_ROWS;
+      const NAV_DIRS = [
+        [1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1],
+        [1, 1, 1.414], [1, -1, 1.414], [-1, 1, 1.414], [-1, -1, 1.414]
+      ];
+      function isPointWalkable(x, y) {
+        if (x < 70 || x > WORLD_W - 70 || y < 118 || y > WORLD_H - 70) return false;
+        if (x > WALL.x1 - 28 && x < WALL.x2 + 28 && y > WALL.y1 - 28 && y < WALL.y2 + 28) return false;
+        const sx = getStreamX(y);
+        const onBridge = STREAM_BRIDGES.some(b => Math.abs(y - b.y) <= b.halfH - 12);
+        if (!onBridge && Math.abs(x - sx) < STREAM_HALF_W + 16) return false;
+        return true;
+      }
+      function isSegmentClear(x1, y1, x2, y2) {
+        const dist = Math.hypot(x2 - x1, y2 - y1);
+        const steps = Math.max(1, Math.ceil(dist / 16));
+        for (let i = 1; i <= steps; i++) {
+          const t = i / steps;
+          if (!isPointWalkable(x1 + (x2 - x1) * t, y1 + (y2 - y1) * t)) return false;
+        }
+        return true;
+      }
+      const navGrid = new Uint8Array(NAV_TOTAL);
+      for (let r = 0; r < NAV_ROWS; r++) {
+        for (let c = 0; c < NAV_COLS; c++) {
+          if (isPointWalkable(c * NAV_CELL + NAV_CELL * 0.5, r * NAV_CELL + NAV_CELL * 0.5)) {
+            navGrid[r * NAV_COLS + c] = 1;
+          }
+        }
+      }
+      function nearestWalkableCell(col, row) {
+        const c0 = Math.max(0, Math.min(NAV_COLS - 1, col));
+        const r0 = Math.max(0, Math.min(NAV_ROWS - 1, row));
+        if (navGrid[r0 * NAV_COLS + c0]) return r0 * NAV_COLS + c0;
+        for (let rad = 1; rad <= 12; rad++) {
+          let best = -1, bestD2 = Infinity;
+          for (let r = Math.max(0, r0 - rad); r <= Math.min(NAV_ROWS - 1, r0 + rad); r++) {
+            for (let c = Math.max(0, c0 - rad); c <= Math.min(NAV_COLS - 1, c0 + rad); c++) {
+              const idx = r * NAV_COLS + c;
+              if (!navGrid[idx]) continue;
+              const d2 = (c - c0) ** 2 + (r - r0) ** 2;
+              if (d2 < bestD2) { bestD2 = d2; best = idx; }
+            }
+          }
+          if (best !== -1) return best;
+        }
+        return -1;
+      }
+      function findWalkPath(sx, sy, rawGx, rawGy) {
+        const gx = Math.max(70, Math.min(WORLD_W - 70, rawGx));
+        const gy = Math.max(118, Math.min(WORLD_H - 70, rawGy));
+        if (isPointWalkable(gx, gy) && isSegmentClear(sx, sy, gx, gy)) return [{ x: gx, y: gy }];
+        const sIdx = nearestWalkableCell(Math.floor(sx / NAV_CELL), Math.floor(sy / NAV_CELL));
+        const gIdx = nearestWalkableCell(Math.floor(gx / NAV_CELL), Math.floor(gy / NAV_CELL));
+        if (sIdx < 0 || gIdx < 0) return [{ x: gx, y: gy }];
+        if (sIdx === gIdx) return [{ x: gx, y: gy }];
+
+        const gc = gIdx % NAV_COLS, gr = Math.floor(gIdx / NAV_COLS);
+        const gScore = new Float32Array(NAV_TOTAL).fill(1e9);
+        const came = new Int32Array(NAV_TOTAL).fill(-1);
+        const closed = new Uint8Array(NAV_TOTAL);
+        const hIdx = [], hF = [];
+        const push = (idx, f) => {
+          let i = hIdx.length; hIdx.push(idx); hF.push(f);
+          while (i > 0) {
+            const p = (i - 1) >> 1;
+            if (hF[p] <= f) break;
+            hIdx[i] = hIdx[p]; hF[i] = hF[p]; i = p;
+          }
+          hIdx[i] = idx; hF[i] = f;
+        };
+        const pop = () => {
+          const top = hIdx[0], li = hIdx.pop(), lf = hF.pop();
+          if (hIdx.length) {
+            let i = 0, n = hIdx.length;
+            while (true) {
+              let s = i, l = (i << 1) + 1, r = l + 1;
+              if (l < n && hF[l] < lf && (r >= n || hF[l] <= hF[r])) s = l;
+              else if (r < n && hF[r] < lf) s = r;
+              if (s === i) break;
+              hIdx[i] = hIdx[s]; hF[i] = hF[s]; i = s;
+            }
+            hIdx[i] = li; hF[i] = lf;
+          }
+          return top;
+        };
+        gScore[sIdx] = 0;
+        push(sIdx, Math.hypot(gc - (sIdx % NAV_COLS), gr - Math.floor(sIdx / NAV_COLS)));
+        let bestIdx = sIdx, bestD = Infinity, reached = false;
+        while (hIdx.length) {
+          const cur = pop();
+          if (closed[cur]) continue;
+          closed[cur] = 1;
+          if (cur === gIdx) { reached = true; bestIdx = cur; break; }
+          const cc = cur % NAV_COLS, cr = Math.floor(cur / NAV_COLS);
+          const hd = Math.hypot(gc - cc, gr - cr);
+          if (hd < bestD) { bestD = hd; bestIdx = cur; }
+          for (let d = 0; d < 8; d++) {
+            const nc = cc + NAV_DIRS[d][0], nr = cr + NAV_DIRS[d][1];
+            if (nc < 0 || nc >= NAV_COLS || nr < 0 || nr >= NAV_ROWS) continue;
+            const nIdx = nr * NAV_COLS + nc;
+            if (!navGrid[nIdx] || closed[nIdx]) continue;
+            if (NAV_DIRS[d][0] && NAV_DIRS[d][1] && (!navGrid[cr * NAV_COLS + nc] || !navGrid[nr * NAV_COLS + cc])) continue;
+            const ng = gScore[cur] + NAV_DIRS[d][2];
+            if (ng < gScore[nIdx]) {
+              gScore[nIdx] = ng; came[nIdx] = cur;
+              push(nIdx, ng + Math.hypot(gc - nc, gr - nr));
+            }
+          }
+        }
+        const raw = [];
+        for (let cur = bestIdx; cur !== -1; cur = came[cur]) {
+          raw.push({ x: (cur % NAV_COLS) * NAV_CELL + NAV_CELL * 0.5, y: Math.floor(cur / NAV_COLS) * NAV_CELL + NAV_CELL * 0.5 });
+        }
+        raw.reverse();
+        if (reached && isPointWalkable(gx, gy)) raw[raw.length - 1] = { x: gx, y: gy };
+        const pts = [];
+        let ax = sx, ay = sy, i = 0;
+        while (i < raw.length) {
+          let far = i;
+          for (let j = raw.length - 1; j > i; j--) {
+            if (isSegmentClear(ax, ay, raw[j].x, raw[j].y)) { far = j; break; }
+          }
+          const pt = raw[far];
+          pts.push(pt); ax = pt.x; ay = pt.y; i = far + 1;
+        }
+        return pts;
+      }
+      function setTapTarget(x, y) {
+        const p = findWalkPath(player.x, player.y, x, y);
+        player.tapPath = p;
+        player.tapTarget = p.length ? p[0] : null;
+        player.tapStuckFrames = 0;
+      }
+      function clearTapTarget() {
+        player.tapPath = [];
+        player.tapTarget = null;
+        player.tapStuckFrames = 0;
+      }
+
+      // 1. 初始化 PixiJS v8
+      const worldEl = document.getElementById('world-viewport');
+      const app = new PIXI.Application();
+      await app.init({
+        resizeTo: worldEl,
+        backgroundColor: 0x7EB356,
+        antialias: true,
+        resolution: Math.min(2, window.devicePixelRatio || 1),
+        autoDensity: true
+      });
+      app.canvas.classList.add('pixi-stage');
+      worldEl.insertBefore(app.canvas, worldEl.firstChild);
+
+      // 載入原野動物＋村莊樹木建築貼圖
+      const assetMap = {
+        cottage_bakery: './assets/village/cottage_bakery.webp',
+        cottage_belltower: './assets/village/cottage_belltower.webp',
+        cottage_terracotta: './assets/village/cottage_terracotta.webp',
+        tree_oak: './assets/village/tree_oak.webp',
+        tree_sakura: './assets/village/tree_sakura.webp',
+        tree_orange: './assets/village/tree_orange.webp',
+        tree_autumn_pine: './assets/village/tree_autumn_pine.webp',
+        tree_willow: './assets/village/tree_willow.webp',
+        prop_stone_bridge: './assets/village/prop_stone_bridge.webp'
+      };
+      for (const a of ANIMALS) assetMap['animal_' + a.id] = a.sprite;
+      const TEX = {};
+      await Promise.all(Object.entries(assetMap).map(async ([k, url]) => {
+        try { TEX[k] = await PIXI.Assets.load(url); } catch (_) {}
+      }));
+
+      // 2. 離屏繪製手繪水彩大原野地形（4 大生態區＋中央石牆村莊＋環狀步道＋東側小溪）
+      const bgC = document.createElement('canvas');
+      bgC.width = WORLD_W; bgC.height = WORLD_H;
+      const ctx = bgC.getContext('2d');
+
+      // 基礎草地底色（西深綠森林 → 中春草 → 東暖金草原）
+      const bgGrad = ctx.createLinearGradient(0, 0, WORLD_W, 0);
+      bgGrad.addColorStop(0, '#72A853');
+      bgGrad.addColorStop(0.32, '#8CC062');
+      bgGrad.addColorStop(0.62, '#99C767');
+      bgGrad.addColorStop(0.75, '#C4C86A');
+      bgGrad.addColorStop(1, '#DDBF6D');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+
+      // 四生態區柔和水彩暈染
+      const paintBlob = (x, y, rx, ry, color) => {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(1, ry / rx);
+        const g = ctx.createRadialGradient(0, 0, rx * 0.1, 0, 0, rx);
+        g.addColorStop(0, color);
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(0, 0, rx, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      };
+      paintBlob(1480, 360, 620, 290, 'rgba(182, 232, 138, 0.55)');   // 北花田
+      paintBlob(480, 1150, 560, 820, 'rgba(78, 134, 62, 0.35)');     // 西森林
+      paintBlob(1480, 1880, 640, 320, 'rgba(148, 206, 102, 0.48)');  // 南果林
+      paintBlob(2850, 1080, 720, 860, 'rgba(236, 198, 102, 0.52)');  // 東黃金草原
+
+      // 環狀原野泥土步道（連通四門與四大區域）
+      ctx.save();
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      const drawRoad = (pts, w) => {
+        ctx.beginPath();
+        pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+        ctx.strokeStyle = '#9C7B52'; ctx.lineWidth = w + 14; ctx.stroke();
+        ctx.strokeStyle = '#E6D3AA'; ctx.lineWidth = w; ctx.stroke();
+        ctx.strokeStyle = '#EFE1BF'; ctx.lineWidth = w - 16; ctx.stroke();
+      };
+      // 外環步道
+      drawRoad([[820, 560], [1470, 560], [2020, 620], [2440, 620], [2500, 1120], [2440, 1580], [2000, 1580], [1470, 1660], [820, 1660], [760, 1100], [820, 560]], 64);
+      // 四座城門支線
+      drawRoad([[WALL.x1 - 10, 1100], [760, 1100]], 64);
+      drawRoad([[WALL.x2 + 10, 1100], [2000, 1100], [2020, 620]], 58);
+      drawRoad([[2000, 1100], [2000, 1580]], 58);
+      drawRoad([[1470, WALL.y1 - 10], [1470, 560]], 64);
+      drawRoad([[1470, WALL.y2 + 10], [1470, 1660]], 64);
+      // 東部王者高台延伸道
+      drawRoad([[2500, 1120], [2960, 960]], 54);
+      ctx.restore();
+
+      // 東側小溪
+      ctx.save();
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.beginPath();
+      STREAM_PTS.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+      ctx.strokeStyle = '#C9B182'; ctx.lineWidth = STREAM_HALF_W * 2 + 22; ctx.stroke();
+      ctx.strokeStyle = '#4CA6D4'; ctx.lineWidth = STREAM_HALF_W * 2; ctx.stroke();
+      ctx.strokeStyle = '#7FD0F2'; ctx.lineWidth = STREAM_HALF_W * 1.45; ctx.stroke();
+      ctx.restore();
+
+      // 中央可可數學村草地與石砌城牆
+      ctx.save();
+      ctx.fillStyle = '#A7CE72';
+      ctx.strokeStyle = '#7D5A38';
+      ctx.lineWidth = 18;
+      ctx.beginPath();
+      ctx.roundRect(WALL.x1, WALL.y1, WALL.x2 - WALL.x1, WALL.y2 - WALL.y1, 36);
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = '#D9C39A';
+      ctx.lineWidth = 10;
+      ctx.stroke();
+      ctx.restore();
+
+      // 四座城門拱門標示
+      for (const g of RETURN_GATES) {
+        ctx.save();
+        ctx.fillStyle = '#E6D3AA';
+        ctx.beginPath(); ctx.arc(g.x, g.y, 52, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#6B3A18'; ctx.lineWidth = 6;
+        ctx.fillStyle = '#FFD25A';
+        ctx.beginPath(); ctx.roundRect(g.x - 42, g.y - 18, 84, 36, 12); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#4A2002'; ctx.font = '900 18px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        const shortName = { west: '回西門', east: '回東門', north: '回北門', south: '回南門' }[g.id];
+        ctx.fillText(shortName, g.x, g.y + 1);
+        ctx.restore();
+      }
+
+      // 撒小草與野花裝飾
+      const rng = (s) => { let t = s; return () => { t = (t * 16807) % 2147483647; return (t - 1) / 2147483646; }; };
+      const rand = rng(90210);
+      for (let i = 0; i < 420; i++) {
+        const fx = 90 + rand() * (WORLD_W - 180);
+        const fy = 120 + rand() * (WORLD_H - 220);
+        if (fx > WALL.x1 - 40 && fx < WALL.x2 + 40 && fy > WALL.y1 - 40 && fy < WALL.y2 + 40) continue;
+        if (Math.abs(fx - getStreamX(fy)) < STREAM_HALF_W + 25) continue;
+        if (fy < 720 && fx > 800 && fx < 2050) {
+          // 北花田彩色小花
+          ctx.fillStyle = ['#FFE066', '#FFA8C5', '#FFFFFF', '#C4B5FD'][i % 4];
+          ctx.beginPath(); ctx.arc(fx, fy, 4.5, 0, Math.PI * 2); ctx.fill();
+        } else {
+          ctx.strokeStyle = fx > 2200 ? 'rgba(148,116,44,0.35)' : 'rgba(54,98,38,0.35)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(fx, fy); ctx.lineTo(fx - 3, fy - 7);
+          ctx.moveTo(fx + 3, fy); ctx.lineTo(fx + 5, fy - 6);
+          ctx.stroke();
+        }
+      }
+
+      const worldContainer = new PIXI.Container();
+      app.stage.addChild(worldContainer);
+
+      const terrainSprite = new PIXI.Sprite(PIXI.Texture.from(bgC));
+      worldContainer.addChild(terrainSprite);
+
+      // 兩座小溪石橋
+      for (const b of STREAM_BRIDGES) {
+        if (TEX.prop_stone_bridge) {
+          const sp = new PIXI.Sprite(TEX.prop_stone_bridge);
+          sp.anchor.set(0.5);
+          sp.position.set(getStreamX(b.y), b.y);
+          sp.scale.set(0.56);
+          worldContainer.addChild(sp);
+        }
+      }
+
+      const depthLayer = new PIXI.Container();
+      depthLayer.sortableChildren = true;
+      worldContainer.addChild(depthLayer);
+
+      // 通用地面柔影貼圖
+      const shC = document.createElement('canvas'); shC.width = 120; shC.height = 50;
+      const shX = shC.getContext('2d');
+      const sg = shX.createRadialGradient(60, 25, 4, 60, 25, 56);
+      sg.addColorStop(0, 'rgba(28, 22, 10, 0.36)'); sg.addColorStop(1, 'rgba(28, 22, 10, 0)');
+      shX.fillStyle = sg; shX.fillRect(0, 0, 120, 50);
+      const shadowTex = PIXI.Texture.from(shC);
+
+      // 中央城牆內放 3 棟熟悉村莊木屋當城鎮地標
+      const wallHouses = [
+        { k: 'cottage_belltower', x: 1470, y: 1090, s: 0.62 },
+        { k: 'cottage_bakery',    x: 1275, y: 1180, s: 0.50 },
+        { k: 'cottage_terracotta',x: 1665, y: 1180, s: 0.50 }
+      ];
+      for (const h of wallHouses) {
+        if (!TEX[h.k]) continue;
+        const sp = new PIXI.Sprite(TEX[h.k]);
+        sp.anchor.set(0.5, 0.85);
+        sp.position.set(h.x, h.y);
+        sp.scale.set(h.s);
+        sp.zIndex = h.y;
+        depthLayer.addChild(sp);
+      }
+
+      // 原野樹木佈置（依生態區配樹種，避開步道與動物核心區）
+      const treeSpots = [
+        ['tree_sakura', 980, 260, 0.56], ['tree_sakura', 1240, 210, 0.62], ['tree_sakura', 1730, 230, 0.58], ['tree_sakura', 1940, 290, 0.54],
+        ['tree_autumn_pine', 210, 320, 0.62], ['tree_oak', 360, 480, 0.58], ['tree_autumn_pine', 190, 880, 0.65], ['tree_oak', 260, 1280, 0.60],
+        ['tree_autumn_pine', 220, 1760, 0.64], ['tree_oak', 410, 1980, 0.60], ['tree_autumn_pine', 820, 2020, 0.58],
+        ['tree_orange', 1120, 2060, 0.56], ['tree_orange', 1780, 2040, 0.58], ['tree_willow', 1990, 1920, 0.62],
+        ['tree_oak', 2380, 240, 0.56], ['tree_autumn_pine', 2980, 280, 0.60], ['tree_orange', 3220, 560, 0.55],
+        ['tree_willow', 2310, 1980, 0.60], ['tree_oak', 3180, 1680, 0.58], ['tree_autumn_pine', 3260, 1220, 0.58]
+      ];
+      const treeSprites = [];
+      for (const [k, x, y, sc] of treeSpots) {
+        if (!TEX[k]) continue;
+        const sh = new PIXI.Sprite(shadowTex);
+        sh.anchor.set(0.5); sh.position.set(x, y + 4); sh.scale.set(sc * 1.6, sc * 0.6); sh.zIndex = y - 2;
+        depthLayer.addChild(sh);
+        const sp = new PIXI.Sprite(TEX[k]);
+        sp.anchor.set(0.5, 0.9); sp.position.set(x, y); sp.scale.set(sc); sp.zIndex = y;
+        depthLayer.addChild(sp);
+        treeSprites.push({ sp, phase: x * 0.01 + y * 0.005 });
+      }
+
+      // 輔助：畫圓角名牌貼圖
+      function makePlateTex(text, bg, fg, border) {
+        const c = document.createElement('canvas'); c.width = 260; c.height = 46;
+        const g = c.getContext('2d');
+        g.font = '900 22px "Noto Sans TC", sans-serif';
+        const tw = g.measureText(text).width;
+        const pw = Math.min(252, Math.max(84, tw + 28));
+        const px = (260 - pw) / 2;
+        g.fillStyle = bg; g.strokeStyle = border; g.lineWidth = 3.5;
+        g.beginPath(); g.roundRect(px, 5, pw, 36, 18); g.fill(); g.stroke();
+        g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText(text, 130, 24);
+        return PIXI.Texture.from(c);
+      }
+
+      // 3. 建立主角可可精靈（與 campus.html 同款日系三花貓）
+      function createKokoTex(step) {
+        const c = document.createElement('canvas'); c.width = 160; c.height = 176;
+        const g = c.getContext('2d');
+        // 身體＋小腳
+        const lFootY = step === 1 ? 142 : step === 2 ? 150 : 148;
+        const rFootY = step === 1 ? 150 : step === 2 ? 142 : 148;
+        g.fillStyle = '#F59E0B'; g.strokeStyle = '#4A260B'; g.lineWidth = 5;
+        g.beginPath(); g.ellipse(62, lFootY, 13, 10, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+        g.beginPath(); g.ellipse(98, rFootY, 13, 10, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+        // 尾巴
+        g.beginPath(); g.moveTo(42, 128); g.quadraticCurveTo(16, 118, 22, 92);
+        g.lineWidth = 13; g.lineCap = 'round'; g.strokeStyle = '#4A260B'; g.stroke();
+        g.lineWidth = 7; g.strokeStyle = '#EA8C38'; g.stroke();
+        // 圓身
+        g.fillStyle = '#FFF9EE'; g.strokeStyle = '#4A260B'; g.lineWidth = 5;
+        g.beginPath(); g.ellipse(80, 124, 30, 24, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+        // 橘色領巾
+        g.fillStyle = '#F97316';
+        g.beginPath(); g.moveTo(54, 104); g.quadraticCurveTo(80, 122, 106, 104); g.lineTo(80, 128); g.closePath(); g.fill(); g.stroke();
+        // 耳朵
+        g.fillStyle = '#EA8C38';
+        g.beginPath(); g.moveTo(42, 68); g.lineTo(48, 26); g.lineTo(74, 48); g.closePath(); g.fill(); g.stroke();
+        g.fillStyle = '#3B2314';
+        g.beginPath(); g.moveTo(118, 68); g.lineTo(112, 26); g.lineTo(86, 48); g.closePath(); g.fill(); g.stroke();
+        // 胖圓臉
+        g.fillStyle = '#FFFDF7';
+        g.beginPath(); g.ellipse(80, 76, 44, 36, 0, 0, Math.PI * 2); g.fill(); g.stroke();
+        // 八字三花瀏海
+        g.save();
+        g.beginPath(); g.ellipse(80, 76, 41, 33, 0, 0, Math.PI * 2); g.clip();
+        g.fillStyle = '#EA8C38'; g.beginPath(); g.ellipse(54, 46, 30, 22, -0.25, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#3B2314'; g.beginPath(); g.ellipse(106, 46, 30, 22, 0.25, 0, Math.PI * 2); g.fill();
+        g.restore();
+        g.strokeStyle = '#4A260B'; g.lineWidth = 5;
+        g.beginPath(); g.ellipse(80, 76, 44, 36, 0, 0, Math.PI * 2); g.stroke();
+        // 眼睛腮紅嘴巴
+        g.fillStyle = '#2B1808';
+        g.beginPath(); g.arc(62, 78, 6, 0, Math.PI * 2); g.arc(98, 78, 6, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#FFFFFF';
+        g.beginPath(); g.arc(60, 76, 2.2, 0, Math.PI * 2); g.arc(96, 76, 2.2, 0, Math.PI * 2); g.fill();
+        g.fillStyle = 'rgba(251, 113, 133, 0.65)';
+        g.beginPath(); g.ellipse(50, 88, 7, 4, 0, 0, Math.PI * 2); g.ellipse(110, 88, 7, 4, 0, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#F472B6'; g.beginPath(); g.ellipse(80, 83, 4.5, 3, 0, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = '#4A260B'; g.lineWidth = 3.5; g.lineCap = 'round';
+        g.beginPath(); g.moveTo(70, 89); g.quadraticCurveTo(75, 95, 80, 89); g.quadraticCurveTo(85, 95, 90, 89); g.stroke();
+        return PIXI.Texture.from(c);
+      }
+      const kokoTexIdle = createKokoTex(0), kokoTexA = createKokoTex(1), kokoTexB = createKokoTex(2);
+      const kokoGroup = new PIXI.Container();
+      const kokoShadow = new PIXI.Sprite(shadowTex);
+      kokoShadow.anchor.set(0.5); kokoShadow.scale.set(0.45, 0.22);
+      const kokoBody = new PIXI.Sprite(kokoTexIdle);
+      kokoBody.anchor.set(0.5, 0.9); kokoBody.scale.set(0.5);
+      const kokoPlate = new PIXI.Sprite(makePlateTex('可可', '#3B2314', '#FFE8A3', '#FFD25A'));
+      kokoPlate.anchor.set(0.5, 1); kokoPlate.scale.set(0.46); kokoPlate.y = -76;
+      kokoGroup.addChild(kokoShadow, kokoBody, kokoPlate);
+      depthLayer.addChild(kokoGroup);
+
+      // 4. 建立 8 隻野生動物節點（巡邏 → 警戒 ! → 主動追逐）
+      function makeAlertTex(isRare) {
+        const c = document.createElement('canvas'); c.width = 64; c.height = 64;
+        const g = c.getContext('2d');
+        g.fillStyle = isRare ? '#E11D48' : '#F59E0B';
+        g.strokeStyle = '#FFFDF7'; g.lineWidth = 5;
+        g.beginPath(); g.arc(32, 32, 24, 0, Math.PI * 2); g.fill(); g.stroke();
+        g.fillStyle = '#FFFFFF'; g.font = '900 34px "Noto Sans TC", sans-serif';
+        g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText('!', 32, 34);
+        return PIXI.Texture.from(c);
+      }
+      const alertNormTex = makeAlertTex(false);
+      const alertRareTex = makeAlertTex(true);
+
+      const wildNodes = ANIMALS.map((a, idx) => {
+        const grp = new PIXI.Container();
+        const sh = new PIXI.Sprite(shadowTex);
+        sh.anchor.set(0.5); sh.scale.set(0.58, 0.26);
+        grp.addChild(sh);
+
+        let aura = null;
+        if (a.rarity === 'rare') {
+          aura = new PIXI.Graphics();
+          aura.ellipse(0, 0, 44, 18).fill({ color: 0xFBBF24, alpha: 0.28 }).stroke({ color: 0xFDE047, width: 3, alpha: 0.85 });
+          grp.addChild(aura);
+        }
+
+        const sp = new PIXI.Sprite(TEX['animal_' + a.id]);
+        sp.anchor.set(0.5, 0.92);
+        sp.scale.set(a.scale);
+        grp.addChild(sp);
+
+        const label = a.rarity === 'rare' ? `★ ${a.name}` : a.name;
+        const plate = new PIXI.Sprite(makePlateTex(
+          label,
+          a.rarity === 'rare' ? '#5B2106' : '#FFFDF7',
+          a.rarity === 'rare' ? '#FDE047' : '#4A2002',
+          a.rarity === 'rare' ? '#FBBF24' : '#7A3B08'
+        ));
+        plate.anchor.set(0.5, 1);
+        plate.scale.set(0.5);
+        plate.y = -Math.round(384 * a.scale) - 4;
+        grp.addChild(plate);
+
+        const alertSp = new PIXI.Sprite(a.rarity === 'rare' ? alertRareTex : alertNormTex);
+        alertSp.anchor.set(0.5, 1);
+        alertSp.scale.set(0.65);
+        alertSp.y = plate.y - 24;
+        alertSp.visible = false;
+        grp.addChild(alertSp);
+
+        depthLayer.addChild(grp);
+        return {
+          a, grp, sp, aura, plate, alertSp,
+          x: a.patrol.x, y: a.patrol.y,
+          tx: a.patrol.x, ty: a.patrol.y,
+          facing: 1,
+          phase: idx * 1.1,
+          state: 'patrol', // patrol | alert | chase | return
+          alertUntil: 0,
+          waitUntil: 0
+        };
+      });
+
+      // 5. 跟隨隊伍精靈（已收服且勾選「跟隨中」的動物）
+      const followerSprites = [];
+      function rebuildFollowers() {
+        while (followerSprites.length) {
+          const old = followerSprites.pop();
+          if (old.grp.parent) old.grp.parent.removeChild(old.grp);
+        }
+        const list = WC.getFollowingAnimals();
+        list.forEach((a, i) => {
+          const grp = new PIXI.Container();
+          const sh = new PIXI.Sprite(shadowTex);
+          sh.anchor.set(0.5); sh.scale.set(0.36, 0.16);
+          const sp = new PIXI.Sprite(TEX['animal_' + a.id]);
+          sp.anchor.set(0.5, 0.92);
+          sp.scale.set(a.scale * 0.72);
+          grp.addChild(sh, sp);
+          depthLayer.addChild(grp);
+          followerSprites.push({ a, grp, sp, x: player.x - (i + 1) * 34, y: player.y + 8, facing: 1 });
+        });
+
+        // 同步隱藏已收服的野生個體（避免場上同時出現兩隻同樣動物）
+        const st = WC.loadState();
+        for (const n of wildNodes) {
+          n.grp.visible = !st.captured.includes(n.a.id);
+        }
+        document.getElementById('dex-count').textContent = `${st.captured.length} / ${ANIMALS.length}`;
+        document.getElementById('bag-follow-count').textContent = `${st.following.length}/${WC.MAX_FOLLOWING}`;
+      }
+      rebuildFollowers();
+
+      // 視覺波紋與煙塵層
+      const fxG = new PIXI.Graphics();
+      worldContainer.addChild(fxG);
+      const ripples = [];
+      const dusts = [];
+      function spawnRipple(x, y, col = 0xFFD25A) {
+        ripples.push({ x, y, at: Date.now(), col });
+        if (ripples.length > 6) ripples.shift();
+      }
+      function spawnDust(x, y, n = 1) {
+        const now = Date.now();
+        for (let i = 0; i < n; i++) {
+          dusts.push({ x: x + (Math.random() - 0.5) * 14, y: y + 10, vx: (Math.random() - 0.5), vy: -0.5, r: 4 + Math.random() * 3, at: now });
+        }
+        if (dusts.length > 28) dusts.splice(0, dusts.length - 28);
+      }
+
+      // 6. 遭遇、小遊戲、煙火收服、資格不足逃跑與受傷回城
+      function launchFireworks(overlay) {
+        if (!overlay || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return () => {};
+        const cv = document.createElement('canvas');
+        cv.className = 'fixed inset-0 w-full h-full pointer-events-none z-[60]';
+        overlay.appendChild(cv);
+        const c = cv.getContext('2d');
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        let w = window.innerWidth, h = window.innerHeight;
+        cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+        c.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const pals = [['#FBBF24','#FEF08A','#F59E0B'],['#FB7185','#FDA4AF','#F43F5E'],['#38BDF8','#7DD3FC','#0EA5E9'],['#34D399','#6EE7B7','#10B981']];
+        const pts = [];
+        const burst = (rx, ry, p) => {
+          const cols = pals[p % pals.length];
+          for (let i = 0; i < 34; i++) {
+            const ang = (Math.PI * 2 * i) / 34 + (Math.random() - 0.5) * 0.15;
+            const spd = 2.5 + Math.random() * 4.5;
+            pts.push({ x: w * rx, y: h * ry, px: w * rx, py: h * ry, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 0.4, col: cols[i % cols.length], sz: 2.3 + Math.random() * 2.2, life: 1, dec: 0.014 + Math.random() * 0.01 });
+          }
+        };
+        const ts = [[0,0.25,0.25,0],[180,0.75,0.22,1],[440,0.5,0.18,2],[760,0.22,0.38,3],[1040,0.78,0.36,0]].map(([d,rx,ry,p]) => setTimeout(() => burst(rx, ry, p), d));
+        let raf = 0, stopped = false;
+        const startAt = performance.now();
+        const clean = () => {
+          if (stopped) return; stopped = true; ts.forEach(clearTimeout);
+          if (raf) cancelAnimationFrame(raf);
+          if (cv.parentNode) cv.remove();
+        };
+        const tick = (now) => {
+          if (stopped) return;
+          c.clearRect(0, 0, w, h);
+          for (let i = pts.length - 1; i >= 0; i--) {
+            const p = pts[i];
+            p.px = p.x; p.py = p.y; p.x += p.vx; p.y += p.vy;
+            p.vx *= 0.965; p.vy = p.vy * 0.965 + 0.09; p.life -= p.dec;
+            if (p.life <= 0) { pts.splice(i, 1); continue; }
+            c.save(); c.globalAlpha = p.life; c.strokeStyle = p.col; c.lineWidth = p.sz; c.lineCap = 'round';
+            c.beginPath(); c.moveTo(p.px, p.py); c.lineTo(p.x, p.y); c.stroke();
+            c.restore();
+          }
+          if (!pts.length && now - startAt > 1600) { clean(); return; }
+          raf = requestAnimationFrame(tick);
+        };
+        raf = requestAnimationFrame(tick);
+        return clean;
+      }
+
+      function pushAnimalBack(node) {
+        if (!node) return;
+        node.state = 'return';
+        node.alertSp.visible = false;
+        const dx = node.x - player.x, dy = node.y - player.y;
+        const d = Math.hypot(dx, dy) || 1;
+        node.x += (dx / d) * 90;
+        node.y += (dy / d) * 90;
+      }
+
+      function openEncounterDialog(node) {
+        modalLocked = true;
+        activeEncounter = node;
+        clearTapTarget();
+        resetTouchStick();
+        const a = node.a;
+        if (window.YaomiAnalytics) {
+          window.YaomiAnalytics.track('原野-遭遇動物', { 動物: a.name, 稀有度: a.rarity === 'rare' ? '稀有' : '一般', 有資格: '是' });
+        }
+        document.getElementById('enc-portrait').src = a.sprite;
+        document.getElementById('enc-name').textContent = a.name;
+        const rb = document.getElementById('enc-rarity');
+        rb.textContent = a.rarity === 'rare' ? '★ 稀有動物' : '一般動物';
+        rb.className = a.rarity === 'rare'
+          ? 'px-2 py-0.5 rounded-full text-xs font-black bg-amber-500 text-white'
+          : 'px-2 py-0.5 rounded-full text-xs font-black bg-emerald-500 text-white';
+        document.getElementById('enc-game-label').textContent = `${a.biome}・${a.gameName}`;
+        document.getElementById('enc-text').textContent = `「${a.say}」`;
+        document.getElementById('encounter-dialog').classList.remove('hidden');
+      }
+
+      function closeEncounterDialog(giveInvuln) {
+        document.getElementById('encounter-dialog').classList.add('hidden');
+        if (giveInvuln) {
+          player.invulnUntil = Date.now() + 3000;
+          pushAnimalBack(activeEncounter);
+        }
+        activeEncounter = null;
+        modalLocked = false;
+      }
+
+      function openMinigameFor(animal, fromDex = false) {
+        modalLocked = true;
+        activeChallengeAnimal = animal;
+        clearTapTarget();
+        resetTouchStick();
+        document.getElementById('encounter-dialog').classList.add('hidden');
+        document.getElementById('bag-modal').classList.add('hidden');
+        document.getElementById('bag-modal').classList.remove('flex');
+
+        document.getElementById('mg-title').textContent = `${animal.name}・${animal.gameName}`;
+        const url = new URL(animal.game, window.location.href);
+        url.searchParams.set('embed', '1');
+        url.searchParams.set('v', '1.13.0');
+        if (fromDex) url.searchParams.set('replay', '1');
+        document.getElementById('mg-frame').src = url.pathname + url.search;
+        const m = document.getElementById('minigame-modal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      }
+
+      function closeMinigameModal() {
+        const m = document.getElementById('minigame-modal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+        document.getElementById('mg-frame').src = 'about:blank';
+        if (activeEncounter) pushAnimalBack(activeEncounter);
+        activeEncounter = null;
+        activeChallengeAnimal = null;
+        player.invulnUntil = Date.now() + 3000;
+        modalLocked = false;
+      }
+
+      function showCaptureCelebration(animal) {
+        const m = document.getElementById('minigame-modal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+        document.getElementById('mg-frame').src = 'about:blank';
+
+        const isNew = WC.markCaptured(animal.id);
+        rebuildFollowers();
+        if (window.MathKit && MathKit.SoundFX) MathKit.SoundFX.victory();
+        if (window.YaomiAnalytics) {
+          window.YaomiAnalytics.track('原野-收服成功', { 動物: animal.name, 稀有度: animal.rarity === 'rare' ? '稀有' : '一般', 首次收服: isNew ? '是' : '否' });
+        }
+
+        document.getElementById('cap-bar-title').textContent = isNew ? `${animal.name} 收服成功！` : `${animal.name} 再次挑戰成功！`;
+        document.getElementById('cap-img').src = animal.sprite;
+        document.getElementById('cap-name').textContent = animal.name;
+        const b = document.getElementById('cap-badge');
+        b.textContent = animal.rarity === 'rare' ? '★ 稀有夥伴' : '原野夥伴';
+        b.className = animal.rarity === 'rare'
+          ? 'px-2.5 py-0.5 rounded-full text-xs font-black bg-amber-500 text-white'
+          : 'px-2.5 py-0.5 rounded-full text-xs font-black bg-emerald-500 text-white';
+        document.getElementById('cap-thanks').textContent = `「${animal.thanks}」`;
+
+        const cm = document.getElementById('capture-modal');
+        cm.classList.remove('hidden');
+        cm.classList.add('flex');
+        stopCaptureFireworks();
+        stopCaptureFireworks = launchFireworks(cm);
+      }
+
+      function closeCaptureCelebration() {
+        stopCaptureFireworks();
+        const cm = document.getElementById('capture-modal');
+        cm.classList.add('hidden');
+        cm.classList.remove('flex');
+        activeEncounter = null;
+        activeChallengeAnimal = null;
+        player.invulnUntil = Date.now() + 2600;
+        modalLocked = false;
+      }
+
+      // 資格不足：緊張掙脫逃跑（4.5 秒內點 6 下掙脫，否則受傷送回可可校園！）
+      function openUnqualifiedEscape(node) {
+        modalLocked = true;
+        activeEncounter = node;
+        clearTapTarget();
+        resetTouchStick();
+        const a = node.a;
+        const solved = WC.getTotalMathSolved();
+        if (window.YaomiAnalytics) {
+          window.YaomiAnalytics.track('原野-遭遇動物', { 動物: a.name, 稀有度: '稀有', 有資格: '否' });
+        }
+        if (window.MathKit && MathKit.SoundFX) MathKit.SoundFX.wrong();
+
+        const modal = document.getElementById('escape-modal');
+        const body = document.getElementById('escape-body');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+
+        const needTaps = 6;
+        let taps = 0;
+        const totalMs = 4500;
+        const startAt = performance.now();
+
+        body.innerHTML = `
+          <div class="bg-[#FFF8E6] border-2 border-[#F0D5A3] rounded-2xl p-4 flex flex-col items-center gap-2">
+            <img src="${a.sprite}" alt="${a.name}" class="w-28 h-28 object-contain select-none" />
+            <div class="flex items-center gap-1.5 justify-center">
+              <span class="text-lg font-black text-[#4A2002]">${a.name}</span>
+              <span class="px-2 py-0.5 rounded-full bg-amber-500 text-white text-xs font-black">★ 稀有</span>
+            </div>
+            <p class="text-sm font-extrabold text-rose-700">收服資格不足：需累計答對 ${a.reqSolved} 題數學（目前 ${solved} 題）</p>
+            <p class="text-[15px] font-bold text-[#5C3310]">現在沒辦法收服牠，快點按鈕掙脫逃跑！跑不掉會受傷被送回城裡！</p>
+          </div>
+          <div class="w-full h-3.5 rounded-full bg-rose-100 border border-rose-300 overflow-hidden">
+            <div id="esc-bar" class="h-full bg-rose-500 transition-none" style="width:100%"></div>
+          </div>
+          <button id="esc-tap-btn" type="button" class="btn-danger-3d w-full py-3.5 rounded-full text-lg font-black cursor-pointer">
+            用力掙脫！（還差 ${needTaps} 下）
+          </button>
+        `;
+
+        const bar = document.getElementById('esc-bar');
+        const tapBtn = document.getElementById('esc-tap-btn');
+        let finished = false;
+
+        function finishEscape(escaped) {
+          if (finished) return;
+          finished = true;
+          clearInterval(escapeTimerId);
+          if (escaped) {
+            if (window.MathKit && MathKit.SoundFX) MathKit.SoundFX.pop(5);
+            if (window.YaomiAnalytics) window.YaomiAnalytics.track('原野-逃跑成功', { 動物: a.name });
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            pushAnimalBack(node);
+            player.invulnUntil = Date.now() + 3600;
+            activeEncounter = null;
+            modalLocked = false;
+          } else {
+            // 受傷過場 → 傳送回可可校園城內！
+            if (window.MathKit && MathKit.SoundFX) MathKit.SoundFX.wrong();
+            if (window.YaomiAnalytics) window.YaomiAnalytics.track('原野-受傷回城', { 動物: a.name });
+            const gateId = nearestGateId(player.x, player.y);
+            body.innerHTML = `
+              <div class="bg-rose-50 border-2 border-rose-300 rounded-2xl p-5 flex flex-col items-center gap-3">
+                <div class="w-24 h-24 anim-dizzy">${MathKit.bearSVG('think', 96)}</div>
+                <div class="text-lg font-black text-rose-700">哎呀！來不及甩開 ${a.name}，可可受傷了！</div>
+                <p class="text-[15px] font-bold text-[#5C3310] leading-relaxed">
+                  先傳送回可可校園裡休息療傷吧！累計答對 <strong>${a.reqSolved} 題數學</strong> 再出城收服牠！
+                </p>
+              </div>
+              <a id="esc-return-now" href="./campus.html?injured=1&by=${encodeURIComponent(a.id)}&gate=${gateId}"
+                class="btn-amber-3d block w-full py-3 rounded-full text-base font-black text-center">
+                立即返回可可校園
+              </a>
+            `;
+            setTimeout(() => {
+              location.href = `./campus.html?injured=1&by=${encodeURIComponent(a.id)}&gate=${gateId}`;
+            }, 2200);
+          }
+        }
+
+        tapBtn.addEventListener('click', () => {
+          if (finished) return;
+          taps += 1;
+          if (window.MathKit && MathKit.SoundFX) MathKit.SoundFX.click();
+          if (taps >= needTaps) {
+            finishEscape(true);
+          } else {
+            tapBtn.textContent = `用力掙脫！（還差 ${needTaps - taps} 下）`;
+          }
+        });
+
+        clearInterval(escapeTimerId);
+        escapeTimerId = setInterval(() => {
+          const remain = Math.max(0, 1 - (performance.now() - startAt) / totalMs);
+          if (bar) bar.style.width = `${(remain * 100).toFixed(1)}%`;
+          if (remain <= 0) finishEscape(false);
+        }, 40);
+      }
+
+      // 接收小遊戲過關訊息
+      window.addEventListener('message', (ev) => {
+        if (!ev.data || ev.data.type !== 'yaomi-wild-win') return;
+        const animal = WC.getById(ev.data.animalId) || activeChallengeAnimal;
+        if (animal) showCaptureCelebration(animal);
+      });
+
+      // 綁定 UI 按鈕
+      document.getElementById('enc-close').addEventListener('click', () => { if (MathKit.SoundFX) MathKit.SoundFX.click(); closeEncounterDialog(true); });
+      document.getElementById('enc-flee').addEventListener('click', () => { if (MathKit.SoundFX) MathKit.SoundFX.click(); closeEncounterDialog(true); });
+      document.getElementById('enc-fight').addEventListener('click', () => {
+        if (MathKit.SoundFX) MathKit.SoundFX.click();
+        if (activeEncounter) openMinigameFor(activeEncounter.a, false);
+      });
+      document.getElementById('mg-close').addEventListener('click', () => { if (MathKit.SoundFX) MathKit.SoundFX.click(); closeMinigameModal(); });
+      document.getElementById('cap-close').addEventListener('click', () => { if (MathKit.SoundFX) MathKit.SoundFX.click(); closeCaptureCelebration(); });
+      document.getElementById('cap-done').addEventListener('click', () => { if (MathKit.SoundFX) MathKit.SoundFX.click(); closeCaptureCelebration(); });
+
+      function openBag() {
+        modalLocked = true;
+        clearTapTarget();
+        resetTouchStick();
+        WC.renderPokedexInto(document.getElementById('wild-pokedex-slot'), {
+          onToggle: () => rebuildFollowers(),
+          onReplay: (animal) => openMinigameFor(animal, true)
+        });
+        syncSoundBtn();
+        const bm = document.getElementById('bag-modal');
+        bm.classList.remove('hidden');
+        bm.classList.add('flex');
+      }
+      function closeBag() {
+        const bm = document.getElementById('bag-modal');
+        bm.classList.add('hidden');
+        bm.classList.remove('flex');
+        modalLocked = false;
+      }
+      document.getElementById('minimap-box').addEventListener('click', () => { if (MathKit.SoundFX) MathKit.SoundFX.click(); openBag(); });
+      document.getElementById('bag-close').addEventListener('click', () => { if (MathKit.SoundFX) MathKit.SoundFX.click(); closeBag(); });
+      document.getElementById('bag-modal').addEventListener('click', (e) => { if (e.target === e.currentTarget) closeBag(); });
+
+      function syncSoundBtn() {
+        const b = document.getElementById('btn-bag-sound');
+        if (b && MathKit.SoundFX) b.textContent = MathKit.SoundFX.isEnabled() ? '音效：開' : '音效：關';
+      }
+      document.getElementById('btn-bag-sound').addEventListener('click', () => { MathKit.SoundFX.toggle(); syncSoundBtn(); });
+      const bgmBtn = document.getElementById('btn-bgm-toggle');
+      const syncBgmBtn = () => {
+        const on = MathKit.VillageBGM && MathKit.VillageBGM.isRunning && MathKit.VillageBGM.isRunning();
+        bgmBtn.style.opacity = on ? '1' : '0.62';
+      };
+      bgmBtn.addEventListener('click', () => {
+        if (MathKit.VillageBGM) { MathKit.VillageBGM.toggle(); syncBgmBtn(); }
+      });
+
+      // 7. 操控：鍵盤 + Roblox 動態搖桿 + 點擊自動尋路 + 跳躍
+      const keys = { w: false, a: false, s: false, d: false };
+      window.addEventListener('keydown', (e) => {
+        if (modalLocked) return;
+        const k = e.key.toLowerCase();
+        if (k === 'w' || e.key === 'ArrowUp') keys.w = true;
+        if (k === 's' || e.key === 'ArrowDown') keys.s = true;
+        if (k === 'a' || e.key === 'ArrowLeft') keys.a = true;
+        if (k === 'd' || e.key === 'ArrowRight') keys.d = true;
+        if (e.code === 'Space') { e.preventDefault(); triggerJump(); }
+      });
+      window.addEventListener('keyup', (e) => {
+        const k = e.key.toLowerCase();
+        if (k === 'w' || e.key === 'ArrowUp') keys.w = false;
+        if (k === 's' || e.key === 'ArrowDown') keys.s = false;
+        if (k === 'a' || e.key === 'ArrowLeft') keys.a = false;
+        if (k === 'd' || e.key === 'ArrowRight') keys.d = false;
+      });
+      function triggerJump() {
+        if (modalLocked || player.z > 0.5) return;
+        player.vz = 9.8;
+        if (MathKit.SoundFX) MathKit.SoundFX.pop(5);
+        spawnDust(player.x, player.y, 4);
+      }
+      document.getElementById('roblox-jump-ring').addEventListener('pointerdown', (e) => {
+        e.preventDefault(); e.stopPropagation(); triggerJump();
+      });
+
+      const view = { camX: 0, camY: 0, scale: 1 };
+      function computeScale() {
+        const w = app.screen.width, h = app.screen.height;
+        return w < 640 ? Math.max(0.76, Math.min(0.95, w / 460)) : Math.max(0.88, Math.min(1.08, Math.min(w / 1180, h / 680)));
+      }
+      function updateCamera(instant) {
+        view.scale = computeScale();
+        const sw = app.screen.width / view.scale, sh = app.screen.height / view.scale;
+        const tx = Math.max(0, Math.min(WORLD_W - sw, player.x - sw / 2));
+        const ty = Math.max(0, Math.min(WORLD_H - sh, player.y - sh / 2));
+        if (instant) { view.camX = tx; view.camY = ty; }
+        else { view.camX += (tx - view.camX) * 0.14; view.camY += (ty - view.camY) * 0.14; }
+        worldContainer.scale.set(view.scale);
+        worldContainer.position.set(-view.camX * view.scale, -view.camY * view.scale);
+      }
+      updateCamera(true);
+
+      const touchStick = { active: false, pointerId: null, ox: 0, oy: 0, cx: 0, cy: 0, dx: 0, dy: 0, isDragging: false };
+      function resetTouchStick() {
+        touchStick.active = false; touchStick.pointerId = null;
+        touchStick.isDragging = false; touchStick.dx = 0; touchStick.dy = 0;
+      }
+      const stickG = new PIXI.Graphics();
+      app.stage.addChild(stickG);
+
+      app.canvas.addEventListener('pointerdown', (e) => {
+        if (modalLocked) return;
+        if (e.button !== undefined && e.button !== 0) return;
+        const rect = app.canvas.getBoundingClientRect();
+        touchStick.active = true; touchStick.pointerId = e.pointerId;
+        touchStick.ox = e.clientX - rect.left; touchStick.oy = e.clientY - rect.top;
+        touchStick.cx = touchStick.ox; touchStick.cy = touchStick.oy;
+        touchStick.dx = 0; touchStick.dy = 0; touchStick.isDragging = false;
+        try { app.canvas.setPointerCapture(e.pointerId); } catch (_) {}
+        const hint = document.getElementById('wild-hint');
+        if (hint) hint.style.opacity = '0';
+      });
+      app.canvas.addEventListener('pointermove', (e) => {
+        if (!touchStick.active || e.pointerId !== touchStick.pointerId) return;
+        const rect = app.canvas.getBoundingClientRect();
+        const x = e.clientX - rect.left, y = e.clientY - rect.top;
+        const ddx = x - touchStick.ox, ddy = y - touchStick.oy;
+        const dist = Math.hypot(ddx, ddy);
+        if (dist > 14) {
+          touchStick.isDragging = true;
+          clearTapTarget();
+          const maxR = 54;
+          const cl = Math.min(dist, maxR);
+          touchStick.cx = touchStick.ox + (ddx / dist) * cl;
+          touchStick.cy = touchStick.oy + (ddy / dist) * cl;
+          touchStick.dx = (ddx / dist) * (cl / maxR);
+          touchStick.dy = (ddy / dist) * (cl / maxR);
+        }
+      });
+      function endPointer(e, cancel) {
+        if (!touchStick.active || e.pointerId !== touchStick.pointerId) return;
+        const wasDrag = touchStick.isDragging;
+        resetTouchStick();
+        try { app.canvas.releasePointerCapture(e.pointerId); } catch (_) {}
+        if (!cancel && !wasDrag && !modalLocked) {
+          const rect = app.canvas.getBoundingClientRect();
+          const wx = (e.clientX - rect.left) / view.scale + view.camX;
+          const wy = (e.clientY - rect.top) / view.scale + view.camY;
+          // 點擊四座返城門可直接走去返城
+          for (const g of RETURN_GATES) {
+            if (Math.hypot(wx - g.x, wy - g.y) < 72) {
+              if (Math.hypot(player.x - g.spawnX, player.y - g.spawnY) < 95) {
+                location.href = `./campus.html?gate=${g.id}`;
+                return;
+              }
+              spawnRipple(g.spawnX, g.spawnY, 0xFFD25A);
+              setTapTarget(g.spawnX, g.spawnY);
+              return;
+            }
+          }
+          spawnRipple(wx, wy, 0xFFD25A);
+          setTapTarget(wx, wy);
+        }
+      }
+      app.canvas.addEventListener('pointerup', e => endPointer(e, false));
+      app.canvas.addEventListener('pointercancel', e => endPointer(e, true));
+
+      // 生態區名稱更新
+      function getBiomeName(x, y) {
+        if (x > WALL.x2) return y < 780 ? '東北・岩丘密林' : y > 1480 ? '東南・溪畔原野' : '東・黃金草原';
+        if (x < WALL.x1) return y > 1300 ? '西南・深林營地' : '西・微風森林';
+        if (y < WALL.y1) return '北・晨露花田';
+        return '南・竹影果林';
+      }
+
+      // 8. 即時雷達小地圖
+      const mmCanvas = document.getElementById('minimap-canvas');
+      const mmCtx = mmCanvas.getContext('2d');
+      function drawMinimap(now) {
+        const w = mmCanvas.width, h = mmCanvas.height;
+        const sx = w / WORLD_W, sy = h / WORLD_H;
+        mmCtx.fillStyle = '#538243';
+        mmCtx.fillRect(0, 0, w, h);
+        // 東黃金草原區塊
+        mmCtx.fillStyle = '#B8A252';
+        mmCtx.fillRect(2160 * sx, 0, (WORLD_W - 2160) * sx, h);
+        // 東側溪流
+        mmCtx.strokeStyle = '#60BBE8'; mmCtx.lineWidth = 3;
+        mmCtx.beginPath();
+        STREAM_PTS.forEach(([x, y], i) => i ? mmCtx.lineTo(x * sx, y * sy) : mmCtx.moveTo(x * sx, y * sy));
+        mmCtx.stroke();
+        // 中央城牆
+        mmCtx.fillStyle = '#E6D3AA';
+        mmCtx.strokeStyle = '#7A3B08'; mmCtx.lineWidth = 1.5;
+        mmCtx.fillRect(WALL.x1 * sx, WALL.y1 * sy, (WALL.x2 - WALL.x1) * sx, (WALL.y2 - WALL.y1) * sy);
+        mmCtx.strokeRect(WALL.x1 * sx, WALL.y1 * sy, (WALL.x2 - WALL.x1) * sx, (WALL.y2 - WALL.y1) * sy);
+        // 8 隻野生動物點
+        for (const n of wildNodes) {
+          if (!n.grp.visible) continue;
+          const pulse = n.a.rarity === 'rare' ? (3.6 + Math.sin(now * 0.008) * 1.1) : 2.8;
+          mmCtx.fillStyle = n.a.rarity === 'rare' ? '#FDE047' : '#FB923C';
+          mmCtx.beginPath(); mmCtx.arc(n.x * sx, n.y * sy, pulse, 0, Math.PI * 2); mmCtx.fill();
+        }
+        // 可可紅白點
+        mmCtx.fillStyle = '#FFFFFF';
+        mmCtx.beginPath(); mmCtx.arc(player.x * sx, player.y * sy, 4.6, 0, Math.PI * 2); mmCtx.fill();
+        mmCtx.fillStyle = '#EF4444';
+        mmCtx.beginPath(); mmCtx.arc(player.x * sx, player.y * sy, 3.1, 0, Math.PI * 2); mmCtx.fill();
+      }
+
+      // 9. 主遊戲迴圈
+      let lastZoneText = '';
+      app.ticker.add(() => {
+        const now = Date.now();
+
+        // 樹木微風搖曳
+        for (const t of treeSprites) {
+          t.sp.rotation = Math.sin(now * 0.0018 + t.phase) * 0.018;
+        }
+
+        if (player.z > 0 || player.vz !== 0) {
+          player.z += player.vz; player.vz -= 0.62;
+          if (player.z <= 0) { player.z = 0; player.vz = 0; spawnDust(player.x, player.y, 2); }
+        }
+
+        let dx = 0, dy = 0, spd = 0;
+        if (!modalLocked) {
+          if (keys.a) dx -= 1;
+          if (keys.d) dx += 1;
+          if (keys.w) dy -= 1;
+          if (keys.s) dy += 1;
+          if (dx || dy) {
+            clearTapTarget();
+            const l = Math.hypot(dx, dy);
+            dx = (dx / l) * player.speed; dy = (dy / l) * player.speed; spd = 1;
+          } else if (touchStick.active && touchStick.isDragging && (touchStick.dx || touchStick.dy)) {
+            dx = touchStick.dx * player.speed; dy = touchStick.dy * player.speed;
+            spd = Math.min(1, Math.hypot(touchStick.dx, touchStick.dy));
+          } else if (player.tapTarget) {
+            let tx = player.tapTarget.x - player.x, ty = player.tapTarget.y - player.y;
+            let dist = Math.hypot(tx, ty);
+            while (dist <= 8 && player.tapPath.length > 1) {
+              player.tapPath.shift();
+              player.tapTarget = player.tapPath[0];
+              tx = player.tapTarget.x - player.x; ty = player.tapTarget.y - player.y;
+              dist = Math.hypot(tx, ty);
+            }
+            if (dist <= 8) {
+              player.x = player.tapTarget.x; player.y = player.tapTarget.y;
+              clearTapTarget();
+            } else {
+              dx = (tx / dist) * player.speed; dy = (ty / dist) * player.speed; spd = 1;
+            }
+          }
+        }
+
+        player.moving = Boolean(dx || dy);
+        if (player.moving) {
+          const px = player.x, py = player.y;
+          player.x += dx; player.y += dy;
+          resolveCollisions();
+          if (player.tapTarget && !keys.w && !keys.a && !keys.s && !keys.d && !(touchStick.active && touchStick.isDragging)) {
+            if (Math.hypot(player.x - px, player.y - py) < 0.8) {
+              player.tapStuckFrames++;
+              if (player.tapStuckFrames >= 12) clearTapTarget();
+            } else player.tapStuckFrames = 0;
+          }
+          if (dx > 0.15) player.facing = 1;
+          else if (dx < -0.15) player.facing = -1;
+          player.walkPhase += 0.18 + spd * 0.14;
+          if (player.z <= 0.5 && now - player.lastDustAt > 150) {
+            player.lastDustAt = now;
+            spawnDust(player.x - player.facing * 10, player.y, 1);
+          }
+          trail.unshift({ x: player.x, y: player.y, facing: player.facing });
+          if (trail.length > 180) trail.pop();
+
+          // 走回城門 → 返回可可校園！
+          if (now >= player.gateReadyAt) {
+            for (const g of RETURN_GATES) {
+              if (Math.hypot(player.x - g.x, player.y - g.y) < 58) {
+                location.href = `./campus.html?gate=${g.id}`;
+                return;
+              }
+            }
+          }
+        }
+
+        // 更新可可精靈（無敵保護期閃爍）
+        const bob = player.moving && player.z <= 0.5 ? Math.abs(Math.sin(player.walkPhase)) * -5 : 0;
+        kokoGroup.position.set(player.x, player.y);
+        kokoGroup.zIndex = player.y;
+        kokoBody.y = bob - player.z;
+        kokoBody.scale.x = player.facing * 0.5;
+        kokoBody.texture = !player.moving ? kokoTexIdle : (Math.sin(player.walkPhase) >= 0 ? kokoTexA : kokoTexB);
+        kokoBody.alpha = now < player.invulnUntil ? (Math.sin(now * 0.03) > 0 ? 0.45 : 1) : 1;
+
+        // 更新跟隨隊伍
+        followerSprites.forEach((f, idx) => {
+          const slot = trail[Math.min(trail.length - 1, (idx + 1) * 18)] || trail[0];
+          f.x += (slot.x - f.x) * 0.16;
+          f.y += (slot.y - f.y) * 0.16;
+          if (Math.abs(slot.x - f.x) > 0.6) f.facing = slot.x > f.x ? 1 : -1;
+          f.grp.position.set(f.x, f.y);
+          f.grp.zIndex = f.y;
+          const fb = player.moving ? Math.abs(Math.sin(player.walkPhase + idx * 0.9)) * -4 : Math.sin(now * 0.004 + idx) * -1.5;
+          f.sp.y = fb;
+          f.sp.scale.x = -f.facing * f.a.scale * 0.72;
+        });
+
+        // 更新 8 隻野生動物 AI（巡邏 → 警戒 ! → 主動追逐！）
+        for (const n of wildNodes) {
+          if (!n.grp.visible) continue;
+          if (n.aura) {
+            n.aura.scale.set(1 + Math.sin(now * 0.006 + n.phase) * 0.08);
+          }
+          if (!modalLocked) {
+            const distP = Math.hypot(player.x - n.x, player.y - n.y);
+            const canNotice = now >= player.invulnUntil;
+            if (n.state === 'patrol') {
+              if (canNotice && distP < n.a.alertR) {
+                n.state = 'alert';
+                n.alertUntil = now + 420;
+                n.alertSp.visible = true;
+                n.facing = player.x >= n.x ? 1 : -1;
+                if (MathKit.SoundFX) MathKit.SoundFX.pop(3);
+              } else if (now >= n.waitUntil) {
+                const td = Math.hypot(n.tx - n.x, n.ty - n.y);
+                if (td < 14) {
+                  n.waitUntil = now + 900 + Math.random() * 1400;
+                  const ang = Math.random() * Math.PI * 2;
+                  const rr = 0.35 + Math.random() * 0.65;
+                  n.tx = Math.max(120, Math.min(WORLD_W - 120, n.a.patrol.x + Math.cos(ang) * n.a.patrol.rx * rr));
+                  n.ty = Math.max(150, Math.min(WORLD_H - 120, n.a.patrol.y + Math.sin(ang) * n.a.patrol.ry * rr));
+                  if (!isPointWalkable(n.tx, n.ty)) { n.tx = n.a.patrol.x; n.ty = n.a.patrol.y; }
+                } else {
+                  const step = 1.6;
+                  const nx = n.x + ((n.tx - n.x) / td) * step;
+                  const ny = n.y + ((n.ty - n.y) / td) * step;
+                  if (isPointWalkable(nx, ny)) { n.x = nx; n.y = ny; }
+                  else { n.tx = n.a.patrol.x; n.ty = n.a.patrol.y; }
+                  n.facing = n.tx >= n.x ? 1 : -1;
+                  n.phase += 0.14;
+                }
+              }
+            } else if (n.state === 'alert') {
+              n.facing = player.x >= n.x ? 1 : -1;
+              if (now >= n.alertUntil) n.state = 'chase';
+            } else if (n.state === 'chase') {
+              if (!canNotice || distP > n.a.alertR * 1.65) {
+                n.state = 'return';
+                n.alertSp.visible = false;
+              } else if (distP < n.a.catchR) {
+                n.alertSp.visible = false;
+                if (WC.isQualified(n.a)) openEncounterDialog(n);
+                else openUnqualifiedEscape(n);
+              } else {
+                const vx = ((player.x - n.x) / distP) * n.a.speed;
+                const vy = ((player.y - n.y) / distP) * n.a.speed;
+                const nx = n.x + vx, ny = n.y + vy;
+                if (isPointWalkable(nx, ny)) { n.x = nx; n.y = ny; }
+                else if (isPointWalkable(nx, n.y)) n.x = nx;
+                else if (isPointWalkable(n.x, ny)) n.y = ny;
+                n.facing = vx >= 0 ? 1 : -1;
+                n.phase += 0.28;
+                if (Math.random() < 0.2) spawnDust(n.x, n.y, 1);
+              }
+            } else if (n.state === 'return') {
+              const hd = Math.hypot(n.a.patrol.x - n.x, n.a.patrol.y - n.y);
+              if (hd < 24) {
+                n.state = 'patrol';
+                n.waitUntil = now + 800;
+              } else {
+                const nx = n.x + ((n.a.patrol.x - n.x) / hd) * 3.1;
+                const ny = n.y + ((n.a.patrol.y - n.y) / hd) * 3.1;
+                if (isPointWalkable(nx, ny)) { n.x = nx; n.y = ny; }
+                else n.state = 'patrol';
+                n.facing = n.a.patrol.x >= n.x ? 1 : -1;
+                n.phase += 0.16;
+              }
+            }
+          }
+
+          n.grp.position.set(n.x, n.y);
+          n.grp.zIndex = n.y;
+          const abob = n.state === 'chase' ? Math.abs(Math.sin(n.phase)) * -9 : Math.abs(Math.sin(n.phase)) * -3.5;
+          n.sp.y = abob;
+          // 原始插畫朝左，因此向右移動時水平翻轉
+          n.sp.scale.x = -n.facing * n.a.scale;
+        }
+
+        // 繪製波紋與煙塵
+        fxG.clear();
+        for (let i = ripples.length - 1; i >= 0; i--) {
+          const rp = ripples[i], age = (now - rp.at) / 480;
+          if (age >= 1) { ripples.splice(i, 1); continue; }
+          fxG.ellipse(rp.x, rp.y, 12 + age * 30, 6 + age * 14).stroke({ color: rp.col, width: 3 * (1 - age), alpha: 1 - age });
+        }
+        for (let i = dusts.length - 1; i >= 0; i--) {
+          const d = dusts[i], age = (now - d.at) / 420;
+          if (age >= 1) { dusts.splice(i, 1); continue; }
+          d.x += d.vx; d.y += d.vy;
+          fxG.circle(d.x, d.y, d.r * (1 - age * 0.4)).fill({ color: 0xFFF7E2, alpha: (1 - age) * 0.65 });
+        }
+
+        // 繪製動態虛擬搖桿
+        stickG.clear();
+        if (touchStick.active && touchStick.isDragging && !modalLocked) {
+          stickG.circle(touchStick.ox, touchStick.oy, 54).fill({ color: 0xFFFFFF, alpha: 0.16 }).stroke({ color: 0xFFFFFF, width: 2.5, alpha: 0.55 });
+          stickG.circle(touchStick.cx, touchStick.cy, 24).fill({ color: 0xFFFFFF, alpha: 0.55 }).stroke({ color: 0xFFFFFF, width: 2, alpha: 0.9 });
+        }
+
+        // 更新生態區名稱與小地圖
+        const zName = getBiomeName(player.x, player.y);
+        if (zName !== lastZoneText) {
+          lastZoneText = zName;
+          document.getElementById('zone-name').textContent = zName;
+        }
+        updateCamera(false);
+        drawMinimap(now);
+      });
+    })();
+  </script>
+</body>
+</html>

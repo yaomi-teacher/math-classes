@@ -4,13 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>貓咪貪食蛇｜可可數學探險學院</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐱</text></svg>">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&amp;display=swap">
-<link rel="stylesheet" href="./assets/shared.css?v=1.12.34">
-<link rel="stylesheet" href="./assets/gate-games.css?v=1.12.34">
-<script src="./assets/shared-kit.js?v=1.12.34"></script>
+<link rel="stylesheet" href="./assets/shared.css?v=1.13.0">
+<link rel="stylesheet" href="./assets/gate-games.css?v=1.13.0">
+<script src="./assets/shared-kit.js?v=1.13.0"></script>
 <script src="./assets/stray-kittens.js?v=1.10.0"></script>
 <script src="./assets/game-kittens.js?v=1.10.0"></script>
-<script defer src="./assets/site-version.js?v=1.12.34"></script>
+<script defer src="./assets/site-version.js?v=1.13.0"></script>
 
 </head>
 <body><main class="story-card">
@@ -23,6 +24,17 @@
 </nav><p role="status" id="status">用方向鍵、下方按鈕或滑動棋盤轉彎。</p>
 </main>
 <script>
+const params = new URLSearchParams(location.search);
+const wildId = params.get('wild') || '';
+const wildMode = params.get('mode') || '';
+const isEmbed = params.get('embed') === '1';
+if (isEmbed) {
+  const hdr = document.querySelector('main > header');
+  if (hdr) hdr.style.display = 'none';
+}
+const targetEat = wildId ? (wildMode === 'hard' ? 12 : 6) : 0;
+const tickMs = wildId ? (wildMode === 'hard' ? 155 : 230) : 245;
+
 const board = document.querySelector('canvas'), ctx = board.getContext('2d');
 const start = document.querySelector('#start'), message = document.querySelector('#status');
 const size = 16, cell = board.width / size;
@@ -33,8 +45,9 @@ leadCat.src = gameKittens[0].src;
 const meadowMouse = new Image();
 meadowMouse.onload = () => draw();
 meadowMouse.src = './assets/meadow-mouse.svg';
-let snake, mouse, heading, next, timer;
+let snake, mouse, heading, next, timer, wonWild = false;
 function reset() {
+  wonWild = false;
   snake = [[6,8],[5,8],[4,8]];
   mouse = [9,8];
   heading = next = directions.Right;
@@ -58,7 +71,10 @@ function draw() {
     const top=Math.max(0,Math.min(board.height-head,(y+0.5)*cell-head/2));
     ctx.drawImage(leadCat,left,top,head,head);
   }
-  document.querySelector('#score').textContent = '小老鼠 '+(snake.length-3)+' 隻';
+  const eaten = snake.length - 3;
+  document.querySelector('#score').textContent = targetEat
+    ? `小老鼠 ${eaten} / ${targetEat} 隻`
+    : '小老鼠 ' + eaten + ' 隻';
 }
 function stop(text) {
   clearInterval(timer);timer=null;start.disabled=false;start.textContent='再玩一次';message.textContent=text;
@@ -68,11 +84,21 @@ function tick() {
   const x=snake[0][0]+heading[0], y=snake[0][1]+heading[1];
   const eat=x===mouse[0] && y===mouse[1];
   if (x<0 || y<0 || x>=size || y>=size || snake.some(([a,b],i)=>a===x && b===y && (eat || i<snake.length-1))) {
-    stop('撞到了！這次抓到 '+(snake.length-3)+' 隻小老鼠。');return;
+    stop('撞到了！這次抓到 '+(snake.length-3)+' 隻小老鼠，按「再玩一次」繼續挑戰！');return;
   }
   if (!eat) snake.pop();
   snake.unshift([x,y]);
   if (eat) {
+    const eaten = snake.length - 3;
+    if (targetEat && eaten >= targetEat && !wonWild) {
+      wonWild = true;
+      draw();
+      stop(`太厲害了！成功抓到 ${targetEat} 隻小老鼠，收服成功！`);
+      if (window.parent && window.parent !== window) {
+        try { window.parent.postMessage({ type: 'yaomi-wild-win', animalId: wildId }, '*'); } catch (_) {}
+      }
+      return;
+    }
     const free=[];
     for(let row=0;row<size;row++) for(let col=0;col<size;col++)
       if(!snake.some(([a,b])=>a===col && b===row)) free.push([col,row]);
@@ -86,8 +112,9 @@ function turn(key) {
   if(timer && dir && (dir[0]!==-heading[0] || dir[1]!==-heading[1])) next=dir;
 }
 start.onclick=()=>{
-  reset();start.disabled=true;start.textContent='遊戲中';message.textContent='去抓小老鼠吧！';
-  timer=setInterval(tick,245);
+  reset();start.disabled=true;start.textContent='遊戲中';
+  message.textContent = targetEat ? `目標：抓到 ${targetEat} 隻小老鼠！` : '去抓小老鼠吧！';
+  timer=setInterval(tick, tickMs);
 };
 document.querySelectorAll('[data-dir]').forEach(btn=>btn.onclick=()=>turn(btn.dataset.dir));
 document.addEventListener('keydown',e=>{

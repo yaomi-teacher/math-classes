@@ -1,6 +1,13 @@
 (() => {
+  const params = new URLSearchParams(location.search);
+  const wildId = params.get('wild') || '';
+  const wildMode = params.get('mode') || '';
+  if (params.get('embed') === '1') {
+    const hdr = document.querySelector('main > header');
+    if (hdr) hdr.style.display = 'none';
+  }
   const width=8;
-  const targetScore=300;
+  const targetScore = wildId ? (wildMode === 'hard' ? 260 : 120) : 300;
   const reward=document.querySelector('#reward');
   const restart=document.querySelector('#restart');
   document.querySelector('#koko').innerHTML=MathKit.bearSVG('cheer',110);
@@ -82,6 +89,9 @@
       cells.forEach(cell=>{cell.disabled=true;});
       restart.textContent='再玩一局';
       status.textContent=`通關了！這一局得到 ${score} 分，可可為你比讚！`;
+      if (wildId && window.parent && window.parent !== window) {
+        try { window.parent.postMessage({ type: 'yaomi-wild-win', animalId: wildId }, '*'); } catch (_) {}
+      }
     } else if(!playable()){deal();status.textContent='沒有可交換的組合了，已重新排列。';}
     render();busy=false;restart.disabled=false;
   }
