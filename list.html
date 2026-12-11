@@ -10,8 +10,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="./assets/shared.css?v=1.12.32" />
-  <script defer src="./assets/site-version.js?v=1.12.32"></script>
+  <link rel="stylesheet" href="./assets/shared.css?v=1.12.33" />
+  <script defer src="./assets/site-version.js?v=1.12.33"></script>
 </head>
 <body class="min-h-screen m-0 p-0 antialiased selection:bg-amber-200 selection:text-amber-950">
   <div class="max-w-4xl mx-auto px-3.5 sm:px-6 py-4 sm:py-7 space-y-4 sm:space-y-5">
@@ -376,7 +376,7 @@
                   </div>
                 </div>
 
-                <a href="${u.href}"
+                <a href="${u.href}" data-umami-event="list_open_unit" data-umami-event-unit="${u.id}" data-umami-event-grade="${u.grade}"
                   class="${prog.completed ? 'btn-green-3d' : 'btn-amber-3d'} block w-full text-center py-3.5 rounded-full text-base sm:text-lg font-black">
                   ${prog.completed ? '✓ 再玩一次' : prog.solved > 0 ? '繼續闖關 →' : '開始闖關 →'}
                 </a>

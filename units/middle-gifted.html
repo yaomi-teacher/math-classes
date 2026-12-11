@@ -18,7 +18,7 @@
     })();
   </script>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="../assets/shared.css?v=1.12.32" />
+  <link rel="stylesheet" href="../assets/shared.css?v=1.12.33" />
   <style>
     #main-card.story-card {
       border: 7px solid #7C471E;
@@ -59,7 +59,7 @@
       background-color: #FFFBEB !important;
     }
   </style>
-  <script defer src="../assets/site-version.js?v=1.12.32"></script>
+  <script defer src="../assets/site-version.js?v=1.12.33"></script>
 </head>
 <body class="min-h-screen m-0 p-0 antialiased selection:bg-amber-200 selection:text-amber-950">
   <!-- Confetti Canvas -->
@@ -611,6 +611,14 @@
         SoundFX.correct(1);
         floatToast(customToast || '太棒了！⭐', anchorEl, '#059669');
       }
+      if (window.YaomiAnalytics) {
+        window.YaomiAnalytics.track('question_correct', {
+          unit: GIFTED_UNIT_ID,
+          mission: mission.id,
+          index: state.missionIdx + 1,
+          firstTime
+        });
+      }
 
       state.bearMood = 'cheer';
       state.animateCheer = true;
@@ -646,6 +654,13 @@
       state.feedbackType = 'err';
       state.feedbackMsg = msg;
       SoundFX.wrong();
+      if (window.YaomiAnalytics && MISSIONS[state.missionIdx]) {
+        window.YaomiAnalytics.track('question_wrong', {
+          unit: GIFTED_UNIT_ID,
+          mission: MISSIONS[state.missionIdx].id,
+          index: state.missionIdx + 1
+        });
+      }
       render();
       const target = document.getElementById(shakeEl || 'answer-box-wrap');
       if (target) {
@@ -685,6 +700,9 @@
       state.screen = 'victory';
       SoundFX.victory();
       Confetti.launch(150);
+      if (window.YaomiAnalytics) {
+        window.YaomiAnalytics.track('unit_complete', { unit: GIFTED_UNIT_ID });
+      }
       render();
     }
 
@@ -1564,6 +1582,13 @@
         hintBtn.addEventListener('click', () => {
           SoundFX.hint();
           state.showHint = !state.showHint;
+          if (state.showHint && window.YaomiAnalytics) {
+            window.YaomiAnalytics.track('question_hint', {
+              unit: GIFTED_UNIT_ID,
+              mission: m.id,
+              index: state.missionIdx + 1
+            });
+          }
           const slot = document.getElementById('hint-slot');
           if (slot) slot.classList.toggle('hidden', !state.showHint);
         });
@@ -1884,7 +1909,7 @@
       render();
     }
   </script>
-  <script src="../assets/shared-kit.js?v=1.12.32"></script>
+  <script src="../assets/shared-kit.js?v=1.12.33"></script>
   <script>
     const giftedEmbed = new URLSearchParams(location.search).get('embed') === '1' && window.parent && window.parent !== window;
     if (!giftedEmbed && window.MathKit && MathKit.VillageBGM) {

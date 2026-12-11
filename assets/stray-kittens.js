@@ -744,6 +744,9 @@
         hintBtn.addEventListener('click', () => {
           if (global.MathKit) MathKit.SoundFX.hint();
           showHint = !showHint;
+          if (showHint && global.YaomiAnalytics) {
+            global.YaomiAnalytics.track('kitten_rescue_hint', { kitten: kit.id, zone: kit.zone });
+          }
           renderBody('', false);
         });
       }
@@ -754,11 +757,17 @@
             solved = true;
             markRescued(kit.id);
             if (global.MathKit) MathKit.SoundFX.victory();
+            if (global.YaomiAnalytics) {
+              global.YaomiAnalytics.track('kitten_rescued', { kitten: kit.id, zone: kit.zone });
+            }
             onRescued(kit);
             renderBody('', true);
             stopFireworks = launchRescueFireworks(overlay);
           } else {
             if (global.MathKit) MathKit.SoundFX.wrong();
+            if (global.YaomiAnalytics) {
+              global.YaomiAnalytics.track('kitten_rescue_wrong', { kitten: kit.id, zone: kit.zone });
+            }
             renderBody('差一點點喔！可以按「💡 看提示」幫幫小貓！', false);
           }
         });
@@ -766,6 +775,9 @@
     };
 
     document.body.appendChild(overlay);
+    if (global.YaomiAnalytics) {
+      global.YaomiAnalytics.track('kitten_rescue_open', { kitten: kit.id, zone: kit.zone });
+    }
     renderBody('', false);
   }
 

@@ -19,7 +19,7 @@
     })();
   </script>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="../assets/shared.css?v=1.12.32" />
+  <link rel="stylesheet" href="../assets/shared.css?v=1.12.33" />
   <style>
     body.play-portal {
       background: #1B222C;
@@ -124,7 +124,7 @@
       background-color: #FFFBEB !important;
     }
   </style>
-  <script defer src="../assets/site-version.js?v=1.12.32"></script>
+  <script defer src="../assets/site-version.js?v=1.12.33"></script>
 </head>
 <body class="play-portal min-h-[100dvh] m-0 p-0 antialiased selection:bg-amber-200 selection:text-amber-950">
   <!-- 首頁同款滿版手繪校園背景與溫潤遮罩 -->
@@ -202,7 +202,7 @@
     </div>
   </div>
 
-  <script src="../assets/shared-kit.js?v=1.12.32"></script>
+  <script src="../assets/shared-kit.js?v=1.12.33"></script>
   <script src="../assets/zhuyin-low.js?v=20261208u"></script>
   <script src="../assets/visuals.js?v=20261210a"></script>
   <script src="../assets/units-early.js?v=20261208k"></script>
@@ -401,6 +401,14 @@
           MathKit.SoundFX.correct(1);
           MathKit.floatToast('太棒了！⭐', anchorEl, '#059669');
         }
+        if (window.YaomiAnalytics) {
+          window.YaomiAnalytics.track('question_correct', {
+            unit: UNIT.id,
+            mission: m.id,
+            index: state.missionIdx + 1,
+            firstTime
+          });
+        }
 
         state.bearMood = 'cheer';
         state.animateCheer = true;
@@ -415,6 +423,13 @@
         state.feedbackType = 'err';
         state.feedbackMsg = msg;
         MathKit.SoundFX.wrong();
+        if (window.YaomiAnalytics && MISSIONS[state.missionIdx]) {
+          window.YaomiAnalytics.track('question_wrong', {
+            unit: UNIT.id,
+            mission: MISSIONS[state.missionIdx].id,
+            index: state.missionIdx + 1
+          });
+        }
         // 原地更新提示區與表情，不重繪整張卡片或清空教具狀態
         const fb = document.getElementById('feedback-slot');
         if (fb) {
@@ -437,6 +452,9 @@
         if (solvedCount() === MISSIONS.length) {
           MathKit.SoundFX.victory();
           Confetti.launch(140);
+          if (window.YaomiAnalytics) {
+            window.YaomiAnalytics.track('unit_complete', { unit: UNIT.id, from: fromParam });
+          }
         }
         render();
       }
@@ -847,6 +865,13 @@
           hintBtn.addEventListener('click', () => {
             MathKit.SoundFX.hint();
             state.showHint = !state.showHint;
+            if (state.showHint && window.YaomiAnalytics) {
+              window.YaomiAnalytics.track('question_hint', {
+                unit: UNIT.id,
+                mission: m.id,
+                index: state.missionIdx + 1
+              });
+            }
             document.getElementById('hint-slot').classList.toggle('hidden', !state.showHint);
           });
         }

@@ -33,3 +33,14 @@
 13. **小數＿高年級 1-1｜小數乘法進階特訓**（小數乘小數定位、乘數與 1 大小關係判斷）
 14. **小數＿高年級 2｜小數除法與餘數挑戰**（整數/小數除小數、分裝求商與餘數小數點陷阱）
 15. **面積＿高年級｜面積大師 Level 2**（互動割補實驗：三角形、平行四邊形、梯形面積與反推高）
+
+## 使用分析與行為追蹤
+
+全站透過共用腳本 `assets/site-version.js` 整合以下兩套免費、免架後端的分析工具，並限定**僅在正式網域（`yaomi-teacher.github.io`）啟用**，本機預覽與測試流量不會污染報表；校園內嵌答題視窗會將事件轉交外層頁，避免重複計算瀏覽量：
+
+- **Umami Cloud（流量與學習事件統計，無 Cookie、不蒐集個資）**：https://cloud.umami.is/
+  - 網站設定：`yaomi-teacher.github.io`（`data-website-id: 62985d3d-5543-409e-beed-da5ba14181d7`）
+  - 追蹤事件：首頁模式選擇（`home_enter_mode`、`home_open_teacher`）、清單點單元（`list_open_unit`）、校園互動（`campus_open_dialog`、`campus_open_unit`、`campus_open_gate_game`、`campus_gate_unlocked`）、走失小貓救援（`kitten_rescue_open`、`kitten_rescue_hint`、`kitten_rescue_wrong`、`kitten_rescued`）、各題作答與提示（`question_correct`、`question_wrong`、`question_hint`、`unit_complete`）。
+- **Microsoft Clarity（點擊熱圖與匿名操作回放）**：https://clarity.microsoft.com/
+  - 專案 ID：`zr8ty0jubm`（同步接收上述自訂事件名稱，可依事件篩選錄影片段）。
+
