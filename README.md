@@ -40,7 +40,7 @@
 
 - **Umami Cloud（流量與學習事件統計，無 Cookie、不蒐集個資）**：https://cloud.umami.is/
   - 網站設定：`yaomi-teacher.github.io`（`data-website-id: 62985d3d-5543-409e-beed-da5ba14181d7`）
-  - 追蹤事件：首頁模式選擇（`home_enter_mode`、`home_open_teacher`）、清單點單元（`list_open_unit`）、校園互動（`campus_open_dialog`、`campus_open_unit`、`campus_open_gate_game`、`campus_gate_unlocked`）、走失小貓救援（`kitten_rescue_open`、`kitten_rescue_hint`、`kitten_rescue_wrong`、`kitten_rescued`）、各題作答與提示（`question_correct`、`question_wrong`、`question_hint`、`unit_complete`）。
+  - 追蹤事件：首頁（`首頁-選擇模式`、`首頁-認識姚老師`）、清單（`清單-進入單元`）、校園互動（`校園-開啟對話`、`校園-進入木屋解題`、`校園-校門小遊戲`、`校園-解鎖通關門`）、走失小貓救援（`小貓-開始救援`、`小貓-看提示`、`小貓-答錯`、`小貓-救援成功`）、各題作答與提示（`解題-答對`、`解題-答錯`、`解題-看提示`、`單元-全部通關`）。
 - **Microsoft Clarity（點擊熱圖與匿名操作回放）**：https://clarity.microsoft.com/
   - 專案 ID：`zr8ty0jubm`（同步接收上述自訂事件名稱，可依事件篩選錄影片段）。
 

@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.min.js"></script>
-  <link rel="stylesheet" href="./assets/shared.css?v=1.12.33" />
+  <link rel="stylesheet" href="./assets/shared.css?v=1.12.34" />
   <style>
     html, body {
       height: 100dvh;
@@ -286,7 +286,7 @@
     }
 
   </style>
-  <script defer src="./assets/site-version.js?v=1.12.33"></script>
+  <script defer src="./assets/site-version.js?v=1.12.34"></script>
 </head>
 <body>
   <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50 w-full h-full"></canvas>
@@ -486,9 +486,9 @@
     </div>
   </div>
 
-  <script src="./assets/shared-kit.js?v=1.12.33"></script>
-  <script src="./assets/gate-puzzles.js?v=1.12.33"></script>
-  <script src="./assets/stray-kittens.js?v=1.12.33"></script>
+  <script src="./assets/shared-kit.js?v=1.12.34"></script>
+  <script src="./assets/gate-puzzles.js?v=1.12.34"></script>
+  <script src="./assets/stray-kittens.js?v=1.12.34"></script>
   <script>
     (async function () {
       'use strict';
@@ -498,7 +498,7 @@
       const Confetti = MathKit.createConfetti('confetti-canvas');
 
       // 進村莊時先把解題頁腳本載進隱藏 iframe，按「幫忙解題」才不用等整頁重抓
-      const PLAY_SHELL = './units/play.html?embed=1&from=campus&warm=1&v=1.12.33';
+      const PLAY_SHELL = './units/play.html?embed=1&from=campus&warm=1&v=1.12.34';
       let unitPlayReady = false;
       const earlyFrame = document.getElementById('unit-play-frame');
       if (earlyFrame) earlyFrame.src = PLAY_SHELL;
@@ -1135,7 +1135,10 @@
         if (insideOuterGate) return false;
         insideOuterGate = true;
         savePos();
-        if (window.YaomiAnalytics) window.YaomiAnalytics.track('campus_open_gate_game', { gate: gate.edge, title: gate.title });
+        if (window.YaomiAnalytics) {
+          const edgeMap = { w: '西門', e: '東門', n: '北門', s: '南門' };
+          window.YaomiAnalytics.track('校園-校門小遊戲', { 校門: edgeMap[gate.edge] || gate.edge, 遊戲: gate.title });
+        }
         openUnitPlay(gate.href, { title: gate.title, emoji: gate.emoji });
         return true;
       }
@@ -2879,7 +2882,19 @@
         };
         dialogTarget = hit;
         if (window.YaomiAnalytics && hit) {
-          window.YaomiAnalytics.track('campus_open_dialog', { kind: hit.kind, target: hit.key || '' });
+          const kindMap = {
+            cottage: '木屋夥伴',
+            kitten: '走失小貓',
+            cat_elder: '貓長老',
+            owl: '貓頭鷹校長',
+            trophy: '榮譽涼亭',
+            gate_mid: '中年級通關門',
+            gate_high: '高年級石橋'
+          };
+          window.YaomiAnalytics.track('校園-開啟對話', {
+            類型: kindMap[hit.kind] || hit.kind,
+            對象: (hit.data && (hit.data.name || hit.data.npcName)) || kindMap[hit.kind] || hit.key || ''
+          });
         }
         acceptBtn.hidden = false;
         extraBtn.hidden = true;
@@ -3018,7 +3033,9 @@
               saveMeta(meta);
               refreshGateVisuals();
               checkNewAchievements();
-              if (window.YaomiAnalytics) window.YaomiAnalytics.track('campus_gate_unlocked', { gate: pid });
+              if (window.YaomiAnalytics) {
+                window.YaomiAnalytics.track('校園-解鎖通關門', { 關卡: pid === 'low_to_mid' ? '中年級通關門' : '高年級星空石橋' });
+              }
             }
             Confetti.launch(80);
             updateHudAndProximity(true);
@@ -3207,13 +3224,13 @@
 
         const url = new URL(href, window.location.href);
         url.searchParams.set('embed', '1');
-        url.searchParams.set('v', '1.12.33');
+        url.searchParams.set('v', '1.12.34');
         if (!url.searchParams.get('from')) url.searchParams.set('from', 'campus');
         const nextSrc = url.pathname + url.search + url.hash;
         if (window.YaomiAnalytics) {
-          window.YaomiAnalytics.track('campus_open_unit', {
-            unit: url.searchParams.get('unit') || url.pathname.split('/').pop(),
-            title: (meta && meta.title) || ''
+          window.YaomiAnalytics.track('校園-進入木屋解題', {
+            名稱: (meta && meta.title) || '',
+            代碼: url.searchParams.get('unit') || url.pathname.split('/').pop()
           });
         }
 

@@ -18,7 +18,7 @@
     })();
   </script>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="../assets/shared.css?v=1.12.33" />
+  <link rel="stylesheet" href="../assets/shared.css?v=1.12.34" />
   <style>
     #main-card.story-card {
       border: 7px solid #7C471E;
@@ -59,7 +59,7 @@
       background-color: #FFFBEB !important;
     }
   </style>
-  <script defer src="../assets/site-version.js?v=1.12.33"></script>
+  <script defer src="../assets/site-version.js?v=1.12.34"></script>
 </head>
 <body class="min-h-screen m-0 p-0 antialiased selection:bg-amber-200 selection:text-amber-950">
   <!-- Confetti Canvas -->
@@ -612,11 +612,10 @@
         floatToast(customToast || '太棒了！⭐', anchorEl, '#059669');
       }
       if (window.YaomiAnalytics) {
-        window.YaomiAnalytics.track('question_correct', {
-          unit: GIFTED_UNIT_ID,
-          mission: mission.id,
-          index: state.missionIdx + 1,
-          firstTime
+        window.YaomiAnalytics.track('解題-答對', {
+          單元: PACK.title,
+          題號: state.missionIdx + 1,
+          首次答對: firstTime ? '是' : '否'
         });
       }
 
@@ -655,10 +654,9 @@
       state.feedbackMsg = msg;
       SoundFX.wrong();
       if (window.YaomiAnalytics && MISSIONS[state.missionIdx]) {
-        window.YaomiAnalytics.track('question_wrong', {
-          unit: GIFTED_UNIT_ID,
-          mission: MISSIONS[state.missionIdx].id,
-          index: state.missionIdx + 1
+        window.YaomiAnalytics.track('解題-答錯', {
+          單元: PACK.title,
+          題號: state.missionIdx + 1
         });
       }
       render();
@@ -701,7 +699,7 @@
       SoundFX.victory();
       Confetti.launch(150);
       if (window.YaomiAnalytics) {
-        window.YaomiAnalytics.track('unit_complete', { unit: GIFTED_UNIT_ID });
+        window.YaomiAnalytics.track('單元-全部通關', { 單元: PACK.title });
       }
       render();
     }
@@ -1583,10 +1581,9 @@
           SoundFX.hint();
           state.showHint = !state.showHint;
           if (state.showHint && window.YaomiAnalytics) {
-            window.YaomiAnalytics.track('question_hint', {
-              unit: GIFTED_UNIT_ID,
-              mission: m.id,
-              index: state.missionIdx + 1
+            window.YaomiAnalytics.track('解題-看提示', {
+              單元: PACK.title,
+              題號: state.missionIdx + 1
             });
           }
           const slot = document.getElementById('hint-slot');
@@ -1909,7 +1906,7 @@
       render();
     }
   </script>
-  <script src="../assets/shared-kit.js?v=1.12.33"></script>
+  <script src="../assets/shared-kit.js?v=1.12.34"></script>
   <script>
     const giftedEmbed = new URLSearchParams(location.search).get('embed') === '1' && window.parent && window.parent !== window;
     if (!giftedEmbed && window.MathKit && MathKit.VillageBGM) {

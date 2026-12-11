@@ -745,7 +745,7 @@
           if (global.MathKit) MathKit.SoundFX.hint();
           showHint = !showHint;
           if (showHint && global.YaomiAnalytics) {
-            global.YaomiAnalytics.track('kitten_rescue_hint', { kitten: kit.id, zone: kit.zone });
+            global.YaomiAnalytics.track('小貓-看提示', { 小貓: kit.name, 區域: kit.zoneLabel });
           }
           renderBody('', false);
         });
@@ -758,7 +758,7 @@
             markRescued(kit.id);
             if (global.MathKit) MathKit.SoundFX.victory();
             if (global.YaomiAnalytics) {
-              global.YaomiAnalytics.track('kitten_rescued', { kitten: kit.id, zone: kit.zone });
+              global.YaomiAnalytics.track('小貓-救援成功', { 小貓: kit.name, 區域: kit.zoneLabel });
             }
             onRescued(kit);
             renderBody('', true);
@@ -766,7 +766,7 @@
           } else {
             if (global.MathKit) MathKit.SoundFX.wrong();
             if (global.YaomiAnalytics) {
-              global.YaomiAnalytics.track('kitten_rescue_wrong', { kitten: kit.id, zone: kit.zone });
+              global.YaomiAnalytics.track('小貓-答錯', { 小貓: kit.name, 區域: kit.zoneLabel });
             }
             renderBody('差一點點喔！可以按「💡 看提示」幫幫小貓！', false);
           }
@@ -776,7 +776,7 @@
 
     document.body.appendChild(overlay);
     if (global.YaomiAnalytics) {
-      global.YaomiAnalytics.track('kitten_rescue_open', { kitten: kit.id, zone: kit.zone });
+      global.YaomiAnalytics.track('小貓-開始救援', { 小貓: kit.name, 區域: kit.zoneLabel });
     }
     renderBody('', false);
   }
