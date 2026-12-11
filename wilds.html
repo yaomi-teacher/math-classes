@@ -16,7 +16,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.min.js"></script>
-  <link rel="stylesheet" href="./assets/shared.css?v=1.16.0" />
+  <link rel="stylesheet" href="./assets/shared.css?v=1.17.0" />
   <style>
     html, body {
       width: 100%; height: 100dvh; margin: 0; padding: 0;
@@ -116,7 +116,7 @@
       .anim-wild-cheer, .anim-dizzy { animation: none !important; }
     }
   </style>
-  <script defer src="./assets/site-version.js?v=1.16.0"></script>
+  <script defer src="./assets/site-version.js?v=1.17.0"></script>
 </head>
 <body>
   <div id="world-viewport">
@@ -132,9 +132,9 @@
             class="hud-pill rounded-full px-3 py-1.5 text-sm font-extrabold hover:bg-black/75 transition">
             回可可校園
           </a>
-          <button id="btn-bgm-toggle" type="button" aria-label="切換背景音樂"
+          <button id="btn-bgm-toggle" type="button" aria-label="切換原野冒險背景音樂" title="切換原野冒險背景音樂"
             class="hud-pill rounded-full w-9 h-9 flex items-center justify-center text-sm font-black cursor-pointer">
-            ♪
+            🎵
           </button>
         </div>
       </div>
@@ -268,9 +268,9 @@
     </div>
   </div>
 
-  <script src="./assets/shared-kit.js?v=1.16.0"></script>
-  <script src="./assets/wild-companions.js?v=1.16.0"></script>
-  <script src="./assets/share-card.js?v=1.16.0"></script>
+  <script src="./assets/shared-kit.js?v=1.17.0"></script>
+  <script src="./assets/wild-companions.js?v=1.17.0"></script>
+  <script src="./assets/share-card.js?v=1.17.0"></script>
   <script>
     (async () => {
       'use strict';
@@ -1028,12 +1028,18 @@
         document.getElementById('mg-title').textContent = `${animal.name}・${animal.gameName}`;
         const url = new URL(animal.game, window.location.href);
         url.searchParams.set('embed', '1');
-        url.searchParams.set('v', '1.16.0');
+        url.searchParams.set('v', '1.17.0');
         if (fromDex) url.searchParams.set('replay', '1');
         document.getElementById('mg-frame').src = url.pathname + url.search;
         const m = document.getElementById('minigame-modal');
         m.classList.remove('hidden');
         m.classList.add('flex');
+        if (MathKit.VillageBGM) {
+          MathKit.VillageBGM.setIntensity('normal');
+          if (MathKit.VillageBGM.isRunning && MathKit.VillageBGM.isRunning()) {
+            MathKit.VillageBGM.setVolume(0.08);
+          }
+        }
       }
 
       function closeMinigameModal() {
@@ -1041,6 +1047,7 @@
         m.classList.add('hidden');
         m.classList.remove('flex');
         document.getElementById('mg-frame').src = 'about:blank';
+        if (MathKit.VillageBGM) MathKit.VillageBGM.setVolume(0.24);
         if (activeEncounter) pushAnimalBack(activeEncounter);
         activeEncounter = null;
         activeChallengeAnimal = null;
@@ -1064,6 +1071,7 @@
         m.classList.add('hidden');
         m.classList.remove('flex');
         document.getElementById('mg-frame').src = 'about:blank';
+        if (MathKit.VillageBGM) MathKit.VillageBGM.setVolume(0.24);
 
         const isNew = WC.markCaptured(animal.id);
         const newlyAch = WC.consumeNewlyUnlockedAchievements ? WC.consumeNewlyUnlockedAchievements() : [];
@@ -1293,11 +1301,27 @@
       document.getElementById('btn-bag-sound').addEventListener('click', () => { MathKit.SoundFX.toggle(); syncSoundBtn(); });
       const bgmBtn = document.getElementById('btn-bgm-toggle');
       const syncBgmBtn = () => {
-        const on = MathKit.VillageBGM && MathKit.VillageBGM.isRunning && MathKit.VillageBGM.isRunning();
-        bgmBtn.style.opacity = on ? '1' : '0.62';
+        const enabled = MathKit.VillageBGM && MathKit.VillageBGM.isEnabled && MathKit.VillageBGM.isEnabled();
+        const running = MathKit.VillageBGM && MathKit.VillageBGM.isRunning && MathKit.VillageBGM.isRunning();
+        bgmBtn.textContent = enabled ? '🎵' : '🔇';
+        bgmBtn.style.opacity = enabled ? (running ? '1' : '0.84') : '0.58';
+        bgmBtn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
       };
-      bgmBtn.addEventListener('click', () => {
-        if (MathKit.VillageBGM) { MathKit.VillageBGM.toggle(); syncBgmBtn(); }
+      if (MathKit.VillageBGM) {
+        if (MathKit.VillageBGM.setTrack) MathKit.VillageBGM.setTrack('wilds');
+        MathKit.VillageBGM.setVolume(0.24);
+        MathKit.VillageBGM.armAutoStart(syncBgmBtn);
+      }
+      syncBgmBtn();
+      bgmBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!MathKit.VillageBGM) return;
+        if (MathKit.VillageBGM.isEnabled() && !MathKit.VillageBGM.isRunning()) {
+          MathKit.VillageBGM.start();
+        } else {
+          MathKit.VillageBGM.toggle();
+        }
+        syncBgmBtn();
       });
 
       // 7. 操控：鍵盤 + Roblox 動態搖桿 + 點擊自動尋路 + 跳躍
@@ -1632,6 +1656,12 @@
           n.sp.y = abob;
           // 原始插畫朝左，因此向右移動時水平翻轉
           n.sp.scale.x = -n.facing * n.a.scale;
+        }
+
+        // 有野生動物警戒或追逐時，原野配樂自動切換緊湊追逐節奏
+        if (MathKit.VillageBGM && MathKit.VillageBGM.setIntensity) {
+          const chasing = !modalLocked && wildNodes.some(n => n.grp.visible && (n.state === 'alert' || n.state === 'chase'));
+          MathKit.VillageBGM.setIntensity(chasing ? 'chase' : 'normal');
         }
 
         // 繪製波紋與煙塵

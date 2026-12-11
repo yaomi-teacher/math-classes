@@ -16,7 +16,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.min.js"></script>
-  <link rel="stylesheet" href="./assets/shared.css?v=1.16.0" />
+  <link rel="stylesheet" href="./assets/shared.css?v=1.17.0" />
   <style>
     html, body {
       height: 100dvh;
@@ -291,7 +291,7 @@
     }
 
   </style>
-  <script defer src="./assets/site-version.js?v=1.16.0"></script>
+  <script defer src="./assets/site-version.js?v=1.17.0"></script>
 </head>
 <body>
   <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50 w-full h-full"></canvas>
@@ -514,11 +514,11 @@
     </div>
   </div>
 
-  <script src="./assets/shared-kit.js?v=1.16.0"></script>
-  <script src="./assets/gate-puzzles.js?v=1.16.0"></script>
-  <script src="./assets/stray-kittens.js?v=1.16.0"></script>
-  <script src="./assets/wild-companions.js?v=1.16.0"></script>
-  <script src="./assets/share-card.js?v=1.16.0"></script>
+  <script src="./assets/shared-kit.js?v=1.17.0"></script>
+  <script src="./assets/gate-puzzles.js?v=1.17.0"></script>
+  <script src="./assets/stray-kittens.js?v=1.17.0"></script>
+  <script src="./assets/wild-companions.js?v=1.17.0"></script>
+  <script src="./assets/share-card.js?v=1.17.0"></script>
   <script>
     (async function () {
       'use strict';
@@ -528,7 +528,7 @@
       const Confetti = MathKit.createConfetti('confetti-canvas');
 
       // 進村莊時先把解題頁腳本載進隱藏 iframe，按「幫忙解題」才不用等整頁重抓
-      const PLAY_SHELL = './units/play.html?embed=1&from=campus&warm=1&v=1.16.0';
+      const PLAY_SHELL = './units/play.html?embed=1&from=campus&warm=1&v=1.17.0';
       let unitPlayReady = false;
       const earlyFrame = document.getElementById('unit-play-frame');
       if (earlyFrame) earlyFrame.src = PLAY_SHELL;
@@ -552,6 +552,7 @@
         if (btnEl) btnEl.classList.toggle('animate-pulse', !!(on && !running));
       }
       if (MathKit.VillageBGM) {
+        if (MathKit.VillageBGM.setTrack) MathKit.VillageBGM.setTrack('village');
         MathKit.VillageBGM.setVolume(0.24);
         MathKit.VillageBGM.armAutoStart(syncBgmBtn);
         syncBgmBtn();
@@ -3307,7 +3308,7 @@
 
         const url = new URL(href, window.location.href);
         url.searchParams.set('embed', '1');
-        url.searchParams.set('v', '1.16.0');
+        url.searchParams.set('v', '1.17.0');
         if (!url.searchParams.get('from')) url.searchParams.set('from', 'campus');
         const nextSrc = url.pathname + url.search + url.hash;
         if (window.YaomiAnalytics) {

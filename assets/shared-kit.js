@@ -329,10 +329,13 @@
     }).join('');
   }
 
-  /* 7. 童話村莊輕快可愛背景音樂合成器（純 Web Audio API、零外部音檔、支援自動啟動與靜音切換） */
+  /* 7. 童話村莊與城外原野背景音樂合成器（純 Web Audio API、零外部音檔、雙曲目＋追逐動態節奏） */
   const VillageBGM = (function () {
     const BGM_KEY = 'yaomi_village_bgm_v1';
-    const STEP_KEY = 'yaomi_village_bgm_step_v1';
+    const STEP_KEYS = {
+      village: 'yaomi_village_bgm_step_v1',
+      wilds: 'yaomi_wilds_bgm_step_v1'
+    };
     let enabled = true;
     try {
       const saved = localStorage.getItem(BGM_KEY);
@@ -341,24 +344,25 @@
 
     let ctx = null;
     let master = null;
+    let noiseBuffer = null;
     let masterVol = 0.24;
     let timer = null;
+    let track = 'village';
+    let intensity = 'normal'; // 'normal' | 'chase'（僅城外原野生效）
     let step = 0;
-    try {
-      const savedStep = Number(sessionStorage.getItem(STEP_KEY));
-      if (!Number.isNaN(savedStep) && savedStep >= 0) step = savedStep % 64;
-    } catch (_) {}
     let playing = false;
     let armed = false;
 
     const NOTE = {
-      C3: 130.81, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.00, A3: 220.00,
-      C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88,
-      C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00, C6: 1046.50
+      E2: 82.41, F2: 87.31, G2: 98.00, A2: 110.00, Bb2: 116.54, B2: 123.47,
+      C3: 130.81, Cs3: 138.59, D3: 146.83, E3: 164.81, F3: 174.61, G3: 196.00, A3: 220.00, Bb3: 233.08, B3: 246.94,
+      C4: 261.63, Cs4: 277.18, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, Bb4: 466.16, B4: 493.88,
+      C5: 523.25, Cs5: 554.37, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00, Bb5: 932.33, B5: 987.77,
+      C6: 1046.50
     };
 
-    // 8 小節（32 拍、每步 8 分音符 = 64 步）輕快 C 大調五聲童話小鎮旋律
-    const MELODY = [
+    // 曲目一：8 小節（64 步）輕快 C 大調五聲童話小鎮旋律
+    const VILLAGE_MELODY = [
       'E5', null, 'G5', null, 'A5', null, 'G5', 'E5',
       'C5', null, 'D5', 'E5', 'G5', null, null, null,
       'F5', null, 'A5', null, 'G5', null, 'E5', 'D5',
@@ -368,8 +372,7 @@
       'D5', 'E5', 'F5', null, 'G5', null, 'E5', 'D5',
       'C5', null, 'E5', 'G5', 'C5', null, null, null
     ];
-
-    const CHORDS = [
+    const VILLAGE_CHORDS = [
       ['C4', 'E4', 'G4', 'E4'],
       ['A3', 'C4', 'E4', 'C4'],
       ['F3', 'A3', 'C4', 'A3'],
@@ -379,7 +382,83 @@
       ['F3', 'A3', 'G3', 'D4'],
       ['C4', 'E4', 'G4', 'C4']
     ];
-    const BASS = ['C3', 'A3', 'F3', 'G3', 'C3', 'A3', 'F3', 'C3'];
+    const VILLAGE_BASS = ['C3', 'A3', 'F3', 'G3', 'C3', 'A3', 'F3', 'C3'];
+
+    // 曲目二：16 小節（128 步）D 小調輕快緊張冒險配樂（A 段叢林探索 + B 段熱血衝刺）
+    const WILDS_MELODY = [
+      // A 段（Bars 0-7）：輕快跳躍又帶危機感
+      'D5', null, 'F5', 'E5', 'D5', 'A4', 'D5', 'E5',
+      'F5', null, 'E5', 'D5', 'A4', null, null, 'A4',
+      'Bb4', null, 'D5', 'C5', 'Bb4', 'F4', 'Bb4', 'C5',
+      'C5', null, 'E5', 'D5', 'C5', null, 'G4', null,
+      'D5', null, 'F5', 'G5', 'A5', null, 'G5', 'F5',
+      'G5', null, 'F5', 'E5', 'D5', null, 'Bb4', null,
+      'E5', null, 'Cs5', 'E5', 'G5', null, 'F5', 'E5',
+      'D5', null, 'A4', 'D5', 'D5', null, null, null,
+      // B 段（Bars 8-15）：昂揚冒險副歌與緊湊爬升
+      'A5', null, 'F5', 'G5', 'A5', null, 'C6', 'A5',
+      'G5', null, 'E5', 'F5', 'G5', null, 'E5', 'C5',
+      'D5', null, 'G5', 'F5', 'G5', null, 'Bb5', 'G5',
+      'A5', null, 'G5', 'F5', 'E5', null, 'Cs5', null,
+      'F5', null, 'D5', 'E5', 'F5', 'G5', 'A5', 'F5',
+      'G5', null, 'E5', 'F5', 'G5', 'A5', 'G5', 'E5',
+      'A5', 'G5', 'F5', 'E5', 'Cs5', 'E5', 'G5', 'A5',
+      'D5', null, 'F5', 'A5', 'D5', null, null, null
+    ];
+    const WILDS_ARP = [
+      ['D4', 'F4', 'A4', 'F4'],
+      ['D4', 'F4', 'A4', 'F4'],
+      ['Bb3', 'D4', 'F4', 'D4'],
+      ['C4', 'E4', 'G4', 'E4'],
+      ['D4', 'F4', 'A4', 'F4'],
+      ['G3', 'Bb3', 'D4', 'Bb3'],
+      ['A3', 'Cs4', 'E4', 'G4'],
+      ['D4', 'F4', 'A4', 'D4'],
+      ['F4', 'A4', 'C5', 'A4'],
+      ['E4', 'G4', 'C5', 'G4'],
+      ['G4', 'Bb4', 'D5', 'Bb4'],
+      ['E4', 'G4', 'A4', 'Cs5'],
+      ['D4', 'F4', 'Bb4', 'F4'],
+      ['E4', 'G4', 'C5', 'G4'],
+      ['A3', 'Cs4', 'E4', 'G4'],
+      ['D4', 'F4', 'A4', 'D5']
+    ];
+    const WILDS_BASS = [
+      ['D3', 'D3', 'A2', 'D3', 'F3', 'D3', 'A2', 'C3'],
+      ['D3', 'D3', 'A2', 'D3', 'F3', 'E3', 'D3', 'C3'],
+      ['Bb2', 'Bb2', 'F2', 'Bb2', 'D3', 'Bb2', 'F2', 'Bb2'],
+      ['C3', 'C3', 'G2', 'C3', 'E3', 'C3', 'G2', 'C3'],
+      ['D3', 'D3', 'A2', 'D3', 'F3', 'D3', 'A2', 'D3'],
+      ['G2', 'G2', 'D3', 'G2', 'Bb2', 'G2', 'D3', 'G2'],
+      ['A2', 'A2', 'E2', 'A2', 'Cs3', 'A2', 'E2', 'G2'],
+      ['D3', 'D3', 'A2', 'D3', 'D3', 'A2', 'D3', null],
+      ['F2', 'F2', 'C3', 'F2', 'A2', 'F2', 'C3', 'F2'],
+      ['C3', 'C3', 'G2', 'C3', 'E3', 'C3', 'G2', 'C3'],
+      ['G2', 'G2', 'D3', 'G2', 'Bb2', 'G2', 'D3', 'G2'],
+      ['A2', 'A2', 'E2', 'A2', 'Cs3', 'E3', 'A2', null],
+      ['Bb2', 'Bb2', 'F2', 'Bb2', 'D3', 'Bb2', 'F2', 'Bb2'],
+      ['C3', 'C3', 'G2', 'C3', 'E3', 'C3', 'G2', 'C3'],
+      ['A2', 'A2', 'Cs3', 'E3', 'A2', 'Cs3', 'E3', 'G3'],
+      ['D3', 'D3', 'A2', 'D3', 'D3', null, 'A2', 'C3']
+    ];
+
+    function getTrackLength(t) {
+      return t === 'wilds' ? WILDS_MELODY.length : VILLAGE_MELODY.length;
+    }
+
+    function getStepIntervalMs() {
+      if (track === 'wilds') return intensity === 'chase' ? 152 : 178;
+      return 245;
+    }
+
+    function loadSavedStep(t) {
+      try {
+        const savedStep = Number(sessionStorage.getItem(STEP_KEYS[t] || STEP_KEYS.village));
+        if (!Number.isNaN(savedStep) && savedStep >= 0) return savedStep % getTrackLength(t);
+      } catch (_) {}
+      return 0;
+    }
+    step = loadSavedStep(track);
 
     function ensureCtx(onRunning) {
       const AC = global.AudioContext || global.webkitAudioContext;
@@ -405,6 +484,17 @@
       return ctx;
     }
 
+    function getNoiseBuffer() {
+      if (!ctx) return null;
+      if (!noiseBuffer) {
+        const len = Math.max(1, Math.floor(ctx.sampleRate * 0.08));
+        noiseBuffer = ctx.createBuffer(1, len, ctx.sampleRate);
+        const data = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+      }
+      return noiseBuffer;
+    }
+
     function playTone(freq, type, startTime, dur, vol) {
       if (!ctx || !master || !freq) return;
       const osc = ctx.createOscillator();
@@ -420,35 +510,162 @@
       osc.stop(startTime + dur + 0.02);
     }
 
+    function playFilteredTone(freq, type, startTime, dur, vol, cutoffHz) {
+      if (!ctx || !master || !freq) return;
+      const osc = ctx.createOscillator();
+      const flt = ctx.createBiquadFilter();
+      const g = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, startTime);
+      flt.type = 'lowpass';
+      flt.frequency.setValueAtTime(cutoffHz || 1800, startTime);
+      flt.Q.value = 1.2;
+      g.gain.setValueAtTime(0.0001, startTime);
+      g.gain.linearRampToValueAtTime(vol, startTime + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, startTime + dur);
+      osc.connect(flt);
+      flt.connect(g);
+      g.connect(master);
+      osc.start(startTime);
+      osc.stop(startTime + dur + 0.02);
+    }
+
+    function playKick(startTime, vol) {
+      if (!ctx || !master) return;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(142, startTime);
+      osc.frequency.exponentialRampToValueAtTime(48, startTime + 0.072);
+      g.gain.setValueAtTime(0.0001, startTime);
+      g.gain.linearRampToValueAtTime(vol, startTime + 0.005);
+      g.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.088);
+      osc.connect(g);
+      g.connect(master);
+      osc.start(startTime);
+      osc.stop(startTime + 0.1);
+    }
+
+    function playHiHat(startTime, vol, open) {
+      const buf = getNoiseBuffer();
+      if (!ctx || !master || !buf) return;
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const flt = ctx.createBiquadFilter();
+      flt.type = 'highpass';
+      flt.frequency.setValueAtTime(6800, startTime);
+      const g = ctx.createGain();
+      const dur = open ? 0.062 : 0.028;
+      g.gain.setValueAtTime(0.0001, startTime);
+      g.gain.linearRampToValueAtTime(vol, startTime + 0.003);
+      g.gain.exponentialRampToValueAtTime(0.0001, startTime + dur);
+      src.connect(flt);
+      flt.connect(g);
+      g.connect(master);
+      src.start(startTime);
+      src.stop(startTime + dur + 0.01);
+    }
+
+    function playSnare(startTime, vol) {
+      const buf = getNoiseBuffer();
+      if (!ctx || !master || !buf) return;
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      const flt = ctx.createBiquadFilter();
+      flt.type = 'bandpass';
+      flt.frequency.setValueAtTime(1900, startTime);
+      flt.Q.value = 0.9;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, startTime);
+      g.gain.linearRampToValueAtTime(vol, startTime + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.0001, startTime + 0.064);
+      src.connect(flt);
+      flt.connect(g);
+      g.connect(master);
+      src.start(startTime);
+      src.stop(startTime + 0.075);
+      playTone(195, 'triangle', startTime, 0.04, vol * 0.45);
+    }
+
     let lastTickAt = 0;
     function tick() {
       if (!playing || !enabled) return;
       const c = ensureCtx();
       if (!c || c.state !== 'running') return;
       const nowMs = Date.now();
-      if (nowMs - lastTickAt < 180) return;
+      const minGap = Math.floor(getStepIntervalMs() * 0.72);
+      if (nowMs - lastTickAt < minGap) return;
       lastTickAt = nowMs;
 
       const now = c.currentTime + 0.02;
       const bar = Math.floor(step / 8);
       const sub = step % 8;
 
-      const mNote = MELODY[step];
+      if (track === 'wilds') {
+        const isChase = intensity === 'chase';
+        const isSectionB = bar >= 8;
+        const mNote = WILDS_MELODY[step];
+        if (mNote && NOTE[mNote]) {
+          // 輕快清脆冒險主旋律（暖濾波方波＋三角波亮點）
+          playFilteredTone(NOTE[mNote], 'square', now, isChase ? 0.14 : 0.165, isChase ? 0.135 : 0.12, isChase ? 2600 : 2100);
+          playTone(NOTE[mNote], 'triangle', now, 0.19, 0.15);
+          if (isSectionB || isChase) {
+            playTone(NOTE[mNote] * 2, 'sine', now, 0.09, 0.032);
+          }
+        }
+        // 反拍跳躍分解和弦撥弦，營造奔跑推進感
+        if (sub % 2 === 1) {
+          const arpNote = WILDS_ARP[bar][Math.floor(sub / 2)];
+          if (arpNote && NOTE[arpNote]) {
+            playTone(NOTE[arpNote], 'triangle', now, 0.11, isSectionB ? 0.095 : 0.078);
+          }
+        }
+        // 急促八分音符貝斯驅動
+        const bNote = WILDS_BASS[bar][sub];
+        if (bNote && NOTE[bNote]) {
+          const accent = sub === 0 || sub === 4;
+          playFilteredTone(NOTE[bNote], 'sawtooth', now, accent ? 0.15 : 0.11, accent ? 0.095 : 0.068, isChase ? 820 : 640);
+          playTone(NOTE[bNote], 'triangle', now, accent ? 0.17 : 0.12, accent ? 0.13 : 0.09);
+        }
+        // 輕快冒險鼓組（大鼓＋軍鼓＋反拍沙鈴）
+        if (sub === 0 || sub === 4 || ((isSectionB || isChase) && sub === 3)) {
+          playKick(now, sub === 0 ? 0.2 : 0.155);
+        }
+        if (sub === 2 || sub === 6) {
+          playSnare(now, isChase ? 0.115 : 0.088);
+        }
+        if (sub % 2 === 1 || isChase) {
+          playHiHat(now, sub % 2 === 1 ? (isChase ? 0.062 : 0.048) : 0.03, sub === 7 && (bar % 2 === 1));
+        }
+
+        step = (step + 1) % WILDS_MELODY.length;
+        try { sessionStorage.setItem(STEP_KEYS.wilds, String(step)); } catch (_) {}
+        return;
+      }
+
+      const mNote = VILLAGE_MELODY[step];
       if (mNote && NOTE[mNote]) {
         playTone(NOTE[mNote], 'triangle', now, 0.34, 0.24);
         playTone(NOTE[mNote] * 2, 'sine', now, 0.16, 0.055);
       }
       if (sub % 2 === 0) {
-        const arp = CHORDS[bar][sub / 2];
+        const arp = VILLAGE_CHORDS[bar][sub / 2];
         if (arp && NOTE[arp]) playTone(NOTE[arp], 'triangle', now, 0.22, 0.09);
       }
       if (sub === 0 || sub === 4) {
-        const bNote = BASS[bar];
+        const bNote = VILLAGE_BASS[bar];
         if (bNote && NOTE[bNote]) playTone(NOTE[bNote], 'sine', now, 0.42, 0.14);
       }
 
-      step = (step + 1) % MELODY.length;
-      try { sessionStorage.setItem(STEP_KEY, String(step)); } catch (_) {}
+      step = (step + 1) % VILLAGE_MELODY.length;
+      try { sessionStorage.setItem(STEP_KEYS.village, String(step)); } catch (_) {}
+    }
+
+    function restartTimer() {
+      if (timer) { clearInterval(timer); timer = null; }
+      if (playing) {
+        timer = setInterval(tick, getStepIntervalMs());
+      }
     }
 
     let stateCb = null;
@@ -456,12 +673,30 @@
       if (stateCb) stateCb(!!(ctx && ctx.state === 'running' && playing && enabled));
     }
 
+    function setTrack(name) {
+      const next = name === 'wilds' ? 'wilds' : 'village';
+      if (next === track) return track;
+      track = next;
+      if (track !== 'wilds') intensity = 'normal';
+      step = loadSavedStep(track);
+      lastTickAt = 0;
+      if (playing) restartTimer();
+      return track;
+    }
+
+    function setIntensity(mode) {
+      const next = mode === 'chase' ? 'chase' : 'normal';
+      if (next === intensity) return intensity;
+      intensity = next;
+      if (playing && track === 'wilds') restartTimer();
+      return intensity;
+    }
+
     function start() {
       if (!enabled) return;
       if (!playing) {
         playing = true;
-        if (timer) clearInterval(timer);
-        timer = setInterval(tick, 245);
+        restartTimer();
       }
       ensureCtx(() => {
         tick();
@@ -524,6 +759,10 @@
       toggle,
       setEnabled,
       setVolume,
+      setTrack,
+      setIntensity,
+      getTrack: () => track,
+      getIntensity: () => intensity,
       armAutoStart,
       isEnabled: () => enabled,
       isPlaying: () => playing,
