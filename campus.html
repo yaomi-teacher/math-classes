@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.min.js"></script>
-  <link rel="stylesheet" href="./assets/shared.css?v=1.12.23" />
+  <link rel="stylesheet" href="./assets/shared.css?v=1.12.24" />
   <style>
     html, body {
       height: 100dvh;
@@ -72,7 +72,7 @@
     .btn-honey:hover { background: #FFC93C; }
     .btn-honey:active { transform: translateY(2px); box-shadow: 0 2px 0 #C78A1F; }
 
-    /* 底部對話：背景模糊，角色在左下，話在下方。手機滿寬，桌機角色與對話並排 */
+    /* 底部對話：背景模糊，人像貼在對話框左上角，沒有自己的框 */
     #rpg-dialog {
       align-items: flex-end;
       justify-content: stretch;
@@ -86,40 +86,41 @@
       position: relative;
       width: 100%;
       pointer-events: auto;
-      padding-top: 118px;
-    }
-    #dlg-portrait {
-      position: absolute;
-      left: 0;
-      top: 0;
-      z-index: 2;
-      width: 132px;
-      height: 132px;
-      border-radius: 32px;
-      background: #FFF7E4;
-      border: 5px solid #7C471E;
-      box-shadow: 0 12px 24px rgba(24, 14, 6, 0.28);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 76px;
-      line-height: 1;
+      padding-top: 36px;
     }
     .dlg-panel {
       position: relative;
+      overflow: visible;
       background: #FFFDF7;
       color: #3E1E04;
       border: 6px solid #7C471E;
       border-radius: 26px;
       box-shadow: 0 18px 40px rgba(24, 14, 6, 0.38);
-      padding: 14px 14px 14px;
+      padding: 14px;
+    }
+    #dlg-portrait {
+      position: absolute;
+      left: -6px;
+      top: -40px;
+      z-index: 3;
+      margin: 0;
+      padding: 0;
+      background: none;
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+      font-size: 84px;
+      line-height: 1;
+      pointer-events: none;
+      filter: drop-shadow(0 3px 4px rgba(24, 14, 6, 0.22));
     }
     .dlg-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      min-height: 40px;
+      min-height: 44px;
+      padding-left: 74px;
     }
     #dlg-speaker {
       font-size: 16px;
@@ -177,30 +178,25 @@
         padding: 0 40px 48px;
       }
       .dlg-sheet {
-        display: flex;
-        align-items: flex-end;
-        gap: 18px;
-        width: min(860px, 100%);
-        padding-top: 0;
+        width: min(740px, 100%);
+        margin-inline: auto;
+        padding-top: 64px;
       }
       #dlg-portrait {
-        position: relative;
-        left: auto;
-        top: auto;
-        width: 188px;
-        height: 188px;
-        border-radius: 36px;
-        font-size: 108px;
-        margin-bottom: 8px;
+        left: 4px;
+        top: -56px;
+        font-size: 120px;
       }
       .dlg-panel {
-        flex: 1;
-        min-width: 0;
         border-width: 7px;
         border-radius: 30px;
         padding: 22px 26px 20px;
       }
-      .dlg-head, .dlg-meta { padding-left: 0; min-height: 0; }
+      .dlg-head,
+      .dlg-meta {
+        padding-left: 140px;
+      }
+      .dlg-head { min-height: 52px; }
       #dlg-speaker { font-size: 22px; }
       #dlg-text { font-size: 20px; line-height: 1.6; margin-top: 14px; }
       .dlg-actions { justify-content: flex-end; margin-top: 18px; }
@@ -277,7 +273,7 @@
     }
 
   </style>
-  <script defer src="./assets/site-version.js?v=1.12.23"></script>
+  <script defer src="./assets/site-version.js?v=1.12.24"></script>
 </head>
 <body>
   <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50 w-full h-full"></canvas>
@@ -354,12 +350,12 @@
       </div>
     </div>
 
-    <!-- 底部對話：模糊背景，角色在左下，話在下方 -->
+    <!-- 底部對話：模糊背景，人像貼在框的左上角 -->
     <div id="rpg-dialog" class="hidden fixed inset-0 z-40"
       role="dialog" aria-modal="true" aria-labelledby="dlg-speaker">
       <div class="dlg-sheet">
-        <div id="dlg-portrait" aria-hidden="true">🦉</div>
         <div class="dlg-panel">
+          <div id="dlg-portrait" aria-hidden="true">🦉</div>
           <div class="dlg-head">
             <span id="dlg-speaker">貓頭鷹校長</span>
             <button id="btn-dlg-x" type="button" class="dlg-x" aria-label="關閉">✕</button>
@@ -477,9 +473,9 @@
     </div>
   </div>
 
-  <script src="./assets/shared-kit.js?v=1.12.23"></script>
-  <script src="./assets/gate-puzzles.js?v=1.12.23"></script>
-  <script src="./assets/stray-kittens.js?v=1.12.23"></script>
+  <script src="./assets/shared-kit.js?v=1.12.24"></script>
+  <script src="./assets/gate-puzzles.js?v=1.12.24"></script>
+  <script src="./assets/stray-kittens.js?v=1.12.24"></script>
   <script>
     (async function () {
       'use strict';
@@ -489,7 +485,7 @@
       const Confetti = MathKit.createConfetti('confetti-canvas');
 
       // 進村莊時先把解題頁腳本載進隱藏 iframe，按「幫忙解題」才不用等整頁重抓
-      const PLAY_SHELL = './units/play.html?embed=1&from=campus&warm=1&v=1.12.23';
+      const PLAY_SHELL = './units/play.html?embed=1&from=campus&warm=1&v=1.12.24';
       let unitPlayReady = false;
       const earlyFrame = document.getElementById('unit-play-frame');
       if (earlyFrame) earlyFrame.src = PLAY_SHELL;
@@ -2870,7 +2866,7 @@
 
         const url = new URL(href, window.location.href);
         url.searchParams.set('embed', '1');
-        url.searchParams.set('v', '1.12.23');
+        url.searchParams.set('v', '1.12.24');
         if (!url.searchParams.get('from')) url.searchParams.set('from', 'campus');
         const nextSrc = url.pathname + url.search + url.hash;
 
