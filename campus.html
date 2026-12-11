@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.min.js"></script>
-  <link rel="stylesheet" href="./assets/shared.css?v=1.13.0" />
+  <link rel="stylesheet" href="./assets/shared.css?v=1.14.0" />
   <style>
     html, body {
       height: 100dvh;
@@ -286,7 +286,7 @@
     }
 
   </style>
-  <script defer src="./assets/site-version.js?v=1.13.0"></script>
+  <script defer src="./assets/site-version.js?v=1.14.0"></script>
 </head>
 <body>
   <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50 w-full h-full"></canvas>
@@ -505,10 +505,10 @@
     </div>
   </div>
 
-  <script src="./assets/shared-kit.js?v=1.13.0"></script>
-  <script src="./assets/gate-puzzles.js?v=1.13.0"></script>
-  <script src="./assets/stray-kittens.js?v=1.13.0"></script>
-  <script src="./assets/wild-companions.js?v=1.13.0"></script>
+  <script src="./assets/shared-kit.js?v=1.14.0"></script>
+  <script src="./assets/gate-puzzles.js?v=1.14.0"></script>
+  <script src="./assets/stray-kittens.js?v=1.14.0"></script>
+  <script src="./assets/wild-companions.js?v=1.14.0"></script>
   <script>
     (async function () {
       'use strict';
@@ -518,7 +518,7 @@
       const Confetti = MathKit.createConfetti('confetti-canvas');
 
       // 進村莊時先把解題頁腳本載進隱藏 iframe，按「幫忙解題」才不用等整頁重抓
-      const PLAY_SHELL = './units/play.html?embed=1&from=campus&warm=1&v=1.13.0';
+      const PLAY_SHELL = './units/play.html?embed=1&from=campus&warm=1&v=1.14.0';
       let unitPlayReady = false;
       const earlyFrame = document.getElementById('unit-play-frame');
       if (earlyFrame) earlyFrame.src = PLAY_SHELL;
@@ -1047,7 +1047,8 @@
           { id: 'high',      icon: '🌳', name: '溪畔星空救星',   desc: `幫助高年級區全部 ${z3.total} 位夥伴`, unlocked: z3.done === z3.total },
           { id: 'scholar',   icon: '🏅', name: '解題小達人',     desc: '全村累計幫夥伴解開 30 題以上', unlocked: totalSolved >= 30 },
           { id: 'elder',     icon: '🧙', name: '記憶寶盒傳人',   desc: '通過貓長老試煉並收下三隻特殊小貓', unlocked: !!meta.elderTrialDone },
-          { id: 'legend',    icon: '👑', name: '可可村莊英雄',   desc: `全村 ${QUEST_COTTAGES.length} 位動物夥伴全數過關`, unlocked: doneRooms.length === QUEST_COTTAGES.length }
+          { id: 'legend',    icon: '👑', name: '可可村莊英雄',   desc: `全村 ${QUEST_COTTAGES.length} 位動物夥伴全數過關`, unlocked: doneRooms.length === QUEST_COTTAGES.length },
+          ...(window.WildCompanions ? window.WildCompanions.computeAchievements() : [])
         ];
       }
 
@@ -3295,7 +3296,7 @@
 
         const url = new URL(href, window.location.href);
         url.searchParams.set('embed', '1');
-        url.searchParams.set('v', '1.13.0');
+        url.searchParams.set('v', '1.14.0');
         if (!url.searchParams.get('from')) url.searchParams.set('from', 'campus');
         const nextSrc = url.pathname + url.search + url.hash;
         if (window.YaomiAnalytics) {
@@ -3431,6 +3432,7 @@
             window.WildCompanions.markCaptured(ev.data.animalId);
             rebuildWildFollowers();
           }
+          checkNewAchievements();
           if (MathKit.SoundFX) MathKit.SoundFX.victory();
           if (Confetti) Confetti.burst();
           closeUnitPlay();
@@ -3720,8 +3722,11 @@
           const unlocked = list.filter(a => a.unlocked).length;
           const rescuedKits = SK_API ? SK_API.loadRescued() : [];
           const totalKits = SK_API ? SK_API.STRAY_KITTENS.length : 0;
+          const wildMedals = window.WildCompanions ? window.WildCompanions.computeAnimalMedals() : [];
+          const wildMedalsUnlocked = wildMedals.filter(m => m.unlocked).length;
           document.getElementById('bag-ach-summary').textContent =
-            `🏅 成就 ${unlocked}/${list.length}・🐾 已救援小貓 ${rescuedKits.length}/${totalKits}`;
+            `🏅 成就 ${unlocked}/${list.length}・🐾 小貓 ${rescuedKits.length}/${totalKits}・🌿 動物勳章 ${wildMedalsUnlocked}/${wildMedals.length}`;
+          const wildMedalCards = window.WildCompanions ? window.WildCompanions.renderAnimalMedalCardsHTML() : '';
           const kittenCards = SK_API ? (SK_API.allKittens ? SK_API.allKittens() : SK_API.STRAY_KITTENS).map(k => {
             const ok = rescuedKits.includes(k.id);
             const lockedCostume = !!k.costumeReward && !ok;
@@ -3737,7 +3742,7 @@
               </div>
             `;
           }).join('') : '';
-          document.getElementById('bag-ach-grid').innerHTML = kittenCards + list.map(a => `
+          document.getElementById('bag-ach-grid').innerHTML = list.map(a => `
             <div class="rounded-2xl border-2 p-3 flex items-center gap-3 ${
               a.unlocked ? 'bg-[#FFF8E6] border-amber-400' : 'bg-stone-50 border-stone-200 opacity-65'
             }">
@@ -3749,7 +3754,7 @@
                 <div class="text-xs text-[#7A5534] leading-snug">${a.desc}</div>
               </div>
             </div>
-          `).join('');
+          `).join('') + wildMedalCards + kittenCards;
         }
       }
 

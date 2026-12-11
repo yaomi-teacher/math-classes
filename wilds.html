@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.min.js"></script>
-  <link rel="stylesheet" href="./assets/shared.css?v=1.13.0" />
+  <link rel="stylesheet" href="./assets/shared.css?v=1.14.0" />
   <style>
     html, body {
       width: 100%; height: 100dvh; margin: 0; padding: 0;
@@ -110,7 +110,7 @@
       .anim-wild-cheer, .anim-dizzy { animation: none !important; }
     }
   </style>
-  <script defer src="./assets/site-version.js?v=1.13.0"></script>
+  <script defer src="./assets/site-version.js?v=1.14.0"></script>
 </head>
 <body>
   <div id="world-viewport">
@@ -198,7 +198,17 @@
     </div>
   </div>
 
-  <!-- 4. 收服成功慶祝彈窗（含煙火特效） -->
+  <!-- 成就解鎖慶祝浮層 -->
+  <div id="wild-ach-toast"
+    class="hidden fixed left-0 right-0 top-[max(14px,env(safe-area-inset-top))] mt-14 px-4 z-[65] pointer-events-none flex justify-center">
+    <div class="bg-[#2B1808]/95 text-white border-2 border-[#FFD25A] px-4 py-2 rounded-full shadow-xl flex items-center gap-2 text-sm font-black whitespace-nowrap">
+      <span id="wild-ach-toast-icon" class="text-lg">🏆</span>
+      <span>解鎖成就：</span>
+      <span id="wild-ach-toast-name" class="text-[#FFD25A]"></span>
+    </div>
+  </div>
+
+  <!-- 4. 收服成功慶祝彈窗（含煙火特效＋勳章與成就提示） -->
   <div id="capture-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#141E28]/65 backdrop-blur-sm" role="dialog" aria-modal="true">
     <div class="yaomi-modal-card w-full max-w-md relative z-10">
       <div class="yaomi-modal-bar">
@@ -213,6 +223,7 @@
             <span id="cap-badge" class="px-2.5 py-0.5 rounded-full text-xs font-black"></span>
           </div>
           <p id="cap-thanks" class="text-[15px] sm:text-base font-bold text-[#6E4420] leading-relaxed"></p>
+          <div id="cap-medals" class="flex flex-col items-center gap-1.5 w-full pt-1"></div>
         </div>
         <button id="cap-done" type="button" class="btn-green-3d w-full py-3 rounded-full text-base font-black cursor-pointer">
           帶著新夥伴繼續探險！
@@ -225,11 +236,16 @@
   <div id="bag-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-[#141E28]/65 backdrop-blur-sm" role="dialog" aria-modal="true">
     <div class="yaomi-modal-card w-full max-w-lg max-h-[88dvh] flex flex-col overflow-hidden">
       <div class="yaomi-modal-bar shrink-0">
-        <div class="yaomi-modal-title">動物夥伴圖鑑與背包</div>
+        <div class="yaomi-modal-title">動物夥伴圖鑑與勳章</div>
         <button id="bag-close" type="button" class="yaomi-modal-x" aria-label="關閉">✕</button>
       </div>
-      <div class="overflow-y-auto p-4 space-y-4">
+      <div class="grid grid-cols-2 gap-2 px-4 pt-3 pb-2 bg-[#FFFDF7] shrink-0">
+        <button id="wbag-tab-dex" type="button" class="py-2 rounded-xl text-sm font-black border-2 cursor-pointer transition-colors">動物圖鑑</button>
+        <button id="wbag-tab-badges" type="button" class="py-2 rounded-xl text-sm font-black border-2 cursor-pointer transition-colors">原野勳章</button>
+      </div>
+      <div class="overflow-y-auto px-4 pb-4 space-y-4">
         <div id="wild-pokedex-slot"></div>
+        <div id="wild-badges-slot" class="hidden"></div>
         <div class="grid grid-cols-2 gap-2.5 pt-1 border-t border-[#EEDAB6]">
           <button id="btn-bag-sound" type="button" class="btn-cream py-2.5 px-3 rounded-full text-sm font-black cursor-pointer">音效：開</button>
           <a id="bag-back-campus" href="./campus.html?gate=west" class="btn-amber-3d py-2.5 px-3 rounded-full text-sm font-black text-center">返回可可校園</a>
@@ -238,8 +254,8 @@
     </div>
   </div>
 
-  <script src="./assets/shared-kit.js?v=1.13.0"></script>
-  <script src="./assets/wild-companions.js?v=1.13.0"></script>
+  <script src="./assets/shared-kit.js?v=1.14.0"></script>
+  <script src="./assets/wild-companions.js?v=1.14.0"></script>
   <script>
     (async () => {
       'use strict';
@@ -993,7 +1009,7 @@
         document.getElementById('mg-title').textContent = `${animal.name}・${animal.gameName}`;
         const url = new URL(animal.game, window.location.href);
         url.searchParams.set('embed', '1');
-        url.searchParams.set('v', '1.13.0');
+        url.searchParams.set('v', '1.14.0');
         if (fromDex) url.searchParams.set('replay', '1');
         document.getElementById('mg-frame').src = url.pathname + url.search;
         const m = document.getElementById('minigame-modal');
@@ -1013,6 +1029,17 @@
         modalLocked = false;
       }
 
+      let wildAchTimer = null;
+      function showWildAchToast(ach) {
+        if (!ach) return;
+        const el = document.getElementById('wild-ach-toast');
+        document.getElementById('wild-ach-toast-icon').textContent = ach.icon;
+        document.getElementById('wild-ach-toast-name').textContent = ach.name;
+        el.classList.remove('hidden');
+        clearTimeout(wildAchTimer);
+        wildAchTimer = setTimeout(() => el.classList.add('hidden'), 3600);
+      }
+
       function showCaptureCelebration(animal) {
         const m = document.getElementById('minigame-modal');
         m.classList.add('hidden');
@@ -1020,10 +1047,12 @@
         document.getElementById('mg-frame').src = 'about:blank';
 
         const isNew = WC.markCaptured(animal.id);
+        const newlyAch = WC.consumeNewlyUnlockedAchievements ? WC.consumeNewlyUnlockedAchievements() : [];
         rebuildFollowers();
         if (window.MathKit && MathKit.SoundFX) MathKit.SoundFX.victory();
         if (window.YaomiAnalytics) {
           window.YaomiAnalytics.track('原野-收服成功', { 動物: animal.name, 稀有度: animal.rarity === 'rare' ? '稀有' : '一般', 首次收服: isNew ? '是' : '否' });
+          newlyAch.forEach(a => window.YaomiAnalytics.track('原野-解鎖成就', { 成就: a.name }));
         }
 
         document.getElementById('cap-bar-title').textContent = isNew ? `${animal.name} 收服成功！` : `${animal.name} 再次挑戰成功！`;
@@ -1035,6 +1064,18 @@
           ? 'px-2.5 py-0.5 rounded-full text-xs font-black bg-amber-500 text-white'
           : 'px-2.5 py-0.5 rounded-full text-xs font-black bg-emerald-500 text-white';
         document.getElementById('cap-thanks').textContent = `「${animal.thanks}」`;
+
+        const medalsEl = document.getElementById('cap-medals');
+        if (medalsEl) {
+          const pills = [
+            `<div class="px-3.5 py-1.5 rounded-full bg-amber-100 border-2 border-amber-400 text-[#5C2A05] text-sm font-black">🏅 ${isNew ? '獲得動物勳章' : '已擁有勳章'}：${animal.badgeName}</div>`
+          ];
+          newlyAch.forEach(a => {
+            pills.push(`<div class="px-3.5 py-1.5 rounded-full bg-[#2B1808] border-2 border-[#FFD25A] text-[#FFD25A] text-sm font-black">${a.icon} 解鎖成就：${a.name}</div>`);
+          });
+          medalsEl.innerHTML = pills.join('');
+        }
+        if (newlyAch.length) showWildAchToast(newlyAch[0]);
 
         const cm = document.getElementById('capture-modal');
         cm.classList.remove('hidden');
@@ -1173,14 +1214,34 @@
       document.getElementById('cap-close').addEventListener('click', () => { if (MathKit.SoundFX) MathKit.SoundFX.click(); closeCaptureCelebration(); });
       document.getElementById('cap-done').addEventListener('click', () => { if (MathKit.SoundFX) MathKit.SoundFX.click(); closeCaptureCelebration(); });
 
-      function openBag() {
+      let wbagTab = 'dex';
+      function renderWildBag() {
+        const tDex = document.getElementById('wbag-tab-dex');
+        const tBad = document.getElementById('wbag-tab-badges');
+        const pDex = document.getElementById('wild-pokedex-slot');
+        const pBad = document.getElementById('wild-badges-slot');
+        const cls = (on) => `py-2 rounded-xl text-sm font-black border-2 cursor-pointer transition-colors ${
+          on ? 'bg-[#6B3A18] text-white border-[#6B3A18]' : 'bg-white text-[#7A3B08] border-[#E8CAA0]'
+        }`;
+        tDex.className = cls(wbagTab === 'dex');
+        tBad.className = cls(wbagTab === 'badges');
+        pDex.classList.toggle('hidden', wbagTab !== 'dex');
+        pBad.classList.toggle('hidden', wbagTab !== 'badges');
+        if (wbagTab === 'dex') {
+          WC.renderPokedexInto(pDex, {
+            onToggle: () => rebuildFollowers(),
+            onReplay: (animal) => openMinigameFor(animal, true)
+          });
+        } else {
+          WC.renderBadgesInto(pBad);
+        }
+      }
+      function openBag(tab = 'dex') {
         modalLocked = true;
+        wbagTab = tab;
         clearTapTarget();
         resetTouchStick();
-        WC.renderPokedexInto(document.getElementById('wild-pokedex-slot'), {
-          onToggle: () => rebuildFollowers(),
-          onReplay: (animal) => openMinigameFor(animal, true)
-        });
+        renderWildBag();
         syncSoundBtn();
         const bm = document.getElementById('bag-modal');
         bm.classList.remove('hidden');
@@ -1192,6 +1253,8 @@
         bm.classList.remove('flex');
         modalLocked = false;
       }
+      document.getElementById('wbag-tab-dex').addEventListener('click', () => { if (MathKit.SoundFX) MathKit.SoundFX.click(); wbagTab = 'dex'; renderWildBag(); });
+      document.getElementById('wbag-tab-badges').addEventListener('click', () => { if (MathKit.SoundFX) MathKit.SoundFX.click(); wbagTab = 'badges'; renderWildBag(); });
       document.getElementById('minimap-box').addEventListener('click', () => { if (MathKit.SoundFX) MathKit.SoundFX.click(); openBag(); });
       document.getElementById('bag-close').addEventListener('click', () => { if (MathKit.SoundFX) MathKit.SoundFX.click(); closeBag(); });
       document.getElementById('bag-modal').addEventListener('click', (e) => { if (e.target === e.currentTarget) closeBag(); });

@@ -4,6 +4,7 @@
 
   const STORAGE_KEY = 'yaomi_wild_companions_v1';
   const PROGRESS_KEY = 'yaomi_math_classes_progress_v1';
+  const CAMPUS_META_KEY = 'yaomi_campus_meta_v1';
   const MAX_FOLLOWING = 5;
 
   const WILD_ANIMALS = [
@@ -12,6 +13,7 @@
       id: 'rabbit',
       name: '小白兔',
       title: '花田跳跳兔',
+      badgeName: '晨露兔兔之友',
       rarity: 'normal',
       reqSolved: 0,
       biome: '北・晨露花田',
@@ -31,6 +33,7 @@
       id: 'deer',
       name: '梅花鹿',
       title: '果林點點鹿',
+      badgeName: '竹影小鹿之友',
       rarity: 'normal',
       reqSolved: 0,
       biome: '南・竹影果林',
@@ -50,6 +53,7 @@
       id: 'fox',
       name: '赤狐',
       title: '微風機靈狐',
+      badgeName: '微風赤狐之友',
       rarity: 'normal',
       reqSolved: 0,
       biome: '西・微風森林',
@@ -69,6 +73,7 @@
       id: 'bear',
       name: '森林黑熊',
       title: '深林大力熊',
+      badgeName: '深林黑熊之友',
       rarity: 'normal',
       reqSolved: 0,
       biome: '西南・深林營地',
@@ -90,6 +95,7 @@
       id: 'elephant',
       name: '草原大象',
       title: '星冠守護象',
+      badgeName: '溪畔巨象夥伴',
       rarity: 'rare',
       reqSolved: 10,
       biome: '東南・溪畔原野',
@@ -109,6 +115,7 @@
       id: 'leopard',
       name: '花豹',
       title: '疾風星點豹',
+      badgeName: '疾風花豹夥伴',
       rarity: 'rare',
       reqSolved: 20,
       biome: '東・黃金草原',
@@ -128,6 +135,7 @@
       id: 'tiger',
       name: '老虎',
       title: '赤金猛虎王',
+      badgeName: '岩丘猛虎夥伴',
       rarity: 'rare',
       reqSolved: 35,
       biome: '東北・岩丘密林',
@@ -147,6 +155,7 @@
       id: 'lion',
       name: '獅子',
       title: '黃金王者獅',
+      badgeName: '黃金獅王夥伴',
       rarity: 'rare',
       reqSolved: 50,
       biome: '東・王者高台',
@@ -254,7 +263,142 @@
     try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
   }
 
-  // 共用：在背包內渲染「動物夥伴圖鑑」（支援跟隨開關＋再挑戰入口）
+  // 4 枚原野里程碑成就勳章（與校園成就榜共用，收服後自動點亮）
+  function computeAchievements() {
+    const st = loadState();
+    const cap = new Set(st.captured);
+    const normalAll = WILD_ANIMALS.filter(a => a.rarity === 'normal');
+    const rareAll = WILD_ANIMALS.filter(a => a.rarity === 'rare');
+    const normalCount = normalAll.filter(a => cap.has(a.id)).length;
+    const rareCount = rareAll.filter(a => cap.has(a.id)).length;
+    return [
+      {
+        id: 'wild_first',
+        icon: '🌿',
+        name: '原野初探者',
+        desc: '在城外大原野成功收服第 1 隻野生動物',
+        unlocked: st.captured.length >= 1
+      },
+      {
+        id: 'wild_normal_all',
+        icon: '🏕️',
+        name: '原野收服家',
+        desc: `收服全部 ${normalAll.length} 隻一般動物（小白兔・梅花鹿・赤狐・森林黑熊）`,
+        unlocked: normalCount === normalAll.length
+      },
+      {
+        id: 'wild_rare_first',
+        icon: '✨',
+        name: '稀有邂逅者',
+        desc: '在城外大原野成功收服任意 1 隻稀有動物',
+        unlocked: rareCount >= 1
+      },
+      {
+        id: 'wild_all',
+        icon: '👑',
+        name: '王者馴獸師',
+        desc: `收服城外全部 ${WILD_ANIMALS.length} 隻野生動物（含 4 隻稀有王者）`,
+        unlocked: st.captured.length === WILD_ANIMALS.length
+      }
+    ];
+  }
+
+  // 8 隻野生動物個別收服勳章（附手繪透明立繪）
+  function computeAnimalMedals() {
+    const cap = new Set(loadState().captured);
+    return WILD_ANIMALS.map(a => ({
+      id: 'wild_medal_' + a.id,
+      animalId: a.id,
+      name: a.badgeName,
+      animalName: a.name,
+      rarity: a.rarity,
+      biome: a.biome,
+      sprite: a.sprite,
+      desc: `收服「${a.name}」（${a.gameName}）即可獲得`,
+      unlocked: cap.has(a.id)
+    }));
+  }
+
+  // 記錄新解鎖的原野里程碑成就至校園共用 meta，回傳本次新解鎖清單
+  function consumeNewlyUnlockedAchievements() {
+    const list = computeAchievements();
+    try {
+      const meta = JSON.parse(localStorage.getItem(CAMPUS_META_KEY) || '{}') || {};
+      const seen = new Set(Array.isArray(meta.seenAch) ? meta.seenAch : []);
+      const newly = list.filter(a => a.unlocked && !seen.has(a.id));
+      if (newly.length) {
+        newly.forEach(a => seen.add(a.id));
+        meta.seenAch = [...seen];
+        localStorage.setItem(CAMPUS_META_KEY, JSON.stringify(meta));
+      }
+      return newly;
+    } catch (_) {
+      return [];
+    }
+  }
+
+  // 共用：渲染 8 隻動物收服勳章＋4 枚原野成就勳章（供 wilds.html 背包與 campus.html 成就榜使用）
+  function renderAnimalMedalCardsHTML() {
+    return computeAnimalMedals().map(m => `
+      <div class="rounded-2xl border-2 p-2.5 flex items-center gap-2.5 ${
+        m.unlocked
+          ? (m.rarity === 'rare' ? 'bg-gradient-to-br from-[#FFF7D6] to-[#FFE7A3] border-amber-400' : 'bg-[#FFF9EB] border-amber-300')
+          : 'bg-stone-50 border-stone-200 opacity-70'
+      }">
+        <div class="w-12 h-12 rounded-xl shrink-0 flex items-center justify-center relative ${
+          m.unlocked ? 'bg-white border-2 border-amber-300' : 'bg-[#EFE6D2] border border-stone-200'
+        }">
+          <img src="${m.sprite}" alt="${m.animalName}" class="w-10 h-10 object-contain select-none ${m.unlocked ? '' : 'opacity-45 grayscale'}" />
+          ${m.unlocked ? '<span class="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-amber-400 border border-[#7A3B08] text-[11px] flex items-center justify-center">🏅</span>' : ''}
+        </div>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-1 flex-wrap">
+            <span class="text-sm font-black text-[#4A2002] truncate">${m.unlocked ? m.name : `未解鎖・${m.animalName}`}</span>
+            ${m.rarity === 'rare' ? '<span class="px-1.5 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-black leading-none">★</span>' : ''}
+          </div>
+          <div class="text-xs text-[#7A5534] leading-snug truncate">${m.unlocked ? `已收服 ${m.animalName}・專屬勳章` : m.desc}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderBadgesInto(container) {
+    if (!container) return;
+    const milestones = computeAchievements();
+    const medals = computeAnimalMedals();
+    const unlockedM = milestones.filter(a => a.unlocked).length;
+    const unlockedA = medals.filter(m => m.unlocked).length;
+
+    container.innerHTML = `
+      <div class="space-y-3">
+        <div class="flex items-center justify-between gap-2 bg-[#FFF8E6] border border-[#F0D5A3] rounded-2xl px-3.5 py-2.5 text-sm font-extrabold text-[#5C3310]">
+          <span>原野里程碑 ${unlockedM} / ${milestones.length}</span>
+          <span class="text-amber-700">動物勳章 ${unlockedA} / ${medals.length}</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          ${milestones.map(a => `
+            <div class="rounded-2xl border-2 p-3 flex items-center gap-3 ${
+              a.unlocked ? 'bg-[#FFF8E6] border-amber-400' : 'bg-stone-50 border-stone-200 opacity-65'
+            }">
+              <div class="w-11 h-11 rounded-xl bg-white border border-amber-200 flex items-center justify-center text-2xl shrink-0">
+                ${a.unlocked ? a.icon : '🔒'}
+              </div>
+              <div class="min-w-0">
+                <div class="text-sm font-black text-[#4A2002] truncate">${a.name}</div>
+                <div class="text-xs text-[#7A5534] leading-snug">${a.desc}</div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+        <div class="text-xs font-black text-[#7A3B08] pt-1">8 隻野生動物專屬收服勳章</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          ${renderAnimalMedalCardsHTML()}
+        </div>
+      </div>
+    `;
+  }
+
+  // 共用：在背包內渲染「動物夥伴圖鑑」（支援跟隨開關＋再挑戰入口＋收服勳章徽章）
   function renderPokedexInto(container, opts) {
     if (!container) return;
     const onReplay = (opts && opts.onReplay) || (() => {});
@@ -294,7 +438,10 @@
                     </div>
                     <div class="text-xs font-bold text-[#8A5A32]">${a.biome}・${a.gameName}</div>
                     ${got
-                      ? `<div class="text-xs font-extrabold ${following ? 'text-emerald-700' : 'text-[#8A5A32]'}">${following ? '正跟著可可散步中' : '目前在村莊休息'}</div>`
+                      ? `<div class="flex items-center gap-1.5 flex-wrap">
+                           <span class="px-2 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-xs font-black">🏅 ${a.badgeName}</span>
+                           <span class="text-xs font-extrabold ${following ? 'text-emerald-700' : 'text-[#8A5A32]'}">${following ? '跟隨散步中' : '在村莊休息'}</span>
+                         </div>`
                       : a.reqSolved > 0
                         ? `<div class="text-xs font-extrabold ${qual ? 'text-emerald-700' : 'text-rose-600'}">${qual ? `已達資格（需 ${a.reqSolved} 題）` : `需答對 ${a.reqSolved} 題（目前 ${solved} 題）`}</div>`
                         : '<div class="text-xs font-extrabold text-amber-700">出城遇見即可挑戰收服</div>'
@@ -358,6 +505,11 @@
     getTotalMathSolved,
     isQualified,
     clearAll,
+    computeAchievements,
+    computeAnimalMedals,
+    consumeNewlyUnlockedAchievements,
+    renderAnimalMedalCardsHTML,
+    renderBadgesInto,
     renderPokedexInto
   };
 })(window);
