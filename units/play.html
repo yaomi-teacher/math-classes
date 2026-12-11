@@ -19,7 +19,7 @@
     })();
   </script>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="../assets/shared.css?v=1.12.31" />
+  <link rel="stylesheet" href="../assets/shared.css?v=1.12.32" />
   <style>
     body.play-portal {
       background: #1B222C;
@@ -124,7 +124,7 @@
       background-color: #FFFBEB !important;
     }
   </style>
-  <script defer src="../assets/site-version.js?v=1.12.31"></script>
+  <script defer src="../assets/site-version.js?v=1.12.32"></script>
 </head>
 <body class="play-portal min-h-[100dvh] m-0 p-0 antialiased selection:bg-amber-200 selection:text-amber-950">
   <!-- 首頁同款滿版手繪校園背景與溫潤遮罩 -->
@@ -202,7 +202,7 @@
     </div>
   </div>
 
-  <script src="../assets/shared-kit.js?v=1.12.31"></script>
+  <script src="../assets/shared-kit.js?v=1.12.32"></script>
   <script src="../assets/zhuyin-low.js?v=20261208u"></script>
   <script src="../assets/visuals.js?v=20261210a"></script>
   <script src="../assets/units-early.js?v=20261208k"></script>
@@ -423,7 +423,7 @@
           fb.classList.remove('hidden');
         }
         const bearBox = document.getElementById('bear-avatar-box');
-        if (bearBox) bearBox.innerHTML = MathKit.bearSVG('think', 62);
+        if (bearBox) bearBox.innerHTML = MathKit.bearSVG('think', 52);
         const wrap = document.getElementById('answer-box-wrap');
         if (wrap) {
           wrap.classList.remove('anim-shake');
@@ -763,14 +763,12 @@
           <div class="space-y-3 sm:space-y-4 ${enterCls}">
             ${roofBar}
 
-            <!-- 可可題目導引（手機直式清晰大字） -->
-            <div class="flex items-start gap-3 bg-[#FFF9E8] border-2 border-[#F2D9AA] rounded-2xl p-3.5 sm:p-4">
-              <div id="bear-avatar-box" class="shrink-0 w-12 sm:w-16 ${cheerCls}">
-                ${MathKit.bearSVG(state.bearMood, 60)}
+            <!-- 可可題目導引（貓頭移至框左上角，文字享完整寬度） -->
+            <div class="relative mt-5 sm:mt-6 bg-[#FFF9E8] border-2 border-[#F2D9AA] rounded-2xl px-4 pt-5 pb-3.5 sm:px-5 sm:pt-6 sm:pb-4">
+              <div id="bear-avatar-box" class="absolute -top-6 -left-1.5 sm:-top-7 sm:-left-2 w-12 sm:w-14 [&>svg]:w-full [&>svg]:h-auto pointer-events-none select-none z-10 ${cheerCls}">
+                ${MathKit.bearSVG(state.bearMood, 52)}
               </div>
-              <div class="min-w-0 flex-1">
-                <p class="low-prompt-text text-base sm:text-lg font-extrabold text-[#5C3310] leading-loose">${fmt(m.prompt)}</p>
-              </div>
+              <p class="low-prompt-text text-base sm:text-lg font-extrabold text-[#5C3310] leading-loose">${fmt(m.prompt)}</p>
             </div>
 
             <!-- 互動教具區（文字素養題顯示精簡讀題提示條，不留空白框） -->
