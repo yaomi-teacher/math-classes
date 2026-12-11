@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.min.js"></script>
-  <link rel="stylesheet" href="./assets/shared.css?v=1.12.25" />
+  <link rel="stylesheet" href="./assets/shared.css?v=1.12.26" />
   <style>
     html, body {
       height: 100dvh;
@@ -273,7 +273,7 @@
     }
 
   </style>
-  <script defer src="./assets/site-version.js?v=1.12.25"></script>
+  <script defer src="./assets/site-version.js?v=1.12.26"></script>
 </head>
 <body>
   <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50 w-full h-full"></canvas>
@@ -473,9 +473,9 @@
     </div>
   </div>
 
-  <script src="./assets/shared-kit.js?v=1.12.25"></script>
-  <script src="./assets/gate-puzzles.js?v=1.12.25"></script>
-  <script src="./assets/stray-kittens.js?v=1.12.25"></script>
+  <script src="./assets/shared-kit.js?v=1.12.26"></script>
+  <script src="./assets/gate-puzzles.js?v=1.12.26"></script>
+  <script src="./assets/stray-kittens.js?v=1.12.26"></script>
   <script>
     (async function () {
       'use strict';
@@ -485,7 +485,7 @@
       const Confetti = MathKit.createConfetti('confetti-canvas');
 
       // 進村莊時先把解題頁腳本載進隱藏 iframe，按「幫忙解題」才不用等整頁重抓
-      const PLAY_SHELL = './units/play.html?embed=1&from=campus&warm=1&v=1.12.25';
+      const PLAY_SHELL = './units/play.html?embed=1&from=campus&warm=1&v=1.12.26';
       let unitPlayReady = false;
       const earlyFrame = document.getElementById('unit-play-frame');
       if (earlyFrame) earlyFrame.src = PLAY_SHELL;
@@ -2866,7 +2866,7 @@
 
         const url = new URL(href, window.location.href);
         url.searchParams.set('embed', '1');
-        url.searchParams.set('v', '1.12.25');
+        url.searchParams.set('v', '1.12.26');
         if (!url.searchParams.get('from')) url.searchParams.set('from', 'campus');
         const nextSrc = url.pathname + url.search + url.hash;
 
@@ -3075,6 +3075,7 @@
         touchStick.active = false;
         touchStick.pointerId = null;
         touchStick.isDragging = false;
+        touchStick.startedOnNpc = false;
         touchStick.dx = 0; touchStick.dy = 0;
       }
 
@@ -3543,12 +3544,40 @@
         resetTouchStick();
       });
 
+      function worldPoint(clientX, clientY) {
+        const rect = app.canvas.getBoundingClientRect();
+        return {
+          x: (clientX - rect.left) / view.scale + view.camX,
+          y: (clientY - rect.top) / view.scale + view.camY
+        };
+      }
+
+      // 整隻角色、頭頂驚嘆號和名牌都算點到，不再只用腳邊的小圓
+      function coversNpc(wx, wy, x, y, scale) {
+        const k = (scale || 0.5) / 0.5;
+        return Math.abs(wx - x) <= 92 * k && wy >= y - 160 * k && wy <= y + 66 * k;
+      }
+
+      function pointOnNpc(wx, wy) {
+        for (const kn of kittenNodes) {
+          if (kn.rescued || !isZoneUnlocked(kn.kit.zone) || kn.kit.costumeReward) continue;
+          if (coversNpc(wx, wy, kn.x, kn.y, 0.56)) return true;
+        }
+        if (coversNpc(wx, wy, CAT_ELDER.x, CAT_ELDER.y, 0.56)) return true;
+        for (const c of COTTAGES) {
+          if (coversNpc(wx, wy, c.x - 48, c.y + 78, 0.5)) return true;
+        }
+        if (coversNpc(wx, wy, PLAZA_OWL.x, PLAZA_OWL.y, 0.52)) return true;
+        if (Math.abs(wx - TROPHY_STAND.x) < 84 && wy >= TROPHY_STAND.y - 120 && wy <= TROPHY_STAND.y + 48) return true;
+        return false;
+      }
+
       function tryOpenNpcAt(wx, wy) {
         for (const kn of kittenNodes) {
           if (kn.rescued || !isZoneUnlocked(kn.kit.zone) || kn.kit.costumeReward) continue;
-          if (Math.hypot(wx - kn.x, wy - (kn.y - 12)) < 46) {
+          if (coversNpc(wx, wy, kn.x, kn.y, 0.56)) {
             const hit = { kind: 'kitten', key: `kitten|${kn.kit.id}`, data: kn.kit };
-            if (Math.hypot(player.x - kn.x, player.y - kn.y) < 115) {
+            if (Math.hypot(player.x - kn.x, player.y - kn.y) < 130) {
               dismissedTargetKey = '';
               MathKit.SoundFX.pop(3);
               openKittenRescue(kn.kit);
@@ -3559,9 +3588,9 @@
           }
         }
 
-        if (Math.hypot(wx - CAT_ELDER.x, wy - (CAT_ELDER.y - 28)) < 64) {
+        if (coversNpc(wx, wy, CAT_ELDER.x, CAT_ELDER.y, 0.56)) {
           const hit = { kind: 'cat_elder', key: 'plaza|elder' };
-          if (Math.hypot(player.x - CAT_ELDER.x, player.y - CAT_ELDER.y) < 110) {
+          if (Math.hypot(player.x - CAT_ELDER.x, player.y - CAT_ELDER.y) < 140) {
             dismissedTargetKey = '';
             MathKit.SoundFX.pop(3);
             openRpgDialog(hit);
@@ -3572,12 +3601,13 @@
         }
 
         for (const c of COTTAGES) {
-          if (Math.hypot(wx - (c.x - 48), wy - (c.y + 50)) < 52) {
+          const nx = c.x - 48, ny = c.y + 78;
+          if (coversNpc(wx, wy, nx, ny, 0.5)) {
             const hit = { kind: 'cottage', key: `cottage|${c.unitId}`, data: c };
             if (Math.min(
-              Math.hypot(player.x - (c.x - 48), player.y - (c.y + 78)),
+              Math.hypot(player.x - nx, player.y - ny),
               Math.hypot(player.x - c.x, player.y - (c.y + 74))
-            ) < 110) {
+            ) < 140) {
               dismissedTargetKey = '';
               MathKit.SoundFX.pop(3);
               openRpgDialog(hit);
@@ -3588,9 +3618,9 @@
           }
         }
 
-        if (Math.hypot(wx - PLAZA_OWL.x, wy - PLAZA_OWL.y) < 58) {
+        if (coversNpc(wx, wy, PLAZA_OWL.x, PLAZA_OWL.y, 0.52)) {
           const hit = { kind: 'plaza_owl', key: 'plaza|owl' };
-          if (Math.hypot(player.x - PLAZA_OWL.x, player.y - PLAZA_OWL.y) < 110) {
+          if (Math.hypot(player.x - PLAZA_OWL.x, player.y - PLAZA_OWL.y) < 140) {
             dismissedTargetKey = '';
             MathKit.SoundFX.pop(3);
             openRpgDialog(hit);
@@ -3599,9 +3629,9 @@
           }
           return true;
         }
-        if (Math.hypot(wx - TROPHY_STAND.x, wy - TROPHY_STAND.y) < 62) {
+        if (Math.abs(wx - TROPHY_STAND.x) < 84 && wy >= TROPHY_STAND.y - 120 && wy <= TROPHY_STAND.y + 48) {
           const hit = { kind: 'trophy', key: 'plaza|trophy' };
-          if (Math.hypot(player.x - TROPHY_STAND.x, player.y - TROPHY_STAND.y) < 110) {
+          if (Math.hypot(player.x - TROPHY_STAND.x, player.y - TROPHY_STAND.y) < 140) {
             dismissedTargetKey = '';
             MathKit.SoundFX.pop(3);
             openRpgDialog(hit);
@@ -3619,12 +3649,7 @@
         const wx = (clientX - rect.left) / view.scale + view.camX;
         const wy = (clientY - rect.top) / view.scale + view.camY;
 
-        // 站在夥伴旁邊時，人像會和可可重疊。先認點到的是夥伴，避免被當成點自己而只跳躍。
         if (tryOpenNpcAt(wx, wy)) return;
-
-        if (Math.hypot(wx - player.x, wy - (player.y - 16 - player.z)) < 38) {
-          triggerJump(); return;
-        }
 
         // 點四個校門出口：已在門口就直接出發，遠處先走過去再自動觸發
         for (const g of OUTER_GATES) {
@@ -3708,6 +3733,7 @@
         if (touchStick.active) return;
 
         const rect = app.canvas.getBoundingClientRect();
+        const down = worldPoint(e.clientX, e.clientY);
         touchStick.active = true;
         touchStick.pointerId = e.pointerId;
         touchStick.startX = e.clientX - rect.left;
@@ -3715,6 +3741,7 @@
         touchStick.curX = touchStick.startX;
         touchStick.curY = touchStick.startY;
         touchStick.isDragging = false;
+        touchStick.startedOnNpc = pointOnNpc(down.x, down.y);
         touchStick.dx = 0; touchStick.dy = 0;
         try { app.canvas.setPointerCapture(e.pointerId); } catch (_) {}
       });
@@ -3728,8 +3755,9 @@
 
         const vx = cx - touchStick.startX, vy = cy - touchStick.startY;
         const dist = Math.hypot(vx, vy);
+        const slop = touchStick.startedOnNpc ? 44 : 10;
 
-        if (dist >= 10) {
+        if (dist >= slop) {
           if (!touchStick.isDragging) {
             touchStick.isDragging = true;
             player.tapTarget = null;
