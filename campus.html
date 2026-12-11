@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.min.js"></script>
-  <link rel="stylesheet" href="./assets/shared.css?v=1.12.28" />
+  <link rel="stylesheet" href="./assets/shared.css?v=1.12.29" />
   <style>
     html, body {
       height: 100dvh;
@@ -286,7 +286,7 @@
     }
 
   </style>
-  <script defer src="./assets/site-version.js?v=1.12.28"></script>
+  <script defer src="./assets/site-version.js?v=1.12.29"></script>
 </head>
 <body>
   <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50 w-full h-full"></canvas>
@@ -486,9 +486,9 @@
     </div>
   </div>
 
-  <script src="./assets/shared-kit.js?v=1.12.28"></script>
-  <script src="./assets/gate-puzzles.js?v=1.12.28"></script>
-  <script src="./assets/stray-kittens.js?v=1.12.28"></script>
+  <script src="./assets/shared-kit.js?v=1.12.29"></script>
+  <script src="./assets/gate-puzzles.js?v=1.12.29"></script>
+  <script src="./assets/stray-kittens.js?v=1.12.29"></script>
   <script>
     (async function () {
       'use strict';
@@ -498,7 +498,7 @@
       const Confetti = MathKit.createConfetti('confetti-canvas');
 
       // 進村莊時先把解題頁腳本載進隱藏 iframe，按「幫忙解題」才不用等整頁重抓
-      const PLAY_SHELL = './units/play.html?embed=1&from=campus&warm=1&v=1.12.28';
+      const PLAY_SHELL = './units/play.html?embed=1&from=campus&warm=1&v=1.12.29';
       let unitPlayReady = false;
       const earlyFrame = document.getElementById('unit-play-frame');
       if (earlyFrame) earlyFrame.src = PLAY_SHELL;
@@ -2303,10 +2303,11 @@
       depthLayer.addChild(kokoGroup);
 
       // 7.5 村莊走失小貓精靈（6 隻造型各異，救援後自動跟隨可可排隊散步！）
-      function createKittenTexture(kit) {
+      function drawKittenCanvas(kit, dpr = 1) {
         const cv = document.createElement('canvas');
-        cv.width = 96; cv.height = 96;
+        cv.width = 96 * dpr; cv.height = 96 * dpr;
         const c = cv.getContext('2d');
+        c.scale(dpr, dpr);
         c.lineJoin = 'round';
         c.lineCap = 'round';
 
@@ -2401,7 +2402,20 @@
         c.fillStyle = '#F472B6';
         c.beginPath(); c.moveTo(45.5, 50); c.lineTo(50.5, 50); c.lineTo(48, 53); c.closePath(); c.fill();
 
-        return PIXI.Texture.from(cv);
+        return cv;
+      }
+
+      function createKittenTexture(kit) {
+        return PIXI.Texture.from(drawKittenCanvas(kit, 1));
+      }
+
+      const kittenPortraitCache = {};
+      function getKittenPortraitSrc(kit) {
+        if (!kit) return '';
+        if (kittenPortraitCache[kit.id]) return kittenPortraitCache[kit.id];
+        const url = drawKittenCanvas(kit, 3).toDataURL('image/png');
+        kittenPortraitCache[kit.id] = url;
+        return url;
       }
 
       // 可可行走足跡緩衝（供所有獲救小貓排成一列平滑跟隨）
@@ -2662,6 +2676,19 @@
           startTypewriter(textEl, PLAZA_OWL.x < LOW_MID_X
             ? '「歡迎來到陽光果園村！向西走出西門，可以玩貓咪貪食蛇；往東走可以挑戰中年級通關門！」'
             : '「歡迎來到可可數學村！想重新冒險，也可以跟我說一聲喔！」');
+        } else if (hit.kind === 'kitten') {
+          const k = hit.data;
+          if (portraitImg) {
+            portraitImg.src = getKittenPortraitSrc(k);
+            portraitImg.alt = k.name || '走失小貓';
+          }
+          speaker.textContent = `${k.name}・${k.breed}`;
+          pill.textContent = '❗ 求助';
+          pill.className = 'px-2.5 py-0.5 rounded-full bg-amber-500 text-white text-sm font-black';
+          prog.textContent = '走失小貓';
+          acceptBtn.textContent = '幫忙救援';
+          acceptBtn.className = btnCls;
+          startTypewriter(textEl, `「${k.intro}」`);
         } else if (hit.kind === 'cat_elder') {
           const done = isElderTrialDone();
           setPortrait('elder_cat', !done, '貓長老');
@@ -2905,8 +2932,7 @@
           player.tapTarget = null;
           resetTouchStick();
           MathKit.SoundFX.pop(3);
-          if (hit.kind === 'kitten') openKittenRescue(hit.data);
-          else openRpgDialog(hit);
+          openRpgDialog(hit);
         }
         // 對話改為點擊開啟，離開感應範圍不強制關閉（按「先逛逛」才關）
       }
@@ -2942,7 +2968,7 @@
 
         const url = new URL(href, window.location.href);
         url.searchParams.set('embed', '1');
-        url.searchParams.set('v', '1.12.28');
+        url.searchParams.set('v', '1.12.29');
         if (!url.searchParams.get('from')) url.searchParams.set('from', 'campus');
         const nextSrc = url.pathname + url.search + url.hash;
 
@@ -3091,6 +3117,9 @@
         } else if (target.kind === 'gate_high') {
           MathKit.SoundFX.click();
           openGatePuzzle('mid_to_high');
+        } else if (target.kind === 'kitten') {
+          MathKit.SoundFX.start();
+          openKittenRescue(target.data);
         } else if (target.kind === 'cat_elder') {
           MathKit.SoundFX.start();
           openUnitPlay(CAT_ELDER.href, { title: '貓長老・記憶寶盒', emoji: '🧙' });
@@ -3109,8 +3138,7 @@
         dismissedTargetKey = '';
         if (hit && activeInteract && activeInteract.key === hit.key) {
           MathKit.SoundFX.pop(3);
-          if (hit.kind === 'kitten') openKittenRescue(hit.data);
-          else openRpgDialog(hit);
+          openRpgDialog(hit);
           return;
         }
         pendingDialogKey = hit ? hit.key : '';
@@ -3607,8 +3635,7 @@
           if (dialogOpen) { e.preventDefault(); if (typeTimer) finishTypewriter(); else executeInteract(); }
           else if (activeInteract) {
             e.preventDefault();
-            if (activeInteract.kind === 'kitten') openKittenRescue(activeInteract.data);
-            else if (activeInteract.kind === 'gate_mid') openGatePuzzle('low_to_mid');
+            if (activeInteract.kind === 'gate_mid') openGatePuzzle('low_to_mid');
             else if (activeInteract.kind === 'gate_high') openGatePuzzle('mid_to_high');
             else openRpgDialog(activeInteract);
           }
@@ -3664,7 +3691,7 @@
             if (Math.hypot(player.x - kn.x, player.y - kn.y) < 130) {
               dismissedTargetKey = '';
               MathKit.SoundFX.pop(3);
-              openKittenRescue(kn.kit);
+              openRpgDialog(hit);
             } else {
               requestNpcDialog(hit, kn.x, kn.y + 24);
             }
