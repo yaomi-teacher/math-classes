@@ -11,7 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.min.js"></script>
-  <link rel="stylesheet" href="./assets/shared.css?v=1.12.27" />
+  <link rel="stylesheet" href="./assets/shared.css?v=1.12.28" />
   <style>
     html, body {
       height: 100dvh;
@@ -86,7 +86,7 @@
       position: relative;
       width: 100%;
       pointer-events: auto;
-      padding-top: 36px;
+      padding-top: 52px;
     }
     .dlg-panel {
       position: relative;
@@ -100,19 +100,31 @@
     }
     #dlg-portrait {
       position: absolute;
-      left: -6px;
-      top: -40px;
+      left: -4px;
+      top: -58px;
       z-index: 3;
+      width: 102px;
+      height: 112px;
       margin: 0;
       padding: 0;
       background: none;
       border: none;
       border-radius: 0;
       box-shadow: none;
-      font-size: 84px;
-      line-height: 1;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
       pointer-events: none;
-      filter: drop-shadow(0 3px 4px rgba(24, 14, 6, 0.22));
+      filter: drop-shadow(0 4px 5px rgba(24, 14, 6, 0.24));
+    }
+    #dlg-portrait img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center bottom;
+      display: block;
+      user-select: none;
+      -webkit-user-drag: none;
     }
     .dlg-head {
       display: flex;
@@ -120,7 +132,7 @@
       justify-content: space-between;
       gap: 8px;
       min-height: 44px;
-      padding-left: 74px;
+      padding-left: 86px;
     }
     #dlg-speaker {
       font-size: 16px;
@@ -180,12 +192,13 @@
       .dlg-sheet {
         width: min(740px, 100%);
         margin-inline: auto;
-        padding-top: 64px;
+        padding-top: 76px;
       }
       #dlg-portrait {
-        left: 4px;
-        top: -56px;
-        font-size: 120px;
+        left: 2px;
+        top: -80px;
+        width: 152px;
+        height: 166px;
       }
       .dlg-panel {
         border-width: 7px;
@@ -194,7 +207,7 @@
       }
       .dlg-head,
       .dlg-meta {
-        padding-left: 140px;
+        padding-left: 136px;
       }
       .dlg-head { min-height: 52px; }
       #dlg-speaker { font-size: 22px; }
@@ -273,7 +286,7 @@
     }
 
   </style>
-  <script defer src="./assets/site-version.js?v=1.12.27"></script>
+  <script defer src="./assets/site-version.js?v=1.12.28"></script>
 </head>
 <body>
   <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50 w-full h-full"></canvas>
@@ -355,7 +368,7 @@
       role="dialog" aria-modal="true" aria-labelledby="dlg-speaker">
       <div class="dlg-sheet">
         <div class="dlg-panel">
-          <div id="dlg-portrait" aria-hidden="true">🦉</div>
+          <div id="dlg-portrait" aria-hidden="true"><img id="dlg-portrait-img" alt="" /></div>
           <div class="dlg-head">
             <span id="dlg-speaker">貓頭鷹校長</span>
             <button id="btn-dlg-x" type="button" class="dlg-x" aria-label="關閉">✕</button>
@@ -473,9 +486,9 @@
     </div>
   </div>
 
-  <script src="./assets/shared-kit.js?v=1.12.27"></script>
-  <script src="./assets/gate-puzzles.js?v=1.12.27"></script>
-  <script src="./assets/stray-kittens.js?v=1.12.27"></script>
+  <script src="./assets/shared-kit.js?v=1.12.28"></script>
+  <script src="./assets/gate-puzzles.js?v=1.12.28"></script>
+  <script src="./assets/stray-kittens.js?v=1.12.28"></script>
   <script>
     (async function () {
       'use strict';
@@ -485,7 +498,7 @@
       const Confetti = MathKit.createConfetti('confetti-canvas');
 
       // 進村莊時先把解題頁腳本載進隱藏 iframe，按「幫忙解題」才不用等整頁重抓
-      const PLAY_SHELL = './units/play.html?embed=1&from=campus&warm=1&v=1.12.27';
+      const PLAY_SHELL = './units/play.html?embed=1&from=campus&warm=1&v=1.12.28';
       let unitPlayReady = false;
       const earlyFrame = document.getElementById('unit-play-frame');
       if (earlyFrame) earlyFrame.src = PLAY_SHELL;
@@ -555,7 +568,7 @@
         prop_stone_bridge:  './assets/village/prop_stone_bridge.webp'
       };
 
-      const NPC_PORTRAIT = { bunny: '🐰', shiba: '🐕', owl: '🦉', fox: '🦊', panda: '🐼', chick: '🐥', elder_cat: '🧙' };
+      const NPC_PORTRAIT = { bunny: '🐰', rabbit: '🐰', shiba: '🐕', owl: '🦉', fox: '🦊', panda: '🐼', chick: '🐥', elder_cat: '🧙' };
 
       const ZONES = [
         { id: 'low',  icon: '🌱', name: '低年級・陽光果園村', short: '🌱 低年級' },
@@ -1548,15 +1561,9 @@
         return PIXI.Texture.from(c);
       }
 
-      // 烘焙 2x 高解析手繪動物 NPC 精靈貼圖（含名牌＋!／★）
-      function createNpcTexture(type, name, worried) {
-        const c = document.createElement('canvas');
-        const scale = 2;
-        const cw = 136, ch = 136;
-        c.width = cw * scale; c.height = ch * scale;
-        const ctx = c.getContext('2d');
-        ctx.scale(scale, scale);
-        ctx.translate(cw / 2, 86);
+      // 共用繪製函式：地圖精靈與 RPG 對話立繪共用同一隻 NPC 本尊
+      function drawNpcFigure(ctx, rawType, worried) {
+        const type = rawType === 'rabbit' ? 'bunny' : rawType;
 
         function drawFace(eyeY, mouthY, cheekColor) {
           ctx.fillStyle = cheekColor || '#FDA4AF';
@@ -1583,10 +1590,6 @@
           else { ctx.arc(0, mouthY - 1, 3.5, 0.18 * Math.PI, 0.82 * Math.PI); }
           ctx.stroke();
         }
-
-        // 落地柔和影
-        ctx.fillStyle = 'rgba(42, 60, 20, 0.28)';
-        ctx.beginPath(); ctx.ellipse(0, 14, 21, 8, 0, 0, Math.PI * 2); ctx.fill();
 
         if (type === 'bunny') {
           ctx.fillStyle = '#FB923C'; ctx.strokeStyle = '#5A2E0E'; ctx.lineWidth = 2.4;
@@ -1682,6 +1685,55 @@
           ctx.beginPath(); ctx.moveTo(-3.5, -11); ctx.lineTo(3.5, -11); ctx.lineTo(0, -6); ctx.closePath(); ctx.fill();
           drawFace(-17, -6, '#FB7185');
         }
+      }
+
+      const npcPortraitCache = {};
+      function getNpcPortraitSrc(rawType, worried) {
+        if (rawType === 'trophy') return SPRITE_URLS.prop_gazebo;
+        const type = rawType === 'rabbit' ? 'bunny' : (rawType || 'owl');
+        const key = `${type}:${worried ? 1 : 0}`;
+        if (npcPortraitCache[key]) return npcPortraitCache[key];
+
+        const c = document.createElement('canvas');
+        const dpr = 3;
+        const w = 88, h = 96;
+        c.width = w * dpr; c.height = h * dpr;
+        const ctx = c.getContext('2d');
+        ctx.scale(dpr, dpr);
+
+        const cfg = type === 'bunny'
+          ? { ox: 44, oy: 74, s: 1.08 }
+          : type === 'elder_cat'
+            ? { ox: 39, oy: 72, s: 1.12 }
+            : type === 'chick'
+              ? { ox: 44, oy: 68, s: 1.38 }
+              : { ox: 44, oy: 70, s: 1.26 };
+
+        ctx.translate(cfg.ox, cfg.oy);
+        ctx.scale(cfg.s, cfg.s);
+        drawNpcFigure(ctx, type, worried);
+
+        const url = c.toDataURL('image/png');
+        npcPortraitCache[key] = url;
+        return url;
+      }
+
+      // 烘焙 2x 高解析手繪動物 NPC 精靈貼圖（含名牌＋!／★）
+      function createNpcTexture(rawType, name, worried) {
+        const type = rawType === 'rabbit' ? 'bunny' : rawType;
+        const c = document.createElement('canvas');
+        const scale = 2;
+        const cw = 136, ch = 136;
+        c.width = cw * scale; c.height = ch * scale;
+        const ctx = c.getContext('2d');
+        ctx.scale(scale, scale);
+        ctx.translate(cw / 2, 86);
+
+        // 落地柔和影
+        ctx.fillStyle = 'rgba(42, 60, 20, 0.28)';
+        ctx.beginPath(); ctx.ellipse(0, 14, 21, 8, 0, 0, Math.PI * 2); ctx.fill();
+
+        drawNpcFigure(ctx, type, worried);
 
         // 頭頂 ! 或 ★ 標記（未過關驚嘆號，點擊才開對話）
         const badgeY = type === 'bunny' ? -68 : (type === 'elder_cat' ? -62 : -58);
@@ -2560,7 +2612,7 @@
 
       function openRpgDialog(hit) {
         const dlg = document.getElementById('rpg-dialog');
-        const portrait = document.getElementById('dlg-portrait');
+        const portraitImg = document.getElementById('dlg-portrait-img');
         const speaker = document.getElementById('dlg-speaker');
         const pill = document.getElementById('dlg-status-pill');
         const prog = document.getElementById('dlg-progress');
@@ -2571,6 +2623,11 @@
         const actions = document.getElementById('dlg-actions');
         const btnCls = 'dlg-choice btn-honey';
         const dismissCls = 'dlg-choice btn-cream';
+        const setPortrait = (npcType, worried, altText) => {
+          if (!portraitImg) return;
+          portraitImg.src = getNpcPortraitSrc(npcType, worried);
+          portraitImg.alt = altText || '';
+        };
         dialogTarget = hit;
         acceptBtn.hidden = false;
         extraBtn.hidden = true;
@@ -2582,7 +2639,7 @@
           const c = hit.data;
           const solved = roomSolved(c.unitId);
           const done = solved >= c.total;
-          portrait.textContent = NPC_PORTRAIT[c.npcType] || '🐾';
+          setPortrait(c.npcType, !done, c.npcName);
           speaker.textContent = `${c.npcName}・${c.name}`;
           pill.textContent = done ? '★ 已完成' : '❗ 求助';
           pill.className = `px-2.5 py-0.5 rounded-full text-white text-sm font-black ${done ? 'bg-emerald-500' : 'bg-amber-500'}`;
@@ -2593,7 +2650,7 @@
             ? `「謝謝可可幫忙！想再進來挑戰一次隨時找我喔！」`
             : `「${c.questAsk}」`);
         } else if (hit.kind === 'plaza_owl') {
-          portrait.textContent = '🦉';
+          setPortrait('owl', false, '貓頭鷹校長');
           speaker.textContent = '貓頭鷹校長';
           pill.textContent = '💬 村莊導覽';
           pill.className = 'px-2.5 py-0.5 rounded-full bg-[#6B3A18] text-white text-sm font-black';
@@ -2607,7 +2664,7 @@
             : '「歡迎來到可可數學村！想重新冒險，也可以跟我說一聲喔！」');
         } else if (hit.kind === 'cat_elder') {
           const done = isElderTrialDone();
-          portrait.textContent = '🧙';
+          setPortrait('elder_cat', !done, '貓長老');
           speaker.textContent = '貓長老・記憶寶盒';
           pill.textContent = done ? '★ 已通關' : '❗ 試煉';
           pill.className = `px-2.5 py-0.5 rounded-full text-white text-sm font-black ${done ? 'bg-emerald-500' : 'bg-violet-500'}`;
@@ -2616,7 +2673,7 @@
           acceptBtn.className = btnCls;
           startTypewriter(textEl, done ? `「${CAT_ELDER.thanks}」` : `「${CAT_ELDER.questAsk}」`);
         } else if (hit.kind === 'trophy') {
-          portrait.textContent = '🏆';
+          setPortrait('trophy', false, '村莊榮譽涼亭');
           speaker.textContent = '村莊榮譽涼亭';
           pill.textContent = '🏆 成就榜';
           pill.className = 'px-2.5 py-0.5 rounded-full bg-amber-500 text-white text-sm font-black';
@@ -2625,7 +2682,7 @@
           acceptBtn.className = btnCls;
           startTypewriter(textEl, '看看可可已經在村莊裡解鎖多少榮譽成就囉！');
         } else if (hit.kind === 'gate_mid') {
-          portrait.textContent = '🦉';
+          setPortrait('owl', false, '貓頭鷹校長');
           speaker.textContent = '中年級・鐘樓通關門';
           pill.textContent = '🔒 動腦通關';
           pill.className = 'px-2.5 py-0.5 rounded-full bg-amber-500 text-white text-sm font-black';
@@ -2634,7 +2691,7 @@
           acceptBtn.className = btnCls;
           startTypewriter(textEl, '「想從低年級進入中年級・鐘樓學院區，先幫我解開 4×4 果園小數獨，大門就會立刻打開喔！」');
         } else if (hit.kind === 'gate_high') {
-          portrait.textContent = '🦉';
+          setPortrait('owl', false, '貓頭鷹校長');
           speaker.textContent = '高年級・星空石橋關卡';
           pill.textContent = '🔒 動腦通關';
           pill.className = 'px-2.5 py-0.5 rounded-full bg-sky-600 text-white text-sm font-black';
@@ -2885,7 +2942,7 @@
 
         const url = new URL(href, window.location.href);
         url.searchParams.set('embed', '1');
-        url.searchParams.set('v', '1.12.27');
+        url.searchParams.set('v', '1.12.28');
         if (!url.searchParams.get('from')) url.searchParams.set('from', 'campus');
         const nextSrc = url.pathname + url.search + url.hash;
 
