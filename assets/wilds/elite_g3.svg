@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="256" height="256">
+  <!-- 冰霜獨角獸（三年級精英怪獸・雪白冰晶獨角獸） -->
+  <!-- 飄逸冰藍尾巴 -->
+  <path d="M84 74 Q108 66 106 86 Q98 94 86 86 Z" fill="#7DD3FC" stroke="#4E290D" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 身體 -->
+  <ellipse cx="65" cy="79" rx="24" ry="20" fill="#F8FAFC" stroke="#4E290D" stroke-width="3.2"/>
+  <!-- 冰藍小蹄 -->
+  <ellipse cx="49" cy="97" rx="8.5" ry="6" fill="#38BDF8" stroke="#4E290D" stroke-width="3"/>
+  <ellipse cx="77" cy="97" rx="8.5" ry="6" fill="#38BDF8" stroke="#4E290D" stroke-width="3"/>
+  <!-- 蓬鬆冰晶鬃毛 -->
+  <path d="M68 34 Q88 34 86 52 Q94 60 80 70 Q72 60 68 48 Z" fill="#BAE6FD" stroke="#4E290D" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 小尖耳 -->
+  <path d="M37 35 L33 18 L48 28 Z" fill="#FFFFFF" stroke="#4E290D" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M67 35 L73 18 L58 28 Z" fill="#FFFFFF" stroke="#4E290D" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 螺旋水晶獨角 -->
+  <path d="M47 28 L53 6 L59 28 Z" fill="#38BDF8" stroke="#4E290D" stroke-width="2.8" stroke-linejoin="round"/>
+  <path d="M49 21 L57 19 M50 15 L56 14" stroke="#E0F2FE" stroke-width="2" stroke-linecap="round"/>
+  <!-- 圓胖頭部 -->
+  <ellipse cx="53" cy="50" rx="26" ry="23" fill="#FFFFFF" stroke="#4E290D" stroke-width="3.2"/>
+  <!-- 額前冰藍瀏海 -->
+  <path d="M36 36 Q48 26 60 36 Q53 42 46 38 Q41 42 36 36 Z" fill="#7DD3FC" stroke="#4E290D" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- 腮紅與大眼 -->
+  <ellipse cx="35" cy="57" rx="5.2" ry="3.2" fill="#FDA4AF" opacity="0.8"/>
+  <ellipse cx="68" cy="57" rx="5.2" ry="3.2" fill="#FDA4AF" opacity="0.8"/>
+  <circle cx="42" cy="50" r="4.1" fill="#2B1808"/>
+  <circle cx="62" cy="50" r="4.1" fill="#2B1808"/>
+  <circle cx="40.6" cy="48.5" r="1.5" fill="#FFFFFF"/>
+  <circle cx="60.6" cy="48.5" r="1.5" fill="#FFFFFF"/>
+  <!-- 溫柔微笑 -->
+  <path d="M47 58 Q52 63 57 58" fill="none" stroke="#4E290D" stroke-width="2.6" stroke-linecap="round"/>
+  <!-- 雪花領巾 -->
+  <path d="M41 69 Q54 78 70 69 L65 80 Q54 84 46 80 Z" fill="#38BDF8" stroke="#4E290D" stroke-width="2.6" stroke-linejoin="round"/>
+  <circle cx="55" cy="76" r="3.6" fill="#FFFFFF"/>
+</svg>

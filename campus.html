@@ -298,7 +298,7 @@
     }
 
   </style>
-  <script defer src="./assets/site-version.js?v=1.19.0"></script>
+  <script defer src="./assets/site-version.js?v=1.20.0"></script>
 </head>
 <body>
   <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50 w-full h-full"></canvas>
@@ -527,10 +527,10 @@
     </div>
   </div>
 
-  <script src="./assets/shared-kit.js?v=1.19.0"></script>
+  <script src="./assets/shared-kit.js?v=1.20.0"></script>
   <script src="./assets/gate-puzzles.js?v=1.19.0"></script>
   <script src="./assets/stray-kittens.js?v=1.19.0"></script>
-  <script src="./assets/wild-companions.js?v=1.19.0"></script>
+  <script src="./assets/wild-companions.js?v=1.20.0"></script>
   <script src="./assets/share-card.js?v=1.19.0"></script>
   <script>
     (async function () {
@@ -573,8 +573,10 @@
         if (bgmBtn) {
           bgmBtn.addEventListener('click', (e) => {
             e.stopPropagation();
-            if (MathKit.VillageBGM.isEnabled() && !MathKit.VillageBGM.isRunning()) {
-              MathKit.VillageBGM.start();
+            if (MathKit.VillageBGM.handleButtonClick) {
+              MathKit.VillageBGM.handleButtonClick();
+            } else if (MathKit.VillageBGM.isEnabled() && !MathKit.VillageBGM.isRunning()) {
+              MathKit.VillageBGM.start(true);
             } else {
               MathKit.VillageBGM.toggle();
             }

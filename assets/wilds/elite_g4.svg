@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="256" height="256">
+  <!-- 熔岩鳳凰（四年級精英怪獸・烈焰金羽小鳳凰） -->
+  <!-- 火焰長尾羽 -->
+  <path d="M82 76 Q112 62 110 82 Q100 88 106 96 Q90 96 80 86 Z" fill="#F97316" stroke="#4E290D" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M86 80 Q104 72 102 84 Q94 88 86 84 Z" fill="#FDE047"/>
+  <!-- 展翅火翼 -->
+  <path d="M74 58 Q106 36 106 60 Q94 66 76 70 Z" fill="#EF4444" stroke="#4E290D" stroke-width="3.2" stroke-linejoin="round"/>
+  <path d="M42 64 Q18 46 20 68 Q30 74 44 74 Z" fill="#EF4444" stroke="#4E290D" stroke-width="3.2" stroke-linejoin="round"/>
+  <!-- 圓滾滾身體 -->
+  <ellipse cx="60" cy="77" rx="23" ry="21" fill="#FB923C" stroke="#4E290D" stroke-width="3.2"/>
+  <ellipse cx="58" cy="80" rx="14" ry="14" fill="#FEF08A"/>
+  <!-- 小爪 -->
+  <path d="M50 96 L46 103 M50 96 L52 103 M70 96 L68 103 M70 96 L74 103" stroke="#4E290D" stroke-width="3.2" stroke-linecap="round"/>
+  <!-- 火焰冠羽 -->
+  <path d="M44 30 Q40 12 52 22 Q58 6 66 22 Q78 14 70 30 Z" fill="#FACC15" stroke="#4E290D" stroke-width="3" stroke-linejoin="round"/>
+  <!-- 鳳凰頭部 -->
+  <ellipse cx="56" cy="49" rx="25" ry="22" fill="#EF4444" stroke="#4E290D" stroke-width="3.2"/>
+  <ellipse cx="55" cy="53" rx="19" ry="15" fill="#FED7AA"/>
+  <!-- 腮紅與大眼 -->
+  <ellipse cx="38" cy="55" rx="4.8" ry="3" fill="#FDA4AF" opacity="0.85"/>
+  <ellipse cx="72" cy="55" rx="4.8" ry="3" fill="#FDA4AF" opacity="0.85"/>
+  <circle cx="45" cy="49" r="4.1" fill="#2B1808"/>
+  <circle cx="65" cy="49" r="4.1" fill="#2B1808"/>
+  <circle cx="43.7" cy="47.5" r="1.5" fill="#FFFFFF"/>
+  <circle cx="63.7" cy="47.5" r="1.5" fill="#FFFFFF"/>
+  <!-- 金色小喙 -->
+  <polygon points="51,54 59,54 55,61" fill="#F59E0B" stroke="#4E290D" stroke-width="2.4" stroke-linejoin="round"/>
+  <!-- 胸前火玉 -->
+  <circle cx="58" cy="76" r="6" fill="#EF4444" stroke="#4E290D" stroke-width="2.4"/>
+  <circle cx="56.5" cy="74.5" r="2" fill="#FEF08A"/>
+</svg>

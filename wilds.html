@@ -123,7 +123,7 @@
       .anim-wild-cheer, .anim-dizzy { animation: none !important; }
     }
   </style>
-  <script defer src="./assets/site-version.js?v=1.19.0"></script>
+  <script defer src="./assets/site-version.js?v=1.20.0"></script>
 </head>
 <body>
   <div id="world-viewport">
@@ -165,7 +165,7 @@
     <!-- 底部提示條（手機避開右下跳躍環，不重疊） -->
     <div id="wild-hint" class="fixed left-1/2 -translate-x-1/2 bottom-[98px] sm:bottom-5 z-10 pointer-events-none transition-opacity duration-500">
       <div class="hud-pill rounded-full px-4 py-1.5 text-xs sm:text-sm font-extrabold whitespace-nowrap">
-        靠近野生動物，贏小遊戲就能收服！
+        收服全部稀有動物後，就能挑戰 6 座精英洞窟！
       </div>
     </div>
 
@@ -280,8 +280,8 @@
     </div>
   </div>
 
-  <script src="./assets/shared-kit.js?v=1.19.0"></script>
-  <script src="./assets/wild-companions.js?v=1.19.0"></script>
+  <script src="./assets/shared-kit.js?v=1.20.0"></script>
+  <script src="./assets/wild-companions.js?v=1.20.0"></script>
   <script src="./assets/share-card.js?v=1.19.0"></script>
   <script>
     (async () => {
@@ -289,6 +289,7 @@
 
       const WC = window.WildCompanions;
       const ANIMALS = WC.WILD_ANIMALS;
+      const ELITES = WC.ELITE_MONSTERS || [];
       const WORLD_W = 3456;
       const WORLD_H = 2268;
 
@@ -377,7 +378,9 @@
 
       let modalLocked = false;
       let activeEncounter = null;
+      let activeCaveNode = null;
       let activeChallengeAnimal = null;
+      let caveCooldownUntil = 0;
       let escapeTimerId = null;
       let stopCaptureFireworks = () => {};
 
@@ -595,6 +598,9 @@
         }),
         ...ANIMALS.map(async (a) => {
           TEX['animal_' + a.id] = await WC.loadSvgTexture(a.sprite, 384);
+        }),
+        ...ELITES.map(async (m) => {
+          TEX['animal_' + m.id] = await WC.loadSvgTexture(m.sprite, 384);
         })
       ]);
 
@@ -918,7 +924,199 @@
         };
       });
 
-      // 5. 跟隨隊伍精靈（已收服且勾選「跟隨中」的動物）
+      // 4.5 建立 6 座 1–6 年級精英怪獸洞窟（須收服全部 4 隻稀有動物後解鎖，洞窟上方清楚標示年級與怪獸名稱）
+      function hexToCss(num) {
+        return '#' + num.toString(16).padStart(6, '0');
+      }
+      function createCaveTex(monster) {
+        const c = document.createElement('canvas');
+        c.width = 240; c.height = 200;
+        const g = c.getContext('2d');
+        const glow = hexToCss(monster.caveAccent || 0xA855F7);
+
+        // 地面陰影
+        g.fillStyle = 'rgba(26, 18, 12, 0.34)';
+        g.beginPath(); g.ellipse(120, 178, 102, 20, 0, 0, Math.PI * 2); g.fill();
+
+        // 洞窟山丘外岩體（暖灰棕繪本石山）
+        const rockGrad = g.createLinearGradient(0, 26, 0, 180);
+        rockGrad.addColorStop(0, '#8A7665');
+        rockGrad.addColorStop(0.55, '#665446');
+        rockGrad.addColorStop(1, '#4A3B31');
+        g.fillStyle = rockGrad;
+        g.strokeStyle = '#3D2412';
+        g.lineWidth = 5;
+        g.beginPath();
+        g.moveTo(22, 174);
+        g.quadraticCurveTo(18, 92, 54, 54);
+        g.quadraticCurveTo(86, 20, 120, 22);
+        g.quadraticCurveTo(156, 20, 186, 54);
+        g.quadraticCurveTo(222, 92, 218, 174);
+        g.closePath();
+        g.fill(); g.stroke();
+
+        // 岩頂青苔點綴
+        g.fillStyle = '#6FA64E';
+        g.beginPath();
+        g.ellipse(84, 46, 24, 11, -0.25, 0, Math.PI * 2);
+        g.ellipse(154, 48, 22, 10, 0.25, 0, Math.PI * 2);
+        g.fill();
+
+        // 石造拱門框
+        g.fillStyle = '#9B8776';
+        g.strokeStyle = '#3D2412';
+        g.lineWidth = 4;
+        g.beginPath();
+        g.arc(120, 122, 56, Math.PI, 0);
+        g.lineTo(176, 174);
+        g.lineTo(64, 174);
+        g.closePath();
+        g.fill(); g.stroke();
+
+        // 深邃洞窟入口與元素微光
+        const caveGrad = g.createRadialGradient(120, 134, 8, 120, 134, 54);
+        caveGrad.addColorStop(0, glow);
+        caveGrad.addColorStop(0.55, '#25143B');
+        caveGrad.addColorStop(1, '#12081F');
+        g.fillStyle = caveGrad;
+        g.beginPath();
+        g.arc(120, 124, 42, Math.PI, 0);
+        g.lineTo(162, 174);
+        g.lineTo(78, 174);
+        g.closePath();
+        g.fill(); g.stroke();
+
+        // 兩側年級主題發光水晶簇
+        const drawCrystal = (cx, cy, s, rot) => {
+          g.save();
+          g.translate(cx, cy);
+          g.rotate(rot);
+          g.fillStyle = glow;
+          g.strokeStyle = '#FFFDF7';
+          g.lineWidth = 2.5;
+          g.beginPath();
+          g.moveTo(0, -24 * s);
+          g.lineTo(11 * s, -4 * s);
+          g.lineTo(7 * s, 14 * s);
+          g.lineTo(-7 * s, 14 * s);
+          g.lineTo(-11 * s, -4 * s);
+          g.closePath();
+          g.fill(); g.stroke();
+          g.restore();
+        };
+        drawCrystal(48, 152, 1.0, -0.22);
+        drawCrystal(34, 162, 0.72, -0.45);
+        drawCrystal(192, 152, 1.0, 0.22);
+        drawCrystal(206, 162, 0.72, 0.45);
+
+        // 洞口石階
+        g.fillStyle = '#C9B596';
+        g.strokeStyle = '#3D2412';
+        g.lineWidth = 3;
+        g.beginPath(); g.roundRect(74, 168, 92, 14, 6); g.fill(); g.stroke();
+
+        return PIXI.Texture.from(c);
+      }
+
+      function makeCaveSignTex(monster, unlocked, captured) {
+        const c = document.createElement('canvas');
+        c.width = 360; c.height = 84;
+        const g = c.getContext('2d');
+        const accent = hexToCss(monster.caveAccent || 0xA855F7);
+
+        // 標示牌外框
+        g.fillStyle = captured ? '#143D2C' : (unlocked ? '#2B134C' : '#2C2522');
+        g.strokeStyle = captured ? '#34D399' : (unlocked ? '#FDE047' : '#A8A29E');
+        g.lineWidth = 4.5;
+        g.beginPath(); g.roundRect(8, 6, 344, 72, 20); g.fill(); g.stroke();
+
+        // 左側年級徽章色條
+        g.fillStyle = accent;
+        g.beginPath(); g.roundRect(18, 15, 10, 54, 5); g.fill();
+
+        // 第一行：清楚標示「X年級精英洞窟・怪獸名」
+        g.fillStyle = '#FFFDF7';
+        g.font = '900 22px "Noto Sans TC", sans-serif';
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        g.fillText(`${monster.caveLabel}・${monster.name}`, 188, 30);
+
+        // 第二行：封印／可挑戰／已收服狀態
+        g.font = '800 16px "Noto Sans TC", sans-serif';
+        if (captured) {
+          g.fillStyle = '#6EE7B7';
+          g.fillText('👑 已收服・點擊或走近可再挑戰', 188, 57);
+        } else if (unlocked) {
+          g.fillStyle = '#FDE047';
+          g.fillText('⚔️ 封印已解・進入跑酷＋數學考驗！', 188, 57);
+        } else {
+          const rs = WC.getRareUnlockStatus ? WC.getRareUnlockStatus() : { capturedRare: 0, totalRare: 4 };
+          g.fillStyle = '#FCA5A5';
+          g.fillText(`🔒 需先收服全部稀有動物（${rs.capturedRare}/${rs.totalRare}）`, 188, 57);
+        }
+        return PIXI.Texture.from(c);
+      }
+
+      const caveNodes = ELITES.map((m, idx) => {
+        const grp = new PIXI.Container();
+        grp.position.set(m.cavePos.x, m.cavePos.y);
+        grp.zIndex = m.cavePos.y;
+
+        // 入口地板魔法光陣
+        const portalAura = new PIXI.Graphics();
+        portalAura.ellipse(0, 12, 62, 22)
+          .fill({ color: m.caveAccent, alpha: 0.24 })
+          .stroke({ color: m.caveAccent, width: 3, alpha: 0.85 });
+        grp.addChild(portalAura);
+
+        // 洞窟本體
+        const caveSp = new PIXI.Sprite(createCaveTex(m));
+        caveSp.anchor.set(0.5, 0.86);
+        caveSp.scale.set(0.92);
+        grp.addChild(caveSp);
+
+        // 洞口微露出的精英怪獸幻影（讓人一眼知道裡頭住著誰）
+        const previewSp = new PIXI.Sprite(TEX['animal_' + m.id]);
+        previewSp.anchor.set(0.5, 0.9);
+        previewSp.scale.set(0.18);
+        previewSp.position.set(0, -14);
+        grp.addChild(previewSp);
+
+        // 封印鎖鏈光罩（未解鎖時顯示）
+        const lockSeal = new PIXI.Graphics();
+        lockSeal.moveTo(-34, -68).lineTo(34, -8)
+          .moveTo(34, -68).lineTo(-34, -8)
+          .stroke({ color: 0xFCA5A5, width: 5, alpha: 0.88 });
+        grp.addChild(lockSeal);
+
+        // 洞窟正上方雙行大標示牌
+        const signSp = new PIXI.Sprite();
+        signSp.anchor.set(0.5, 1);
+        signSp.scale.set(0.68);
+        signSp.y = -156;
+        grp.addChild(signSp);
+
+        depthLayer.addChild(grp);
+        return { m, grp, portalAura, caveSp, previewSp, lockSeal, signSp, phase: idx * 0.9 };
+      });
+
+      function refreshCaveStates() {
+        const unlocked = WC.areEliteCavesUnlocked ? WC.areEliteCavesUnlocked() : false;
+        const st = WC.loadState();
+        for (const c of caveNodes) {
+          const cap = st.captured.includes(c.m.id);
+          c.lockSeal.visible = !unlocked;
+          c.previewSp.alpha = unlocked ? 0.95 : 0.42;
+          c.portalAura.alpha = unlocked ? 0.95 : 0.32;
+          if (c.signSp.texture && c.signSp.texture !== PIXI.Texture.EMPTY) {
+            try { c.signSp.texture.destroy(true); } catch (_) {}
+          }
+          c.signSp.texture = makeCaveSignTex(c.m, unlocked, cap);
+        }
+      }
+      refreshCaveStates();
+
+      // 5. 跟隨隊伍精靈（已收服且勾選「跟隨中」的動物與精英怪獸）
       const followerSprites = [];
       function rebuildFollowers() {
         while (followerSprites.length) {
@@ -944,11 +1142,14 @@
         for (const n of wildNodes) {
           n.grp.visible = !st.captured.includes(n.a.id);
         }
-        document.getElementById('dex-count').textContent = `${st.captured.length} / ${ANIMALS.length}`;
+        const wildCap = ANIMALS.filter(a => st.captured.includes(a.id)).length;
+        const eliteCap = ELITES.filter(m => st.captured.includes(m.id)).length;
+        document.getElementById('dex-count').textContent = `動物 ${wildCap}/${ANIMALS.length}・精英 ${eliteCap}/${ELITES.length}`;
         const fTxt = `${st.following.length}/${WC.MAX_FOLLOWING}`;
         document.getElementById('bag-follow-count').textContent = fTxt;
         const btnBadge = document.getElementById('btn-bag-follow-count');
         if (btnBadge) btnBadge.textContent = fTxt;
+        refreshCaveStates();
       }
       rebuildFollowers();
 
@@ -1030,6 +1231,7 @@
       function openEncounterDialog(node) {
         modalLocked = true;
         activeEncounter = node;
+        activeCaveNode = null;
         clearTapTarget();
         resetTouchStick();
         const a = node.a;
@@ -1045,6 +1247,48 @@
           : 'px-2 py-0.5 rounded-full text-xs font-black bg-emerald-500 text-white';
         document.getElementById('enc-game-label').textContent = `${a.biome}・${a.gameName}`;
         document.getElementById('enc-text').textContent = `「${a.say}」`;
+        const fleeBtn = document.getElementById('enc-flee');
+        const fightBtn = document.getElementById('enc-fight');
+        fleeBtn.textContent = '先逃開';
+        fightBtn.textContent = '接受挑戰';
+        fightBtn.classList.remove('hidden');
+        document.getElementById('encounter-dialog').classList.remove('hidden');
+      }
+
+      function openCaveDialog(caveNode) {
+        if (!caveNode) return;
+        modalLocked = true;
+        activeEncounter = null;
+        activeCaveNode = caveNode;
+        clearTapTarget();
+        resetTouchStick();
+        const m = caveNode.m;
+        const rs = WC.getRareUnlockStatus ? WC.getRareUnlockStatus() : { unlocked: false, capturedRare: 0, totalRare: 4, missing: [] };
+        const captured = WC.isCaptured(m.id);
+
+        document.getElementById('enc-portrait').src = m.sprite;
+        document.getElementById('enc-name').textContent = `${m.caveLabel}・${m.name}`;
+        const rb = document.getElementById('enc-rarity');
+        const fleeBtn = document.getElementById('enc-flee');
+        const fightBtn = document.getElementById('enc-fight');
+
+        if (!rs.unlocked) {
+          rb.textContent = `🔒 封印中（稀有 ${rs.capturedRare}/${rs.totalRare}）`;
+          rb.className = 'px-2 py-0.5 rounded-full text-xs font-black bg-rose-600 text-white';
+          document.getElementById('enc-game-label').textContent = `${m.biome}・需打敗所有稀有動物才能進入`;
+          const missingNames = rs.missing.map(a => a.name).join('、');
+          document.getElementById('enc-text').textContent = `洞窟目前被魔法封印住了！必須先收服全部 4 隻稀有動物才能進入挑戰「${m.name}」。還差：${missingNames}。`;
+          fleeBtn.textContent = '先去收服稀有動物';
+          fightBtn.classList.add('hidden');
+        } else {
+          rb.textContent = captured ? `👑 已收服・${m.gradeLabel}精英` : `⚔️ ${m.gradeLabel}精英洞窟`;
+          rb.className = 'px-2 py-0.5 rounded-full text-xs font-black bg-violet-600 text-white';
+          document.getElementById('enc-game-label').textContent = `① 洞窟跑酷閃障礙 → ② ${m.gradeLabel}數學題考驗`;
+          document.getElementById('enc-text').textContent = `「${m.say}」`;
+          fleeBtn.textContent = '先逛逛';
+          fightBtn.textContent = captured ? '🔄 再次進入洞窟' : '⚔️ 進入洞窟挑戰！';
+          fightBtn.classList.remove('hidden');
+        }
         document.getElementById('encounter-dialog').classList.remove('hidden');
       }
 
@@ -1052,9 +1296,13 @@
         document.getElementById('encounter-dialog').classList.add('hidden');
         if (giveInvuln) {
           player.invulnUntil = Date.now() + 3000;
-          pushAnimalBack(activeEncounter);
+          if (activeEncounter) pushAnimalBack(activeEncounter);
+        }
+        if (activeCaveNode) {
+          caveCooldownUntil = Date.now() + 2600;
         }
         activeEncounter = null;
+        activeCaveNode = null;
         modalLocked = false;
       }
 
@@ -1070,7 +1318,7 @@
         document.getElementById('mg-title').textContent = `${animal.name}・${animal.gameName}`;
         const url = new URL(animal.game, window.location.href);
         url.searchParams.set('embed', '1');
-        url.searchParams.set('v', '1.19.0');
+        url.searchParams.set('v', '1.20.0');
         if (fromDex) url.searchParams.set('replay', '1');
         document.getElementById('mg-frame').src = url.pathname + url.search;
         const m = document.getElementById('minigame-modal');
@@ -1091,7 +1339,9 @@
         document.getElementById('mg-frame').src = 'about:blank';
         if (MathKit.VillageBGM) MathKit.VillageBGM.setVolume(0.24);
         if (activeEncounter) pushAnimalBack(activeEncounter);
+        if (activeCaveNode) caveCooldownUntil = Date.now() + 2600;
         activeEncounter = null;
+        activeCaveNode = null;
         activeChallengeAnimal = null;
         player.invulnUntil = Date.now() + 3000;
         modalLocked = false;
@@ -1128,16 +1378,22 @@
         document.getElementById('cap-img').src = animal.sprite;
         document.getElementById('cap-name').textContent = animal.name;
         const b = document.getElementById('cap-badge');
-        b.textContent = animal.rarity === 'rare' ? '★ 稀有夥伴' : '原野夥伴';
-        b.className = animal.rarity === 'rare'
-          ? 'px-2.5 py-0.5 rounded-full text-xs font-black bg-amber-500 text-white'
-          : 'px-2.5 py-0.5 rounded-full text-xs font-black bg-emerald-500 text-white';
+        if (animal.rarity === 'elite') {
+          b.textContent = `👑 ${animal.gradeLabel}精英夥伴`;
+          b.className = 'px-2.5 py-0.5 rounded-full text-xs font-black bg-violet-600 text-white';
+        } else {
+          b.textContent = animal.rarity === 'rare' ? '★ 稀有夥伴' : '原野夥伴';
+          b.className = animal.rarity === 'rare'
+            ? 'px-2.5 py-0.5 rounded-full text-xs font-black bg-amber-500 text-white'
+            : 'px-2.5 py-0.5 rounded-full text-xs font-black bg-emerald-500 text-white';
+        }
         document.getElementById('cap-thanks').textContent = `「${animal.thanks}」`;
 
         const medalsEl = document.getElementById('cap-medals');
         if (medalsEl) {
+          const medalLabel = animal.rarity === 'elite' ? (isNew ? '獲得精英勳章' : '已擁有精英勳章') : (isNew ? '獲得動物勳章' : '已擁有勳章');
           const pills = [
-            `<div class="px-3.5 py-1.5 rounded-full bg-amber-100 border-2 border-amber-400 text-[#5C2A05] text-sm font-black">🏅 ${isNew ? '獲得動物勳章' : '已擁有勳章'}：${animal.badgeName}</div>`
+            `<div class="px-3.5 py-1.5 rounded-full ${animal.rarity === 'elite' ? 'bg-violet-100 border-2 border-violet-400 text-violet-950' : 'bg-amber-100 border-2 border-amber-400 text-[#5C2A05]'} text-sm font-black">${animal.rarity === 'elite' ? '👑' : '🏅'} ${medalLabel}：${animal.badgeName}</div>`
           ];
           newlyAch.forEach(a => {
             pills.push(`<div class="px-3.5 py-1.5 rounded-full bg-[#2B1808] border-2 border-[#FFD25A] text-[#FFD25A] text-sm font-black">${a.icon} 解鎖成就：${a.name}</div>`);
@@ -1265,10 +1521,15 @@
         }, 40);
       }
 
-      // 接收小遊戲過關訊息
+      // 接收小遊戲與精英洞窟過關訊息
       window.addEventListener('message', (ev) => {
-        if (!ev.data || ev.data.type !== 'yaomi-wild-win') return;
-        const animal = WC.getById(ev.data.animalId) || activeChallengeAnimal;
+        if (!ev.data) return;
+        if (ev.data.type === 'yaomi-close-unit') {
+          closeMinigameModal();
+          return;
+        }
+        if (ev.data.type !== 'yaomi-wild-win') return;
+        const animal = WC.getById(ev.data.animalId || ev.data.eliteId) || activeChallengeAnimal;
         if (animal) showCaptureCelebration(animal);
       });
 
@@ -1278,6 +1539,7 @@
       document.getElementById('enc-fight').addEventListener('click', () => {
         if (MathKit.SoundFX) MathKit.SoundFX.click();
         if (activeEncounter) openMinigameFor(activeEncounter.a, false);
+        else if (activeCaveNode) openMinigameFor(activeCaveNode.m, false);
       });
       document.getElementById('mg-close').addEventListener('click', () => { if (MathKit.SoundFX) MathKit.SoundFX.click(); closeMinigameModal(); });
       document.getElementById('cap-close').addEventListener('click', () => { if (MathKit.SoundFX) MathKit.SoundFX.click(); closeCaptureCelebration(); });
@@ -1359,8 +1621,10 @@
       bgmBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         if (!MathKit.VillageBGM) return;
-        if (MathKit.VillageBGM.isEnabled() && !MathKit.VillageBGM.isRunning()) {
-          MathKit.VillageBGM.start();
+        if (MathKit.VillageBGM.handleButtonClick) {
+          MathKit.VillageBGM.handleButtonClick();
+        } else if (MathKit.VillageBGM.isEnabled() && !MathKit.VillageBGM.isRunning()) {
+          MathKit.VillageBGM.start(true);
         } else {
           MathKit.VillageBGM.toggle();
         }
@@ -1473,6 +1737,19 @@
               return;
             }
           }
+          // 點擊 6 座精英怪獸洞窟可直接開啟（若較遠則自動走到洞口）
+          for (const c of caveNodes) {
+            const cx = c.m.cavePos.x, cy = c.m.cavePos.y;
+            if (Math.abs(wx - cx) < 115 && wy >= cy - 220 && wy <= cy + 40) {
+              if (Math.hypot(player.x - cx, player.y - (cy + 36)) < 145) {
+                openCaveDialog(c);
+                return;
+              }
+              spawnRipple(cx, cy + 48, c.m.caveAccent);
+              setTapTarget(cx, cy + 48);
+              return;
+            }
+          }
           spawnRipple(wx, wy, 0xFFD25A);
           setTapTarget(wx, wy);
         }
@@ -1509,6 +1786,25 @@
         mmCtx.strokeStyle = '#7A3B08'; mmCtx.lineWidth = 1.5;
         mmCtx.fillRect(WALL.x1 * sx, WALL.y1 * sy, (WALL.x2 - WALL.x1) * sx, (WALL.y2 - WALL.y1) * sy);
         mmCtx.strokeRect(WALL.x1 * sx, WALL.y1 * sy, (WALL.x2 - WALL.x1) * sx, (WALL.y2 - WALL.y1) * sy);
+        // 6 座精英怪獸洞窟（菱形紫/金/綠地標）
+        const cavesUnlocked = WC.areEliteCavesUnlocked ? WC.areEliteCavesUnlocked() : false;
+        const capSet = new Set(WC.loadState().captured);
+        for (const c of caveNodes) {
+          const cx = c.m.cavePos.x * sx, cy = c.m.cavePos.y * sy;
+          const isCap = capSet.has(c.m.id);
+          const sz = cavesUnlocked && !isCap ? (4.1 + Math.sin(now * 0.008 + c.phase) * 0.9) : 3.5;
+          mmCtx.fillStyle = isCap ? '#34D399' : (cavesUnlocked ? '#C084FC' : '#94A3B8');
+          mmCtx.strokeStyle = '#1F1135';
+          mmCtx.lineWidth = 1.2;
+          mmCtx.beginPath();
+          mmCtx.moveTo(cx, cy - sz);
+          mmCtx.lineTo(cx + sz, cy);
+          mmCtx.lineTo(cx, cy + sz);
+          mmCtx.lineTo(cx - sz, cy);
+          mmCtx.closePath();
+          mmCtx.fill();
+          mmCtx.stroke();
+        }
         // 8 隻野生動物點
         for (const n of wildNodes) {
           if (!n.grp.visible) continue;
@@ -1601,6 +1897,18 @@
                 location.href = `./campus.html?gate=${g.id}`;
                 return;
               }
+            }
+          }
+        }
+
+        // 更新 6 座精英怪獸洞窟光效與走近觸發
+        for (const c of caveNodes) {
+          c.portalAura.scale.set(1 + Math.sin(now * 0.005 + c.phase) * 0.07);
+          c.previewSp.y = -14 + Math.sin(now * 0.004 + c.phase) * 3.5;
+          if (!modalLocked && now >= caveCooldownUntil) {
+            const distC = Math.hypot(player.x - c.m.cavePos.x, player.y - (c.m.cavePos.y + 34));
+            if (distC < 64) {
+              openCaveDialog(c);
             }
           }
         }
@@ -1753,6 +2061,21 @@
         updateCamera(false);
         drawMinimap(now);
       });
+
+      window.__WILDS_API__ = {
+        player,
+        caveNodes,
+        followerSprites,
+        openCaveDialog,
+        refreshCaveStates,
+        rebuildFollowers,
+        teleportTo(x, y) {
+          player.x = x;
+          player.y = y;
+          clearTapTarget();
+          updateCamera(true);
+        }
+      };
     })();
   </script>
 </body>

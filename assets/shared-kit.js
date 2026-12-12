@@ -89,11 +89,16 @@
 
     function getCtx() {
       if (!enabled) return null;
+      try {
+        if (navigator.audioSession && navigator.audioSession.type !== 'playback') {
+          navigator.audioSession.type = 'playback';
+        }
+      } catch (_) {}
       if (!ctx) {
         const AC = window.AudioContext || window.webkitAudioContext;
         if (AC) ctx = new AC();
       }
-      if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+      if (ctx && ctx.state !== 'running') ctx.resume().catch(() => {});
       return ctx;
     }
 
@@ -460,26 +465,88 @@
     }
     step = loadSavedStep(track);
 
-    function ensureCtx(onRunning) {
+    let unlockedOnce = false;
+    let lastUnlockAt = 0;
+    let silentMediaPrimed = false;
+
+    function primeIOSAudioSession(c) {
+      // iPadOS / iOS Safari 16.4+：切換為 playback，避免靜音鍵開啟時 Web Audio 完全無聲
+      try {
+        if (navigator.audioSession && navigator.audioSession.type !== 'playback') {
+          navigator.audioSession.type = 'playback';
+        }
+      } catch (_) {}
+      // 舊版 iPadOS：在首次手勢內播放極短無聲 WAV，協助解除硬體靜音鍵限制
+      if (!silentMediaPrimed && typeof Audio !== 'undefined') {
+        silentMediaPrimed = true;
+        try {
+          const el = new Audio('data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA');
+          el.setAttribute('playsinline', '');
+          el.volume = 0.01;
+          const pr = el.play();
+          if (pr && typeof pr.catch === 'function') pr.catch(() => {});
+        } catch (_) {}
+      }
+      // WebKit 手勢解鎖：在同步互動事件中播放 1-sample 無聲緩衝以喚醒 iPad 音訊管線
+      if (!c) return;
+      try {
+        const buf = c.createBuffer(1, 1, 22050);
+        const src = c.createBufferSource();
+        src.buffer = buf;
+        src.connect(c.destination);
+        if (src.start) src.start(0);
+      } catch (_) {}
+    }
+
+    function ensureCtx(onRunning, fromGesture) {
       const AC = global.AudioContext || global.webkitAudioContext;
       if (!AC) return null;
+      if (ctx && ctx.state === 'closed') ctx = null;
       if (!ctx) {
+        try {
+          if (navigator.audioSession && navigator.audioSession.type !== 'playback') {
+            navigator.audioSession.type = 'playback';
+          }
+        } catch (_) {}
         ctx = new AC();
         master = ctx.createGain();
         master.gain.value = masterVol;
         master.connect(ctx.destination);
+        ctx.onstatechange = () => {
+          if (ctx && ctx.state === 'running') {
+            if (!unlockedOnce) {
+              unlockedOnce = true;
+              lastUnlockAt = Date.now();
+            }
+            if (playing && enabled) tick();
+          }
+          notifyState();
+        };
       }
-      if (ctx.state === 'suspended') {
+      if (fromGesture) primeIOSAudioSession(ctx);
+      // 同時處理 suspended 與 iPadOS Safari 特有的 interrupted 狀態
+      if (ctx.state !== 'running') {
         try {
           const p = ctx.resume();
           if (p && typeof p.then === 'function') {
             p.then(() => {
-              if (onRunning && ctx && ctx.state === 'running') onRunning();
+              if (ctx && ctx.state === 'running') {
+                if (!unlockedOnce) {
+                  unlockedOnce = true;
+                  lastUnlockAt = Date.now();
+                }
+                if (onRunning) onRunning();
+                else notifyState();
+              }
             }).catch(() => {});
           }
         } catch (_) {}
-      } else if (ctx.state === 'running' && onRunning) {
-        onRunning();
+      } else {
+        if (!unlockedOnce) {
+          unlockedOnce = true;
+          lastUnlockAt = Date.now();
+        }
+        if (onRunning) onRunning();
       }
       return ctx;
     }
@@ -692,7 +759,7 @@
       return intensity;
     }
 
-    function start() {
+    function start(fromGesture) {
       if (!enabled) return;
       if (!playing) {
         playing = true;
@@ -701,7 +768,7 @@
       ensureCtx(() => {
         tick();
         notifyState();
-      });
+      }, !!fromGesture);
     }
 
     function stop() {
@@ -720,7 +787,7 @@
     function setEnabled(on) {
       enabled = !!on;
       try { localStorage.setItem(BGM_KEY, enabled ? '1' : '0'); } catch (_) {}
-      if (enabled) start();
+      if (enabled) start(true);
       else stop();
       return enabled;
     }
@@ -729,27 +796,46 @@
       return setEnabled(!enabled);
     }
 
+    function handleButtonClick() {
+      if (!enabled) {
+        setEnabled(true);
+        return true;
+      }
+      const running = !!(ctx && ctx.state === 'running' && playing && enabled);
+      // 防止在 iPad 上：點擊「點我開音樂」時 capture pointerdown 剛解鎖、接著 click 又把它切成靜音
+      if (!running || (Date.now() - lastUnlockAt < 500)) {
+        start(true);
+        return true;
+      }
+      return setEnabled(false);
+    }
+
     function armAutoStart(onStateChange) {
       if (onStateChange) stateCb = onStateChange;
       if (armed) { notifyState(); return; }
       armed = true;
-      const wake = () => {
+      const wake = (ev) => {
         if (!enabled) return;
-        start();
+        // 若使用者直接點擊音樂開關鈕，交由按鈕自己的 click 處理，避免雙重切換
+        const target = ev && ev.target;
+        if (target && target.closest && target.closest('#btn-bgm, #btn-bgm-toggle')) return;
+        const alreadyRunning = !!(ctx && ctx.state === 'running' && playing);
+        if (alreadyRunning) return;
+        start(true);
       };
-      // 嘗試立即啟動（若瀏覽器允許自動播放會直接開播；若被擋則在首次任意互動立刻喚醒）
-      if (enabled) start();
+      // 嘗試立即啟動（若瀏覽器允許自動播放會直接開播；若被 iPad/iOS 擋則在首次任意觸碰立刻喚醒）
+      if (enabled) start(false);
 
-      // 使用 capture: true，確保任何元件的 stopPropagation 都不會攔截音訊解鎖！
-      ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'click', 'keydown'].forEach(ev => {
+      // 使用 capture: true，確保任何元件的 stopPropagation 都不會攔截 iPad / 手機音訊解鎖！
+      ['touchstart', 'touchend', 'pointerdown', 'pointerup', 'click', 'keydown'].forEach(ev => {
         global.addEventListener(ev, wake, { capture: true, passive: true });
       });
       global.addEventListener('pageshow', () => {
-        if (enabled) wake();
+        if (enabled) start(false);
       });
       document.addEventListener('visibilitychange', () => {
         if (document.hidden) stop();
-        else if (enabled) wake();
+        else if (enabled) start(false);
       });
     }
 
@@ -757,6 +843,7 @@
       start,
       stop,
       toggle,
+      handleButtonClick,
       setEnabled,
       setVolume,
       setTrack,
