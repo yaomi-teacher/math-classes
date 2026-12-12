@@ -123,7 +123,7 @@
       .anim-wild-cheer, .anim-dizzy { animation: none !important; }
     }
   </style>
-  <script defer src="./assets/site-version.js?v=1.20.0"></script>
+  <script defer src="./assets/site-version.js?v=1.20.1"></script>
 </head>
 <body>
   <div id="world-viewport">
@@ -165,7 +165,7 @@
     <!-- 底部提示條（手機避開右下跳躍環，不重疊） -->
     <div id="wild-hint" class="fixed left-1/2 -translate-x-1/2 bottom-[98px] sm:bottom-5 z-10 pointer-events-none transition-opacity duration-500">
       <div class="hud-pill rounded-full px-4 py-1.5 text-xs sm:text-sm font-extrabold whitespace-nowrap">
-        收服全部稀有動物後，就能挑戰 6 座精英洞窟！
+        稀有動物需答對 5 題、精英洞窟需答對 10 題數學！
       </div>
     </div>
 
@@ -281,7 +281,7 @@
   </div>
 
   <script src="./assets/shared-kit.js?v=1.20.0"></script>
-  <script src="./assets/wild-companions.js?v=1.20.0"></script>
+  <script src="./assets/wild-companions.js?v=1.20.1"></script>
   <script src="./assets/share-card.js?v=1.19.0"></script>
   <script>
     (async () => {
@@ -1041,18 +1041,18 @@
         g.textBaseline = 'middle';
         g.fillText(`${monster.caveLabel}・${monster.name}`, 188, 30);
 
-        // 第二行：封印／可挑戰／已收服狀態
+        // 第二行：資格／可挑戰／已收服狀態
         g.font = '800 16px "Noto Sans TC", sans-serif';
         if (captured) {
           g.fillStyle = '#6EE7B7';
           g.fillText('👑 已收服・點擊或走近可再挑戰', 188, 57);
         } else if (unlocked) {
           g.fillStyle = '#FDE047';
-          g.fillText('⚔️ 封印已解・進入跑酷＋數學考驗！', 188, 57);
+          g.fillText('⚔️ 點擊或走近進入・跑酷＋數學考驗！', 188, 57);
         } else {
-          const rs = WC.getRareUnlockStatus ? WC.getRareUnlockStatus() : { capturedRare: 0, totalRare: 4 };
+          const es = WC.getEliteUnlockStatus ? WC.getEliteUnlockStatus() : { solved: 0, required: 10 };
           g.fillStyle = '#FCA5A5';
-          g.fillText(`🔒 需先收服全部稀有動物（${rs.capturedRare}/${rs.totalRare}）`, 188, 57);
+          g.fillText(`🔒 需答對 ${es.required} 題數學（目前 ${es.solved}/${es.required}）`, 188, 57);
         }
         return PIXI.Texture.from(c);
       }
@@ -1082,7 +1082,7 @@
         previewSp.position.set(0, -14);
         grp.addChild(previewSp);
 
-        // 封印鎖鏈光罩（未解鎖時顯示）
+        // 封印鎖鏈光罩（累計答對未達 10 題時顯示）
         const lockSeal = new PIXI.Graphics();
         lockSeal.moveTo(-34, -68).lineTo(34, -8)
           .moveTo(34, -68).lineTo(-34, -8)
@@ -1106,8 +1106,8 @@
         for (const c of caveNodes) {
           const cap = st.captured.includes(c.m.id);
           c.lockSeal.visible = !unlocked;
-          c.previewSp.alpha = unlocked ? 0.95 : 0.42;
-          c.portalAura.alpha = unlocked ? 0.95 : 0.32;
+          c.previewSp.alpha = unlocked ? 0.96 : 0.45;
+          c.portalAura.alpha = unlocked ? 0.95 : 0.35;
           if (c.signSp.texture && c.signSp.texture !== PIXI.Texture.EMPTY) {
             try { c.signSp.texture.destroy(true); } catch (_) {}
           }
@@ -1263,7 +1263,7 @@
         clearTapTarget();
         resetTouchStick();
         const m = caveNode.m;
-        const rs = WC.getRareUnlockStatus ? WC.getRareUnlockStatus() : { unlocked: false, capturedRare: 0, totalRare: 4, missing: [] };
+        const es = WC.getEliteUnlockStatus ? WC.getEliteUnlockStatus() : { unlocked: false, solved: 0, required: 10, remaining: 10 };
         const captured = WC.isCaptured(m.id);
 
         document.getElementById('enc-portrait').src = m.sprite;
@@ -1272,13 +1272,12 @@
         const fleeBtn = document.getElementById('enc-flee');
         const fightBtn = document.getElementById('enc-fight');
 
-        if (!rs.unlocked) {
-          rb.textContent = `🔒 封印中（稀有 ${rs.capturedRare}/${rs.totalRare}）`;
+        if (!es.unlocked) {
+          rb.textContent = `🔒 需答對 ${es.required} 題（目前 ${es.solved}/${es.required}）`;
           rb.className = 'px-2 py-0.5 rounded-full text-xs font-black bg-rose-600 text-white';
-          document.getElementById('enc-game-label').textContent = `${m.biome}・需打敗所有稀有動物才能進入`;
-          const missingNames = rs.missing.map(a => a.name).join('、');
-          document.getElementById('enc-text').textContent = `洞窟目前被魔法封印住了！必須先收服全部 4 隻稀有動物才能進入挑戰「${m.name}」。還差：${missingNames}。`;
-          fleeBtn.textContent = '先去收服稀有動物';
+          document.getElementById('enc-game-label').textContent = `${m.biome}・累計答對 ${es.required} 題數學即可進入`;
+          document.getElementById('enc-text').textContent = `還差 ${es.remaining} 題數學就能解開「${m.caveLabel}」封印，挑戰精英怪獸「${m.name}」囉！先回校園答幾題再來闖關吧！`;
+          fleeBtn.textContent = '先去累積答題';
           fightBtn.classList.add('hidden');
         } else {
           rb.textContent = captured ? `👑 已收服・${m.gradeLabel}精英` : `⚔️ ${m.gradeLabel}精英洞窟`;
@@ -1318,7 +1317,7 @@
         document.getElementById('mg-title').textContent = `${animal.name}・${animal.gameName}`;
         const url = new URL(animal.game, window.location.href);
         url.searchParams.set('embed', '1');
-        url.searchParams.set('v', '1.20.0');
+        url.searchParams.set('v', '1.20.1');
         if (fromDex) url.searchParams.set('replay', '1');
         document.getElementById('mg-frame').src = url.pathname + url.search;
         const m = document.getElementById('minigame-modal');
@@ -1786,7 +1785,7 @@
         mmCtx.strokeStyle = '#7A3B08'; mmCtx.lineWidth = 1.5;
         mmCtx.fillRect(WALL.x1 * sx, WALL.y1 * sy, (WALL.x2 - WALL.x1) * sx, (WALL.y2 - WALL.y1) * sy);
         mmCtx.strokeRect(WALL.x1 * sx, WALL.y1 * sy, (WALL.x2 - WALL.x1) * sx, (WALL.y2 - WALL.y1) * sy);
-        // 6 座精英怪獸洞窟（菱形紫/金/綠地標）
+        // 6 座精英怪獸洞窟（菱形紫/綠/灰地標，達 10 題解鎖）
         const cavesUnlocked = WC.areEliteCavesUnlocked ? WC.areEliteCavesUnlocked() : false;
         const capSet = new Set(WC.loadState().captured);
         for (const c of caveNodes) {

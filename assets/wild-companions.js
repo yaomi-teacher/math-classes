@@ -97,7 +97,7 @@
       title: '星冠守護象',
       badgeName: '溪畔巨象夥伴',
       rarity: 'rare',
-      reqSolved: 10,
+      reqSolved: 5,
       biome: '東南・溪畔原野',
       sprite: './assets/wilds/wild_elephant.svg?v=1.16.0',
       game: './find-paws.html?wild=elephant&mode=hard',
@@ -108,7 +108,7 @@
       alertR: 295,
       catchR: 64,
       scale: 0.33,
-      say: '叭嗚——！你有答對 10 題的實力，來挑戰限時找出 6 個肉球吧！',
+      say: '叭嗚——！你有答對 5 題的實力，來挑戰限時找出 6 個肉球吧！',
       thanks: '叭嗚！可可真了不起，星冠大象願意當你的守護夥伴！'
     },
     {
@@ -117,7 +117,7 @@
       title: '疾風星點豹',
       badgeName: '疾風花豹夥伴',
       rarity: 'rare',
-      reqSolved: 20,
+      reqSolved: 5,
       biome: '東・黃金草原',
       sprite: './assets/wilds/wild_leopard.svg?v=1.16.0',
       game: './cat-snake.html?wild=leopard&mode=hard',
@@ -137,7 +137,7 @@
       title: '赤金猛虎王',
       badgeName: '岩丘猛虎夥伴',
       rarity: 'rare',
-      reqSolved: 35,
+      reqSolved: 5,
       biome: '東北・岩丘密林',
       sprite: './assets/wilds/wild_tiger.svg?v=1.16.0',
       game: './cat-match.html?wild=tiger&mode=hard',
@@ -148,7 +148,7 @@
       alertR: 310,
       catchR: 62,
       scale: 0.32,
-      say: '嗷嗚！答對 35 題的勇者，在消消樂拿下 260 分我就服你！',
+      say: '嗷嗚！答對 5 題的勇者，在消消樂拿下 260 分我就服你！',
       thanks: '佩服佩服！猛虎夥伴正式加入可可探險隊！'
     },
     {
@@ -157,7 +157,7 @@
       title: '黃金王者獅',
       badgeName: '黃金獅王夥伴',
       rarity: 'rare',
-      reqSolved: 50,
+      reqSolved: 5,
       biome: '東・王者高台',
       sprite: './assets/wilds/wild_lion.svg?v=1.16.0',
       game: './sudoku.html?wild=lion&mode=hard',
@@ -173,7 +173,8 @@
     }
   ];
 
-  // --- 精英怪獸洞窟（1–6 年級共 6 隻：收服全部 4 隻稀有動物後解鎖，須先過洞窟跑酷再挑戰對應年級數學題） ---
+  // --- 精英怪獸洞窟（1–6 年級共 6 隻：累計答對 10 題數學即可進入挑戰，先跑酷再考對應年級數學題） ---
+  const ELITE_REQ_SOLVED = 10;
   const ELITE_MONSTERS = [
     {
       id: 'elite_g1',
@@ -297,7 +298,7 @@
     }
   ];
 
-  const ALL_COMPANIONS = WILD_ANIMALS.concat(ELITE_MONSTERS);
+  const ALL_COMPANIONS = WILD_ANIMALS.concat(ELITE_MONSTERS.map(m => Object.assign(m, { reqSolved: ELITE_REQ_SOLVED })));
 
   function loadState() {
     try {
@@ -325,12 +326,22 @@
     return ALL_COMPANIONS.find(a => a.id === id) || null;
   }
 
+  function getEliteUnlockStatus() {
+    const solved = getTotalMathSolved();
+    return {
+      unlocked: solved >= ELITE_REQ_SOLVED,
+      solved,
+      required: ELITE_REQ_SOLVED,
+      remaining: Math.max(0, ELITE_REQ_SOLVED - solved)
+    };
+  }
+
   function getRareUnlockStatus() {
     const st = loadState();
     const rareAll = WILD_ANIMALS.filter(a => a.rarity === 'rare');
     const missing = rareAll.filter(a => !st.captured.includes(a.id));
     return {
-      unlocked: missing.length === 0,
+      unlocked: getTotalMathSolved() >= ELITE_REQ_SOLVED,
       capturedRare: rareAll.length - missing.length,
       totalRare: rareAll.length,
       missing
@@ -338,7 +349,7 @@
   }
 
   function areEliteCavesUnlocked() {
-    return getRareUnlockStatus().unlocked;
+    return getTotalMathSolved() >= ELITE_REQ_SOLVED;
   }
 
   function isCaptured(id) {
@@ -568,7 +579,7 @@
     const onToggle = (opts && opts.onToggle) || (() => {});
     const st = loadState();
     const solved = getTotalMathSolved();
-    const rareStatus = getRareUnlockStatus();
+    const eliteStatus = getEliteUnlockStatus();
     const wildCapCount = WILD_ANIMALS.filter(a => st.captured.includes(a.id)).length;
     const eliteCapCount = ELITE_MONSTERS.filter(e => st.captured.includes(e.id)).length;
 
@@ -576,7 +587,7 @@
       const got = st.captured.includes(a.id);
       const following = st.following.includes(a.id);
       const isElite = a.rarity === 'elite';
-      const qual = isElite ? rareStatus.unlocked : solved >= (a.reqSolved || 0);
+      const qual = solved >= (a.reqSolved || 0);
       const rareBadge = isElite
         ? `<span class="px-2 py-0.5 rounded-full bg-violet-600 text-white text-xs font-black">⚔️ ${a.gradeLabel}精英</span>`
         : (a.rarity === 'rare'
@@ -608,7 +619,7 @@
                      <span class="text-xs font-extrabold ${following ? 'text-emerald-700' : 'text-[#8A5A32]'}">${following ? '跟隨散步中' : '在村莊休息'}</span>
                    </div>`
                 : isElite
-                  ? `<div class="text-xs font-extrabold ${qual ? 'text-violet-700' : 'text-rose-600'}">${qual ? `洞窟封印已解開・前往${a.caveLabel}` : `需先收服全部 4 隻稀有動物（目前 ${rareStatus.capturedRare}/4）`}</div>`
+                  ? `<div class="text-xs font-extrabold ${qual ? 'text-violet-700' : 'text-rose-600'}">${qual ? `已達資格（需 ${ELITE_REQ_SOLVED} 題）・前往${a.caveLabel}` : `需累計答對 ${ELITE_REQ_SOLVED} 題數學（目前 ${solved} 題）`}</div>`
                   : (a.reqSolved > 0
                       ? `<div class="text-xs font-extrabold ${qual ? 'text-emerald-700' : 'text-rose-600'}">${qual ? `已達資格（需 ${a.reqSolved} 題）` : `需答對 ${a.reqSolved} 題（目前 ${solved} 題）`}</div>`
                       : '<div class="text-xs font-extrabold text-amber-700">出城遇見即可挑戰收服</div>')
@@ -640,7 +651,7 @@
         <div id="wild-dex-notice" class="hidden rounded-xl bg-amber-50 border border-amber-300 px-3 py-2 text-center text-sm font-extrabold text-amber-900"></div>
         <div class="text-xs font-black text-[#6D28D9] flex items-center justify-between">
           <span>⚔️ 精英怪獸洞窟（1～6 年級）</span>
-          <span>${rareStatus.unlocked ? '🔓 封印已開啟' : `🔒 稀有動物 ${rareStatus.capturedRare}/4`}</span>
+          <span>${eliteStatus.unlocked ? `🔓 已達資格（需 ${ELITE_REQ_SOLVED} 題）` : `🔒 需答對 ${ELITE_REQ_SOLVED} 題（目前 ${solved} 題）`}</span>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           ${ELITE_MONSTERS.map(renderCard).join('')}
@@ -708,6 +719,8 @@
     getFollowingAnimals,
     getTotalMathSolved,
     isQualified,
+    ELITE_REQ_SOLVED,
+    getEliteUnlockStatus,
     getRareUnlockStatus,
     areEliteCavesUnlocked,
     clearAll,
