@@ -294,8 +294,46 @@
     return false;
   }
 
+  const PAUSED_KEY = 'yaomi_campus_kittens_paused_v1';
+
+  function loadPaused() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(PAUSED_KEY) || '[]');
+      return Array.isArray(arr) ? arr : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function savePaused(ids) {
+    try {
+      localStorage.setItem(PAUSED_KEY, JSON.stringify([...new Set(ids)]));
+    } catch (_) {}
+  }
+
+  function isFollowing(id) {
+    return isRescued(id) && !loadPaused().includes(id);
+  }
+
+  function toggleFollow(id) {
+    if (!isRescued(id)) return false;
+    const paused = loadPaused();
+    const idx = paused.indexOf(id);
+    if (idx >= 0) {
+      paused.splice(idx, 1);
+      savePaused(paused);
+      return true;
+    }
+    paused.push(id);
+    savePaused(paused);
+    return false;
+  }
+
   function clearRescued() {
-    try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(PAUSED_KEY);
+    } catch (_) {}
   }
 
   // 每隻小貓專屬手繪風格 SVG 大頭像
@@ -792,6 +830,9 @@
     loadRescued,
     isRescued,
     markRescued,
+    loadPaused,
+    isFollowing,
+    toggleFollow,
     clearRescued,
     kittenPortraitSVG,
     openRescueModal

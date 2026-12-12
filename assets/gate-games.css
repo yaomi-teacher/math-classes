@@ -1,31 +1,93 @@
 *{box-sizing:border-box}
 /* 彈窗／嵌入關卡不套大背景圖，改奶油純色以加速載入 */
-body{margin:0;min-height:100vh;font-size:16px;font-weight:700;line-height:1.5;background:#FFF9E4}
-main{width:min(94%,490px);margin:16px auto 36px;padding:clamp(12px,3vw,22px);background:#fffdf7}
+html,body{margin:0;padding:0;min-height:100dvh;font-size:16px;font-weight:700;line-height:1.45;background:#FFF9E4}
+body{display:flex;justify-content:center;align-items:flex-start}
+main{width:min(96%,520px);margin:12px auto 24px;padding:clamp(10px,2.4vw,20px);background:#fffdf7}
+html.is-embed body{align-items:center}
+html.is-embed main{width:100%;max-width:740px;margin:0 auto;padding:8px 12px 10px;border:0;box-shadow:none;border-radius:0;min-height:100dvh;display:flex;flex-direction:column;justify-content:center}
+html.is-embed main>header{display:none !important}
 header,.tools{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-h1{font-size:clamp(22px,6vw,32px);margin:0}
-a,button{font:inherit;color:inherit;background:#fff8e6;border:2px solid #d9b382;border-radius:10px;padding:7px 10px;cursor:pointer;text-decoration:none}
-.board{display:grid;margin:12px 0;border:3px solid #ba91a8;aspect-ratio:1;background:#85532e}
+h1{font-size:clamp(20px,5vw,28px);margin:0;color:#6b3a18;font-weight:900}
+header{border-bottom:2px solid #f1dfc0;padding-bottom:8px;margin-bottom:6px}
+header a{border-radius:999px}
+main p{margin:6px 0}
+a,button{font:inherit;color:inherit;background:#fff8e6;border:2px solid #d9b382;border-radius:10px;padding:7px 10px;cursor:pointer;text-decoration:none;touch-action:manipulation}
+.tools strong,#score{color:#7a3b08}
+#start,#next,#restart{background:#ffdf91;color:#6b3a18;font-weight:900}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+
+/* 棋盤通用樣式：自動依可視高度 dvh 縮放，避免 iPad 橫版裁切下方操作鍵 */
+.board{display:grid;margin:8px auto;border:3px solid #ba91a8;aspect-ratio:1;background:#85532e;width:min(100%,calc(100dvh - 220px))}
+html.is-embed .board{width:min(100%,calc(100dvh - 155px))}
 .board button{min-width:0;border-radius:0;padding:0;line-height:1}
 .board button:focus-visible,button:focus-visible{outline:3px solid #7c390b;outline-offset:-3px}
-#sudoku button{border:0;border-right:1px solid #dcc4cf;border-bottom:1px solid #dcc4cf;border-radius:5px;color:#216d73;font-size:clamp(16px,5vw,26px)}
+.board button[aria-pressed=true]{box-shadow:inset 0 0 0 3px #28737a;background:#c5eee1}
+
+/* 數獨（直式單欄／橫版左右雙欄，確保數字鍵盤永遠完整可見） */
+.sudoku-layout{display:flex;flex-direction:column;gap:8px;width:100%}
+.sudoku-board-col{display:flex;flex-direction:column;align-items:center}
+.sudoku-ctrl-col{display:flex;flex-direction:column;gap:8px}
+.sudoku-frame{width:min(100%,calc(100dvh - 285px));margin:4px auto;border:4px solid #ba91a8;border-radius:18px;overflow:hidden;background:#faecdf}
+html.is-embed .sudoku-frame{width:min(100%,calc(100dvh - 205px))}
+#sudoku button{border:0;border-right:1px solid #dcc4cf;border-bottom:1px solid #dcc4cf;border-radius:5px;color:#216d73;font-size:clamp(16px,4.5vw,24px)}
 #sudoku .given{color:#623e57;background:#fae5d9;font-weight:800}
 #sudoku button.box-right{border-right:3px solid #ba91a8}
 #sudoku button.box-bottom{border-bottom:3px solid #ba91a8}
 #sudoku .conflict{color:#992926;text-decoration:underline}
-.board button[aria-pressed=true]{box-shadow:inset 0 0 0 3px #28737a;background:#c5eee1}
-#digits{display:grid;grid-template-columns:repeat(var(--size,4),1fr);gap:2px;margin-bottom:10px}
-#digits button{padding:8px 0}
-#cats{grid-template:repeat(8,1fr)/repeat(8,1fr);gap:2px;background:#d9c6ae;border-color:#ad8d67;border-radius:9px;overflow:hidden}
-#cats button{border:0;font-size:clamp(20px,6vw,32px)}
-#cats .matched{opacity:.35;transition:opacity .16s}
-
-h1{color:#6b3a18;font-weight:900}header{border-bottom:2px solid #f1dfc0;padding-bottom:10px}
-header a{border-radius:999px}.tools strong,#score{color:#7a3b08}
-#cats img,#cat-grid img{display:block;width:99%;height:99%;margin:auto;pointer-events:none}
-.bar,nav{display:flex;align-items:center;justify-content:space-between;gap:8px}
-canvas{display:block;width:min(100%,55svh);height:auto;margin:12px auto;background:#dde9b2;border:4px solid #85532e;border-radius:14px;touch-action:none}
-nav{justify-content:center}nav button{width:48px;height:46px}
-#start,#next,#restart{background:#ffdf91;color:#6b3a18;font-weight:900}
-
+#digits{display:grid;grid-template-columns:repeat(var(--size,4),1fr);gap:6px}
+#digits button{padding:9px 0;min-height:44px;font-size:clamp(17px,3.6vw,22px);box-shadow:0 3px 0 #c99d63;background:#fff8e6;color:#5c3310}
+#digits button:active{transform:translateY(2px);box-shadow:0 1px 0 #c99d63}
 #sudoku button,#digits button,#cat-grid sup{font-family:Nunito,ui-rounded,"Trebuchet MS",sans-serif;font-weight:900}
+
+/* 貓咪消消樂：支援直接拖動交換，禁止捲動干擾 */
+#cats{grid-template:repeat(8,1fr)/repeat(8,1fr);gap:2px;background:#d9c6ae;border-color:#ad8d67;border-radius:10px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#cats button{border:0;font-size:clamp(20px,6vw,32px);touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .12s ease,opacity .16s ease;position:relative}
+#cats button.dragging{z-index:5;transition:none;box-shadow:0 4px 12px rgba(74,32,2,.28);border-radius:8px}
+#cats button.swap-invalid{animation:cat-shake .22s ease}
+@keyframes cat-shake{0%,100%{transform:translateX(0)}30%{transform:translateX(-5px)}70%{transform:translateX(5px)}}
+#cats .matched{opacity:.35;transform:scale(.82)}
+#cats img,#cat-grid img{display:block;width:96%;height:96%;margin:auto;pointer-events:none;user-select:none;-webkit-user-drag:none}
+
+/* 貓咪貪食蛇：十字虛擬方向鍵盤＋橫版左右雙欄 */
+.snake-layout{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
+.snake-board-col{display:flex;justify-content:center;width:100%}
+.snake-ctrl-col{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
+.snake-ctrl-col .bar{width:100%;max-width:340px}
+canvas.snake-board{display:block;width:min(100%,calc(100dvh - 300px));height:auto;margin:0 auto;background:#dde9b2;border:4px solid #85532e;border-radius:14px;touch-action:none}
+html.is-embed canvas.snake-board{width:min(100%,calc(100dvh - 230px))}
+nav.dpad{display:grid;grid-template-columns:repeat(3,minmax(56px,66px));grid-template-rows:repeat(2,50px);gap:7px;justify-content:center;align-items:center;touch-action:none;user-select:none;-webkit-user-select:none}
+nav.dpad button{width:100%;height:100%;padding:0;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;border-radius:14px;background:linear-gradient(180deg,#fff9e6,#fde4a8);border:2.5px solid #9a5b25;color:#4a2002;box-shadow:0 4px 0 #9a5b25;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+nav.dpad button:active,nav.dpad button.is-pressed{transform:translateY(3px);box-shadow:0 1px 0 #9a5b25;background:#ffd875}
+nav.dpad .dpad-up{grid-column:2;grid-row:1}
+nav.dpad .dpad-left{grid-column:1;grid-row:2}
+nav.dpad .dpad-down{grid-column:2;grid-row:2}
+nav.dpad .dpad-right{grid-column:3;grid-row:2}
+
+/* 狀態與說明在短視窗保持精簡不撐爆高度 */
+p[role=status]{margin:4px 0 0;min-height:1.4em;font-size:14px;color:#5c3310;text-align:center}
+
+/* 橫版／iPad 橫向自適應（避免任何遊戲底部輸入鍵超出畫面） */
+@media (min-width: 540px) and (max-height: 820px), (min-aspect-ratio: 6/5) and (min-width: 540px) {
+  main{width:min(96%,740px);margin:8px auto;padding:10px 16px}
+  html.is-embed main{padding:6px 12px}
+  main>p.lead-desc{margin:4px 0;font-size:14px}
+
+  /* 數獨：左棋盤＋右數字鍵盤與按鈕 */
+  .sudoku-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(200px,245px);gap:14px;align-items:center}
+  .sudoku-frame{width:min(100%,calc(100dvh - 140px));margin:0 auto}
+  html.is-embed .sudoku-frame{width:min(100%,calc(100dvh - 80px))}
+  #digits{grid-template-columns:repeat(var(--pad-cols,2),1fr);gap:8px}
+  #digits button{min-height:48px;font-size:20px}
+  .sudoku-ctrl-col .tools{justify-content:stretch}
+  .sudoku-ctrl-col .tools button{flex:1}
+
+  /* 貪食蛇：左棋盤＋右分數／開始／十字虛擬方向鍵 */
+  .snake-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(205px,245px);gap:14px;align-items:center}
+  canvas.snake-board{width:min(100%,calc(100dvh - 135px))}
+  html.is-embed canvas.snake-board{width:min(100%,calc(100dvh - 68px))}
+  nav.dpad{grid-template-columns:repeat(3,60px);grid-template-rows:repeat(2,54px);gap:8px}
+
+  /* 消消樂與找肉球：單欄但棋盤嚴格以可視高度為上限 */
+  .board{width:min(100%,calc(100dvh - 175px));margin:6px auto}
+  html.is-embed .board{width:min(100%,calc(100dvh - 110px))}
+}

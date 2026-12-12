@@ -6,22 +6,36 @@
 <title>貓咪貪食蛇｜可可數學探險學院</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐱</text></svg>">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&amp;display=swap">
-<link rel="stylesheet" href="./assets/shared.css?v=1.17.0">
-<link rel="stylesheet" href="./assets/gate-games.css?v=1.17.0">
-<script src="./assets/shared-kit.js?v=1.17.0"></script>
-<script src="./assets/stray-kittens.js?v=1.10.0"></script>
+<link rel="stylesheet" href="./assets/shared.css?v=1.18.0">
+<link rel="stylesheet" href="./assets/gate-games.css?v=1.18.0">
+<script>
+  if (new URLSearchParams(location.search).get('embed') === '1') {
+    document.documentElement.classList.add('is-embed');
+  }
+</script>
+<script src="./assets/shared-kit.js?v=1.18.0"></script>
+<script src="./assets/stray-kittens.js?v=1.18.0"></script>
 <script src="./assets/game-kittens.js?v=1.10.0"></script>
-<script defer src="./assets/site-version.js?v=1.17.0"></script>
-
+<script defer src="./assets/site-version.js?v=1.18.0"></script>
 </head>
 <body><main class="story-card">
 <header><h1>貓咪貪食蛇</h1><a class="btn-cream" href="./campus.html?gate=west">回校園西門</a></header>
-<p>帶貓咪抓小老鼠，尾巴會越來越長。小心別撞到邊界或自己的尾巴！</p>
-<div class="bar"><strong id="score">小老鼠 0 隻</strong><button id="start">開始遊戲</button></div>
-<canvas width="480" height="480" aria-label="貓咪貪食蛇棋盤"></canvas>
-<nav aria-label="移動方向">
-<button data-dir="Left" aria-label="向左">←</button><button data-dir="Up" aria-label="向上">↑</button><button data-dir="Down" aria-label="向下">↓</button><button data-dir="Right" aria-label="向右">→</button>
-</nav><p role="status" id="status">用方向鍵、下方按鈕或滑動棋盤轉彎。</p>
+<p class="lead-desc">用虛擬方向鍵帶貓咪抓小老鼠，別撞到邊界或尾巴！</p>
+<div class="snake-layout">
+  <div class="snake-board-col">
+    <canvas class="snake-board" width="480" height="480" aria-label="貓咪貪食蛇棋盤"></canvas>
+  </div>
+  <div class="snake-ctrl-col">
+    <div class="bar"><strong id="score">小老鼠 0 隻</strong><button id="start" type="button">開始遊戲</button></div>
+    <nav class="dpad" aria-label="虛擬方向鍵盤">
+      <button type="button" class="dpad-up" data-dir="Up" aria-label="向上">↑</button>
+      <button type="button" class="dpad-left" data-dir="Left" aria-label="向左">←</button>
+      <button type="button" class="dpad-down" data-dir="Down" aria-label="向下">↓</button>
+      <button type="button" class="dpad-right" data-dir="Right" aria-label="向右">→</button>
+    </nav>
+    <p role="status" id="status">按「開始遊戲」，再用虛擬方向鍵上下左右轉彎！</p>
+  </div>
+</div>
 </main>
 <script>
 const params = new URLSearchParams(location.search);
@@ -29,8 +43,7 @@ const wildId = params.get('wild') || '';
 const wildMode = params.get('mode') || '';
 const isEmbed = params.get('embed') === '1';
 if (isEmbed) {
-  const hdr = document.querySelector('main > header');
-  if (hdr) hdr.style.display = 'none';
+  document.documentElement.classList.add('is-embed');
 }
 const targetEat = wildId ? (wildMode === 'hard' ? 12 : 6) : 0;
 const tickMs = wildId ? (wildMode === 'hard' ? 155 : 230) : 245;
@@ -45,12 +58,13 @@ leadCat.src = gameKittens[0].src;
 const meadowMouse = new Image();
 meadowMouse.onload = () => draw();
 meadowMouse.src = './assets/meadow-mouse.svg';
-let snake, mouse, heading, next, timer, wonWild = false;
+let snake, mouse, heading, turnQueue, timer, wonWild = false;
 function reset() {
   wonWild = false;
   snake = [[6,8],[5,8],[4,8]];
   mouse = [9,8];
-  heading = next = directions.Right;
+  heading = directions.Right;
+  turnQueue = [];
   draw();
 }
 function draw() {
@@ -80,15 +94,17 @@ function stop(text) {
   clearInterval(timer);timer=null;start.disabled=false;start.textContent='再玩一次';message.textContent=text;
 }
 function tick() {
-  heading=next;
+  if (turnQueue.length) heading = turnQueue.shift();
   const x=snake[0][0]+heading[0], y=snake[0][1]+heading[1];
   const eat=x===mouse[0] && y===mouse[1];
   if (x<0 || y<0 || x>=size || y>=size || snake.some(([a,b],i)=>a===x && b===y && (eat || i<snake.length-1))) {
+    if (window.MathKit && MathKit.SoundFX) MathKit.SoundFX.wrong();
     stop('撞到了！這次抓到 '+(snake.length-3)+' 隻小老鼠，按「再玩一次」繼續挑戰！');return;
   }
   if (!eat) snake.pop();
   snake.unshift([x,y]);
   if (eat) {
+    if (window.MathKit && MathKit.SoundFX) MathKit.SoundFX.pop(4);
     const eaten = snake.length - 3;
     if (targetEat && eaten >= targetEat && !wonWild) {
       wonWild = true;
@@ -109,24 +125,35 @@ function tick() {
 }
 function turn(key) {
   const dir=directions[key];
-  if(timer && dir && (dir[0]!==-heading[0] || dir[1]!==-heading[1])) next=dir;
+  if(!timer || !dir) return;
+  const ref = turnQueue.length ? turnQueue[turnQueue.length - 1] : heading;
+  if (dir[0] === -ref[0] && dir[1] === -ref[1]) return;
+  if (dir[0] === ref[0] && dir[1] === ref[1]) return;
+  if (turnQueue.length < 2) turnQueue.push(dir);
 }
 start.onclick=()=>{
+  if (window.MathKit && MathKit.SoundFX) MathKit.SoundFX.click();
   reset();start.disabled=true;start.textContent='遊戲中';
-  message.textContent = targetEat ? `目標：抓到 ${targetEat} 隻小老鼠！` : '去抓小老鼠吧！';
+  message.textContent = targetEat ? `目標：抓到 ${targetEat} 隻小老鼠！` : '用虛擬方向鍵去抓小老鼠吧！';
   timer=setInterval(tick, tickMs);
 };
-document.querySelectorAll('[data-dir]').forEach(btn=>btn.onclick=()=>turn(btn.dataset.dir));
-document.addEventListener('keydown',e=>{
-  if(timer && e.key.startsWith('Arrow')) {e.preventDefault();turn(e.key.slice(5));}
+document.querySelectorAll('[data-dir]').forEach(btn=>{
+  const trigger = (e) => {
+    e.preventDefault();
+    btn.classList.add('is-pressed');
+    turn(btn.dataset.dir);
+  };
+  const release = () => btn.classList.remove('is-pressed');
+  btn.addEventListener('pointerdown', trigger);
+  btn.addEventListener('pointerup', release);
+  btn.addEventListener('pointercancel', release);
+  btn.addEventListener('pointerleave', release);
+  btn.addEventListener('click', (e) => { if (e.detail === 0) turn(btn.dataset.dir); });
 });
-let origin;
-board.onpointerdown=e=>{board.setPointerCapture(e.pointerId);origin=[e.clientX,e.clientY];};
-board.onpointercancel=()=>{origin=null;};
-board.onpointerup=e=>{
-  if(!origin)return;
-  const dx=e.clientX-origin[0],dy=e.clientY-origin[1];origin=null;
-  if(Math.max(Math.abs(dx),Math.abs(dy))>=12) turn(Math.abs(dx)>Math.abs(dy)?(dx>0?'Right':'Left'):(dy>0?'Down':'Up'));
-};
+const keyMap = { ArrowLeft:'Left', ArrowRight:'Right', ArrowUp:'Up', ArrowDown:'Down', a:'Left', d:'Right', w:'Up', s:'Down' };
+document.addEventListener('keydown',e=>{
+  const mapped = keyMap[e.key] || keyMap[e.key.toLowerCase()];
+  if(timer && mapped) {e.preventDefault();turn(mapped);}
+});
 reset();
 </script></body></html>

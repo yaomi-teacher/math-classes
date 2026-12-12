@@ -3,8 +3,7 @@
   const wildId = params.get('wild') || '';
   const wildMode = params.get('mode') || '';
   if (params.get('embed') === '1') {
-    const hdr = document.querySelector('main > header');
-    if (hdr) hdr.style.display = 'none';
+    document.documentElement.classList.add('is-embed');
   }
   // 每題含六個連通色區，依行回溯枚舉已確認只有一組解。
   const puzzles = [

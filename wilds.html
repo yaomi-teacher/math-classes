@@ -16,7 +16,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.min.js"></script>
-  <link rel="stylesheet" href="./assets/shared.css?v=1.17.0" />
+  <link rel="stylesheet" href="./assets/shared.css?v=1.18.0" />
   <style>
     html, body {
       width: 100%; height: 100dvh; margin: 0; padding: 0;
@@ -116,7 +116,7 @@
       .anim-wild-cheer, .anim-dizzy { animation: none !important; }
     }
   </style>
-  <script defer src="./assets/site-version.js?v=1.17.0"></script>
+  <script defer src="./assets/site-version.js?v=1.18.0"></script>
 </head>
 <body>
   <div id="world-viewport">
@@ -143,10 +143,15 @@
         <div id="minimap-box" class="w-[104px] sm:w-[126px] cursor-pointer" title="點開動物夥伴圖鑑與背包">
           <canvas id="minimap-canvas" width="126" height="82" class="block w-full h-auto"></canvas>
           <div class="bg-[#213022] px-2 py-1 text-[12px] font-black text-[#FFE8A3] flex items-center justify-between">
-            <span>夥伴圖鑑</span>
+            <span>原野地圖</span>
             <span id="bag-follow-count" class="tabular-nums">0/5</span>
           </div>
         </div>
+        <button id="btn-open-bag" type="button" title="開啟探險背包設定跟隨夥伴" aria-label="開啟探險背包"
+          class="hud-pill rounded-full px-3.5 py-1.5 text-sm font-black flex items-center gap-1.5 cursor-pointer border-2 border-[#FFD25A]/80 hover:bg-black/80 transition">
+          <span>🎒 背包</span>
+          <span id="btn-bag-follow-count" class="px-1.5 py-0.5 rounded-full bg-amber-400 text-[#3B1D04] text-xs font-black tabular-nums">0/5</span>
+        </button>
       </div>
     </div>
 
@@ -195,7 +200,7 @@
 
   <!-- 3. 小遊戲挑戰彈窗（咖啡色框＋✕） -->
   <div id="minigame-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-2 sm:p-4 bg-[#141E28]/70 backdrop-blur-sm" role="dialog" aria-modal="true">
-    <div class="yaomi-modal-card w-full max-w-xl h-[min(90dvh,760px)] flex flex-col overflow-hidden">
+    <div class="yaomi-modal-card w-full max-w-xl sm:max-w-2xl lg:max-w-3xl h-[min(94dvh,760px)] flex flex-col overflow-hidden">
       <div class="yaomi-modal-bar shrink-0">
         <div id="mg-title" class="yaomi-modal-title truncate">小遊戲挑戰</div>
         <button id="mg-close" type="button" class="yaomi-modal-x" aria-label="關閉">✕</button>
@@ -247,7 +252,7 @@
   <div id="bag-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-[#141E28]/65 backdrop-blur-sm" role="dialog" aria-modal="true">
     <div class="yaomi-modal-card w-full max-w-lg max-h-[88dvh] flex flex-col overflow-hidden">
       <div class="yaomi-modal-bar shrink-0">
-        <div class="yaomi-modal-title">動物夥伴圖鑑與勳章</div>
+        <div class="yaomi-modal-title">🎒 探險背包・夥伴跟隨</div>
         <button id="bag-close" type="button" class="yaomi-modal-x" aria-label="關閉">✕</button>
       </div>
       <div class="grid grid-cols-2 gap-2 px-4 pt-3 pb-2 bg-[#FFFDF7] shrink-0">
@@ -268,9 +273,9 @@
     </div>
   </div>
 
-  <script src="./assets/shared-kit.js?v=1.17.0"></script>
-  <script src="./assets/wild-companions.js?v=1.17.0"></script>
-  <script src="./assets/share-card.js?v=1.17.0"></script>
+  <script src="./assets/shared-kit.js?v=1.18.0"></script>
+  <script src="./assets/wild-companions.js?v=1.18.0"></script>
+  <script src="./assets/share-card.js?v=1.18.0"></script>
   <script>
     (async () => {
       'use strict';
@@ -334,8 +339,34 @@
         tapStuckFrames: 0,
         lastDustAt: 0
       };
+      // 依真實移動弧長取樣可可足跡，確保多隻寵物緊密有序排成一列，不脫隊也不擠成一團
       const trail = [];
-      for (let i = 0; i < 160; i++) trail.push({ x: player.x - player.facing * Math.min(i * 2.6, 220), y: player.y + 6, facing: player.facing });
+      function resetWildTrail() {
+        trail.length = 0;
+        for (let i = 0; i < 60; i++) {
+          trail.push({ x: player.x - player.facing * (i * 6), y: player.y + 4, facing: player.facing });
+        }
+      }
+      resetWildTrail();
+      function sampleWildTrail(distPx) {
+        let acc = 0;
+        let prevX = player.x, prevY = player.y, prevF = player.facing;
+        for (let i = 0; i < trail.length; i++) {
+          const pt = trail[i];
+          const seg = Math.hypot(pt.x - prevX, pt.y - prevY);
+          if (acc + seg >= distPx && seg > 0.001) {
+            const r = (distPx - acc) / seg;
+            return {
+              x: prevX + (pt.x - prevX) * r,
+              y: prevY + (pt.y - prevY) * r,
+              facing: pt.facing || prevF
+            };
+          }
+          acc += seg;
+          prevX = pt.x; prevY = pt.y; prevF = pt.facing || prevF;
+        }
+        return { x: prevX - prevF * Math.max(0, distPx - acc), y: prevY, facing: prevF };
+      }
 
       let modalLocked = false;
       let activeEncounter = null;
@@ -897,7 +928,8 @@
           sp.scale.set(a.scale * 0.72);
           grp.addChild(sh, sp);
           depthLayer.addChild(grp);
-          followerSprites.push({ a, grp, sp, x: player.x - (i + 1) * 34, y: player.y + 8, facing: 1 });
+          const initSlot = sampleWildTrail(42 + i * 38);
+          followerSprites.push({ a, grp, sp, x: initSlot.x, y: initSlot.y, facing: initSlot.facing });
         });
 
         // 同步隱藏已收服的野生個體（避免場上同時出現兩隻同樣動物）
@@ -906,7 +938,10 @@
           n.grp.visible = !st.captured.includes(n.a.id);
         }
         document.getElementById('dex-count').textContent = `${st.captured.length} / ${ANIMALS.length}`;
-        document.getElementById('bag-follow-count').textContent = `${st.following.length}/${WC.MAX_FOLLOWING}`;
+        const fTxt = `${st.following.length}/${WC.MAX_FOLLOWING}`;
+        document.getElementById('bag-follow-count').textContent = fTxt;
+        const btnBadge = document.getElementById('btn-bag-follow-count');
+        if (btnBadge) btnBadge.textContent = fTxt;
       }
       rebuildFollowers();
 
@@ -1028,7 +1063,7 @@
         document.getElementById('mg-title').textContent = `${animal.name}・${animal.gameName}`;
         const url = new URL(animal.game, window.location.href);
         url.searchParams.set('embed', '1');
-        url.searchParams.set('v', '1.17.0');
+        url.searchParams.set('v', '1.18.0');
         if (fromDex) url.searchParams.set('replay', '1');
         document.getElementById('mg-frame').src = url.pathname + url.search;
         const m = document.getElementById('minigame-modal');
@@ -1290,7 +1325,8 @@
       }
       document.getElementById('wbag-tab-dex').addEventListener('click', () => { if (MathKit.SoundFX) MathKit.SoundFX.click(); wbagTab = 'dex'; renderWildBag(); });
       document.getElementById('wbag-tab-badges').addEventListener('click', () => { if (MathKit.SoundFX) MathKit.SoundFX.click(); wbagTab = 'badges'; renderWildBag(); });
-      document.getElementById('minimap-box').addEventListener('click', () => { if (MathKit.SoundFX) MathKit.SoundFX.click(); openBag(); });
+      document.getElementById('minimap-box').addEventListener('click', () => { if (MathKit.SoundFX) MathKit.SoundFX.click(); openBag('dex'); });
+      document.getElementById('btn-open-bag').addEventListener('click', () => { if (MathKit.SoundFX) MathKit.SoundFX.click(); openBag('dex'); });
       document.getElementById('bag-close').addEventListener('click', () => { if (MathKit.SoundFX) MathKit.SoundFX.click(); closeBag(); });
       document.getElementById('bag-modal').addEventListener('click', (e) => { if (e.target === e.currentTarget) closeBag(); });
 
@@ -1541,8 +1577,12 @@
             player.lastDustAt = now;
             spawnDust(player.x - player.facing * 10, player.y, 1);
           }
-          trail.unshift({ x: player.x, y: player.y, facing: player.facing });
-          if (trail.length > 180) trail.pop();
+          // 僅在可可實際移動 >= 6px 時紀錄足跡點，避免慢走或原地轉向時寵物堆疊成一團
+          const headPt = trail[0];
+          if (!headPt || Math.hypot(player.x - headPt.x, player.y - headPt.y) >= 6) {
+            trail.unshift({ x: player.x, y: player.y, facing: player.facing });
+            if (trail.length > 180) trail.pop();
+          }
 
           // 走回城門 → 返回可可校園！
           if (now >= player.gateReadyAt) {
@@ -1564,15 +1604,24 @@
         kokoBody.texture = !player.moving ? kokoTexIdle : (Math.sin(player.walkPhase) >= 0 ? kokoTexA : kokoTexB);
         kokoBody.alpha = now < player.invulnUntil ? (Math.sin(now * 0.03) > 0 ? 0.45 : 1) : 1;
 
-        // 更新跟隨隊伍
+        // 更新跟隨隊伍（等距緊密單列排在可可身後：第 1 隻 42px，每隻間距 38px）
         followerSprites.forEach((f, idx) => {
-          const slot = trail[Math.min(trail.length - 1, (idx + 1) * 18)] || trail[0];
-          f.x += (slot.x - f.x) * 0.16;
-          f.y += (slot.y - f.y) * 0.16;
-          if (Math.abs(slot.x - f.x) > 0.6) f.facing = slot.x > f.x ? 1 : -1;
+          const slot = sampleWildTrail(42 + idx * 38);
+          const dxF = slot.x - f.x;
+          const dyF = slot.y - f.y;
+          const distF = Math.hypot(dxF, dyF);
+          if (distF > 220) {
+            f.x = slot.x;
+            f.y = slot.y;
+          } else {
+            f.x += dxF * 0.26;
+            f.y += dyF * 0.26;
+          }
+          if (Math.abs(dxF) > 0.8) f.facing = dxF > 0 ? 1 : -1;
+          else if (!player.moving) f.facing = slot.facing || player.facing;
           f.grp.position.set(f.x, f.y);
           f.grp.zIndex = f.y;
-          const fb = player.moving ? Math.abs(Math.sin(player.walkPhase + idx * 0.9)) * -4 : Math.sin(now * 0.004 + idx) * -1.5;
+          const fb = distF > 1.8 ? Math.abs(Math.sin(player.walkPhase + idx * 0.85)) * -4 : Math.sin(now * 0.004 + idx) * -1.4;
           f.sp.y = fb;
           f.sp.scale.x = -f.facing * f.a.scale * 0.72;
         });

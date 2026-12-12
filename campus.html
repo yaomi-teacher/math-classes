@@ -16,7 +16,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.min.js"></script>
-  <link rel="stylesheet" href="./assets/shared.css?v=1.17.0" />
+  <link rel="stylesheet" href="./assets/shared.css?v=1.18.0" />
   <style>
     html, body {
       height: 100dvh;
@@ -291,7 +291,7 @@
     }
 
   </style>
-  <script defer src="./assets/site-version.js?v=1.17.0"></script>
+  <script defer src="./assets/site-version.js?v=1.18.0"></script>
 </head>
 <body>
   <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50 w-full h-full"></canvas>
@@ -330,15 +330,20 @@
       </div>
     </div>
 
-    <!-- 右上角：即時村莊小地圖雷達 ＋ 背包 -->
-    <div class="fixed right-3 sm:right-4 safe-top z-20 flex flex-col items-end gap-2 pointer-events-none">
-      <button id="btn-minimap" type="button" title="開啟村莊地圖與背包"
-        class="pointer-events-auto minimap-wrap rounded-2xl p-1 flex flex-col items-center gap-0.5">
+    <!-- 右上角：即時村莊小地圖雷達 ＋ 顯眼背包按鈕 -->
+    <div class="fixed right-3 sm:right-4 safe-top z-20 flex flex-col items-end gap-1.5 pointer-events-none">
+      <button id="btn-minimap" type="button" title="開啟村莊地圖"
+        class="pointer-events-auto minimap-wrap rounded-2xl p-1 flex flex-col items-center gap-0.5 cursor-pointer">
         <canvas id="minimap-canvas" width="128" height="84" class="w-[104px] h-[68px] sm:w-[136px] sm:h-[88px] rounded-xl block"></canvas>
         <div class="w-full px-1.5 pb-0.5 flex items-center justify-between text-[11px] font-black text-white/95">
           <span>🗺️ 村莊地圖</span>
-          <span class="text-[#FFD25A] tabular-nums">🎒 <span id="hud-ach">0/8</span></span>
+          <span class="text-[#FFD25A] tabular-nums">🏆 <span id="hud-ach">0/8</span></span>
         </div>
+      </button>
+      <button id="btn-open-bag" type="button" title="開啟背包設定跟隨夥伴" aria-label="開啟背包設定跟隨夥伴"
+        class="pointer-events-auto village-glass h-10 px-3.5 rounded-full text-sm font-black flex items-center gap-1.5 cursor-pointer border-2 border-[#FFD25A]/85 shadow-lg">
+        <span>🎒 背包</span>
+        <span id="hud-follow-count" class="px-2 py-0.5 rounded-full bg-[#FFD25A] text-[#2B1808] text-xs font-black tabular-nums">0</span>
       </button>
     </div>
 
@@ -420,7 +425,7 @@
         </button>
         <button id="bag-tab-wild" type="button"
           class="py-2.5 rounded-xl text-sm font-black border-2 cursor-pointer transition-colors">
-          動物夥伴
+          夥伴跟隨
         </button>
         <button id="bag-tab-ach" type="button"
           class="py-2.5 rounded-xl text-sm font-black border-2 cursor-pointer transition-colors">
@@ -434,6 +439,7 @@
           <div id="bag-room-list" class="space-y-2"></div>
         </div>
         <div id="bag-pane-wild" class="hidden space-y-3">
+          <div id="bag-kittens-follow"></div>
           <a href="./wilds.html?from=west"
             class="btn-amber-3d block w-full py-2.5 px-4 rounded-full text-sm sm:text-base font-black text-center">
             出城探險・前往城外大原野
@@ -481,7 +487,7 @@
     class="fixed inset-0 z-[60] hidden items-center justify-center p-4 sm:p-5 bg-[#141E28]/65 backdrop-blur-sm"
     role="dialog" aria-modal="true" aria-labelledby="unit-play-title" hidden>
     <div id="unit-play-card"
-      class="yaomi-modal-card w-full max-w-xl h-[min(100dvh-56px,900px)] sm:h-[min(92dvh,900px)] flex flex-col anim-pop">
+      class="yaomi-modal-card w-full max-w-xl lg:max-w-2xl h-[min(100dvh-40px,900px)] sm:h-[min(94dvh,900px)] flex flex-col anim-pop">
       <div class="yaomi-modal-bar">
         <div class="min-w-0 flex-1">
           <div class="flex items-center gap-1.5 min-w-0">
@@ -514,11 +520,11 @@
     </div>
   </div>
 
-  <script src="./assets/shared-kit.js?v=1.17.0"></script>
-  <script src="./assets/gate-puzzles.js?v=1.17.0"></script>
-  <script src="./assets/stray-kittens.js?v=1.17.0"></script>
-  <script src="./assets/wild-companions.js?v=1.17.0"></script>
-  <script src="./assets/share-card.js?v=1.17.0"></script>
+  <script src="./assets/shared-kit.js?v=1.18.0"></script>
+  <script src="./assets/gate-puzzles.js?v=1.18.0"></script>
+  <script src="./assets/stray-kittens.js?v=1.18.0"></script>
+  <script src="./assets/wild-companions.js?v=1.18.0"></script>
+  <script src="./assets/share-card.js?v=1.18.0"></script>
   <script>
     (async function () {
       'use strict';
@@ -528,7 +534,7 @@
       const Confetti = MathKit.createConfetti('confetti-canvas');
 
       // 進村莊時先把解題頁腳本載進隱藏 iframe，按「幫忙解題」才不用等整頁重抓
-      const PLAY_SHELL = './units/play.html?embed=1&from=campus&warm=1&v=1.17.0';
+      const PLAY_SHELL = './units/play.html?embed=1&from=campus&warm=1&v=1.18.0';
       let unitPlayReady = false;
       const earlyFrame = document.getElementById('unit-play-frame');
       if (earlyFrame) earlyFrame.src = PLAY_SHELL;
@@ -2702,12 +2708,37 @@
         return url;
       }
 
-      // 可可行走足跡緩衝（供所有獲救小貓排成一列平滑跟隨）
+      // 可可行走足跡緩衝（依真實移動弧長取樣，確保所有小貓與野外夥伴緊密單列跟隨）
       const cocoTrail = [];
-      for (let i = 0; i < 80; i++) {
-        cocoTrail.push({ x: player.x - (79 - i) * 0.6, y: player.y + 4, facing: player.facing, z: 0 });
+      function resetCocoTrail() {
+        cocoTrail.length = 0;
+        for (let i = 79; i >= 0; i--) {
+          cocoTrail.push({ x: player.x - player.facing * (i * 5.5), y: player.y + 4, facing: player.facing, z: 0 });
+        }
       }
+      resetCocoTrail();
       let lastTrailX = player.x, lastTrailY = player.y;
+
+      function sampleCocoTrail(distPx) {
+        let acc = 0;
+        let prevX = player.x, prevY = player.y, prevF = player.facing, prevZ = player.z || 0;
+        for (let i = cocoTrail.length - 1; i >= 0; i--) {
+          const pt = cocoTrail[i];
+          const seg = Math.hypot(pt.x - prevX, pt.y - prevY);
+          if (acc + seg >= distPx && seg > 0.001) {
+            const r = (distPx - acc) / seg;
+            return {
+              x: prevX + (pt.x - prevX) * r,
+              y: prevY + (pt.y - prevY) * r,
+              facing: pt.facing || prevF,
+              z: prevZ + ((pt.z || 0) - prevZ) * r
+            };
+          }
+          acc += seg;
+          prevX = pt.x; prevY = pt.y; prevF = pt.facing || prevF; prevZ = pt.z || 0;
+        }
+        return { x: prevX - prevF * Math.max(0, distPx - acc), y: prevY, facing: prevF, z: 0 };
+      }
 
       const kittenNodes = [];
       const SK_API = window.StrayKittens;
@@ -2768,16 +2799,30 @@
         });
       }
 
-      // 城外收服的動物夥伴（跟隨中最多 5 隻，排在隊伍後方一起逛校園！）
+      function syncFollowBadge() {
+        const el = document.getElementById('hud-follow-count');
+        if (!el) return;
+        const kitCount = SK_API && SK_API.isFollowing
+          ? kittenNodes.filter(kn => kn.rescued && SK_API.isFollowing(kn.kit.id)).length
+          : kittenNodes.filter(kn => kn.rescued).length;
+        const wildCount = window.WildCompanions ? window.WildCompanions.getFollowingAnimals().length : 0;
+        el.textContent = String(kitCount + wildCount);
+      }
+
+      // 城外收服的動物夥伴（跟隨中最多 5 隻，緊密單列排在隊伍後方一起逛校園！）
       const wildFollowerNodes = [];
       const wildTexCache = {};
       async function rebuildWildFollowers() {
+        syncFollowBadge();
         while (wildFollowerNodes.length) {
           const old = wildFollowerNodes.pop();
           if (old.group.parent) old.group.parent.removeChild(old.group);
         }
-        if (!window.WildCompanions) return;
+        if (!window.WildCompanions) { syncFollowBadge(); return; }
         const list = window.WildCompanions.getFollowingAnimals();
+        const kitFollowingCount = SK_API && SK_API.isFollowing
+          ? kittenNodes.filter(kn => kn.rescued && SK_API.isFollowing(kn.kit.id)).length
+          : kittenNodes.filter(kn => kn.rescued).length;
         for (let i = 0; i < list.length; i++) {
           const a = list[i];
           if (!wildTexCache[a.id]) {
@@ -2797,12 +2842,13 @@
           plate.position.set(0, -Math.round(384 * a.scale * 0.68) - 2);
           plate.scale.set(0.34);
           group.addChild(sh, body, plate);
-          const sx = player.x - 36 * (i + 1), sy = player.y + 8;
-          group.position.set(sx, sy);
-          group.zIndex = NPC_FRONT_Z;
+          const initSlot = sampleCocoTrail(40 + kitFollowingCount * 34 + i * 40);
+          group.position.set(initSlot.x, initSlot.y);
+          group.zIndex = initSlot.y;
           depthLayer.addChild(group);
-          wildFollowerNodes.push({ animal: a, group, body, plate, x: sx, y: sy, facing: 1, phase: i * 1.15 });
+          wildFollowerNodes.push({ animal: a, group, body, plate, x: initSlot.x, y: initSlot.y, facing: initSlot.facing, phase: i * 1.15 });
         }
+        syncFollowBadge();
       }
       rebuildWildFollowers();
 
@@ -2834,6 +2880,7 @@
               node.plate.texture = createSignTexture('💖', savedKit.name, true);
               spawnDust(node.x, node.y, 4);
               spawnRipple(node.x, node.y, 0xF472B6);
+              syncFollowBadge();
             }
           },
           onClose: (didSolve) => {
@@ -3308,7 +3355,7 @@
 
         const url = new URL(href, window.location.href);
         url.searchParams.set('embed', '1');
-        url.searchParams.set('v', '1.17.0');
+        url.searchParams.set('v', '1.18.0');
         if (!url.searchParams.get('from')) url.searchParams.set('from', 'campus');
         const nextSrc = url.pathname + url.search + url.hash;
         if (window.YaomiAnalytics) {
@@ -3582,6 +3629,56 @@
         paneAch.classList.toggle('hidden', bagTab !== 'ach');
 
         if (bagTab === 'wild') {
+          // 1. 村莊已救援小貓跟隨設定
+          const kitSlot = document.getElementById('bag-kittens-follow');
+          if (kitSlot && SK_API) {
+            const allKits = SK_API.allKittens ? SK_API.allKittens() : SK_API.STRAY_KITTENS;
+            const rescuedKits = allKits.filter(k => SK_API.isRescued(k.id));
+            if (rescuedKits.length) {
+              const followCnt = rescuedKits.filter(k => SK_API.isFollowing(k.id)).length;
+              kitSlot.innerHTML = `
+                <div class="space-y-2">
+                  <div class="flex items-center justify-between bg-[#FFF8E6] border border-[#F0D5A3] rounded-2xl px-3.5 py-2 text-sm font-extrabold text-[#5C3310]">
+                    <span>🐱 村莊小貓夥伴（已救援 ${rescuedKits.length} 隻）</span>
+                    <span class="text-emerald-700">跟隨中 ${followCnt} 隻</span>
+                  </div>
+                  <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    ${rescuedKits.map(kit => {
+                      const on = SK_API.isFollowing(kit.id);
+                      return `
+                        <button type="button" data-kit-follow="${kit.id}"
+                          class="rounded-2xl border-2 p-2.5 flex flex-col items-center gap-1 cursor-pointer transition-colors ${
+                            on ? 'bg-white border-emerald-400' : 'bg-[#FAF5E8] border-[#E8D9BC] opacity-80'
+                          }">
+                          ${SK_API.kittenPortraitSVG(kit, 48)}
+                          <span class="text-sm font-black text-[#4A2002]">${kit.name}</span>
+                          <span class="px-2.5 py-0.5 rounded-full text-xs font-black ${
+                            on ? 'bg-emerald-500 text-white' : 'bg-[#EAD8B6] text-[#6E4420]'
+                          }">${on ? '跟隨中' : '休息中'}</span>
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              `;
+              kitSlot.querySelectorAll('[data-kit-follow]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                  MathKit.SoundFX.click();
+                  SK_API.toggleFollow(btn.dataset.kitFollow);
+                  syncFollowBadge();
+                  renderBag();
+                });
+              });
+            } else {
+              kitSlot.innerHTML = `
+                <div class="rounded-2xl bg-[#FFF8E6] border border-[#F0D5A3] px-3.5 py-2.5 text-xs sm:text-sm font-bold text-[#7A5534]">
+                  🐱 村莊裡有迷路小貓等你幫忙解題救援，救到後就能在這裡自由開關跟隨！
+                </div>
+              `;
+            }
+          }
+
+          // 2. 城外野生動物夥伴跟隨設定與再挑戰
           const slot = document.getElementById('bag-wild-pokedex');
           if (slot && window.WildCompanions) {
             window.WildCompanions.renderPokedexInto(slot, {
@@ -3792,6 +3889,7 @@
 
       document.getElementById('hud-location').addEventListener('click', () => { MathKit.SoundFX.click(); openBagModal('map'); });
       document.getElementById('btn-minimap').addEventListener('click', () => { MathKit.SoundFX.click(); openBagModal('map'); });
+      document.getElementById('btn-open-bag').addEventListener('click', () => { MathKit.SoundFX.click(); openBagModal('wild'); });
       document.getElementById('btn-close-bag').addEventListener('click', () => { MathKit.SoundFX.click(); closeBagModal(); });
       document.getElementById('bag-modal').addEventListener('click', e => { if (e.target.id === 'bag-modal') closeBagModal(); });
       document.getElementById('bag-tab-map').addEventListener('click', () => { MathKit.SoundFX.click(); bagTab = 'map'; renderBag(); });
@@ -4418,40 +4516,48 @@
         kokoBody.texture = !moving ? kokoTexIdle : (Math.sin(player.walkPhase) >= 0 ? kokoTexStepA : kokoTexStepB);
         kokoNameplate.y = -50 + bob - player.z;
 
-        // 紀錄可可行走足跡，並更新 6 隻走失／跟隨小貓動畫
-        if (Math.hypot(player.x - lastTrailX, player.y - lastTrailY) >= 5.5) {
+        // 紀錄可可行走足跡（真弧長取樣；傳送過遠自動重置足跡，避免寵物拉太遠或打結）
+        const stepDist = Math.hypot(player.x - lastTrailX, player.y - lastTrailY);
+        if (stepDist > 180) {
+          resetCocoTrail();
+          lastTrailX = player.x;
+          lastTrailY = player.y;
+        } else if (stepDist >= 5.5) {
           cocoTrail.push({ x: player.x, y: player.y, facing: player.facing, z: player.z });
-          if (cocoTrail.length > 130) cocoTrail.shift();
+          if (cocoTrail.length > 240) cocoTrail.shift();
           lastTrailX = player.x;
           lastTrailY = player.y;
         }
-        let followSlot = 0;
+        let cumDist = 40;
         for (const kn of kittenNodes) {
           if (kn.rescued) {
-            const idx = Math.max(0, cocoTrail.length - 1 - (followSlot * 12 + 10));
-            const target = cocoTrail[idx] || { x: player.x - 28 * (followSlot + 1), y: player.y + 6, facing: player.facing, z: 0 };
+            const isFollow = !SK_API || !SK_API.isFollowing || SK_API.isFollowing(kn.kit.id);
+            kn.group.visible = isFollow;
+            if (!isFollow) continue;
+            const target = sampleCocoTrail(cumDist);
+            cumDist += 34;
             const dxk = target.x - kn.x;
             const dyk = target.y - kn.y;
             const distk = Math.hypot(dxk, dyk);
-            // 若玩家傳送太遠則直接瞬移到隊伍後方，否則平滑跟上
-            if (distk > 260) {
+            if (distk > 220) {
               kn.x = target.x;
               kn.y = target.y;
             } else {
-              kn.x += dxk * 0.2;
-              kn.y += dyk * 0.2;
+              kn.x += dxk * 0.26;
+              kn.y += dyk * 0.26;
             }
-            if (Math.abs(dxk) > 0.35) kn.facing = dxk > 0 ? 1 : -1;
-            const kMove = distk > 2.2;
+            if (Math.abs(dxk) > 0.6) kn.facing = dxk > 0 ? 1 : -1;
+            else if (!moving) kn.facing = target.facing || player.facing;
+            const kMove = distk > 1.8;
             const kBob = kMove ? Math.abs(Math.sin(t * 14 + kn.phase)) * -4.2 : Math.sin(t * 3.5 + kn.phase) * -1.2;
             const kHop = (target.z || 0) * 0.72;
             kn.group.position.set(kn.x, kn.y);
-            kn.group.zIndex = NPC_FRONT_Z;
+            kn.group.zIndex = kn.y;
             kn.body.y = kBob - kHop;
             kn.body.scale.x = kn.facing * 0.56;
             kn.plate.y = -34 + kBob - kHop;
-            followSlot++;
           } else {
+            kn.group.visible = true;
             const shiver = Math.sin(t * 5.2 + kn.phase) * 1.4;
             const breath = Math.sin(t * 3.2 + kn.phase) * -1.8;
             kn.group.position.set(kn.x, kn.y);
@@ -4461,31 +4567,26 @@
             kn.plate.y = -36 + Math.sin(t * 4 + kn.phase) * 2.5;
           }
         }
-        // 已收服的城外動物夥伴排在隊伍後方跟隨可可
+        // 已收服的城外動物夥伴緊密單列排在隊伍後方跟隨可可（每隻等距 40px，不亂成一團）
         for (const wn of wildFollowerNodes) {
-          const needIdx = cocoTrail.length - 1 - (followSlot * 22 + 24);
-          let target = needIdx >= 0
-            ? cocoTrail[needIdx]
-            : { x: player.x - 52 * (followSlot + 1), y: player.y + 8, facing: player.facing, z: 0 };
-          if (Math.hypot(target.x - player.x, target.y - player.y) < 44) {
-            target = { x: player.x - player.facing * 52 * (followSlot + 1), y: player.y + 10, facing: player.facing, z: 0 };
-          }
+          const target = sampleCocoTrail(cumDist);
+          cumDist += 40;
           const dxw = target.x - wn.x;
           const dyw = target.y - wn.y;
           const distw = Math.hypot(dxw, dyw);
-          if (distw > 260) { wn.x = target.x; wn.y = target.y; }
-          else { wn.x += dxw * 0.18; wn.y += dyw * 0.18; }
-          if (Math.abs(dxw) > 0.35) wn.facing = dxw > 0 ? 1 : -1;
-          const wMove = distw > 2.2;
+          if (distw > 220) { wn.x = target.x; wn.y = target.y; }
+          else { wn.x += dxw * 0.26; wn.y += dyw * 0.26; }
+          if (Math.abs(dxw) > 0.6) wn.facing = dxw > 0 ? 1 : -1;
+          else if (!moving) wn.facing = target.facing || player.facing;
+          const wMove = distw > 1.8;
           const wBob = wMove ? Math.abs(Math.sin(t * 13 + wn.phase)) * -4.5 : Math.sin(t * 3.2 + wn.phase) * -1.4;
           const wHop = (target.z || 0) * 0.65;
           wn.group.position.set(wn.x, wn.y);
-          wn.group.zIndex = NPC_FRONT_Z;
+          wn.group.zIndex = wn.y;
           wn.body.y = wBob - wHop;
           // 原始插畫朝左，向右移動時翻轉
           wn.body.scale.x = -wn.facing * wn.animal.scale * 0.68;
           wn.plate.y = -Math.round(384 * wn.animal.scale * 0.68) - 2 + wBob - wHop;
-          followSlot++;
         }
 
         // 微風輕輕搖曳樹木與溫暖路燈呼吸光暈

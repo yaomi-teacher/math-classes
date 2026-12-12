@@ -3,8 +3,7 @@
   const wildId = params.get('wild') || '';
   const wildMode = params.get('mode') || '';
   if (params.get('embed') === '1') {
-    const hdr = document.querySelector('main > header');
-    if (hdr) hdr.style.display = 'none';
+    document.documentElement.classList.add('is-embed');
   }
   // 此題有唯一解。數字置換保留宮格結構與唯一解。
   const template6 = '123450450000031605500302000004000230';
@@ -26,6 +25,7 @@
     rows.replaceChildren();
     keypad.replaceChildren();
     keypad.style.setProperty('--size', size);
+    keypad.style.setProperty('--pad-cols', size === 4 ? 2 : 3);
     document.querySelector('#rules').textContent =
       `每一橫列、每一直行和每個 ${boxR}×${boxC} 粗框裡，都要填入 1～${size} 各一次。`;
     cells = Array.from({length:size*size}, (_, i) => {
