@@ -1,25 +1,28 @@
 <!doctype html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>貓咪消消樂｜可可數學探險學院</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐱</text></svg>">
+<link rel="icon" type="image/svg+xml" href="./assets/app-icon.svg?v=1.19.0">
+<link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png?v=1.19.0">
+<link rel="manifest" href="./manifest.webmanifest?v=1.19.0">
+<meta name="theme-color" content="#F59E0B">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&amp;display=swap">
-<link rel="stylesheet" href="./assets/shared.css?v=1.18.0">
-<link rel="stylesheet" href="./assets/gate-games.css?v=1.18.0">
-<link rel="stylesheet" href="./assets/koko-reward.css?v=1.18.0">
+<link rel="stylesheet" href="./assets/shared.css?v=1.19.0">
+<link rel="stylesheet" href="./assets/gate-games.css?v=1.19.0">
+<link rel="stylesheet" href="./assets/koko-reward.css?v=1.19.0">
 <script>
   if (new URLSearchParams(location.search).get('embed') === '1') {
     document.documentElement.classList.add('is-embed');
   }
 </script>
-<script defer src="./assets/shared-kit.js?v=1.18.0"></script>
-<script defer src="./assets/stray-kittens.js?v=1.18.0"></script>
+<script defer src="./assets/shared-kit.js?v=1.19.0"></script>
+<script defer src="./assets/stray-kittens.js?v=1.19.0"></script>
 <script defer src="./assets/game-kittens.js?v=1.10.0"></script>
-<script defer src="./assets/site-version.js?v=1.18.0"></script>
-<script defer src="./assets/cat-match.js?v=1.18.0"></script></head>
+<script defer src="./assets/site-version.js?v=1.19.0"></script>
+<script defer src="./assets/cat-match.js?v=1.19.0"></script></head>
 <body><main class="story-card">
 <header><h1>貓咪消消樂</h1><a class="btn-cream" href="./campus.html?gate=south">回校園南門</a></header>
 <p class="lead-desc">直接拖動貓咪跟相鄰的交換位置，橫排或直排連成三隻就能消除！</p>
 <div class="bar"><strong id="score">得分 0</strong><button id="restart" type="button">重新開始</button></div>
-<div class="puzzle-stage"><div class="board" id="cats" aria-label="貓咪棋盤"></div><div id="reward" hidden aria-hidden="true"><div class="praise"><span id="koko"></span><span class="thumb" aria-hidden="true"><img src="./assets/praise-paw.svg?v=1.18.0" alt=""></span><strong>你好棒！</strong></div></div></div>
+<div class="puzzle-stage"><div class="board" id="cats" aria-label="貓咪棋盤"></div><div id="reward" hidden aria-hidden="true"><div class="praise"><span id="koko"></span><span class="thumb" aria-hidden="true"><img src="./assets/praise-paw.svg?v=1.19.0" alt=""></span><strong>你好棒！</strong></div></div></div>
 <p role="status" id="message"></p>
 </main></body></html>

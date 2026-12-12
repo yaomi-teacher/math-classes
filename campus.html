@@ -10,13 +10,20 @@
   <meta property="og:image" content="https://yaomi-teacher.github.io/math-classes/assets/og-share.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
   <title>可可數學村莊 RPG｜可可數學探險學院</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐱</text></svg>" />
+  <link rel="icon" type="image/svg+xml" href="./assets/app-icon.svg?v=1.19.0" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png?v=1.19.0" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png?v=1.19.0" />
+  <link rel="manifest" href="./manifest.webmanifest?v=1.19.0" />
+  <meta name="theme-color" content="#F59E0B" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="可可數學" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.min.js"></script>
-  <link rel="stylesheet" href="./assets/shared.css?v=1.18.0" />
+  <link rel="stylesheet" href="./assets/shared.css?v=1.19.0" />
   <style>
     html, body {
       height: 100dvh;
@@ -264,8 +271,8 @@
       background: rgba(255, 210, 90, 0.45);
       border-color: #FFD25A;
     }
-    @media (min-width: 768px) {
-      .roblox-jump-ring { display: none !important; }
+    @media (hover: hover) and (pointer: fine) {
+      html:not(.has-touch) .roblox-jump-ring { display: none !important; }
     }
 
     .minimap-wrap {
@@ -291,7 +298,7 @@
     }
 
   </style>
-  <script defer src="./assets/site-version.js?v=1.18.0"></script>
+  <script defer src="./assets/site-version.js?v=1.19.0"></script>
 </head>
 <body>
   <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50 w-full h-full"></canvas>
@@ -520,11 +527,11 @@
     </div>
   </div>
 
-  <script src="./assets/shared-kit.js?v=1.18.0"></script>
-  <script src="./assets/gate-puzzles.js?v=1.18.0"></script>
-  <script src="./assets/stray-kittens.js?v=1.18.0"></script>
-  <script src="./assets/wild-companions.js?v=1.18.0"></script>
-  <script src="./assets/share-card.js?v=1.18.0"></script>
+  <script src="./assets/shared-kit.js?v=1.19.0"></script>
+  <script src="./assets/gate-puzzles.js?v=1.19.0"></script>
+  <script src="./assets/stray-kittens.js?v=1.19.0"></script>
+  <script src="./assets/wild-companions.js?v=1.19.0"></script>
+  <script src="./assets/share-card.js?v=1.19.0"></script>
   <script>
     (async function () {
       'use strict';
@@ -534,7 +541,7 @@
       const Confetti = MathKit.createConfetti('confetti-canvas');
 
       // 進村莊時先把解題頁腳本載進隱藏 iframe，按「幫忙解題」才不用等整頁重抓
-      const PLAY_SHELL = './units/play.html?embed=1&from=campus&warm=1&v=1.18.0';
+      const PLAY_SHELL = './units/play.html?embed=1&from=campus&warm=1&v=1.19.0';
       let unitPlayReady = false;
       const earlyFrame = document.getElementById('unit-play-frame');
       if (earlyFrame) earlyFrame.src = PLAY_SHELL;
@@ -3355,7 +3362,7 @@
 
         const url = new URL(href, window.location.href);
         url.searchParams.set('embed', '1');
-        url.searchParams.set('v', '1.18.0');
+        url.searchParams.set('v', '1.19.0');
         if (!url.searchParams.get('from')) url.searchParams.set('from', 'campus');
         const nextSrc = url.pathname + url.search + url.hash;
         if (window.YaomiAnalytics) {
@@ -4003,7 +4010,7 @@
           sctx.fillStyle = 'rgba(255, 210, 90, 0.92)'; sctx.fill();
           sctx.strokeStyle = 'rgba(107, 58, 24, 0.65)'; sctx.lineWidth = 2.4; sctx.stroke();
           sctx.restore();
-        } else if (view.cssW < 768 && bagClosed) {
+        } else if ((view.cssW < 768 || navigator.maxTouchPoints > 0 || (window.matchMedia && window.matchMedia('(any-pointer: coarse)').matches)) && bagClosed) {
           const rx = 76, ry = view.cssH - 78;
           sctx.save();
           sctx.beginPath(); sctx.arc(rx, ry, 44, 0, Math.PI * 2);
@@ -4398,6 +4405,9 @@
       app.canvas.addEventListener('pointercancel', e => finishPointer(e, true));
       app.canvas.addEventListener('contextmenu', e => e.preventDefault());
 
+      if (navigator.maxTouchPoints > 0 || (window.matchMedia && window.matchMedia('(any-pointer: coarse)').matches)) {
+        document.documentElement.classList.add('has-touch');
+      }
       const jumpRing = document.getElementById('roblox-jump-ring');
       if (jumpRing) {
         jumpRing.addEventListener('pointerdown', (e) => {

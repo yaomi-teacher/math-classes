@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bgSky" x1="0" y1="0" x2="0.15" y2="1">
+      <stop offset="0%" stop-color="#FFF5C2"/>
+      <stop offset="48%" stop-color="#FFD466"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="50%" cy="44%" r="48%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.72"/>
+      <stop offset="65%" stop-color="#FFF4C2" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#F59E0B" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="hillBack" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#9BE066"/>
+      <stop offset="100%" stop-color="#5BA33A"/>
+    </linearGradient>
+    <linearGradient id="hillFront" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7BC94B"/>
+      <stop offset="100%" stop-color="#488D2B"/>
+    </linearGradient>
+    <linearGradient id="crownGold" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FEF08A"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+    <clipPath id="kokoFaceClip">
+      <rect x="122" y="176" width="268" height="214" rx="108"/>
+    </clipPath>
+    <filter id="softShadow" x="-15%" y="-15%" width="130%" height="135%">
+      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#7A3B08" flood-opacity="0.24"/>
+    </filter>
+  </defs>
+
+  <!-- Full-bleed warm storybook background (no baked corners so iOS/Android mask cleanly) -->
+  <rect width="512" height="512" fill="url(#bgSky)"/>
+  <circle cx="256" cy="230" r="245" fill="url(#sunGlow)"/>
+
+  <!-- Subtle radiant storybook sun rays -->
+  <g fill="#FFFDF2" opacity="0.22">
+    <polygon points="256,236 226,0 286,0"/>
+    <polygon points="256,236 446,0 512,56"/>
+    <polygon points="256,236 66,0 0,56"/>
+    <polygon points="256,236 512,202 512,272"/>
+    <polygon points="256,236 0,202 0,272"/>
+  </g>
+
+  <!-- Soft storybook rolling meadow hills -->
+  <path d="M-20 378 Q128 326 266 364 Q396 398 532 346 L532 528 L-20 528 Z" fill="url(#hillBack)"/>
+  <path d="M-20 412 Q160 364 316 404 Q430 432 532 392 L532 528 L-20 528 Z" fill="url(#hillFront)"/>
+
+  <!-- Floating playful math symbols & sparkles (inside maskable safe zone) -->
+  <g filter="url(#softShadow)">
+    <!-- Top-left '+' badge -->
+    <g transform="translate(106 108) rotate(-10)">
+      <circle cx="0" cy="0" r="34" fill="#FFFDF7" stroke="#6B3A14" stroke-width="7"/>
+      <path d="M-15 0 H15 M0 -15 V15" stroke="#EF4444" stroke-width="10" stroke-linecap="round"/>
+    </g>
+    <!-- Top-right '×' badge -->
+    <g transform="translate(406 108) rotate(10)">
+      <circle cx="0" cy="0" r="34" fill="#FFFDF7" stroke="#6B3A14" stroke-width="7"/>
+      <path d="M-12 -12 L12 12 M12 -12 L-12 12" stroke="#0284C7" stroke-width="10" stroke-linecap="round"/>
+    </g>
+  </g>
+
+  <!-- Tiny golden sparkle stars -->
+  <path d="M168 78 L173 91 L186 96 L173 101 L168 114 L163 101 L150 96 L163 91 Z" fill="#FFFDF7" stroke="#B45309" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M344 74 L348 84 L358 88 L348 92 L344 102 L340 92 L330 88 L340 84 Z" fill="#FFFDF7" stroke="#B45309" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Ground shadow under Koko -->
+  <ellipse cx="256" cy="414" rx="116" ry="22" fill="#4A2002" opacity="0.2"/>
+
+  <!-- Hero Mascot: Koko (款式 D 日系呆萌八字瀏海胖臉三花貓) -->
+  <g filter="url(#softShadow)">
+    <!-- Cute adventurer mini crown -->
+    <g transform="translate(0, -2)">
+      <path d="M210 156 L224 108 L256 136 L288 108 L302 156 Z" fill="url(#crownGold)" stroke="#6B3A14" stroke-width="9" stroke-linejoin="round"/>
+      <circle cx="224" cy="105" r="8" fill="#FB7185" stroke="#6B3A14" stroke-width="4"/>
+      <circle cx="256" cy="128" r="7" fill="#38BDF8" stroke="#6B3A14" stroke-width="3.5"/>
+      <circle cx="288" cy="105" r="8" fill="#FB7185" stroke="#6B3A14" stroke-width="4"/>
+    </g>
+
+    <!-- Little neckerchief & paws peeking at bottom -->
+    <path d="M196 378 Q256 416 316 378 L302 420 Q256 436 210 420 Z" fill="#10B981" stroke="#6B3A14" stroke-width="9" stroke-linejoin="round"/>
+    <circle cx="256" cy="402" r="12" fill="#FFD25A" stroke="#6B3A14" stroke-width="6"/>
+
+    <!-- Ears -->
+    <path d="M150 232 L156 142 Q162 126 184 138 L230 186 Z" fill="#EE8B28" stroke="#6B3A14" stroke-width="11" stroke-linejoin="round"/>
+    <path d="M168 206 L172 158 L206 184 Z" fill="#FBCFE8" opacity="0.85"/>
+    <path d="M362 232 L356 142 Q350 126 328 138 L282 186 Z" fill="#462C20" stroke="#6B3A14" stroke-width="11" stroke-linejoin="round"/>
+    <path d="M344 206 L340 158 L306 184 Z" fill="#FBCFE8" opacity="0.72"/>
+
+    <!-- Chubby face base -->
+    <rect x="122" y="176" width="268" height="214" rx="108" fill="#FFFDF8"/>
+
+    <!-- Signature calico bangs & cheek patch -->
+    <g clip-path="url(#kokoFaceClip)">
+      <path d="M110 162 L256 162 Q242 238 110 250 Z" fill="#EE8B28"/>
+      <path d="M402 162 L256 162 Q270 238 402 250 Z" fill="#462C20"/>
+      <ellipse cx="144" cy="354" rx="38" ry="30" fill="#EE8B28" opacity="0.88"/>
+    </g>
+
+    <!-- Face outline -->
+    <rect x="122" y="176" width="268" height="214" rx="108" fill="none" stroke="#6B3A14" stroke-width="11"/>
+
+    <!-- Rosy blush cheeks -->
+    <ellipse cx="170" cy="306" rx="22" ry="13" fill="#FDA4AF" opacity="0.78"/>
+    <ellipse cx="342" cy="306" rx="22" ry="13" fill="#FDA4AF" opacity="0.78"/>
+
+    <!-- Shiny kawaii eyes -->
+    <circle cx="202" cy="282" r="15" fill="#2D1B12"/>
+    <circle cx="310" cy="282" r="15" fill="#2D1B12"/>
+    <circle cx="196" cy="276" r="5.5" fill="#FFFFFF"/>
+    <circle cx="304" cy="276" r="5.5" fill="#FFFFFF"/>
+    <circle cx="208" cy="289" r="2.5" fill="#FFFFFF" opacity="0.75"/>
+    <circle cx="316" cy="289" r="2.5" fill="#FFFFFF" opacity="0.75"/>
+
+    <!-- Whiskers -->
+    <g stroke="#6B3A14" stroke-width="7.5" stroke-linecap="round">
+      <line x1="100" y1="286" x2="132" y2="290"/>
+      <line x1="102" y1="312" x2="134" y2="309"/>
+      <line x1="412" y1="286" x2="380" y2="290"/>
+      <line x1="410" y1="312" x2="378" y2="309"/>
+    </g>
+
+    <!-- Cute pink nose & happy ':3' smile -->
+    <ellipse cx="256" cy="296" rx="10.5" ry="7.5" fill="#F472B6"/>
+    <path d="M230 310 Q243 328 256 312 Q269 328 282 310" fill="none" stroke="#3B2314" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

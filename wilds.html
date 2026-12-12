@@ -10,13 +10,20 @@
   <meta property="og:image" content="https://yaomi-teacher.github.io/math-classes/assets/og-share.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
   <title>城外大原野｜可可數學探險學院</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐱</text></svg>" />
+  <link rel="icon" type="image/svg+xml" href="./assets/app-icon.svg?v=1.19.0" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png?v=1.19.0" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png?v=1.19.0" />
+  <link rel="manifest" href="./manifest.webmanifest?v=1.19.0" />
+  <meta name="theme-color" content="#F59E0B" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="可可數學" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/pixi.js@8.6.6/dist/pixi.min.js"></script>
-  <link rel="stylesheet" href="./assets/shared.css?v=1.18.0" />
+  <link rel="stylesheet" href="./assets/shared.css?v=1.19.0" />
   <style>
     html, body {
       width: 100%; height: 100dvh; margin: 0; padding: 0;
@@ -61,7 +68,7 @@
     }
     #roblox-jump-ring:active { transform: scale(0.92); background: rgba(255, 255, 255, 0.38); }
     @media (hover: hover) and (pointer: fine) {
-      #roblox-jump-ring { display: none !important; }
+      html:not(.has-touch) #roblox-jump-ring { display: none !important; }
     }
     .dlg-backdrop {
       position: fixed; inset: 0; z-index: 40;
@@ -116,7 +123,7 @@
       .anim-wild-cheer, .anim-dizzy { animation: none !important; }
     }
   </style>
-  <script defer src="./assets/site-version.js?v=1.18.0"></script>
+  <script defer src="./assets/site-version.js?v=1.19.0"></script>
 </head>
 <body>
   <div id="world-viewport">
@@ -273,9 +280,9 @@
     </div>
   </div>
 
-  <script src="./assets/shared-kit.js?v=1.18.0"></script>
-  <script src="./assets/wild-companions.js?v=1.18.0"></script>
-  <script src="./assets/share-card.js?v=1.18.0"></script>
+  <script src="./assets/shared-kit.js?v=1.19.0"></script>
+  <script src="./assets/wild-companions.js?v=1.19.0"></script>
+  <script src="./assets/share-card.js?v=1.19.0"></script>
   <script>
     (async () => {
       'use strict';
@@ -1063,7 +1070,7 @@
         document.getElementById('mg-title').textContent = `${animal.name}・${animal.gameName}`;
         const url = new URL(animal.game, window.location.href);
         url.searchParams.set('embed', '1');
-        url.searchParams.set('v', '1.18.0');
+        url.searchParams.set('v', '1.19.0');
         if (fromDex) url.searchParams.set('replay', '1');
         document.getElementById('mg-frame').src = url.pathname + url.search;
         const m = document.getElementById('minigame-modal');
@@ -1383,6 +1390,9 @@
         player.vz = 9.8;
         if (MathKit.SoundFX) MathKit.SoundFX.pop(5);
         spawnDust(player.x, player.y, 4);
+      }
+      if (navigator.maxTouchPoints > 0 || (window.matchMedia && window.matchMedia('(any-pointer: coarse)').matches)) {
+        document.documentElement.classList.add('has-touch');
       }
       document.getElementById('roblox-jump-ring').addEventListener('pointerdown', (e) => {
         e.preventDefault(); e.stopPropagation(); triggerJump();
