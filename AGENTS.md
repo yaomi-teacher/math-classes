@@ -107,6 +107,8 @@ AI 自行判斷需要哪些設計原則、規格、視覺參考、原型與驗�
 
 本區塊位於 `<!-- LAZYOS:END -->` 之下，為本專案的單一共同事實來源（Single Source of Truth）。任何 AI（Antigravity、Claude Code、Codex 等）開始或接手本專案前，均以此處已確認決策為準。
 
+專案層的設計偏好（例如節日角色怎麼選）放在根目錄 [`PROJECT.md`](./PROJECT.md)，開始或接手前一起讀。
+
 ## 1. 專案目標與架構
 
 - **定位**：國小分年級互動數學教育遊戲平台（純靜態網站），收錄 **低年級 16／中年級 9／高年級 10 共 35 個互動單元**，另有低／中／高年級 3 間資優探險屋。首頁（`index.html`）提供「可可校園 RPG」與「分年級闖關清單」兩種玩法，加上 **家長入口（10 題小診斷 → 錯誤觀念報告 → LINE 約姚老師試聽）** 與姚老師聯絡資訊（LINE `@075dliso`、`yaomi7301@gmail.com`）。
@@ -123,6 +125,7 @@ AI 自行判斷需要哪些設計原則、規格、視覺參考、原型與驗�
   - `campus.html`、`assets/village/*.webp`：以 **PixiJS v8 WebGL 引擎**驅動的 2.5D 手繪童話數學村莊大地圖 RPG（16 張與首頁 `home-bg.jpg` 同畫風手繪精靈、獨立鵝卵石步道、荷花池木橋廣場、三大聚落 15 棟木屋、陽光神光與風吹樹搖、即時小地圖雷達、正中央事件對話框與 Roblox 360° 動態搖桿）
   - `list.html`：Mobile-First 分年級闖關清單模式與單元勳章牆
   - `progress-code.html`、`assets/progress-code.js`、`assets/vendor/qrcode-generator-1.4.4.js`：換裝置接著玩（進度碼／QR 匯出匯入，合併不覆蓋，不含個資，不需後端）
+  - `assets/visitor-friends.js`、`assets/visitors/*.svg`：小訪客收集冊（前 7 次來訪各收服一隻、節日限定小動物，每次解 3 題）。收集冊只在校園 `campus.html` 打開（當天第一次進校園自動跳出一次＋右上「小訪客」圖示）；清單頁、家長診斷報告、單元通關畫面只放「收集提示」小卡連進校園。節日日期在 `HOLIDAYS` 的 `start`／`end` 調整
   - `assets/shared.css`、`assets/shared-kit.js`、`assets/visuals.js`：統一繪本風樣式、三花貓可可 SVG、Web Audio 音效、進度儲存與 8 種互動教具
   - `assets/units-*.js`（early、low-arith、ops、fractions、decimals、geometry、circles）：35 個單元題庫
   - `units/play.html`、`units/middle-gifted.html`：單題焦點播放器與中年級資優 7 關 13 題冒險（含 `?from=campus`、`?from=list` 返回路由）
@@ -155,7 +158,7 @@ AI 自行判斷需要哪些設計原則、規格、視覺參考、原型與驗�
 ### 原則四：技術相容與資料同步
 - 純靜態 HTML + CSS + Vanilla JS（無需建置工具）。
 - 使用 Tailwind CDN v3，**禁止使用 Tailwind v4 專屬 class**（如 `backdrop-blur-xs`、`shadow-xs` 等）。
-- 全站答題進度統一存於 `localStorage` 的 `yaomi_math_classes_progress_v1`；作答選項紀錄存於 `yaomi_answer_log_v1`；家長小診斷結果存於 `yaomi_diagnosis_v1`；校園成就元資料存於 `yaomi_campus_meta_v1`；校園位置暫存於 `sessionStorage`。
+- 全站答題進度統一存於 `localStorage` 的 `yaomi_math_classes_progress_v1`；作答選項紀錄存於 `yaomi_answer_log_v1`；家長小診斷結果存於 `yaomi_diagnosis_v1`；校園成就元資料存於 `yaomi_campus_meta_v1`；小訪客收集冊存於 `yaomi_visitor_friends_v1`（收服了誰、最後來訪日、年級；「一次來訪」以裝置本地日期計，一天最多一隻）；校園位置暫存於 `sessionStorage`。
 
 ### 原則五：家長診斷與孩子資料
 - 診斷題目、錯誤選項與對應的錯誤觀念，**上線或修改前都要請姚老師審題**。
@@ -177,7 +180,7 @@ AI 自行判斷需要哪些設計原則、規格、視覺參考、原型與驗�
 
 ## 4. 跨 AI 接續 Checkpoint
 
-- **目前基準版本**：2026-12-15 v1.28.0（換裝置接著玩：進度碼／QR 匯出匯入 `progress-code.html`，合併不覆蓋、不含個資）。前一版 v1.27.0（首頁家長入口＋10 題小診斷與錯誤觀念報告＋LINE 約試聽，拿掉網站製作合作；作答選項紀錄 `answer-log.js`）。此版以分支＋PR 交付，題目經姚老師審過、專案所有者同意後才合併上線。
+- **目前基準版本**：2026-12-16 v1.29.0（小訪客收集冊：前 7 次來訪各收服一隻原創小動物、耶誕 12/20–12/31 小馴鹿「雪鈴」與農曆新年 2027/2/1–2/15 小羊「咩福」，每次 3 題；清單頁／診斷報告／通關畫面放收集提示卡；修好首頁等處中文 `data-umami-event-` 屬性名被 Umami 丟掉的問題）。前一版 v1.28.0（換裝置接著玩：進度碼／QR 匯出匯入 `progress-code.html`，合併不覆蓋、不含個資）。前一版 v1.27.0（首頁家長入口＋10 題小診斷與錯誤觀念報告＋LINE 約試聽，拿掉網站製作合作；作答選項紀錄 `answer-log.js`）。此版以分支＋PR 交付，題目經姚老師審過、專案所有者同意後才合併上線。
 - **已確認 RPG 沉浸式方向（2026-12-06 使用者確認，2026-12-10 對話互動調整）**：
  - 全螢幕 `100dvh` 邊到邊校園世界，移除多層工具列與重複按鈕，全畫面僅保留左上地點牌＋右上 `🎒 背包`（收納樓層／教室傳送／成就／音效／清單總站）。
  - **Roblox 風格行動操作模式（零方向按鈕）**：
