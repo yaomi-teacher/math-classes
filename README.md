@@ -8,7 +8,7 @@
 - 🎮 首頁（兩種玩法、家長入口、姚老師聯絡資訊）：https://yaomi-teacher.github.io/math-classes/
 - 🏫 可可校園 RPG：https://yaomi-teacher.github.io/math-classes/campus.html
 - 📚 分年級闖關清單：https://yaomi-teacher.github.io/math-classes/list.html
-- 👪 家長專區｜分數・小數 10 題小診斷：https://yaomi-teacher.github.io/math-classes/diagnosis.html
+- 👪 家長專區｜國小一～六年級 10 題數學小診斷：https://yaomi-teacher.github.io/math-classes/diagnosis.html
 - 🧭 開發方式與設計原則（[LazyOS v4.2](https://github.com/seasu/lazyos)＋Mobile-First 直式優先）：見 [`AGENTS.md`](./AGENTS.md)
 - ✉️ 聯絡姚老師：LINE 官方帳號 `@075dliso`、Email `yaomi7301@gmail.com`
 
@@ -16,12 +16,12 @@
 
 `diagnosis.html`，首頁「給家長」卡片與姚老師彈窗都會連到這裡。
 
-1. **家長選年級**（三年級／四年級／五年級以上），把手機交給孩子。
-2. **孩子作答 10 題**：三、四年級的分數 5 題、小數 5 題，全是選擇題；不會可以按「還沒學過，跳過」，作答中不顯示對錯。
-3. **交回家長看報告**：依孩子選的錯誤選項，列出「孩子可能卡在這裡」，每個卡點有「孩子可能這樣想」「從哪幾題看出來」「在家可以這樣練」和對應的網站練習單元。超出孩子年級的題目答錯，會列在「還沒學到」，不當成卡點。
+1. **家長選年級**（一～六年級，各年級獨立出題），把手機交給孩子。
+2. **孩子作答 10 題**：依所選年級考該年級核心觀念，全是選擇題；低年級（一、二年級）作答畫面自動附標準右側直排注音；不會可以按「還沒學過，跳過」，作答中不顯示對錯。
+3. **交回家長看報告**：依孩子選的錯誤選項，列出「孩子可能卡在這裡」，每個卡點有「孩子可能這樣想」「從哪幾題看出來」「在家可以這樣練」和對應的網站練習單元。
 4. **接 LINE 約試聽**：報告最後可「複製報告摘要」（不含孩子姓名），再「加姚老師 LINE 約試聽」貼給老師。
 
-- 題目與錯誤觀念都在 [`assets/diagnosis-mid.js`](./assets/diagnosis-mid.js)：每個錯誤選項以 `mis` 對應一個錯誤觀念，`level` 是大約幾年級學到。**修改題目前後都要請姚老師審題。**
+- 題目與錯誤觀念都在 [`assets/diagnosis-bank.js`](./assets/diagnosis-bank.js)（涵蓋一～六年級各 10 題，共 60 題）：每個錯誤選項以 `mis` 對應一個錯誤觀念，`level` 是大約幾年級學到。**修改題目前後都要請姚老師審題。**
 - 所有運算都在孩子的裝置上完成，不上傳作答內容。結果存在 `localStorage` 的 `yaomi_diagnosis_v1`（可「看上次的報告」）。
 
 ## 作答紀錄格式（`assets/answer-log.js`）

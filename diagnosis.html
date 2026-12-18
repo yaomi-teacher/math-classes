@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="description" content="家長專區｜分數・小數 10 題小診斷：約 5 分鐘，看看孩子在分數、小數卡在哪，附在家練習建議，可用 LINE 約姚老師線上試聽。" />
+  <meta name="description" content="家長專區｜國小一～六年級 10 題數學小診斷：依孩子年級出題（低年級附注音），約 5 分鐘找出卡點與在家練習建議，可用 LINE 約姚老師線上試聽。" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="分數・小數 10 題小診斷｜可可數學探險學院" />
-  <meta property="og:description" content="約 5 分鐘，看看孩子在分數、小數卡在哪，附在家練習建議。" />
+  <meta property="og:title" content="國小 10 題數學小診斷｜可可數學探險學院" />
+  <meta property="og:description" content="依一～六年級分級出題（低年級附注音），約 5 分鐘看看孩子卡在哪，附在家練習建議。" />
   <meta property="og:url" content="https://yaomi-teacher.github.io/math-classes/diagnosis.html" />
   <meta property="og:image" content="https://yaomi-teacher.github.io/math-classes/assets/og-share.jpg" />
-  <title>分數・小數 10 題小診斷｜可可數學探險學院</title>
+  <title>國小 10 題數學小診斷｜可可數學探險學院</title>
   <link rel="icon" type="image/svg+xml" href="./assets/app-icon.svg?v=1.19.0" />
   <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png?v=1.19.0" />
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png?v=1.19.0" />
@@ -50,8 +50,12 @@
     .btn-line:hover { background: #05B34C; }
     .btn-line:active { transform: translateY(3px); box-shadow: 0 1px 0 #04913D; }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .is-zhuyin #quiz-prompt { line-height: 2.15; }
+    .is-zhuyin .choice-btn { line-height: 1.95; padding-top: 10px; padding-bottom: 10px; }
+    .is-zhuyin #handoff-title, .is-zhuyin #handoff-desc { line-height: 2.05; }
+    .btn-amber-3d .zy-bpmf { color: rgba(255, 255, 255, 0.92); }
   </style>
-  <script defer src="./assets/site-version.js?v=1.29.0"></script>
+  <script defer src="./assets/site-version.js?v=1.30.0"></script>
 </head>
 <body class="min-h-[100dvh]">
   <div class="max-w-md sm:max-w-lg mx-auto min-h-[100dvh] px-4 sm:px-6 pt-[max(12px,env(safe-area-inset-top))] pb-[max(24px,env(safe-area-inset-bottom))] flex flex-col">
@@ -67,22 +71,26 @@
         <div class="flex items-center gap-3">
           <span id="intro-koko" class="shrink-0" aria-hidden="true"></span>
           <div class="min-w-0">
-            <h1 id="intro-title" class="text-[22px] sm:text-2xl font-black text-[#4A2002] leading-snug">分數・小數 10 題小診斷</h1>
-            <p class="text-[15px] font-bold text-[#8A5A32]">約 5 分鐘，看看孩子卡在哪</p>
+            <h1 id="intro-title" class="text-[22px] sm:text-2xl font-black text-[#4A2002] leading-snug">國小 10 題數學小診斷</h1>
+            <p class="text-[15px] font-bold text-[#8A5A32]">依年級出題・約 5 分鐘看孩子卡在哪</p>
           </div>
         </div>
         <ul class="space-y-2 text-[15px] font-bold text-[#5C3310] leading-relaxed">
-          <li class="flex gap-2"><span class="text-[#D97706]">●</span><span>請讓孩子自己作答。不會的題目按「還沒學過」就好，不用猜。</span></li>
-          <li class="flex gap-2"><span class="text-[#D97706]">●</span><span>做完給家長看報告：孩子可能怎麼想、在家怎麼練。</span></li>
-          <li class="flex gap-2"><span class="text-[#D97706]">●</span><span>答案只存在這台裝置，不會上傳孩子的資料。</span></li>
+          <li class="flex gap-2"><span class="text-[#D97706]">●</span><span>先選孩子的年級，再讓孩子自己作答；不會按「還沒學過」就好。</span></li>
+          <li class="flex gap-2"><span class="text-[#D97706]">●</span><span>低年級（一、二年級）作答畫面會自動加上標準注音。</span></li>
+          <li class="flex gap-2"><span class="text-[#D97706]">●</span><span>做完給家長看報告：孩子可能怎麼想、在家怎麼練；資料只留本機。</span></li>
         </ul>
         <div class="space-y-2">
           <p class="text-sm font-black text-[#7A3B08]">孩子現在讀：</p>
           <div class="grid grid-cols-3 gap-2" role="radiogroup" aria-label="孩子的年級">
+            <button type="button" class="grade-chip btn-cream min-h-[48px] rounded-xl text-[15px] font-black" data-grade="1" role="radio" aria-checked="false">一年級</button>
+            <button type="button" class="grade-chip btn-cream min-h-[48px] rounded-xl text-[15px] font-black" data-grade="2" role="radio" aria-checked="false">二年級</button>
             <button type="button" class="grade-chip btn-cream min-h-[48px] rounded-xl text-[15px] font-black" data-grade="3" role="radio" aria-checked="false">三年級</button>
             <button type="button" class="grade-chip btn-cream min-h-[48px] rounded-xl text-[15px] font-black" data-grade="4" role="radio" aria-checked="false">四年級</button>
-            <button type="button" class="grade-chip btn-cream min-h-[48px] rounded-xl text-[15px] font-black" data-grade="5" role="radio" aria-checked="false">五年級以上</button>
+            <button type="button" class="grade-chip btn-cream min-h-[48px] rounded-xl text-[15px] font-black" data-grade="5" role="radio" aria-checked="false">五年級</button>
+            <button type="button" class="grade-chip btn-cream min-h-[48px] rounded-xl text-[15px] font-black" data-grade="6" role="radio" aria-checked="false">六年級</button>
           </div>
+          <p id="grade-scope-preview" hidden class="rounded-xl bg-[#FFF8E6] border border-[#F0D5A3] px-3 py-2 text-[14px] font-bold text-[#6E4420] leading-relaxed"></p>
         </div>
         <button id="btn-start" type="button" disabled
           class="btn-amber-3d w-full min-h-[56px] rounded-2xl text-lg font-black">開始作答（交給孩子）</button>
@@ -90,7 +98,7 @@
           class="btn-cream w-full min-h-[48px] rounded-2xl text-[15px] font-black"></button>
       </div>
       <p class="text-[13px] font-bold text-[#8A5A32] text-center leading-relaxed px-2">
-        題目涵蓋三、四年級的分數與小數，五年級以上也適合拿來複習。
+        一～六年級各有專屬 10 題診斷，對應台灣國小數學核心觀念。
       </p>
     </section>
 
@@ -99,13 +107,14 @@
       <div class="space-y-1.5">
         <div class="flex items-center justify-between text-sm font-black text-[#7A3B08]">
           <span id="quiz-count">第 1 / 10 題</span>
-          <span id="quiz-topic" class="px-2.5 py-0.5 rounded-full bg-amber-100 text-[#92400E]">分數</span>
+          <span id="quiz-topic" class="px-2.5 py-0.5 rounded-full bg-amber-100 text-[#92400E]"></span>
         </div>
         <div class="progress-track h-2.5 rounded-full overflow-hidden"><div id="quiz-progress" class="progress-fill h-full rounded-full" style="width:10%"></div></div>
       </div>
 
-      <div class="story-card p-4 sm:p-5">
+      <div class="story-card p-4 sm:p-5 space-y-3">
         <h2 id="quiz-prompt" class="text-[19px] sm:text-xl font-black text-[#3E1E04] leading-relaxed"></h2>
+        <div id="quiz-visual" hidden class="flex justify-center pt-1"></div>
       </div>
 
       <div id="quiz-choices" class="grid gap-2.5" role="radiogroup" aria-labelledby="quiz-prompt"></div>
@@ -124,8 +133,8 @@
     <section id="screen-handoff" class="screen flex-1 flex flex-col justify-center gap-4" hidden>
       <div class="story-card p-6 text-center space-y-4">
         <span id="handoff-koko" class="inline-block" aria-hidden="true"></span>
-        <h2 class="text-2xl font-black text-[#4A2002]">做完囉，謝謝你！</h2>
-        <p class="text-[17px] font-bold text-[#6E4420]">請把手機交給爸爸或媽媽看報告。</p>
+        <h2 id="handoff-title" class="text-2xl font-black text-[#4A2002]">做完囉，謝謝你！</h2>
+        <p id="handoff-desc" class="text-[17px] font-bold text-[#6E4420]">請把手機交給爸爸或媽媽看報告。</p>
         <button id="btn-show-report" type="button"
           class="btn-amber-3d w-full min-h-[56px] rounded-2xl text-lg font-black">我是家長，看報告</button>
       </div>
@@ -179,23 +188,26 @@
   </div>
 
   <script src="./assets/shared-kit.js?v=1.26.5"></script>
+  <script src="./assets/zhuyin-low.js?v=1.30.0"></script>
   <script src="./assets/answer-log.js?v=1.27.0"></script>
-  <script src="./assets/diagnosis-mid.js?v=1.27.0"></script>
+  <script src="./assets/diagnosis-bank.js?v=1.30.0"></script>
   <script src="./assets/visitor-friends.js?v=1.29.0"></script>
   <script>
     (function () {
       'use strict';
 
-      const D = window.YAOMI_DIAGNOSIS;
+      const SETS = window.YAOMI_DIAGNOSIS_BY_GRADE || {};
+      const getSet = (g) => (window.YAOMI_DIAGNOSIS_GET ? window.YAOMI_DIAGNOSIS_GET(g) : SETS['4']);
       const Kit = window.MathKit;
+      const ZL = window.ZhuyinLow;
       const STORE_KEY = 'yaomi_diagnosis_v1';
       const LINE_ID = '@075dliso';
-      const GRADE_LABEL = { 3: '三年級', 4: '四年級', 5: '五年級以上' };
-      const LEVEL_LABEL = { 3: '三年級', 4: '四年級' };
-      const total = D.questions.length;
+      const GRADE_LABEL = { 1: '一年級', 2: '二年級', 3: '三年級', 4: '四年級', 5: '五年級', 6: '六年級' };
 
       const $ = (id) => document.getElementById(id);
-      const fmt = (s) => (Kit && Kit.formatFractions ? Kit.formatFractions(s) : String(s));
+      const fmt = (s) => (Kit && Kit.formatFractions ? Kit.formatFractions(s) : String(s || ''));
+      const fmtZy = (s, useZhuyin) => (useZhuyin && ZL && ZL.annotate) ? ZL.annotate(String(s || '')) : String(s || '');
+      const fmtQuiz = (s, useZhuyin) => fmtZy(fmt(s), useZhuyin);
       const track = (name, data) => { if (window.YaomiAnalytics) window.YaomiAnalytics.track(name, data); };
 
       const state = { grade: null, idx: 0, answers: {} };
@@ -206,20 +218,33 @@
         window.scrollTo(0, 0);
       }
 
+      function findSetBySaved(saved) {
+        if (!saved) return null;
+        if (saved.id) {
+          const hit = Object.values(SETS).find(s => s.id === saved.id);
+          if (hit) return hit;
+        }
+        return saved.grade ? getSet(saved.grade) : null;
+      }
+
       function loadSaved() {
         try {
           const data = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
-          if (data && data.id === D.id && data.answers && data.grade) return data;
+          if (data && data.answers && data.grade) {
+            const set = findSetBySaved(data);
+            if (set && set.id === data.id) return data;
+          }
         } catch (_) {}
         return null;
       }
-      function saveResult() {
-        const data = { id: D.id, grade: state.grade, answers: state.answers, finishedAt: Date.now() };
+
+      function saveResult(set) {
+        const data = { id: set.id, grade: state.grade, answers: state.answers, finishedAt: Date.now() };
         try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch (_) {}
         return data;
       }
 
-      /* ---------- 長條圖（第 1 題選項） ---------- */
+      /* ---------- 長條圖（分數平分題選項） ---------- */
       function barSVG(bar) {
         const W = 220, H = 46, pad = 3;
         const sum = bar.parts.reduce((a, b) => a + b, 0);
@@ -233,13 +258,54 @@
         return `<svg viewBox="0 0 ${W} ${H}" width="100%" class="block" aria-hidden="true">${rects}</svg>`;
       }
 
+      /* ---------- 鐘面圖（低年級時間題輔助） ---------- */
+      function clockSVG(clock) {
+        const h = Number(clock.h) || 12;
+        const m = Number(clock.m) || 0;
+        const minDeg = m * 6;
+        const hrDeg = (h % 12) * 30 + m * 0.5;
+        const toXY = (deg, len) => {
+          const rad = (deg - 90) * Math.PI / 180;
+          return [64 + Math.cos(rad) * len, 64 + Math.sin(rad) * len];
+        };
+        const [hx, hy] = toXY(hrDeg, 28);
+        const [mx, my] = toXY(minDeg, 42);
+        let marks = '';
+        for (let i = 1; i <= 12; i++) {
+          const [tx, ty] = toXY(i * 30, 48);
+          marks += `<text x="${tx.toFixed(1)}" y="${(ty + 4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="900" fill="#5C3310">${i}</text>`;
+        }
+        return `<svg viewBox="0 0 128 128" width="128" height="128" class="block select-none" aria-hidden="true">
+          <circle cx="64" cy="64" r="59" fill="#FFFDF7" stroke="#D97706" stroke-width="4.5"/>
+          <circle cx="64" cy="64" r="54" fill="none" stroke="#F3E2C2" stroke-width="1.5"/>
+          ${marks}
+          <line x1="64" y1="64" x2="${mx.toFixed(1)}" y2="${my.toFixed(1)}" stroke="#0284C7" stroke-width="3.4" stroke-linecap="round"/>
+          <line x1="64" y1="64" x2="${hx.toFixed(1)}" y2="${hy.toFixed(1)}" stroke="#B45309" stroke-width="5.2" stroke-linecap="round"/>
+          <circle cx="64" cy="64" r="4.5" fill="#7A3B08"/>
+        </svg>`;
+      }
+
       /* ---------- 作答 ---------- */
       function renderQuestion() {
+        const D = getSet(state.grade);
+        const total = D.questions.length;
         const q = D.questions[state.idx];
-        $('quiz-count').textContent = `第 ${state.idx + 1} / ${total} 題`;
-        $('quiz-topic').textContent = q.topic;
+        const useZy = !!D.zhuyin;
+
+        $('screen-quiz').classList.toggle('is-zhuyin', useZy);
+        $('quiz-count').innerHTML = fmtZy(`第 ${state.idx + 1} / ${total} 題`, useZy);
+        $('quiz-topic').innerHTML = fmtQuiz(q.topic, useZy);
         $('quiz-progress').style.width = ((state.idx + 1) / total * 100) + '%';
-        $('quiz-prompt').innerHTML = fmt(q.prompt);
+        $('quiz-prompt').innerHTML = fmtQuiz(q.prompt, useZy);
+
+        const vis = $('quiz-visual');
+        if (q.clock) {
+          vis.innerHTML = clockSVG(q.clock);
+          vis.hidden = false;
+        } else {
+          vis.innerHTML = '';
+          vis.hidden = true;
+        }
 
         const box = $('quiz-choices');
         box.className = q.layout === 'grid' ? 'grid grid-cols-2 gap-2.5' : 'grid gap-2.5';
@@ -257,8 +323,8 @@
             btn.innerHTML = `<span class="text-lg font-black">${c.label}</span>${barSVG(c.bar)}`;
             btn.setAttribute('aria-label', `圖 ${c.label}`);
           } else {
-            btn.className = 'choice-btn rounded-2xl px-4 min-h-[60px] text-[20px] font-black flex items-center justify-center';
-            btn.innerHTML = fmt(c.label);
+            btn.className = 'choice-btn rounded-2xl px-4 min-h-[60px] text-[19px] sm:text-[20px] font-black flex items-center justify-center flex-wrap gap-0.5 text-center';
+            btn.innerHTML = fmtQuiz(c.label, useZy);
           }
           if (isPicked) btn.classList.add('is-picked');
           btn.addEventListener('click', () => pick(c.value));
@@ -266,11 +332,14 @@
         });
 
         $('btn-prev').style.visibility = state.idx > 0 ? 'visible' : 'hidden';
-        $('btn-next').textContent = state.idx === total - 1 ? '完成作答' : '下一題';
+        $('btn-prev').innerHTML = '← ' + fmtQuiz('上一題', useZy);
+        $('btn-skip').innerHTML = fmtQuiz('還沒學過，跳過', useZy);
+        $('btn-next').innerHTML = fmtQuiz(state.idx === total - 1 ? '完成作答' : '下一題', useZy);
         $('btn-next').disabled = !picked || picked === 'skip';
       }
 
       function pick(value) {
+        const D = getSet(state.grade);
         const q = D.questions[state.idx];
         state.answers[q.id] = value;
         if (Kit && Kit.SoundFX && Kit.SoundFX.click) { try { Kit.SoundFX.click(); } catch (_) {} }
@@ -278,7 +347,8 @@
       }
 
       function next() {
-        if (state.idx < total - 1) {
+        const D = getSet(state.grade);
+        if (state.idx < D.questions.length - 1) {
           state.idx += 1;
           renderQuestion();
           window.scrollTo(0, 0);
@@ -288,8 +358,10 @@
       }
 
       function finish() {
-        saveResult();
-        const result = analyze(state.answers, state.grade);
+        const D = getSet(state.grade);
+        const useZy = !!D.zhuyin;
+        saveResult(D);
+        const result = analyze(D, state.answers, state.grade);
         if (window.YaomiAnswerLog) {
           const now = Date.now();
           window.YaomiAnswerLog.recordMany(D.questions.map(q => {
@@ -298,23 +370,27 @@
           }));
         }
         track('診斷-完成', {
-          年級: GRADE_LABEL[state.grade],
+          年級: GRADE_LABEL[state.grade] || D.gradeLabel,
           答對: String(result.correct),
           主要卡點: result.groups.length ? D.misconceptions[result.groups[0].key].name : '無'
         });
+        $('screen-handoff').classList.toggle('is-zhuyin', useZy);
+        $('handoff-title').innerHTML = fmtQuiz('做完囉，謝謝你！', useZy);
+        $('handoff-desc').innerHTML = fmtQuiz('請把手機交給爸爸或媽媽看報告。', useZy);
         $('handoff-koko').innerHTML = Kit ? Kit.bearSVG('happy', 96) : '';
         show('handoff');
       }
 
       /* ---------- 分析 ---------- */
-      function analyze(answers, grade) {
-        const g = Number(grade) || 5;
+      function analyze(D, answers, grade) {
+        const g = Number(grade) || D.grade;
         const byId = {};
         const groupMap = {};
         const notYet = [];
         const good = [];
         let correct = 0;
-        const topicScore = { '分數': { ok: 0, all: 0 }, '小數': { ok: 0, all: 0 } };
+        const topicScore = {};
+        D.topics.forEach(t => { topicScore[t] = { ok: 0, all: 0 }; });
 
         D.questions.forEach((q, i) => {
           const pickVal = answers[q.id] || 'skip';
@@ -323,6 +399,7 @@
           let status = 'skip';
           if (choice) status = choice.correct ? 'correct' : 'wrong';
           byId[q.id] = { pick: pickVal, choice, status };
+          if (!topicScore[q.topic]) topicScore[q.topic] = { ok: 0, all: 0 };
           topicScore[q.topic].all += 1;
 
           if (status === 'correct') {
@@ -347,26 +424,30 @@
 
       /* ---------- 報告 ---------- */
       function renderReport(saved) {
-        const result = analyze(saved.answers, saved.grade);
+        const D = findSetBySaved(saved) || getSet(saved.grade);
+        const total = D.questions.length;
+        const result = analyze(D, saved.answers, saved.grade);
         if (window.VisitorFriends) {
           window.VisitorFriends.mountPromo($('report-visitor-promo'), { source: '家長診斷', href: './campus.html' });
         }
         const date = new Date(saved.finishedAt || Date.now());
-        $('report-meta').textContent = `${GRADE_LABEL[saved.grade] || ''}・${date.getFullYear()}/${date.getMonth() + 1}/${date.getDate()} 作答`;
+        $('report-title').textContent = `${D.gradeLabel} 10 題小診斷報告`;
+        $('report-meta').textContent = `${GRADE_LABEL[saved.grade] || D.gradeLabel}・${date.getFullYear()}/${date.getMonth() + 1}/${date.getDate()} 作答`;
 
         const scoreCell = (label, ok, all) =>
-          `<div class="rounded-xl bg-[#FFF8E6] border-2 border-[#F0D5A3] py-2"><div class="text-xs font-black text-[#8A5A32]">${label}</div><div class="text-xl font-black text-[#4A2002]">${ok}<span class="text-sm text-[#8A5A32]"> / ${all}</span></div></div>`;
+          `<div class="rounded-xl bg-[#FFF8E6] border-2 border-[#F0D5A3] py-2 px-1"><div class="text-xs font-black text-[#8A5A32] truncate">${label}</div><div class="text-xl font-black text-[#4A2002]">${ok}<span class="text-sm text-[#8A5A32]"> / ${all}</span></div></div>`;
+        const t1 = D.topics[0], t2 = D.topics[1];
         $('report-score').innerHTML =
           scoreCell('全部答對', result.correct, total) +
-          scoreCell('分數', result.topicScore['分數'].ok, result.topicScore['分數'].all) +
-          scoreCell('小數', result.topicScore['小數'].ok, result.topicScore['小數'].all);
+          scoreCell(t1, result.topicScore[t1].ok, result.topicScore[t1].all) +
+          scoreCell(t2, result.topicScore[t2].ok, result.topicScore[t2].all);
 
         if (result.groups.length) {
           $('report-lead').textContent = `看起來有 ${result.groups.length} 個地方可能卡住了，下面一個一個說明，都附在家可以怎麼練。`;
         } else if (result.notYet.length) {
-          $('report-lead').textContent = '學過的題目都沒有看到常見卡點，很棒！還沒學到或跳過的題目列在下面。';
+          $('report-lead').textContent = '學過的題目都沒有看到常見卡點，很棒！跳過的題目列在下面。';
         } else {
-          $('report-lead').textContent = '10 題都答對了，分數和小數的基本觀念很穩！可以挑戰高年級單元。';
+          $('report-lead').textContent = `10 題都答對了，${D.gradeLabel}的核心數學觀念很穩！可以繼續挑戰進階或資優單元。`;
         }
 
         const stuck = $('report-stuck');
@@ -379,6 +460,7 @@
         }
         result.groups.forEach((grp, gi) => {
           const m = D.misconceptions[grp.key];
+          if (!m) return;
           const card = document.createElement('article');
           card.className = 'story-card p-4 sm:p-5 space-y-3';
           const evidence = grp.items.map(it =>
@@ -413,9 +495,9 @@
         notYetBox.innerHTML = '';
         if (result.notYet.length) {
           const lines = result.notYet.map(it => {
-            let why;
-            if (it.status === 'skip') why = '孩子按了「還沒學過」';
-            else why = `孩子選了 ${fmt(it.choice.label)}，這題${LEVEL_LABEL[it.q.level]}才會教，先不用擔心`;
+            const why = it.status === 'skip'
+              ? '孩子按了「還沒學過」'
+              : `孩子選了 ${fmt(it.choice.label)}，這題${GRADE_LABEL[it.q.level] || ''}才會教，先不用擔心`;
             return `<li class="leading-relaxed">第 ${it.no} 題・${it.q.skill}：${why}</li>`;
           }).join('');
           notYetBox.innerHTML = `
@@ -440,22 +522,26 @@
           a.addEventListener('click', () => track('診斷-點練習單元', { 單元: a.dataset.unit }));
         });
 
-        $('btn-copy-summary').dataset.summary = buildSummary(saved, result);
+        $('btn-copy-summary').dataset.summary = buildSummary(D, saved, result);
         $('cta-owl').innerHTML = Kit && Kit.teacherYaoSVG ? Kit.teacherYaoSVG('w-14 h-14') : '';
         show('report');
       }
 
-      function buildSummary(saved, result) {
+      function buildSummary(D, saved, result) {
+        const total = D.questions.length;
+        const t1 = D.topics[0], t2 = D.topics[1];
         const lines = [
-          '姚老師您好，我們做完可可數學的「分數・小數 10 題小診斷」：',
-          `孩子年級：${GRADE_LABEL[saved.grade] || '未填'}`,
-          `答對：${result.correct} / ${total}（分數 ${result.topicScore['分數'].ok}/5、小數 ${result.topicScore['小數'].ok}/5）`
+          `姚老師您好，我們做完可可數學的「${D.title}」：`,
+          `孩子年級：${GRADE_LABEL[saved.grade] || D.gradeLabel}`,
+          `答對：${result.correct} / ${total}（${t1} ${result.topicScore[t1].ok}/${result.topicScore[t1].all}、${t2} ${result.topicScore[t2].ok}/${result.topicScore[t2].all}）`
         ];
         if (result.groups.length) {
           lines.push('可能卡住的地方：');
           result.groups.forEach(grp => {
+            const m = D.misconceptions[grp.key];
+            if (!m) return;
             const nos = grp.items.map(it => '第 ' + it.no + ' 題').join('、');
-            lines.push(`・${D.misconceptions[grp.key].name}（${nos}）`);
+            lines.push(`・${m.name}（${nos}）`);
           });
         }
         const skipped = result.notYet.filter(it => it.status === 'skip').length;
@@ -500,11 +586,15 @@
       document.querySelectorAll('.grade-chip').forEach(chip => {
         chip.addEventListener('click', () => {
           state.grade = chip.dataset.grade;
+          const D = getSet(state.grade);
           document.querySelectorAll('.grade-chip').forEach(c => {
             const on = c === chip;
             c.classList.toggle('is-picked', on);
             c.setAttribute('aria-checked', on ? 'true' : 'false');
           });
+          const prev = $('grade-scope-preview');
+          prev.textContent = `${D.gradeLabel}出題範圍：${D.scope}${D.zhuyin ? '（作答畫面自動附注音）' : ''}`;
+          prev.hidden = false;
           $('btn-start').disabled = false;
         });
       });
@@ -523,6 +613,7 @@
         if (state.idx > 0) { state.idx -= 1; renderQuestion(); }
       });
       $('btn-skip').addEventListener('click', () => {
+        const D = getSet(state.grade);
         state.answers[D.questions[state.idx].id] = 'skip';
         next();
       });
@@ -561,7 +652,8 @@
       if (saved) {
         const d = new Date(saved.finishedAt || Date.now());
         const btn = $('btn-last-report');
-        btn.textContent = `看上次的報告（${d.getMonth() + 1}/${d.getDate()}）`;
+        const gLabel = GRADE_LABEL[saved.grade] ? `${GRADE_LABEL[saved.grade]}・` : '';
+        btn.textContent = `看上次的報告（${gLabel}${d.getMonth() + 1}/${d.getDate()}）`;
         btn.hidden = false;
       }
       if (location.hash === '#report' && saved) renderReport(saved);
