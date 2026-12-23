@@ -120,7 +120,7 @@ AI 自行判斷需要哪些設計原則、規格、視覺參考、原型與驗�
   - 家長專區｜10 題小診斷：https://yaomi-teacher.github.io/math-classes/diagnosis.html
 - **核心檔案結構**：
   - `index.html`、`assets/home-bg.jpg`：Mobile-First 滿版手繪校園背景極簡入口首頁（超大白字標題與簡介、暖金實心與霧面玻璃雙模式大按鈕、「給家長」10 題小診斷卡片；頁尾貓頭鷹校長不時冒泡泡引導，點擊後顯示姚老師簡介、LINE 與小診斷連結）
-  - `diagnosis.html`、`assets/diagnosis-mid.js`：家長專區 10 題小診斷（三、四年級分數 5 題＋小數 5 題）。每個錯誤選項以 `mis` 對應一個錯誤觀念，報告寫「孩子可能這樣想／在家這樣練／對應練習單元」，最後接「複製報告摘要」與「加姚老師 LINE 約試聽」。只在裝置本機運算，結果存 `yaomi_diagnosis_v1`
+  - `diagnosis.html`、`assets/diagnosis-bank.js`：家長專區一～六年級分年級 10 題小診斷（共 60 題；低年級一、二年級作答畫面自動透過 `assets/zhuyin-low.js` 加上標準直排注音）。每個錯誤選項以 `mis` 對應一個錯誤觀念，報告寫「孩子可能這樣想／在家這樣練／對應練習單元」，最後接「複製報告摘要」與「加姚老師 LINE 約試聽」。只在裝置本機運算，結果存 `yaomi_diagnosis_v1`
   - `assets/answer-log.js`：全站作答紀錄（選了哪個答案、對不對、對應哪個錯誤觀念），存 `yaomi_answer_log_v1`，格式見 README
   - `campus.html`、`assets/village/*.webp`：以 **PixiJS v8 WebGL 引擎**驅動的 2.5D 手繪童話數學村莊大地圖 RPG（16 張與首頁 `home-bg.jpg` 同畫風手繪精靈、獨立鵝卵石步道、荷花池木橋廣場、三大聚落 15 棟木屋、陽光神光與風吹樹搖、即時小地圖雷達、正中央事件對話框與 Roblox 360° 動態搖桿）
   - `list.html`：Mobile-First 分年級闖關清單模式與單元勳章牆
