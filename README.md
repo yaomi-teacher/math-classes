@@ -8,6 +8,7 @@
 - 🎮 首頁（兩種玩法、家長入口、姚老師聯絡資訊）：https://yaomi-teacher.github.io/math-classes/
 - 🏫 可可校園 RPG：https://yaomi-teacher.github.io/math-classes/campus.html
 - 📚 分年級闖關清單：https://yaomi-teacher.github.io/math-classes/list.html
+- 🎵 九九乘法點唱機（零廣告 MP3＋注音歌詞）：https://yaomi-teacher.github.io/math-classes/mul-songs.html
 - 👪 家長專區｜國小一～六年級 10 題數學小診斷：https://yaomi-teacher.github.io/math-classes/diagnosis.html
 - 🧭 開發方式與設計原則（[LazyOS v4.2](https://github.com/seasu/lazyos)＋Mobile-First 直式優先）：見 [`AGENTS.md`](./AGENTS.md)
 - ✉️ 聯絡姚老師：LINE 官方帳號 `@075dliso`、Email `yaomi7301@gmail.com`

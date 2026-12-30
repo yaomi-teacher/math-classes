@@ -113,7 +113,7 @@
       to { transform: translateY(0) scale(1); opacity: 1; }
     }
   </style>
-  <script defer src="./assets/site-version.js?v=1.30.1"></script>
+  <script defer src="./assets/site-version.js?v=1.31.0"></script>
 </head>
 <body class="min-h-[100dvh] m-0 p-0 bg-[#1B222C] text-white antialiased selection:bg-amber-300 selection:text-stone-900">
   <!-- 滿版手繪校園世界背景與溫潤深色遮罩 -->
@@ -197,10 +197,17 @@
         </button>
       </div>
 
-      <button id="btn-home-share" type="button"
-        class="mode-btn mt-0.5 px-4 py-2 min-h-[42px] rounded-full bg-slate-900/55 hover:bg-slate-900/70 backdrop-blur-md border border-white/50 text-white text-sm font-black shadow-lg cursor-pointer">
-        分享給朋友・探險戰績卡
-      </button>
+      <div class="mt-0.5 flex items-center justify-center gap-2.5 flex-wrap">
+        <a href="./mul-songs.html?from=home" data-umami-event="乘法歌-點入口" data-umami-event-source="首頁頁尾"
+          class="mode-btn inline-flex items-center gap-1.5 px-4 py-2 min-h-[42px] rounded-full bg-amber-400/90 hover:bg-amber-300 text-[#2B1808] border border-[#FFF3C4]/85 text-sm font-black shadow-lg whitespace-nowrap">
+          <span aria-hidden="true">🎵</span>
+          <span>九九乘法歌</span>
+        </a>
+        <button id="btn-home-share" type="button"
+          class="mode-btn px-4 py-2 min-h-[42px] rounded-full bg-slate-900/55 hover:bg-slate-900/70 backdrop-blur-md border border-white/50 text-white text-sm font-black shadow-lg cursor-pointer whitespace-nowrap">
+          分享戰績卡
+        </button>
+      </div>
     </footer>
   </div>
 

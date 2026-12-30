@@ -130,7 +130,7 @@
       background-color: #FFFBEB !important;
     }
   </style>
-  <script defer src="../assets/site-version.js?v=1.30.1"></script>
+  <script defer src="../assets/site-version.js?v=1.31.0"></script>
 </head>
 <body class="play-portal min-h-[100dvh] m-0 p-0 antialiased selection:bg-amber-200 selection:text-amber-950">
   <!-- 首頁同款滿版手繪校園背景與溫潤遮罩 -->
@@ -155,6 +155,13 @@
         </a>
 
         <div class="flex items-center gap-1.5 shrink-0">
+          <a id="btn-mul-songs" href="../mul-songs.html" hidden
+            data-umami-event="乘法歌-點入口" data-umami-event-source="乘法單元頂列"
+            class="honey-pill h-9 sm:h-10 px-3 rounded-full text-sm font-black inline-flex items-center gap-1 shrink-0 whitespace-nowrap">
+            <span>🎵</span>
+            <span>乘法歌</span>
+          </a>
+
           <button id="btn-map" type="button" title="題目目錄"
             class="honey-pill h-9 sm:h-10 px-3 rounded-full text-sm font-black cursor-pointer flex items-center gap-1">
             <span>🗺️</span>
@@ -234,7 +241,7 @@
   </div>
 
   <script src="../assets/shared-kit.js?v=1.26.5"></script>
-  <script src="../assets/zhuyin-low.js?v=1.30.1"></script>
+  <script src="../assets/zhuyin-low.js?v=1.31.0"></script>
   <script src="../assets/visuals.js?v=1.26.5"></script>
   <script src="../assets/units-early.js?v=1.26.4"></script>
   <script src="../assets/units-low-arith.js?v=1.26.4"></script>
@@ -575,6 +582,13 @@
         const done = solvedCount();
         const allDone = done === MISSIONS.length;
         const vs = getUnitVillageScene();
+        const isMulUnit = UNIT.id === 'mul-low-1' || UNIT.id === 'mul-low-2' || UNIT.id === 'mul-low-3';
+        const songsHref = `../mul-songs.html?from=${fromCampus ? 'campus' : 'play'}&unit=${encodeURIComponent(UNIT.id)}`;
+        const topSongsBtn = document.getElementById('btn-mul-songs');
+        if (topSongsBtn) {
+          topSongsBtn.hidden = !isMulUnit;
+          if (isMulUnit) topSongsBtn.href = songsHref;
+        }
         card.innerHTML = `
           <div class="text-center space-y-4 py-1 anim-slide">
             <!-- 手繪村莊木屋迷你布景（對應 RPG 村莊同一棟木屋！） -->
@@ -617,6 +631,13 @@
                   class="btn-amber-3d px-10 py-3.5 rounded-full text-xl font-black tracking-wide cursor-pointer">
                   ${done > 0 ? '繼續闖關！' : '開始探險！'}
                 </button>
+                ${isMulUnit ? `
+                  <a href="${songsHref}" target="_top" data-umami-event="乘法歌-點入口" data-umami-event-source="乘法單元封面"
+                    class="btn-cream px-5 py-3.5 rounded-full text-base sm:text-lg font-black inline-flex items-center gap-1.5">
+                    <span>🎵</span>
+                    <span>先聽九九乘法歌</span>
+                  </a>
+                ` : ''}
               </div>
             `}
             ${done > 0 ? `
@@ -851,6 +872,22 @@
         const enterCls = state.animateEnter ? 'anim-slide' : '';
         const cheerCls = state.animateCheer ? 'anim-bear-cheer' : '';
         const vs = getUnitVillageScene();
+        const isMulUnit = UNIT.id === 'mul-low-1' || UNIT.id === 'mul-low-2' || UNIT.id === 'mul-low-3';
+        const songsHref = `../mul-songs.html?from=${fromCampus ? 'campus' : 'play'}&unit=${encodeURIComponent(UNIT.id)}`;
+        const topSongsBtn = document.getElementById('btn-mul-songs');
+        if (topSongsBtn) {
+          topSongsBtn.hidden = !isMulUnit;
+          if (isMulUnit) topSongsBtn.href = songsHref;
+        }
+        const embedSongsBar = (isMulUnit && isCampusEmbed) ? `
+          <div class="flex justify-end -mb-2">
+            <a href="${songsHref}" target="_top" data-umami-event="乘法歌-點入口" data-umami-event-source="校園乘法題目"
+              class="btn-cream inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs sm:text-sm font-black">
+              <span>🎵</span>
+              <span>聽九九乘法歌</span>
+            </a>
+          </div>
+        ` : '';
         const isFirst = state.missionIdx === 0;
         const isLast = state.missionIdx === MISSIONS.length - 1;
         state.animateEnter = false;
@@ -875,6 +912,7 @@
         card.innerHTML = `
           <div class="space-y-3 sm:space-y-4 ${enterCls}">
             ${roofBar}
+            ${embedSongsBar}
 
             <!-- 可可題目導引（貓頭移至框左上角，文字享完整寬度） -->
             <div class="relative mt-5 sm:mt-6 bg-[#FFF9E8] border-2 border-[#F2D9AA] rounded-2xl px-4 pt-5 pb-3.5 sm:px-5 sm:pt-6 sm:pb-4">

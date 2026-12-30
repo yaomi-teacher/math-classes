@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="可可數學探險學院｜九九乘法點唱機，收錄《獅子吃石榴》與《九九八十一，舅舅開飛機》，零廣告邊唱邊背，附標準直式注音歌詞！" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="九九乘法點唱機｜可可數學探險學院" />
+  <meta property="og:description" content="聽《獅子吃石榴》與《九九八十一，舅舅開飛機》，邊唱邊背九九乘法，唱完直接闖關！" />
+  <meta property="og:image" content="https://yaomi-teacher.github.io/math-classes/assets/og-share.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <title>九九乘法點唱機｜可可數學探險學院</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/app-icon.svg?v=1.19.0" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png?v=1.19.0" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png?v=1.19.0" />
+  <link rel="manifest" href="./manifest.webmanifest?v=1.19.0" />
+  <meta name="theme-color" content="#F59E0B" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="可可數學" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="./assets/shared.css?v=1.26.4" />
+  <style>
+    .song-card {
+      background: #FFFDF7;
+      border: 3px solid #EEDAB6;
+      border-radius: 24px;
+      box-shadow: 0 8px 20px rgba(122, 59, 8, 0.08);
+      transition: transform 0.14s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+    .song-card:active { transform: scale(0.99); }
+    .song-card.is-active {
+      border-color: #D97706;
+      background: linear-gradient(180deg, #FFFDF7 0%, #FFF7E0 100%);
+      box-shadow: 0 12px 26px rgba(217, 119, 6, 0.2), 0 0 0 2px rgba(251, 191, 36, 0.45);
+    }
+
+    .eq-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 3px;
+      height: 16px;
+    }
+    .eq-bars span {
+      display: block;
+      width: 3.5px;
+      border-radius: 3px;
+      background: currentColor;
+      height: 5px;
+    }
+    .is-playing .eq-bars span:nth-child(1) { animation: eq-bounce 0.65s ease-in-out infinite; }
+    .is-playing .eq-bars span:nth-child(2) { animation: eq-bounce 0.52s ease-in-out 0.12s infinite; }
+    .is-playing .eq-bars span:nth-child(3) { animation: eq-bounce 0.72s ease-in-out 0.24s infinite; }
+    @keyframes eq-bounce {
+      0%, 100% { height: 5px; }
+      50% { height: 16px; }
+    }
+
+    .player-range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: #F3DFBE;
+      outline: none;
+      cursor: pointer;
+    }
+    .player-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: #D97706;
+      border: 3px solid #FFFDF7;
+      box-shadow: 0 2px 8px rgba(122, 59, 8, 0.35);
+    }
+    .player-range::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: #D97706;
+      border: 3px solid #FFFDF7;
+      box-shadow: 0 2px 8px rgba(122, 59, 8, 0.35);
+    }
+
+    .lyric-line {
+      line-height: 2.05;
+    }
+    .zy-mode .lyric-line {
+      line-height: 2.25;
+    }
+    .lyric-hook {
+      display: inline-block;
+      background: #FEF3C7;
+      border: 1.5px solid #F59E0B;
+      color: #6B2D04;
+      border-radius: 12px;
+      padding: 2px 10px;
+    }
+  </style>
+  <script defer src="./assets/site-version.js?v=1.31.0"></script>
+</head>
+<body class="min-h-[100dvh] m-0 p-0 antialiased selection:bg-amber-200 selection:text-amber-950">
+  <div class="max-w-3xl mx-auto px-3.5 sm:px-6 pt-3.5 pb-[max(36px,env(safe-area-inset-bottom))] space-y-4 sm:space-y-5">
+
+    <!-- 頂部導覽列 -->
+    <nav class="flex items-center justify-between gap-2">
+      <a id="btn-back" href="./index.html"
+        class="btn-cream inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-full text-sm sm:text-base font-extrabold shrink-0">
+        <span aria-hidden="true">←</span>
+        <span id="back-label">回首頁</span>
+      </a>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-toggle-zy" type="button"
+          class="btn-cream min-h-[44px] px-3.5 rounded-full text-sm font-extrabold cursor-pointer inline-flex items-center gap-1">
+          <span>ㄅ</span>
+          <span id="zy-label">注音：開</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- 看板標題卡 -->
+    <header class="story-card px-4 py-4 sm:px-6 sm:py-5">
+      <div class="flex items-center gap-3.5">
+        <div id="hero-koko" class="shrink-0 w-14 sm:w-16 anim-bear-float" aria-hidden="true"></div>
+        <div class="min-w-0 space-y-1">
+          <h1 id="page-title" class="text-xl sm:text-2xl font-black tracking-tight text-[#7A3B08]">
+            🎵 九九乘法點唱機
+          </h1>
+          <p id="page-sub" class="text-[15px] sm:text-base text-[#6E533B] font-bold leading-relaxed">
+            邊唱邊背九九乘法，唱完直接去闖關！
+          </p>
+        </div>
+      </div>
+    </header>
+
+    <!-- 兩首主打歌點選卡片 -->
+    <section aria-label="選擇歌曲" class="space-y-2.5">
+      <div id="song-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
+    </section>
+
+    <!-- 兒童友善播放器控制台 -->
+    <section id="player-console" aria-label="歌曲播放器"
+      class="story-card p-4 sm:p-5 space-y-3.5 border-[3px] border-[#D9A760]">
+      <div class="flex items-center gap-3">
+        <img id="now-cover" src="./assets/audio/mul/lion-pomegranate.webp" alt=""
+          class="w-16 h-12 sm:w-20 sm:h-14 rounded-2xl object-cover border-2 border-[#EEDAB6] shrink-0 bg-[#FFF4D6]" />
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span id="now-badge" class="px-2.5 py-0.5 rounded-full text-xs sm:text-sm font-extrabold border"></span>
+            <span id="now-state" class="text-xs sm:text-sm font-extrabold text-[#8A5A32]">點播放開始唱</span>
+          </div>
+          <h2 id="now-title" class="text-lg sm:text-xl font-black text-[#4A2002] truncate mt-0.5"></h2>
+        </div>
+      </div>
+
+      <!-- 進度條 -->
+      <div class="space-y-1.5">
+        <input id="seek-bar" type="range" min="0" max="100" value="0" step="0.1"
+          class="player-range" aria-label="歌曲播放進度" />
+        <div class="flex items-center justify-between text-xs sm:text-sm font-extrabold text-[#8A5A32] tabular-nums">
+          <span id="time-current">0:00</span>
+          <span id="time-duration">0:00</span>
+        </div>
+      </div>
+
+      <!-- 主控按鈕列（大拇指好按） -->
+      <div class="flex items-center justify-center gap-2.5 sm:gap-3">
+        <button id="btn-prev" type="button" aria-label="上一首"
+          class="btn-cream min-h-[50px] min-w-[50px] px-3.5 rounded-full text-lg font-black cursor-pointer shrink-0">
+          ⏮
+        </button>
+
+        <button id="btn-play" type="button"
+          class="btn-amber-3d flex-1 max-w-xs min-h-[54px] px-5 rounded-full text-lg sm:text-xl font-black cursor-pointer inline-flex items-center justify-center gap-2">
+          <span id="play-icon" aria-hidden="true">▶</span>
+          <span id="play-text">播放歌曲</span>
+        </button>
+
+        <button id="btn-next" type="button" aria-label="下一首"
+          class="btn-cream min-h-[50px] min-w-[50px] px-3.5 rounded-full text-lg font-black cursor-pointer shrink-0">
+          ⏭
+        </button>
+      </div>
+
+      <!-- 循環／連播 ＋ 慢速跟唱 -->
+      <div class="grid grid-cols-2 gap-2.5 pt-0.5">
+        <button id="btn-mode" type="button"
+          class="btn-cream min-h-[46px] px-3 rounded-2xl text-sm sm:text-[15px] font-extrabold cursor-pointer flex items-center justify-center gap-1.5">
+          <span id="mode-icon" aria-hidden="true">🎶</span>
+          <span id="mode-label">全部連播</span>
+        </button>
+
+        <button id="btn-speed" type="button"
+          class="btn-cream min-h-[46px] px-3 rounded-2xl text-sm sm:text-[15px] font-extrabold cursor-pointer flex items-center justify-center gap-1.5">
+          <span id="speed-icon" aria-hidden="true">🎵</span>
+          <span id="speed-label">原速 1.0x</span>
+        </button>
+      </div>
+
+      <p id="audio-error" class="hidden text-center text-sm font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2" role="alert"></p>
+      <audio id="mul-audio" preload="none" playsinline></audio>
+    </section>
+
+    <!-- 歌詞與口訣跟唱區（預設開啟標準直式注音） -->
+    <section id="lyrics-card" aria-label="歌詞跟唱區" class="story-card p-4 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between gap-2 flex-wrap border-b-2 border-[#F1DFC0] pb-3">
+        <div class="space-y-0.5">
+          <h2 id="lyrics-heading" class="text-lg sm:text-xl font-black text-[#7A3B08]">🎤 邊聽邊唱歌詞</h2>
+          <p id="lyrics-sub" class="text-sm font-bold text-[#8A5A32]">黃色亮亮的是好玩諧音口訣喔！</p>
+        </div>
+        <button id="btn-replay-top" type="button"
+          class="btn-cream min-h-[42px] px-3.5 rounded-full text-sm font-extrabold cursor-pointer">
+          🔄 重頭唱
+        </button>
+      </div>
+
+      <div id="lyrics-body" class="space-y-4"></div>
+    </section>
+
+    <!-- 唱完順手去闖關 -->
+    <section aria-label="練習九九乘法關卡" class="story-card p-4 sm:p-5 space-y-3">
+      <div class="space-y-0.5">
+        <h2 id="practice-heading" class="text-lg sm:text-xl font-black text-[#7A3B08]">🏆 唱完了嗎？馬上來闖關！</h2>
+        <p class="text-[15px] font-bold text-[#6E533B]">用剛剛記起來的口訣，去幫動物夥伴解題吧！</p>
+      </div>
+      <div id="practice-links" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+    </section>
+
+    <footer class="text-center text-sm text-[#8A5A32] pt-1 pb-4">
+      <p class="font-bold">🐱 可可數學探險學院・零廣告九九乘法點唱機</p>
+    </footer>
+  </div>
+
+  <script src="./assets/shared-kit.js?v=1.26.5"></script>
+  <script src="./assets/zhuyin-low.js?v=1.31.0"></script>
+  <script src="./assets/mul-songs.js?v=1.31.0"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const SONGS = Array.isArray(window.MUL_SONGS) ? window.MUL_SONGS : [];
+      if (!SONGS.length) return;
+
+      const params = new URLSearchParams(window.location.search);
+      const from = params.get('from') || '';
+      const fromUnit = params.get('unit') || '';
+      const requestedSongId = params.get('song') || '';
+
+      // 依來源決定返回按鈕目的地
+      const backBtn = document.getElementById('btn-back');
+      const backLabel = document.getElementById('back-label');
+      if (from === 'campus') {
+        backBtn.href = './campus.html?grade=low';
+        backLabel.textContent = '回校園';
+      } else if (from === 'list') {
+        backBtn.href = './list.html#low';
+        backLabel.textContent = '回清單';
+      } else if (from === 'play' && fromUnit) {
+        backBtn.href = `./units/play.html?unit=${encodeURIComponent(fromUnit)}&from=list`;
+        backLabel.textContent = '回題目';
+      } else {
+        backBtn.href = './index.html';
+        backLabel.textContent = '回首頁';
+      }
+
+      if (window.MathKit && typeof MathKit.bearSVG === 'function') {
+        document.getElementById('hero-koko').innerHTML = MathKit.bearSVG('happy', 64);
+      }
+
+      const ZY_STORE_KEY = 'yaomi_mul_songs_zy_v1';
+      let showZhuyin = true;
+      try {
+        const savedZy = localStorage.getItem(ZY_STORE_KEY);
+        if (savedZy === '0') showZhuyin = false;
+      } catch (_) {}
+
+      let activeIdx = Math.max(0, SONGS.findIndex(s => s.id === requestedSongId));
+      let loopMode = 'all'; // 'all' | 'one'
+      let slowMode = false; // false = 1.0x, true = 0.85x
+      let isSeeking = false;
+      let loadedSongId = '';
+
+      const audio = document.getElementById('mul-audio');
+      const playerConsole = document.getElementById('player-console');
+      const songCardsEl = document.getElementById('song-cards');
+      const nowCoverEl = document.getElementById('now-cover');
+      const nowBadgeEl = document.getElementById('now-badge');
+      const nowStateEl = document.getElementById('now-state');
+      const nowTitleEl = document.getElementById('now-title');
+      const seekBar = document.getElementById('seek-bar');
+      const timeCurEl = document.getElementById('time-current');
+      const timeDurEl = document.getElementById('time-duration');
+      const playBtn = document.getElementById('btn-play');
+      const playIconEl = document.getElementById('play-icon');
+      const playTextEl = document.getElementById('play-text');
+      const prevBtn = document.getElementById('btn-prev');
+      const nextBtn = document.getElementById('btn-next');
+      const modeBtn = document.getElementById('btn-mode');
+      const modeIconEl = document.getElementById('mode-icon');
+      const modeLabelEl = document.getElementById('mode-label');
+      const speedBtn = document.getElementById('btn-speed');
+      const speedIconEl = document.getElementById('speed-icon');
+      const speedLabelEl = document.getElementById('speed-label');
+      const errorEl = document.getElementById('audio-error');
+      const lyricsCard = document.getElementById('lyrics-card');
+      const lyricsBody = document.getElementById('lyrics-body');
+      const zyBtn = document.getElementById('btn-toggle-zy');
+      const zyLabel = document.getElementById('zy-label');
+
+      const SECTION_TONE = {
+        amber:   'bg-amber-100 text-amber-900 border-amber-300',
+        orange:  'bg-orange-100 text-orange-900 border-orange-300',
+        emerald: 'bg-emerald-100 text-emerald-900 border-emerald-300',
+        sky:     'bg-sky-100 text-sky-900 border-sky-300',
+        rose:    'bg-rose-100 text-rose-900 border-rose-300',
+        violet:  'bg-violet-100 text-violet-900 border-violet-300'
+      };
+
+      const PRACTICE_UNITS = [
+        { id: 'mul-low-1', icon: '🖐️', title: '2～5 的乘法', desc: '手指與橘子籃闖關' },
+        { id: 'mul-low-2', icon: '🐙', title: '6～9 的乘法', desc: '章魚腳與甜甜圈闖關' },
+        { id: 'mul-low-3', icon: '🍬', title: '0、1、10 乘法', desc: '空盤子與糖果袋闖關' }
+      ];
+
+      function track(name, data) {
+        if (window.YaomiAnalytics) window.YaomiAnalytics.track(name, data);
+      }
+
+      function zy(text) {
+        if (!showZhuyin || !window.ZhuyinLow) return text;
+        return window.ZhuyinLow.annotate(text);
+      }
+
+      function fmtTime(sec) {
+        if (!isFinite(sec) || sec < 0) return '0:00';
+        const s = Math.floor(sec);
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        return `${m}:${r < 10 ? '0' : ''}${r}`;
+      }
+
+      function currentSong() {
+        return SONGS[activeIdx] || SONGS[0];
+      }
+
+      function applyAudioSpeed() {
+        const rate = slowMode ? 0.85 : 1.0;
+        audio.playbackRate = rate;
+        if ('preservesPitch' in audio) audio.preservesPitch = true;
+        if ('webkitPreservesPitch' in audio) audio.webkitPreservesPitch = true;
+      }
+
+      function updateMediaSession(song) {
+        if (!('mediaSession' in navigator) || !window.MediaMetadata) return;
+        try {
+          const absCover = new URL(song.cover, window.location.href).href;
+          navigator.mediaSession.metadata = new MediaMetadata({
+            title: song.title,
+            artist: '可可數學探險學院',
+            album: '九九乘法點唱機',
+            artwork: [{ src: absCover, sizes: '768x419', type: 'image/webp' }]
+          });
+          navigator.mediaSession.setActionHandler('play', () => playCurrent());
+          navigator.mediaSession.setActionHandler('pause', () => audio.pause());
+          navigator.mediaSession.setActionHandler('previoustrack', () => selectSong((activeIdx - 1 + SONGS.length) % SONGS.length, true));
+          navigator.mediaSession.setActionHandler('nexttrack', () => selectSong((activeIdx + 1) % SONGS.length, true));
+        } catch (_) {}
+      }
+
+      function loadSongIfNeeded(song) {
+        if (loadedSongId !== song.id) {
+          audio.src = song.src;
+          audio.load();
+          loadedSongId = song.id;
+          applyAudioSpeed();
+          seekBar.value = 0;
+          timeCurEl.textContent = '0:00';
+          timeDurEl.textContent = song.duration;
+          updateMediaSession(song);
+        }
+      }
+
+      function hideError() {
+        errorEl.textContent = '';
+        errorEl.classList.add('hidden');
+      }
+
+      function showError(msg) {
+        errorEl.textContent = msg;
+        errorEl.classList.remove('hidden');
+      }
+
+      function playCurrent() {
+        const song = currentSong();
+        hideError();
+        loadSongIfNeeded(song);
+        applyAudioSpeed();
+        const p = audio.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch(() => {
+            showError('請再點一下「播放歌曲」啟動聲音喔！');
+            syncPlayUI();
+          });
+        }
+        syncPlayUI();
+      }
+
+      function syncPlayUI() {
+        const playing = !audio.paused && !audio.ended;
+        playerConsole.classList.toggle('is-playing', playing);
+        playIconEl.textContent = playing ? '⏸' : '▶';
+        playTextEl.textContent = playing ? '暫停播放' : '播放歌曲';
+        nowStateEl.textContent = playing
+          ? (slowMode ? '🐢 慢速跟唱中…' : '🎵 正在播放中…')
+          : '點播放開始唱';
+
+        songCardsEl.querySelectorAll('[data-song-idx]').forEach((card) => {
+          const idx = Number(card.dataset.songIdx);
+          const isCur = idx === activeIdx;
+          card.classList.toggle('is-active', isCur);
+          card.classList.toggle('is-playing', isCur && playing);
+          const status = card.querySelector('[data-card-status]');
+          if (status) {
+            status.innerHTML = isCur && playing
+              ? '<span class="eq-bars" aria-hidden="true"><span></span><span></span><span></span></span><span>播放中</span>'
+              : isCur
+                ? '<span>▶ 點此播放</span>'
+                : '<span>▶ 切換這首</span>';
+          }
+        });
+      }
+
+      function renderSongCards() {
+        songCardsEl.innerHTML = SONGS.map((s, idx) => `
+          <button type="button" data-song-idx="${idx}"
+            class="song-card text-left overflow-hidden cursor-pointer flex flex-col">
+            <div class="relative w-full aspect-[16/9] bg-[#FFF4D6] overflow-hidden">
+              <img src="${s.cover}" alt="${s.coverAlt}" class="w-full h-full object-cover" loading="eager" />
+              <span class="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full text-xs sm:text-sm font-black border shadow-sm ${s.badgeClass}">
+                ${s.emoji} ${s.badge}
+              </span>
+              <span class="absolute bottom-2 right-2 px-2.5 py-0.5 rounded-full bg-slate-900/75 text-white text-xs sm:text-sm font-extrabold tabular-nums">
+                ${s.duration}
+              </span>
+            </div>
+            <div class="p-3.5 sm:p-4 flex-1 flex flex-col justify-between gap-2">
+              <div class="space-y-1">
+                <h3 class="text-lg sm:text-xl font-black text-[#4A2002] leading-snug">${s.title}</h3>
+                <p class="text-sm sm:text-[15px] font-bold text-[#6E533B] leading-snug">${s.summary}</p>
+              </div>
+              <div data-card-status class="inline-flex items-center gap-1.5 text-sm font-black text-[#B45309] pt-0.5">
+                ▶ 點此播放
+              </div>
+            </div>
+          </button>
+        `).join('');
+
+        songCardsEl.querySelectorAll('[data-song-idx]').forEach((card) => {
+          card.addEventListener('click', () => {
+            const idx = Number(card.dataset.songIdx);
+            if (window.MathKit) MathKit.SoundFX.click();
+            if (idx === activeIdx) {
+              if (audio.paused) playCurrent();
+              else audio.pause();
+            } else {
+              selectSong(idx, true);
+            }
+          });
+        });
+      }
+
+      function renderLyrics() {
+        const song = currentSong();
+        lyricsCard.classList.toggle('zy-mode', showZhuyin);
+        document.getElementById('lyrics-heading').innerHTML = `🎤 ${zy(song.title)}`;
+        document.getElementById('lyrics-sub').innerHTML = zy('黃色亮亮的是好玩諧音口訣喔！');
+
+        lyricsBody.innerHTML = song.sections.map((sec) => {
+          const pillCls = SECTION_TONE[sec.tone] || SECTION_TONE.amber;
+          const linesHtml = sec.lines.map((line) => {
+            const inner = zy(line.text);
+            return line.hook
+              ? `<p class="lyric-line text-[18px] sm:text-[20px] font-black"><span class="lyric-hook">${inner}</span></p>`
+              : `<p class="lyric-line text-[17px] sm:text-[19px] font-extrabold text-[#4A2002]">${inner}</p>`;
+          }).join('');
+          return `
+            <div class="rounded-2xl bg-[#FFF9EB] border-2 border-[#F0D9B5] p-3.5 sm:p-4 space-y-2">
+              <div class="inline-flex items-center px-3 py-0.5 rounded-full text-sm font-black border ${pillCls}">
+                ${zy(sec.label)}
+              </div>
+              <div class="space-y-1.5 pl-0.5">${linesHtml}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderPracticeLinks() {
+        const targetFrom = from === 'campus' ? 'campus' : 'list';
+        const wrap = document.getElementById('practice-links');
+        wrap.innerHTML = PRACTICE_UNITS.map((u) => `
+          <a href="./units/play.html?unit=${u.id}&from=${targetFrom}"
+            data-practice-unit="${u.title}"
+            class="btn-cream rounded-2xl p-3.5 flex items-center gap-3 hover:bg-amber-50 transition-colors">
+            <span class="w-11 h-11 rounded-xl bg-[#FFF4D6] border border-[#EEDAB6] flex items-center justify-center text-2xl shrink-0" aria-hidden="true">${u.icon}</span>
+            <span class="min-w-0">
+              <span class="block text-base font-black text-[#4A2002] leading-tight">${u.title}</span>
+              <span class="block text-sm font-bold text-[#8A5A32] mt-0.5">${u.desc}</span>
+            </span>
+          </a>
+        `).join('');
+
+        wrap.querySelectorAll('[data-practice-unit]').forEach((a) => {
+          a.addEventListener('click', () => {
+            track('乘法歌-去闖關', { 單元: a.dataset.practiceUnit });
+          });
+        });
+      }
+
+      function renderHeaderAndConsole() {
+        const song = currentSong();
+        nowCoverEl.src = song.cover;
+        nowCoverEl.alt = song.coverAlt;
+        nowBadgeEl.className = `px-2.5 py-0.5 rounded-full text-xs sm:text-sm font-extrabold border ${song.badgeClass}`;
+        nowBadgeEl.textContent = `${song.emoji} ${song.badge}`;
+        nowTitleEl.textContent = song.title;
+        if (loadedSongId !== song.id) {
+          timeCurEl.textContent = '0:00';
+          timeDurEl.textContent = song.duration;
+          seekBar.value = 0;
+        }
+        zyLabel.textContent = showZhuyin ? '注音：開' : '注音：關';
+        modeIconEl.textContent = loopMode === 'one' ? '🔁' : '🎶';
+        modeLabelEl.textContent = loopMode === 'one' ? '單首循環' : '全部連播';
+        modeBtn.className = `${loopMode === 'one' ? 'bg-amber-100 border-2 border-amber-400 text-[#6B2D04]' : 'btn-cream'} min-h-[46px] px-3 rounded-2xl text-sm sm:text-[15px] font-extrabold cursor-pointer flex items-center justify-center gap-1.5`;
+        speedIconEl.textContent = slowMode ? '🐢' : '🎵';
+        speedLabelEl.textContent = slowMode ? '慢速跟唱 0.85x' : '原速 1.0x';
+        speedBtn.className = `${slowMode ? 'bg-emerald-100 border-2 border-emerald-400 text-emerald-900' : 'btn-cream'} min-h-[46px] px-3 rounded-2xl text-sm sm:text-[15px] font-extrabold cursor-pointer flex items-center justify-center gap-1.5`;
+      }
+
+      function selectSong(idx, autoPlay) {
+        activeIdx = (idx + SONGS.length) % SONGS.length;
+        const song = currentSong();
+        hideError();
+        renderHeaderAndConsole();
+        renderLyrics();
+        if (autoPlay) {
+          playCurrent();
+          track('乘法歌-點選歌曲', { 歌名: song.title, 來源: from || '直接進入' });
+        } else {
+          syncPlayUI();
+        }
+      }
+
+      playBtn.addEventListener('click', () => {
+        if (audio.paused || audio.ended) {
+          playCurrent();
+          track('乘法歌-點選歌曲', { 歌名: currentSong().title, 來源: from || '直接進入' });
+        } else {
+          audio.pause();
+          syncPlayUI();
+        }
+      });
+
+      prevBtn.addEventListener('click', () => {
+        if (window.MathKit) MathKit.SoundFX.click();
+        selectSong(activeIdx - 1, !audio.paused);
+      });
+
+      nextBtn.addEventListener('click', () => {
+        if (window.MathKit) MathKit.SoundFX.click();
+        selectSong(activeIdx + 1, !audio.paused);
+      });
+
+      modeBtn.addEventListener('click', () => {
+        if (window.MathKit) MathKit.SoundFX.click();
+        loopMode = loopMode === 'all' ? 'one' : 'all';
+        renderHeaderAndConsole();
+        track('乘法歌-切換模式', { 模式: loopMode === 'one' ? '單首循環' : '全部連播' });
+      });
+
+      speedBtn.addEventListener('click', () => {
+        if (window.MathKit) MathKit.SoundFX.click();
+        slowMode = !slowMode;
+        applyAudioSpeed();
+        renderHeaderAndConsole();
+        syncPlayUI();
+        track('乘法歌-切換語速', { 語速: slowMode ? '0.85x' : '1.0x' });
+      });
+
+      zyBtn.addEventListener('click', () => {
+        if (window.MathKit) MathKit.SoundFX.click();
+        showZhuyin = !showZhuyin;
+        try { localStorage.setItem(ZY_STORE_KEY, showZhuyin ? '1' : '0'); } catch (_) {}
+        renderHeaderAndConsole();
+        renderLyrics();
+      });
+
+      document.getElementById('btn-replay-top').addEventListener('click', () => {
+        if (window.MathKit) MathKit.SoundFX.click();
+        loadSongIfNeeded(currentSong());
+        audio.currentTime = 0;
+        playCurrent();
+      });
+
+      seekBar.addEventListener('input', () => {
+        isSeeking = true;
+        const dur = isFinite(audio.duration) && audio.duration > 0 ? audio.duration : currentSong().durationSec;
+        const target = (Number(seekBar.value) / 100) * dur;
+        timeCurEl.textContent = fmtTime(target);
+      });
+
+      seekBar.addEventListener('change', () => {
+        loadSongIfNeeded(currentSong());
+        const dur = isFinite(audio.duration) && audio.duration > 0 ? audio.duration : currentSong().durationSec;
+        const target = (Number(seekBar.value) / 100) * dur;
+        if (isFinite(target)) audio.currentTime = target;
+        isSeeking = false;
+      });
+
+      audio.addEventListener('loadedmetadata', () => {
+        if (isFinite(audio.duration) && audio.duration > 0) {
+          timeDurEl.textContent = fmtTime(audio.duration);
+        }
+        applyAudioSpeed();
+      });
+
+      audio.addEventListener('timeupdate', () => {
+        if (isSeeking) return;
+        const dur = isFinite(audio.duration) && audio.duration > 0 ? audio.duration : currentSong().durationSec;
+        if (dur > 0) {
+          seekBar.value = Math.min(100, (audio.currentTime / dur) * 100);
+          timeCurEl.textContent = fmtTime(audio.currentTime);
+        }
+      });
+
+      audio.addEventListener('play', syncPlayUI);
+      audio.addEventListener('pause', syncPlayUI);
+
+      audio.addEventListener('ended', () => {
+        track('乘法歌-播完一首', { 歌名: currentSong().title });
+        if (loopMode === 'one') {
+          audio.currentTime = 0;
+          playCurrent();
+        } else {
+          selectSong(activeIdx + 1, true);
+        }
+      });
+
+      audio.addEventListener('error', () => {
+        showError('音檔載入暫時中斷，請確認網路後再點播放一次。');
+        syncPlayUI();
+      });
+
+      renderSongCards();
+      renderPracticeLinks();
+      renderHeaderAndConsole();
+      renderLyrics();
+      syncPlayUI();
+    })();
+  </script>
+</body>
+</html>
